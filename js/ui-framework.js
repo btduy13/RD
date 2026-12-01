@@ -2927,6 +2927,8 @@ function exportVoucherToExcel(id) {
   // Title
   let title = "CHỨNG TỪ KẾ TOÁN";
   let subtitle = "";
+  const isReceiptVoucher = v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay";
+  const isPaymentVoucher = v.type === "payment" || v.type === "escrow_pay" || v.type === "escrow_refund_receive";
   if (v.type === "purchase_order") title = "ĐƠN ĐẶT HÀNG";
   else if (v.type === "purchase") title = "PHIẾU NHẬP KHO";
   else if (v.type === "purchase_return") title = "PHIẾU XUẤT KHO TRẢ NCC";
@@ -2934,8 +2936,8 @@ function exportVoucherToExcel(id) {
   else if (v.type === "sales") title = "PHIẾU GIAO HÀNG";
   else if (v.type === "sales_quotation") title = "BẢNG BÁO GIÁ";
   else if (v.type === "inventory_adjust") title = "PHIẾU ĐIỀU CHỈNH TỒN KHO";
-  else if (v.type === "receipt" || v.type === "escrow_receive") title = "PHIẾU THU";
-  else if (v.type === "payment" || v.type === "escrow_refund_pay") title = "PHIẾU CHI";
+  else if (isReceiptVoucher) title = "PHIẾU THU";
+  else if (isPaymentVoucher) title = "PHIẾU CHI";
 
   if (v.date) {
     subtitle = `Ngày ${formatDateDisplay(v.date)}`;
@@ -2952,7 +2954,7 @@ function exportVoucherToExcel(id) {
 
   // Info
   if (v.type === "receipt" || v.type === "payment" || (v.type && v.type.startsWith("escrow_"))) {
-    const isReceipt = v.type === "receipt" || v.type === "escrow_receive";
+    const isReceipt = isReceiptVoucher;
     rows.push([`Họ và tên người ${isReceipt ? "nộp" : "nhận"} tiền:`, partnerName, "", "", "", ""]);
     rows.push(["Địa chỉ:", [partnerAddr, partnerPhone].filter(Boolean).join(" - ") || "N/A", "", "", "", ""]);
     rows.push([`Lý do ${isReceipt ? "nộp" : "chi"}:`, v.description || "", "", "", "", ""]);
@@ -3018,9 +3020,9 @@ function exportVoucherToExcel(id) {
   rows.push(["", "", "", "", "", ""]); // Blank row
 
   let sigs = [];
-  if (v.type === "receipt" || v.type === "escrow_receive") {
+  if (isReceiptVoucher) {
     sigs = ["Giám đốc", "Kế toán trưởng", "Người nộp tiền", "Người lập phiếu", "Thủ quỹ"];
-  } else if (v.type === "payment" || v.type === "escrow_refund_pay") {
+  } else if (isPaymentVoucher) {
     sigs = ["Giám đốc", "Kế toán trưởng", "Thủ quỹ", "Người lập phiếu", "Người nhận tiền"];
   } else if (v.type === "purchase" || v.type === "purchase_return") {
     sigs = ["Giám đốc", "Kế toán trưởng", "Thủ kho", "Người giao hàng", "Người lập phiếu"];

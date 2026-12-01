@@ -88,7 +88,7 @@ test('health: số dư đầu kỳ lệch, quỹ âm, âm kho, hóa đơn không
     ...VOUCHERS(),
     { id: 'KQ1', type: 'payment', date: '2026-08-12', paymentMethod: '1121', amount: 70, isManual: true, entries: [{ debit: '1386', credit: '1121', amount: 70 }] }
   ], { initialBalances: { '111': { type: 'debit', balance: 500 }, '344': { type: 'credit', balance: 40 } } });
-  c.state.products.push({ id: 'N1', name: 'Âm', stock: -2, avgCost: 150 });
+  c.state.products.push({ id: 'N1', name: 'Âm', stock: -2, avgCost: 150, totalValue: -300 });
   const items = plain(c.computeDashboardHealth(c.state, '2026-12-31', '2026-01-01'));
   assert.deepStrictEqual(keys(items), ['opening-unbalanced', 'cash-negative', 'negative-stock', 'sales-no-vat']);
   const by = Object.fromEntries(items.map(i => [i.key, i]));

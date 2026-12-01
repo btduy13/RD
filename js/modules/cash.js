@@ -16,6 +16,40 @@ function cashFundLabel(v) {
   return "";
 }
 
+// Chứng từ do chính màn Quỹ tiền lập/sửa; các loại khác (bán, mua, trả lại...) chỉ hiện khi có vế 111/112.
+function isNativeCashVoucher(v) {
+  const t = v && v.type;
+  return t === "receipt" || t === "payment" || t === "general_journal" || (typeof t === "string" && t.startsWith("escrow_"));
+}
+
+// Thu/chi theo vế tiền thật trong bút toán (Nợ 111/112 = thu, Có 111/112 = chi), không theo v.type.
+// fund ("111" | "112"): chỉ tính vế của quỹ đó. Không chọn quỹ: bỏ bút toán chuyển giữa hai quỹ (Nợ 112 / Có 111),
+// vì tiền không vào hay ra khỏi tổng quỹ. Chứng từ không có bút toán chạm quỹ: phiếu thu/chi/ký quỹ tính theo type như cũ.
+function cashDirection(v, fund) {
+  const isCashAcc = acc => /^11[12]/.test(String(acc || "").trim());
+  const inFund = acc => isCashAcc(acc) && (!fund || String(acc).trim().startsWith(fund));
+  let receipts = 0;
+  let payments = 0;
+  let touched = false;
+  (Array.isArray(v && v.entries) ? v.entries : []).forEach(e => {
+    if (!e) return;
+    const amt = Number(e.amount) || 0;
+    if (isCashAcc(e.debit) || isCashAcc(e.credit)) touched = true;
+    if (!fund && isCashAcc(e.debit) && isCashAcc(e.credit)) return;
+    if (inFund(e.debit)) receipts += amt;
+    if (inFund(e.credit)) payments += amt;
+  });
+  if (touched || (Array.isArray(v && v.entries) && v.entries.length)) return { receipts, payments };
+  const amount = Number(v && (v.amount ?? v.totalAmount ?? 0));
+  if (!Number.isFinite(amount)) return { receipts: 0, payments: 0 };
+  const t = v && v.type;
+  if (t === "receipt" || t === "escrow_receive" || t === "escrow_refund_pay") return { receipts: amount, payments: 0 };
+  if (t === "payment" || t === "escrow_pay" || t === "escrow_refund_receive") return { receipts: 0, payments: amount };
+  return { receipts: 0, payments: 0 };
+}
+
+const CASH_SOURCE_LABELS = { sales: "Hóa đơn bán", purchase: "Phiếu mua", sales_return: "Hàng bán trả lại", purchase_return: "Hàng mua trả lại" };
+
 // Tìm hóa đơn bán hàng liên quan cho chứng từ phiếu thu/chi
 function findRelatedSalesVoucher(voucherId, description, partnerId, amount) {
     const v = state.vouchers.find(x => x.id === voucherId);
@@ -111,14 +145,10 @@ function recalculateCashKpis() {
     let totalPayments = 0;
 
     state.vouchers.forEach(v => {
-        const isCashVoucher = v.type === "receipt" || v.type === "payment" || (v.type && v.type.startsWith("escrow_"));
-        if (!isCashVoucher) return;
-
-        if (v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay") {
-            totalReceipts += v.amount;
-        } else if (v.type === "payment" || v.type === "escrow_pay" || v.type === "escrow_refund_receive") {
-            totalPayments += v.amount;
-        }
+        if (v.type === "sales_quotation" || v.type === "purchase_order") return;
+        const dir = cashDirection(v);
+        totalReceipts += dir.receipts;
+        totalPayments += dir.payments;
     });
 
     const cashEl = document.getElementById("cash-kpi-cash");
@@ -132,22 +162,22 @@ function recalculateCashKpis() {
     if (payEl) payEl.innerText = formatVND(totalPayments);
 }
 
-function calculateCashListTotals(vouchers) {
+function calculateCashListTotals(vouchers, fund) {
     return (Array.isArray(vouchers) ? vouchers : []).reduce((totals, voucher) => {
-        const amount = Number(voucher.amount ?? voucher.totalAmount ?? 0);
-        if (!Number.isFinite(amount)) return totals;
-
-        if (voucher.type === "receipt" || voucher.type === "escrow_receive" || voucher.type === "escrow_refund_pay") {
-            totals.receipts += amount;
-        } else if (voucher.type === "payment" || voucher.type === "escrow_pay" || voucher.type === "escrow_refund_receive") {
-            totals.payments += amount;
-        }
+        const dir = cashDirection(voucher, fund);
+        totals.receipts += dir.receipts;
+        totals.payments += dir.payments;
         return totals;
     }, { receipts: 0, payments: 0 });
 }
 
+function selectedCashFund() {
+    const el = document.getElementById("cash-method-filter");
+    return el && (el.value === "111" || el.value === "112") ? el.value : undefined;
+}
+
 function renderCashListTotals(vouchers) {
-    const totals = calculateCashListTotals(vouchers);
+    const totals = calculateCashListTotals(vouchers, selectedCashFund());
     const receiptEl = document.getElementById("cash-filtered-receipt-total");
     const paymentEl = document.getElementById("cash-filtered-payment-total");
 
@@ -177,8 +207,10 @@ function renderCashTable() {
     } else {
         pageItems.forEach(v => {
                     const isJournal = v.type === "general_journal";
-                    const typeLabel = isJournal ? "Phiếu KT" : (v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay") ? "Phiếu Thu" : "Phiếu Chi";
-                    const isReceipt = v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay";
+                    const isForeign = !isNativeCashVoucher(v);
+                    const foreignDir = isForeign ? cashDirection(v) : null;
+                    const typeLabel = isForeign ? (CASH_SOURCE_LABELS[v.type] || v.type) : isJournal ? "Phiếu KT" : (v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay") ? "Phiếu Thu" : "Phiếu Chi";
+                    const isReceipt = isForeign ? foreignDir.receipts >= foreignDir.payments : (v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay");
                     const methodLabel = isJournal ? "" : cashFundLabel(v);
 
                     const tr = document.createElement("tr");
@@ -191,14 +223,14 @@ function renderCashTable() {
                     tr.setAttribute("data-id", escapedVoucherId);
                     tr.innerHTML = `
         <td style="text-align: center;">
-          <input type="checkbox" class="cash-checkbox" value="${escapedVoucherId}" onchange="updateBatchCashUI()">
+          ${isForeign ? "" : `<input type="checkbox" class="cash-checkbox" value="${escapedVoucherId}" onchange="updateBatchCashUI()">`}
         </td>
         <td>${formattedDate}</td>
         <td>${formattedDate}</td>
         <td style="font-weight:bold; color:var(--color-primary);">${escapeHtmlText(v.id)}</td>
         <td>${isJournal ? "" : `<a href="#" onclick="viewPartnerLedger('${escapedPartnerId}'); return false;" style="color:inherit; text-decoration:underline; cursor:pointer;">${escapeHtmlText(getPartnerNameForVoucher(v))}</a>`}</td>
         <td class="cell-clip" title="${escapeHtmlText(v.description || "")}">${escapeHtmlText(v.description || "")}</td>
-        <td style="text-align:right; font-weight:700;" class="font-numeric">${formatVND(v.amount).replace("đ", "")}</td>
+        <td style="text-align:right; font-weight:700;" class="font-numeric">${formatVND(isForeign ? Math.max(foreignDir.receipts, foreignDir.payments) : v.amount).replace("đ", "")}</td>
         <td>
           <span class="badge ${isJournal ? 'badge-info' : isReceipt ? 'badge-success' : 'badge-danger'}">
             ${typeLabel}
@@ -214,9 +246,9 @@ function renderCashTable() {
             <button class="edit-btn" onclick="event.stopPropagation(); ${isJournal ? `editGeneralJournalVoucher('${escapedVoucherId}')` : v.type === "receipt" ? `editReceiptVoucher('${escapedVoucherId}')` : `editPaymentVoucher('${escapedVoucherId}')`}" title="Chỉnh sửa phiếu" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-primary); cursor: pointer; transition: all 0.2s;">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px; height:16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
             </button>` : ""}
-            <button class="trash-btn" onclick="deleteVoucher('${escapedVoucherId}')" title="Xóa và Hủy ghi sổ chứng từ" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-danger); cursor: pointer; transition: all 0.2s;">
+            ${isForeign ? "" : `<button class="trash-btn" onclick="deleteVoucher('${escapedVoucherId}')" title="Xóa và Hủy ghi sổ chứng từ" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: var(--color-danger); cursor: pointer; transition: all 0.2s;">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px; height:16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-            </button>
+            </button>`}
           </div>
         </td>
       `;
@@ -297,7 +329,7 @@ function filterCash() {
   const toDate = document.getElementById("search-cash-to") ? document.getElementById("search-cash-to").value : "";
 
   filteredCashList = state.vouchers.filter(v => {
-    const isCash = v.type === "receipt" || v.type === "payment" || v.type === "general_journal" || (v.type && v.type.startsWith("escrow_"));
+    const isCash = isNativeCashVoucher(v) || (v.type !== "sales_quotation" && v.type !== "purchase_order" && (isNativeCashVoucher(v) ? cashFundsOf(v).size > 0 : (Array.isArray(v.entries) && v.entries.some(e => e && (/^11[12]/.test(String(e.debit || "").trim()) || /^11[12]/.test(String(e.credit || "").trim()))))));
     if (!isCash) return false;
 
     const partnerName = getPartnerNameForVoucher(v);
@@ -306,9 +338,9 @@ function filterCash() {
 
     let matchesType = true;
     if (filterType === "receipt") {
-      matchesType = v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay";
+      matchesType = cashDirection(v, filterMethod !== "all" ? filterMethod : undefined).receipts > 0;
     } else if (filterType === "payment") {
-      matchesType = v.type === "payment" || v.type === "escrow_pay" || v.type === "escrow_refund_receive";
+      matchesType = cashDirection(v, filterMethod !== "all" ? filterMethod : undefined).payments > 0;
     } else if (filterType === "needsReview") {
       matchesType = v.needsReview === true;
     } else if (filterType === "general_journal") {
@@ -892,42 +924,9 @@ function exportCashToExcel() {
   const fromDate = document.getElementById("search-cash-from") ? document.getElementById("search-cash-from").value : "";
   const toDate = document.getElementById("search-cash-to") ? document.getElementById("search-cash-to").value : "";
 
-  let filteredCash = state.vouchers.filter(v => {
-    const isCash = v.type === "receipt" || v.type === "payment" || (v.type && v.type.startsWith("escrow_"));
-    if (!isCash) return false;
-
-    const partnerName = getPartnerNameForVoucher(v);
-    const combined = `${v.id || ""}\t${partnerName}\t${v.description || ""}`;
-    const matchesQuery = matchAdvancedQuery(combined, query, v.amount);
-
-    let matchesType = true;
-    if (filterType === "receipt") {
-      matchesType = v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay";
-    } else if (filterType === "payment") {
-      matchesType = v.type === "payment" || v.type === "escrow_pay" || v.type === "escrow_refund_receive";
-    } else if (filterType === "needsReview") {
-      matchesType = v.needsReview === true;
-    }
-
-    let matchesMethod = true;
-    if (filterMethod !== "all") {
-      matchesMethod = cashFundsOf(v).has(filterMethod);
-    }
-
-    let matchesDate = true;
-    if (fromDate && v.date < fromDate) matchesDate = false;
-    if (toDate && v.date > toDate) matchesDate = false;
-
-    return matchesQuery && matchesType && matchesMethod && matchesDate;
-  });
-
-  filteredCash.sort((a, b) => {
-    const da = a.date || "";
-    const db = b.date || "";
-    if (da < db) return 1;
-    if (da > db) return -1;
-    return naturalCompare(b.id, a.id);
-  });
+  // Xuất đúng danh sách đang hiện trên màn hình (filterCash): cùng bộ lọc, cùng thứ tự.
+  const filteredCash = Array.isArray(filteredCashList) ? filteredCashList.slice() : [];
+  const exportFund = filterMethod !== "all" ? filterMethod : undefined;
 
   const cashMapper = (v, r) => {
     if (!v.excelRow) {
@@ -936,12 +935,14 @@ function exportCashToExcel() {
     for (let i = 0; i < 10; i++) {
       r[i] = v.excelRow[i] !== undefined ? v.excelRow[i] : "";
     }
-    const typeLabel = (v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay") ? "Phiếu thu" : "Phiếu chi";
+    const dir = cashDirection(v, exportFund);
+    const typeLabel = CASH_SOURCE_LABELS[v.type] || (v.type === "general_journal" ? "Phiếu kế toán"
+      : (v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay") ? "Phiếu thu" : "Phiếu chi");
     r[0] = v.date;   // Ngày hạch toán (sẽ được convert sang serial bởi exportExcelWithTemplate)
     r[1] = v.date;   // Ngày chứng từ
     r[2] = v.id;     // Số chứng từ
     r[3] = v.description;  // Diễn giải
-    r[4] = v.amount || v.totalAmount || 0;  // Số tiền
+    r[4] = isNativeCashVoucher(v) ? (v.amount || v.totalAmount || 0) : Math.max(dir.receipts, dir.payments);  // Số tiền (dòng mượn từ chứng từ khác: phần qua quỹ)
     r[5] = v.partnerName || getPartnerNameForVoucher(v);  // Đối tượng
     r[6] = v.description;  // Lý do thu/chi
     r[7] = v.date;   // Ngày ghi sổ quỹ

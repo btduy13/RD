@@ -129,6 +129,7 @@ function applyStockItem(b, type, item) {
   } else if (b.stock > 0) {
     b.avgCost = roundMoney2(b.totalValue / b.stock);
   } else if (b.stock === 0) {
+    adjust = Math.round(b.totalValue) || 0;
     b.totalValue = 0;
   } else if (!(b.avgCost > 0)) {
     b.avgCost = unit; // còn âm: giữ giá trị lũy kế (âm) để sổ 156 khớp kho

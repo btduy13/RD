@@ -247,8 +247,10 @@ function recalculateAccounting(shouldSave = true) {
         v.entries.push({ debit: "3331", credit: creditAccSR, amount: taxAmountSR, desc: "Giảm thuế GTGT đầu ra" });
       }
       // Nhập lại kho: Nợ 156 / Có 632
-      if (totalCogs > 0) {
-        v.entries.push({ debit: "156", credit: "632", amount: totalCogs, desc: `Nhập lại kho hàng bán trả lại: ${v.description || v.notes || v.id || ""}` });
+      if (Math.round(totalCogs) !== 0) {
+        v.entries.push(totalCogs > 0
+          ? { debit: "156", credit: "632", amount: totalCogs, desc: `Nhập lại kho hàng bán trả lại: ${v.description || v.notes || v.id || ""}` }
+          : { debit: "632", credit: "156", amount: -totalCogs, desc: `Nhập lại kho hàng bán trả lại: ${v.description || v.notes || v.id || ""}` });
       }
       if (negAdjust) v.entries.push(negativeStockEntry(negAdjust));
 
@@ -258,7 +260,7 @@ function recalculateAccounting(shouldSave = true) {
       // 2. Giảm công nợ phải trả NCC (Nợ 331)
       // 3. Ghi giảm giá vốn hàng mua (Có 156)
       let totalCogs = 0;
-      let itemSubtotal = 0;
+      let itemSubtotal = 0, negAdjust = 0;
       let returnCost = 0; // giá trị ghi giảm 156: giá vốn; dòng không có mã hàng trong kho thì theo giá trả
       const vatPR = computeVatBreakdown(v.items, v.taxRate || 0);
       const taxAmountPR = vatPR.tax;
@@ -282,6 +284,7 @@ function recalculateAccounting(shouldSave = true) {
           item.cogsAmount = r.value;
           returnCost += r.value;
           totalCogs += r.value;
+          negAdjust += r.adjust;
         }
         itemSubtotal += item.amount;
       });
@@ -318,11 +321,12 @@ function recalculateAccounting(shouldSave = true) {
           v.entries.push({ debit: creditAccPR, credit: "1331", amount: taxAmountPR, desc: "Giảm thuế GTGT đầu vào" });
         }
       }
+      if (negAdjust) v.entries.push(negativeStockEntry(negAdjust));
 
     } else if (v.type === "sales") {
       // Bán hàng: Tính giá vốn xuất kho và giảm tồn kho
       let totalCogs = 0;
-      let itemSubtotal = 0;
+      let itemSubtotal = 0, negAdjust = 0;
 
       (v.items || []).forEach(item => {
         const p = productBalanceMap[item.productId];
@@ -332,6 +336,7 @@ function recalculateAccounting(shouldSave = true) {
           item.cogsUnit = r.unit;
           item.cogsAmount = r.value;
           totalCogs += r.value;
+          negAdjust += r.adjust;
         }
         itemSubtotal += item.amount; // Doanh số bán chưa thuế
       });
@@ -361,9 +366,12 @@ function recalculateAccounting(shouldSave = true) {
 
       // Bút toán 2: Ghi nhận giá vốn
       // Nợ TK 632 / Có TK 156
-      if (totalCogs > 0) {
-        v.entries.push({ debit: "632", credit: "156", amount: totalCogs, desc: `Giá vốn ${v.description || v.notes || v.id || ""}` });
+      if (Math.round(totalCogs) !== 0) {
+        v.entries.push(totalCogs > 0
+          ? { debit: "632", credit: "156", amount: totalCogs, desc: `Giá vốn ${v.description || v.notes || v.id || ""}` }
+          : { debit: "156", credit: "632", amount: -totalCogs, desc: `Giá vốn ${v.description || v.notes || v.id || ""}` });
       }
+      if (negAdjust) v.entries.push(negativeStockEntry(negAdjust));
 
     } else if (v.type === "escrow_pay") {
       // Ký quỹ mang đi: Nợ TK 244 (hoặc 1386) / Có TK 111 hoặc 112

@@ -152,9 +152,29 @@ function computeDashboardHealth(st, toDate, fromDate) {
   // e. Âm kho
   const negativeStock = (st.products || []).filter(p => p && (Number(p.stock) || 0) < 0);
   if (negativeStock.length) {
-    const amount = negativeStock.reduce((s, p) => s - (Number(p.stock) || 0) * (Number(p.avgCost) || 0), 0);
+    // Giá trị sổ kho (totalValue do recalculateAccounting ghi); sản phẩm chưa tính lại thì tạm theo tồn × giá bình quân.
+    const amount = negativeStock.reduce((s, p) => s - (p.totalValue !== undefined ? Number(p.totalValue) || 0 : (Number(p.stock) || 0) * (Number(p.avgCost) || 0)), 0);
     add("negative-stock", "warning", "Sản phẩm âm kho", negativeStock.length, amount, "inventory",
-      `${negativeStock.length} sản phẩm · ${formatVND(amount)} theo giá bình quân`);
+      `${negativeStock.length} sản phẩm · ${formatVND(amount)} theo giá trị sổ kho`);
+  }
+
+  // e2. Dòng hàng có mã không có trong danh mục: dòng mua ghi Nợ 156 nhưng không vào kho, dòng bán không có giá vốn
+  const knownProductIds = new Set((st.products || []).filter(p => p).map(p => String(p.id)));
+  const orphanTypes = new Set(["purchase", "sales", "sales_return", "purchase_return"]);
+  const orphanIds = new Set();
+  let orphanLines = 0, orphanAmount = 0;
+  (st.vouchers || []).forEach(v => {
+    if (!v || !orphanTypes.has(v.type) || !Array.isArray(v.items)) return;
+    v.items.forEach(it => {
+      if (!it || !it.productId || knownProductIds.has(String(it.productId))) return;
+      orphanLines++;
+      orphanIds.add(String(it.productId));
+      if (v.type === "purchase") orphanAmount += Number(it.amount) || 0;
+    });
+  });
+  if (orphanIds.size) {
+    add("orphan-product-lines", "warning", "Dòng hàng không có trong danh mục", orphanIds.size, orphanAmount, "inventory",
+      `${orphanLines} dòng · ${orphanIds.size} mã · ${formatVND(orphanAmount)} vào TK 156 không có trong kho`);
   }
 
   // f. Hóa đơn bán trong kỳ không có thuế GTGT. Bỏ qua khi doanh nghiệp không tính thuế trên hóa đơn
@@ -475,10 +495,14 @@ function buildDashboardDebtItems(toDate) {
   const openingDate = (typeof earliestVoucherDate === "function" && earliestVoucherDate()) || dashToday();
   const todayDay = dashDayNumber(dashToday());
   const items = [];
+  const resolvePid = createVoucherPartnerResolver(state.partners);
+  const invoiceDebt = new Map();
   state.vouchers.forEach(v => {
     if (v.type !== "sales" || (toDate && v.date > toDate)) return;
     ensureRemainingDebt(v);
     if (!(v.remainingDebt > 0)) return;
+    const pid = resolvePid(v);
+    invoiceDebt.set(pid, (invoiceDebt.get(pid) || 0) + v.remainingDebt);
     items.push({
       id: v.id, partnerId: v.partnerId, partnerName: getPartnerNameForVoucher(v),
       totalAmount: v.totalAmount || v.amount || 0, remainingDebt: v.remainingDebt,
@@ -486,14 +510,15 @@ function buildDashboardDebtItems(toDate) {
     });
   });
   if (!toDate || openingDate <= toDate) {
+    const ledgerRec = new Map();
+    (toDate ? calculatePartnerDebts("", toDate) : calculatePartnerDebts())
+      .forEach(d => ledgerRec.set(d.id, getDebtKpiParts(d).receivable));
     state.partners.forEach(p => {
-      const opening = state.partnerOpeningBalances[p.id];
-      const receivable = p.type !== "supplier";
-      const val = opening ? (receivable ? opening.debit : opening.credit) || 0 : 0;
+      const val = dashRound2(Math.max(0, (ledgerRec.get(p.id) || 0) - (invoiceDebt.get(p.id) || 0)));
       if (val > 0) {
         items.push({
           id: `OP-${p.id}`, partnerId: p.id, partnerName: p.name,
-          totalAmount: val, remainingDebt: val, date: openingDate, isOpening: true, receivable
+          totalAmount: val, remainingDebt: val, date: openingDate, isOpening: true, receivable: true
         });
       }
     });
@@ -520,7 +545,7 @@ function renderDashboardDebts() {
       unsettledTbody.innerHTML = rows.map(item => {
         const escapedId = escapeHtmlAttr(item.id);
         const idCol = item.isOpening
-          ? `<span class="dash-text-muted">Dư đầu kỳ</span>`
+          ? `<span class="dash-text-muted" title="Phần phải thu chưa gắn với hóa đơn còn nợ: số dư đầu kỳ và khoản chưa phân bổ">Dư đầu kỳ / chưa phân bổ</span>`
           : `<a href="#" class="dash-link" onclick="viewVoucher('${escapedId}'); return false;">${escapedId}</a>`;
         return `
           <tr>
@@ -547,7 +572,7 @@ function renderDashboardDebts() {
         <tr>
           <td>${partnerLink(item)}</td>
           <td class="text-right font-numeric dash-text-warning">${money(item.remainingDebt)}</td>
-          <td>${formatDateDisplay(item.date)}${item.isOpening ? " (Đầu kỳ)" : ""}</td>
+          <td>${formatDateDisplay(item.date)}${item.isOpening ? " (Đầu kỳ / chưa phân bổ)" : ""}</td>
           <td class="dash-cell-center"><span class="badge ${item.days > 90 ? "badge-danger" : item.days > 30 ? "badge-warning" : "badge-info"}">${item.days} ngày</span></td>
         </tr>`).join("");
     }
