@@ -148,6 +148,7 @@ async function savePeriodLock(unlock) {
   if (typeof logUserAction === "function") logUserAction(unlock ? "Mở khóa sổ" : "Khóa sổ", unlock ? "Mở khóa sổ kế toán" : `Khóa sổ đến ngày ${formatDateDisplay(date)}`);
   saveState();
   renderTaxLockSettings();
+  if (typeof invalidateHorizon === "function") invalidateHorizon();
   showToast(unlock ? "Đã mở khóa sổ." : `Đã khóa sổ đến ngày ${formatDateDisplay(date)}.`, "success");
 }
 

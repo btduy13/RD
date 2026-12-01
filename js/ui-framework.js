@@ -222,6 +222,8 @@ function switchTab(tabId) {
   if (typeof updateBreadcrumb === 'function') updateBreadcrumb(tabId);
   // Update sidebar notification badges
   if (typeof updateSidebarBadges === 'function') updateSidebarBadges();
+  // Dải chân trời: dòng trạng thái đổi theo tab
+  if (typeof renderHorizonBand === 'function') renderHorizonBand();
 
   // Khởi tạo các combo-box hoặc nạp dữ liệu chuyên biệt cho từng màn hình
   renderTabIfNeeded(tabId);

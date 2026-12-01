@@ -311,31 +311,120 @@ function renderDashboard() {
   renderDashboardDebts();
 
   if (typeof updateSidebarBadges === "function") updateSidebarBadges();
+  if (typeof renderHorizon === "function") renderHorizon();
 }
 
 const DASH_SEVERITY_LABELS = { danger: "Nghiêm trọng", warning: "Cảnh báo", info: "Lưu ý" };
 
+// Mục liên quan khóa sổ tháng: xếp vào nhóm "Trước khi khóa sổ".
+const DASH_CLOSE_KEYS = new Set(["opening-unbalanced", "cash-negative", "cash-account-fix", "bank-channel-fix", "retail-double-cash",
+  "negative-stock", "inventory-adjust-cause", "payroll-accrual"]);
+// Bước khóa sổ không có mục kiểm tra tương ứng trong computeDashboardHealth.
+const DASH_CLOSE_ONLY_STEPS = new Set(["depreciation", "provision", "lock"]);
+const dashDdmm = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+// Gom việc thành nhóm theo hạn: trước khi khóa sổ tháng cần khóa, trước các hạn thuế trong 30 ngày, theo dõi thường kỳ.
+// health: computeDashboardHealth; close: { month, steps } (month-close.js); taxItems: buildTaxCalendar. Thuần, không DOM.
+function computeDashboardQueue(health, close, taxItems, todayISO) {
+  const groups = [];
+  const closeLabel = close && close.month ? `${Number(close.month.slice(5, 7))}/${close.month.slice(0, 4)}` : "";
+  const closeItems = (health || []).filter(i => DASH_CLOSE_KEYS.has(i.key));
+  ((close && close.steps) || []).filter(st => st.status === "todo" && DASH_CLOSE_ONLY_STEPS.has(st.key)).forEach(st => {
+    closeItems.push({ key: `close-${st.key}`, severity: st.key === "lock" ? "info" : "warning", title: st.label, detail: st.detail, action: st.action });
+  });
+  if (closeItems.length) groups.push({ key: "close", title: closeLabel ? `Trước khi khóa sổ tháng ${closeLabel}` : "Trước khi khóa sổ", items: closeItems });
+
+  const today = String(todayISO || "").slice(0, 10);
+  const limit = new Date(`${today}T00:00:00Z`);
+  limit.setUTCDate(limit.getUTCDate() + 30);
+  const limitISO = limit.toISOString().slice(0, 10);
+  const byDue = new Map();
+  (taxItems || []).filter(t => t && t.dueDate && t.dueDate >= today && t.dueDate <= limitISO).forEach(t => {
+    if (!byDue.has(t.dueDate)) byDue.set(t.dueDate, []);
+    byDue.get(t.dueDate).push(t);
+  });
+  [...byDue.keys()].sort().forEach(due => {
+    const days = Math.round((Date.parse(`${due}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+    groups.push({ key: `tax-${due}`, title: `Trước hạn ${dashDdmm(due)}`, items: byDue.get(due).map(t => ({
+      key: `tax-${t.label}`, severity: days <= 5 ? "warning" : "info", title: t.label,
+      detail: days === 0 ? "Hạn nộp hôm nay" : `Còn ${days} ngày`, action: "tax"
+    })) });
+  });
+
+  const rest = (health || []).filter(i => !DASH_CLOSE_KEYS.has(i.key));
+  if (rest.length) groups.push({ key: "routine", title: "Theo dõi thường kỳ", items: rest });
+  return groups;
+}
+
+function dashQueueContext() {
+  const today = dashToday();
+  const close = typeof getMonthCloseState === "function" ? getMonthCloseState(true) : null;
+  let taxItems = [];
+  if (typeof buildTaxCalendar === "function") {
+    const settings = typeof getTaxSettings === "function" ? getTaxSettings() : {};
+    const y = Number(today.slice(0, 4));
+    try { taxItems = [...buildTaxCalendar(y, settings), ...buildTaxCalendar(y + 1, settings)]; } catch (_) { taxItems = []; }
+  }
+  return { today, close, taxItems };
+}
+
 function renderDashboardHealth(items) {
   const status = dashEl("dash-health-status"), list = dashEl("dash-health-list");
   if (!status || !list) return;
-  status.className = `badge ${!items.length ? "badge-success" : items.some(i => i.severity === "danger") ? "badge-danger" : "badge-warning"}`;
-  status.textContent = items.length ? `${items.length} vấn đề` : "Sổ sách ổn";
-  list.innerHTML = items.length ? items.map(item => `
+  const ctx = dashQueueContext();
+  const groups = computeDashboardQueue(items, ctx.close, ctx.taxItems, ctx.today);
+  const actionable = groups.filter(g => !g.key.startsWith("tax-")).reduce((n, g) => n + g.items.length, 0);
+  status.className = `badge ${!actionable ? "badge-success" : items.some(i => i.severity === "danger") ? "badge-danger" : "badge-warning"}`;
+  status.textContent = actionable ? `${actionable} việc` : "Sổ sách ổn";
+  const row = item => `
     <li class="dash-health-item dash-sev-${item.severity}">
       <span class="dash-dot" aria-hidden="true"></span>
       <span class="dash-health-text">
         <span class="dash-health-title"><span class="dash-sr">${DASH_SEVERITY_LABELS[item.severity]}: </span>${escapeHtmlText(item.title)}</span>
         <span class="dash-health-detail font-numeric" title="${escapeHtmlAttr(item.detail)}">${escapeHtmlText(item.detail)}</span>
       </span>
-      <button type="button" class="btn btn-secondary btn-sm" aria-label="Xem: ${escapeHtmlAttr(item.title)}"
-        onclick="runDashboardAction('${escapeHtmlAttr(item.action)}')">Xem</button>
-    </li>`).join("") : '<li class="dash-health-ok">Không có vấn đề nào cần xử lý.</li>';
+      ${item.action ? `<button type="button" class="btn btn-secondary btn-sm" aria-label="Xem: ${escapeHtmlAttr(item.title)}"
+        onclick="runDashboardAction('${escapeHtmlAttr(item.action)}')">Xem</button>` : ""}
+    </li>`;
+  list.innerHTML = groups.length ? groups.map(g => `
+    <li class="dash-queue-group dash-queue-${g.key.startsWith("tax-") ? "tax" : g.key}">
+      <span class="dash-queue-title">${escapeHtmlText(g.title)}</span>
+      <ul class="dash-queue-items">${g.items.map(row).join("")}</ul>
+    </li>`).join("") : '<li class="dash-health-ok">Không có việc nào cần xử lý.</li>';
+  renderDashboardClose(ctx.close);
+}
+
+const DASH_CLOSE_STATUS = { done: "Xong", todo: "Cần làm", na: "Không áp dụng" };
+
+function renderDashboardClose(close) {
+  const list = dashEl("dash-close-list");
+  if (!list) return;
+  const title = dashEl("dash-close-title"), badge = dashEl("dash-close-progress"), fill = dashEl("dash-close-bar-fill");
+  const steps = (close && close.steps) || [];
+  const sum = close && close.summary ? close.summary : { done: 0, total: steps.length, complete: false };
+  if (title) title.textContent = close && close.month ? `Khóa sổ tháng ${Number(close.month.slice(5, 7))}/${close.month.slice(0, 4)}` : "Khóa sổ";
+  if (badge) {
+    badge.textContent = `${sum.done}/${sum.total} bước`;
+    badge.className = `badge ${sum.complete ? "badge-success" : "badge-warning"}`;
+  }
+  if (fill) fill.dataset.progress = String(sum.total ? Math.round((sum.done / sum.total) * 10) : 0);
+  list.innerHTML = steps.map(st => `
+    <li class="dash-close-step is-${st.status}">
+      <span class="dash-close-mark" aria-hidden="true"></span>
+      <span class="dash-close-text">
+        <span class="dash-close-label">${escapeHtmlText(st.label)}</span>
+        <span class="dash-close-detail">${escapeHtmlText(st.detail)}</span>
+      </span>
+      ${st.status === "todo" && st.action ? `<button type="button" class="btn btn-secondary btn-sm" aria-label="Làm bước: ${escapeHtmlAttr(st.label)}"
+        onclick="runDashboardAction('${escapeHtmlAttr(st.action)}')">Mở</button>` : `<span class="dash-sr">${DASH_CLOSE_STATUS[st.status]}</span>`}
+    </li>`).join("");
 }
 
 // "debt-audit": bảng kiểm chứng ở tab Công nợ › Tổng quan; "opening-plug"/"payroll-accrual": công cụ sửa
 // (về tab Báo cáo/Lương khi module chưa nạp); còn lại là mã tab.
 const DASH_TOOL_ACTIONS = { "opening-plug": ["openOpeningBalancePlug", "reports"], "payroll-accrual": ["openPayrollAccrualFixes", "payroll"] };
 function runDashboardAction(action) {
+  if (action === "period-lock") { dashOpenPeriodLock(); return; }
   const tool = DASH_TOOL_ACTIONS[action];
   if (tool) {
     if (typeof window[tool[0]] === "function") window[tool[0]]();
@@ -347,6 +436,19 @@ function runDashboardAction(action) {
   if (typeof switchDebtsViewTab === "function") switchDebtsViewTab("overview");
   const audit = dashEl("debt-audit-section");
   if (audit) audit.scrollIntoView({ block: "start" });
+}
+
+// Bước khóa sổ: mở Thiết lập với ngày khóa đặt sẵn là cuối tháng cần khóa. Không tự khóa; người dùng bấm
+// nút khóa sổ để qua luồng xác nhận (savePeriodLock, chỉ quản trị viên).
+function dashOpenPeriodLock() {
+  const close = typeof getMonthCloseState === "function" ? getMonthCloseState(false) : null;
+  switchTab("settings");
+  const input = dashEl("setting-locked-through");
+  if (!input || !close || !close.month || typeof monthBounds !== "function") return;
+  const end = monthBounds(close.month).end;
+  if (typeof rdpSetInput === "function") rdpSetInput("setting-locked-through", end); else input.value = end;
+  input.scrollIntoView({ block: "center" });
+  if (typeof showToast === "function") showToast(`Đã điền ngày khóa sổ ${end.split("-").reverse().join("/")}. Bấm Khóa sổ để xác nhận.`, "info");
 }
 
 function filterDashboard() {
@@ -551,6 +653,7 @@ window.renderDashboard = renderDashboard;
 window.filterDashboard = filterDashboard;
 window.computeDashboardKpis = computeDashboardKpis;
 window.computeDashboardHealth = computeDashboardHealth;
+window.computeDashboardQueue = computeDashboardQueue;
 window.computeDashboardMonthlySeries = computeDashboardMonthlySeries;
 window.computeDashboardAging = computeDashboardAging;
 window.runDashboardAction = runDashboardAction;

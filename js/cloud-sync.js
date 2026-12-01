@@ -4142,8 +4142,13 @@ function updateCloudSyncBadge(connected, text, color = "#64748b") {
     .some(token => lower.includes(token));
   const isError = color === "#ef4444" || lower.includes("loi") || lower.includes("lỗi") || lower.includes("error");
   const statusState = isError ? "error" : (isSyncing ? "syncing" : (connected ? "active" : "offline"));
+  // Lần đồng bộ thành công gần nhất: hiện giờ trên chip ("Đã đồng bộ 09:42").
+  if (statusState === "active") window.lastSuccessfulSyncAt = Date.now();
+  const syncedAt = window.lastSuccessfulSyncAt
+    ? new Date(window.lastSuccessfulSyncAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+    : "";
   textEl.textContent = statusState === "active"
-    ? "Đã đồng bộ"
+    ? (syncedAt ? `Đã đồng bộ ${syncedAt}` : "Đã đồng bộ")
     : (statusState === "syncing" ? "Đang đồng bộ" : (statusState === "error" ? "Lỗi đồng bộ" : "Ngoại tuyến"));
 
   if (modalStatus) modalStatus.textContent = statusText;
@@ -4151,16 +4156,12 @@ function updateCloudSyncBadge(connected, text, color = "#64748b") {
 
   if (isError) {
     badge.classList.add("sync-error");
-    icon.style.color = "#ef4444";
   } else if (isSyncing) {
     badge.classList.add("sync-syncing");
-    icon.style.color = color && color !== "#64748b" ? color : "#f59e0b";
   } else if (connected) {
     badge.classList.add("sync-active");
-    icon.style.color = "#10b981";
   } else {
     badge.classList.add("sync-offline");
-    icon.style.color = "#64748b";
   }
 
   if (glyph) {

@@ -48,6 +48,17 @@ function testActiveOnlyDefaultAppliedOnceToOldPrefs() {
   console.log('active-only default migration passed');
 }
 
+function testDesignVersionSwitchesToLightOnce() {
+  const storage = createStorage({ rd_user_prefs: JSON.stringify({ v: 1, theme: 'dark', debtActiveOnlyDefaulted: true }) });
+  let api = loadUserPrefsModule(storage);
+  assert.equal(api.getUserPrefs().theme, 'light', 'old dark prefs move to the light design once');
+  api.saveUserPrefs({ theme: 'dark' });
+  api = loadUserPrefsModule(storage);
+  assert.equal(api.getUserPrefs().theme, 'dark', 'a dark choice made after the upgrade is kept');
+  assert.equal(JSON.parse(storage.getItem('rd_user_prefs')).designVersion, 'c1');
+  console.log('design version light default passed');
+}
+
 function testSaveAndMergePrefs() {
   const storage = createStorage({});
   const api = loadUserPrefsModule(storage);
@@ -105,6 +116,7 @@ function testPrintTemplatePersist() {
 testMigrateLegacyTheme();
 testSaveAndMergePrefs();
 testActiveOnlyDefaultAppliedOnceToOldPrefs();
+testDesignVersionSwitchesToLightOnce();
 testPrintFontScalePersist();
 testPrinterPreferencesPersist();
 testPrintTemplatePersist();

@@ -6,15 +6,15 @@
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com https://raw.githubusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14213D" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#EEF3F7" media="(prefers-color-scheme: light)">
   <meta name="color-scheme" content="dark light">
   <title>RD Accounting - Phần Mềm Kế Toán Rạng Đông</title>
 
-  <!-- Google Fonts để giao diện cực kỳ hiện đại -->
+  <!-- Font giao diện: Public Sans (đủ dấu tiếng Việt, số tabular) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
 
   <!-- File CSS tùy biến -->
@@ -25,21 +25,19 @@
 <body>
   <script>
     (function () {
+      // Giao diện "Rạng đông" mặc định sáng; prefs cũ (chưa có designVersion "c1") cũng hiện sáng.
+      var theme = "light";
       try {
-        var storage = window.localStorage;
-        if (!storage) return;
-        var theme = "dark";
-        var raw = storage.getItem("rd_user_prefs");
+        var raw = window.localStorage && window.localStorage.getItem("rd_user_prefs");
         if (raw) {
-          theme = JSON.parse(raw).theme || theme;
-        } else if (storage.getItem("theme") === "light") {
-          theme = "light";
-        }
-        if (theme === "light") {
-          document.documentElement.classList.add("pref-light");
-          document.body.classList.add("light-theme");
+          var parsed = JSON.parse(raw);
+          if (parsed.designVersion === "c1" && parsed.theme === "dark") theme = "dark";
         }
       } catch (e) {}
+      if (theme === "light") {
+        document.documentElement.classList.add("pref-light");
+        document.body.classList.add("light-theme");
+      }
     })();
   </script>
 
@@ -63,13 +61,16 @@
           <img src="logo.jpg" alt="Rạng Đông" class="brand-logo-img">
         </div>
         <div class="brand-info">
-          <span class="brand-name">RẠNG ĐÔNG</span>
+          <span class="brand-name">Công ty CP Rạng Đông</span>
           <span class="brand-subtitle" id="brand-version-display">RD Accounting v3.4.5</span>
         </div>
         <button class="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Thu gọn/Mở rộng sidebar" title="Thu gọn sidebar">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
         </button>
       </div>
+
+      <!-- Kỳ kế toán gần nhất (js/modules/horizon.js) -->
+      <section id="period-list" class="period-list" aria-label="Kỳ kế toán"></section>
 
       <ul class="sidebar-menu">
         <li class="menu-item active" data-tab="dashboard">
@@ -357,6 +358,9 @@
         </div>
       </header>
 
+      <!-- DẢI CHÂN TRỜI: tháng hiện tại, hôm nay, hạn thuế, khóa sổ (js/modules/horizon.js) -->
+      <div id="horizon-band" class="horizon-band" role="region" aria-label="Kỳ kế toán tháng này"></div>
+
       <!-- WORKSPACE TAB BAR (THANH TAB DẠNG TRÌNH DUYỆT) -->
       <div id="workspace-tab-bar" class="workspace-tab-bar" style="display: none;">
         <div id="workspace-tab-bar-tabs" class="workspace-tab-bar-tabs"></div>
@@ -406,61 +410,76 @@
 
           <div class="dash-grid">
 
-            <!-- 1. Việc cần xử lý -->
-            <div class="list-card dash-card dash-span-12">
+            <!-- 1. Số liệu chính: một hàng gọn -->
+            <div class="list-card dash-card dash-kpi-line dash-span-12">
+              <div class="dash-stat">
+                <span class="dash-kpi-label">Tiền mặt &amp; ngân hàng</span>
+                <span id="kpi-cash-value" class="dash-stat-value">0đ</span>
+                <span id="kpi-cash-sub" class="dash-kpi-sub font-numeric">TK 111 và 112</span>
+              </div>
+              <div class="dash-stat">
+                <span class="dash-kpi-label">Doanh thu thuần</span>
+                <span id="kpi-revenue-value" class="dash-stat-value">0đ</span>
+                <span class="dash-kpi-sub">TK 511 trừ giảm trừ
+                  <span id="kpi-revenue-delta" class="dash-delta" hidden></span>
+                </span>
+              </div>
+              <div class="dash-stat">
+                <span class="dash-kpi-label">Lãi gộp</span>
+                <span id="kpi-gross-value" class="dash-stat-value">0đ</span>
+                <span class="dash-kpi-sub"><span id="kpi-gross-margin">Chưa có doanh thu</span>
+                  <span id="kpi-gross-delta" class="dash-delta" hidden></span>
+                </span>
+              </div>
+              <div class="dash-stat">
+                <span class="dash-kpi-label">Giá trị tồn kho</span>
+                <span id="kpi-inventory-value" class="dash-stat-value">0đ</span>
+                <span class="dash-kpi-sub">TK 156, giá bình quân</span>
+              </div>
+              <div class="dash-stat" title="Tổng dư Nợ TK 131, kể cả đối tác hai chiều và nhóm chứng từ chưa khớp đối tác">
+                <span class="dash-kpi-label">Phải thu khách hàng</span>
+                <span id="kpi-debt-receivable" class="dash-stat-value">0đ</span>
+                <span class="dash-kpi-sub">Dư Nợ TK 131</span>
+              </div>
+              <div class="dash-stat" title="Dư Có TK 331">
+                <span class="dash-kpi-label">Phải trả NCC</span>
+                <span id="kpi-debt-payable" class="dash-stat-value">0đ</span>
+                <span class="dash-kpi-sub">Dư Có TK 331</span>
+              </div>
+              <div class="dash-stat" title="Dư Nợ TK 331 (đã trả trước / trả dư cho NCC); không cộng trùng vào phải thu khách">
+                <span class="dash-kpi-label">NCC trả thừa</span>
+                <span id="kpi-debt-supplier-receivable" class="dash-stat-value">0đ</span>
+                <span class="dash-kpi-sub">Dư Nợ TK 331</span>
+              </div>
+              <div class="dash-stat" title="Ký quỹ đã nộp và đã nhận theo Sổ cái">
+                <span class="dash-kpi-label">Ký quỹ ròng</span>
+                <span id="kpi-escrow-value" class="dash-stat-value">0đ</span>
+                <span class="dash-kpi-sub">Theo Sổ cái</span>
+              </div>
+            </div>
+
+            <!-- 2. Việc cần xử lý, xếp theo hạn -->
+            <div class="list-card dash-card dash-queue-card dash-span-8">
               <div class="card-header-bar">
                 <span class="card-title">Việc cần xử lý</span>
                 <span id="dash-health-status" class="badge badge-success" role="status">Sổ sách ổn</span>
               </div>
+              <p class="dash-card-note">Sắp theo hạn. Xong việc nào, việc đó tự biến mất.</p>
               <ul id="dash-health-list" class="dash-health-list">
                 <!-- renderDashboardHealth() -->
               </ul>
             </div>
 
-            <!-- 2. KPI -->
-            <div class="list-card dash-card dash-kpi dash-span-3">
-              <span class="dash-kpi-label">Tiền mặt &amp; ngân hàng</span>
-              <span id="kpi-cash-value" class="dash-kpi-value">0đ</span>
-              <span id="kpi-cash-sub" class="dash-kpi-sub font-numeric">TK 111 và 112</span>
-            </div>
-            <div class="list-card dash-card dash-kpi dash-span-3">
-              <span class="dash-kpi-label">Doanh thu thuần</span>
-              <span id="kpi-revenue-value" class="dash-kpi-value">0đ</span>
-              <span class="dash-kpi-sub">TK 511 trừ các khoản giảm trừ
-                <span id="kpi-revenue-delta" class="dash-delta" hidden></span>
-              </span>
-            </div>
-            <div class="list-card dash-card dash-kpi dash-span-3">
-              <span class="dash-kpi-label">Lãi gộp</span>
-              <span id="kpi-gross-value" class="dash-kpi-value">0đ</span>
-              <span class="dash-kpi-sub"><span id="kpi-gross-margin">Chưa có doanh thu</span>
-                <span id="kpi-gross-delta" class="dash-delta" hidden></span>
-              </span>
-            </div>
-            <div class="list-card dash-card dash-kpi dash-span-3">
-              <span class="dash-kpi-label">Giá trị tồn kho</span>
-              <span id="kpi-inventory-value" class="dash-kpi-value">0đ</span>
-              <span class="dash-kpi-sub">TK 156, giá bình quân</span>
-            </div>
-
-            <!-- 3. Công nợ & ký quỹ -->
-            <div class="list-card dash-card dash-strip dash-span-12">
-              <div class="dash-stat" title="Tổng dư Nợ TK 131, kể cả đối tác hai chiều và nhóm chứng từ chưa khớp đối tác">
-                <span class="dash-kpi-label">Phải thu khách hàng</span>
-                <span id="kpi-debt-receivable" class="dash-stat-value">0đ</span>
+            <!-- 3. Khóa sổ tháng: 9 bước suy ra từ dữ liệu (js/core/month-close.js) -->
+            <div class="list-card dash-card dash-close-card dash-span-4">
+              <div class="card-header-bar">
+                <span id="dash-close-title" class="card-title">Khóa sổ</span>
+                <span id="dash-close-progress" class="badge">0/9</span>
               </div>
-              <div class="dash-stat" title="Dư Có TK 331">
-                <span class="dash-kpi-label">Phải trả NCC</span>
-                <span id="kpi-debt-payable" class="dash-stat-value">0đ</span>
-              </div>
-              <div class="dash-stat" title="Dư Nợ TK 331 (đã trả trước / trả dư cho NCC); không cộng trùng vào phải thu khách">
-                <span class="dash-kpi-label">NCC trả thừa</span>
-                <span id="kpi-debt-supplier-receivable" class="dash-stat-value">0đ</span>
-              </div>
-              <div class="dash-stat" title="Ký quỹ đã nộp và đã nhận theo Sổ cái">
-                <span class="dash-kpi-label">Ký quỹ ròng</span>
-                <span id="kpi-escrow-value" class="dash-stat-value">0đ</span>
-              </div>
+              <div class="dash-close-bar" aria-hidden="true"><span id="dash-close-bar-fill" class="dash-close-bar-fill"></span></div>
+              <ol id="dash-close-list" class="dash-close-list">
+                <!-- renderDashboardClose() -->
+              </ol>
             </div>
 
             <!-- 4. Biểu đồ -->
@@ -5276,6 +5295,8 @@
   <script src="js/modules/fixed-assets.js"></script>
   <script src="js/modules/provisions.js"></script>
   <script src="js/modules/book-fixes.js"></script>
+  <script src="js/core/month-close.js"></script>
+  <script src="js/modules/horizon.js"></script>
   <script src="js/modules/settings.js"></script>
   <script src="js/modules/auth.js"></script>
   <script src="js/modules/autosave.js"></script>
