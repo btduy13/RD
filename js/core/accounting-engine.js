@@ -77,10 +77,25 @@ function stockDirection(type, item) {
 }
 
 // Số dư đầu kỳ một mặt hàng (initialStock/initialCost do recalculateAccounting chốt).
-function stockOpening(p) {
+// Số dư đầu kỳ của một mã hàng. lastPurchasePrice là giá dự phòng cho phiếu xuất khi chưa có giá bình quân dương.
+// Trước đây lấy p.lastPurchasePrice — chính là kết quả (giá mua cuối) mà lần tính trước ghi ra — nên tính lại lần hai
+// cho số khác lần một. Giờ truyền vào giá mua cuối tính thẳng từ chứng từ (purchasePrice): cùng con số mà sổ đã hội tụ,
+// nhưng không phụ thuộc lần tính trước. Mã chưa từng mua giữ giá đã nhập (p.lastPurchasePrice không bị đổi vì không có lần mua).
+function stockOpening(p, purchasePrice) {
   const stock = Number((Number(p.initialStock) || 0).toFixed(3));
   const avgCost = Number(p.initialCost) || 0;
-  return { stock, avgCost, totalValue: stock * avgCost, lastPurchasePrice: p.lastPurchasePrice !== undefined ? p.lastPurchasePrice : avgCost };
+  const fallback = purchasePrice !== undefined ? purchasePrice : (p.lastPurchasePrice !== undefined ? p.lastPurchasePrice : avgCost);
+  return { stock, avgCost, totalValue: stock * avgCost, lastPurchasePrice: fallback };
+}
+
+// Đơn giá lần mua cuối cùng của từng mã hàng theo thứ tự hạch toán (item.price, như applyStockItem ghi): Map productId -> giá.
+function lastPurchasePrices(vouchers) {
+  const out = new Map();
+  [...(Array.isArray(vouchers) ? vouchers : [])].filter(v => v && v.type === "purchase" && Array.isArray(v.items))
+    .sort(compareVouchersForAccounting).forEach(v => v.items.forEach(item => {
+      if (item && item.productId !== undefined && item.productId !== null) out.set(String(item.productId), item.price);
+    }));
+  return out;
 }
 
 // Định giá một dòng hàng theo bình quân gia quyền liên hoàn — dùng chung cho recalculateAccounting và
@@ -167,8 +182,9 @@ function negativeStockProductsAt(st, date) {
 
 function calculateInventoryValueAt(products, vouchers, toDate) {
   const balances = new Map();
+  const purchasePrices = lastPurchasePrices(vouchers);
   (Array.isArray(products) ? products : []).forEach(product => {
-    if (product && product.id !== undefined && product.id !== null) balances.set(String(product.id), stockOpening(product));
+    if (product && product.id !== undefined && product.id !== null) balances.set(String(product.id), stockOpening(product, purchasePrices.get(String(product.id))));
   });
   [...(Array.isArray(vouchers) ? vouchers : [])].sort(compareVouchersForAccounting).forEach(voucher => {
     if (!voucher || (toDate && String(voucher.date || "") > toDate) || !Array.isArray(voucher.items)) return;

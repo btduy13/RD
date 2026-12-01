@@ -120,6 +120,7 @@ function recalculateAccounting(shouldSave = true) {
   }
 
   // Số dư đầu kỳ chốt một lần trên chính sản phẩm (initialStock/initialCost); sản phẩm chưa chốt lấy stock/avgCost hiện có.
+  const purchasePrices = lastPurchasePrices(state.vouchers);
   state.products.forEach(p => {
     if (p.initialStock === undefined) {
       // Sản phẩm nhập từ Excel có actualStock: tính ngược tồn đầu kỳ để tồn cuối kỳ chính là actualStock
@@ -130,7 +131,7 @@ function recalculateAccounting(shouldSave = true) {
     }
     if (p.initialCost === undefined) p.initialCost = p.avgCost || 0;
     if (p.lastPurchasePrice === undefined && p.excelRow && p.excelRow[20] !== undefined) p.lastPurchasePrice = safeParseFloat(p.excelRow[20]);
-    productBalanceMap[p.id] = stockOpening(p);
+    productBalanceMap[p.id] = stockOpening(p, purchasePrices.get(String(p.id)));
   });
 
   // BƯỚC B: Sắp xếp các chứng từ kế toán theo ngày hạch toán (Tối ưu hóa: So sánh chuỗi trực tiếp thay vì new Date())
