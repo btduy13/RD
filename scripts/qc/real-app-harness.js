@@ -148,7 +148,7 @@ async function main() {
   } catch (e) {
     failure = String(e && e.stack || e);
   }
-  const report = { appDir, scenario: scenarioPath, width, height, startup: qc.startup, result, failure, blocked,
+  const report = { appDir, scenario: scenarioPath, width, height, userData: keepUserData ? userData : undefined, startup: qc.startup, result, failure, blocked,
     consoleErrors: consoleLines.filter(l => l.level >= 3) };
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
   console.log(`[qc] report ${path.join(outDir, 'report.json')}${failure ? ' (scenario failed)' : ''}`);
