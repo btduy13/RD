@@ -2,7 +2,7 @@
 
 // Dải chân trời + danh sách kỳ (js/modules/horizon.js): phần tính toán thuần.
 const assert = require('assert');
-const { computeHorizonModel, computePeriodList } = require('../js/modules/horizon.js');
+const { computeHorizonModel, computePeriodList, layoutHorizonMarkers } = require('../js/modules/horizon.js');
 
 const TAX = [
   { label: 'Tờ khai GTGT tháng 11/2026', dueDate: '2026-12-21' },
@@ -48,6 +48,30 @@ test('chưa khóa sổ bao giờ: tháng cũ hơn tháng cần khóa là "chưa 
   const rows = computePeriodList({}, '2026-12-01', 3, '2026-11', null);
   assert.deepStrictEqual(rows.map(r => r.status), ['open', 'closing', 'unlocked']);
   assert.strictEqual(rows[1].progress, undefined);
+});
+
+test('tháng cần khóa cũ hơn 4 tháng gần nhất vẫn có trong danh sách kỳ', () => {
+  const rows = computePeriodList({ lockedThrough: '2026-06-30' }, '2026-12-01', 4, '2026-07', { done: 3, total: 9 });
+  assert.deepStrictEqual(rows.map(r => [r.month, r.status]),
+    [['2026-12', 'open'], ['2026-11', 'unlocked'], ['2026-10', 'unlocked'], ['2026-07', 'closing']]);
+  assert.deepStrictEqual(rows[3].progress, { done: 3, total: 9 });
+});
+
+test('nhãn mốc: hạn 30/07 và 31/07 gộp một nhãn có vạch riêng; nhãn đè nhau lên tầng trên', () => {
+  const m = computeHorizonModel({}, '2026-07-10', [
+    { label: 'Tạm nộp TNDN quý 2/2026', dueDate: '2026-07-30' },
+    { label: 'Tờ khai GTGT quý 2/2026', dueDate: '2026-07-31' },
+    { label: 'Tờ khai 05/KK-TNCN quý 2/2026', dueDate: '2026-07-31' },
+    { label: 'Tờ khai GTGT tháng 6/2026', dueDate: '2026-07-20' }
+  ]);
+  const mk = layoutHorizonMarkers(m, 700);
+  assert.strictEqual(mk.length, 2);
+  assert.strictEqual(mk[1].text, '30–31/07: 3 hạn nộp, khóa sổ');
+  assert.strictEqual(mk[1].ticks.length, 2);
+  assert.strictEqual(mk[1].side, 'end');
+  assert.ok(mk.every(x => x.tier <= 1));
+  const narrow = layoutHorizonMarkers(m, 300);
+  assert.strictEqual(narrow[1].tier, 1, 'dải hẹp: nhãn cuối tháng lên tầng trên thay vì đè nhãn 20/07');
 });
 
 console.log(`horizon tests passed (${n})`);

@@ -837,9 +837,14 @@ function updateBreadcrumb(tabId, subTabId) {
   var tabNames = {
     dashboard: 'Tổng quan', purchase: 'Mua hàng', sales: 'Bán hàng',
     inventory: 'Kho hàng', partners: 'Khách hàng & NCC', debts: 'Công nợ',
-    cash: 'Quỹ tiền', reports: 'Báo cáo kế toán', logs: 'Nhật ký', 'excel-hub': 'Tích hợp Excel',
-    settings: 'Thiết lập'
+    cash: 'Quỹ tiền', reports: 'Báo cáo kế toán', tax: 'Thuế & BCTC', assets: 'Tài sản & dự phòng',
+    payroll: 'Tiền lương', logs: 'Nhật ký', 'excel-hub': 'Tích hợp Excel', settings: 'Thiết lập'
   };
+  // Tab chưa có tên ở trên: lấy nhãn trên menu thay vì hiện mã thô.
+  if (!tabNames[tabId]) {
+    var menuLabel = document.querySelector('.sidebar-menu .menu-item[data-tab="' + tabId + '"] span');
+    if (menuLabel) tabNames[tabId] = menuLabel.textContent.trim();
+  }
   var subTabNames = {
     invoice: 'Hóa đơn mua', order: 'Đơn đặt hàng', 'return': 'Hàng trả lại',
     'inventory-list': 'Danh sách kho', 'inventory-ledger': 'Thẻ kho',

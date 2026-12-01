@@ -75,11 +75,11 @@
     const adjust = fromHealth(["inventory-adjust-cause"], "Phiếu kiểm kê đều đã rõ nguyên nhân");
     steps.push(step("inventory-adjust", "Phiếu kiểm kê rõ nguyên nhân", adjust.status, adjust.detail, adjust.action));
 
-    // Lương/BHXH: chỉ các khoản đã chi trong tháng này mà chưa trích chi phí.
+    // Lương/BHXH: mọi khoản đã chi đến hết tháng cần khóa mà chưa trích chi phí (kể cả tháng trước còn sót).
     if (typeof root.computePayrollAccrualSuggestions === "function") {
-      const rows = (root.computePayrollAccrualSuggestions() || []).filter(r => r && String(r.date || r.paymentDate || "").slice(0, 7) === month);
+      const rows = (root.computePayrollAccrualSuggestions() || []).filter(r => r && String(r.date || r.paymentDate || "") && String(r.date || r.paymentDate).slice(0, 10) <= end);
       steps.push(rows.length
-        ? step("payroll", "Trích lương và BHXH", "todo", `${rows.length} khoản đã chi chưa trích chi phí`, "payroll-accrual")
+        ? step("payroll", "Trích lương và BHXH", "todo", `${rows.length} khoản đã chi đến ${end.split("-").reverse().join("/")} chưa trích chi phí`, "payroll-accrual")
         : step("payroll", "Trích lương và BHXH", "done", "Các khoản đã chi đều đã trích chi phí", ""));
     } else {
       steps.push(step("payroll", "Trích lương và BHXH", "na", "Chưa nạp phân hệ tiền lương", ""));

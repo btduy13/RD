@@ -169,6 +169,11 @@
     }
     if (!config?.formId) return;
 
+    // Bỏ cả lần lưu nháp đang hẹn giờ (gõ trong 1 giây trước khi ghi sổ), không thì nó ghi lại nháp sau khi đã lưu.
+    if (draftSaveTimeouts[config.formId]) {
+      clearTimeout(draftSaveTimeouts[config.formId]);
+      delete draftSaveTimeouts[config.formId];
+    }
     suppressNextImmediateSave.add(config.formId);
     localStorage.removeItem(getDraftStorageKey(config.formId));
   }

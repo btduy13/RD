@@ -59,7 +59,52 @@
       if (status === "closing" && closeSummary) row.progress = { done: closeSummary.done, total: closeSummary.total };
       out.push(row);
     }
+    // Tháng cần khóa sổ cũ hơn các tháng đang hiện: thay dòng cuối, để luôn thấy và bấm được tháng đang khóa dở.
+    if (closeMonth && out.length && !out.some(r => r.month === closeMonth) && closeMonth < out[out.length - 1].month) {
+      const row = { month: closeMonth, label: `Tháng ${monthName(closeMonth)}`, status: "closing" };
+      if (closeSummary) row.progress = { done: closeSummary.done, total: closeSummary.total };
+      out[out.length - 1] = row;
+    }
     return out;
+  }
+
+  // Bố trí nhãn mốc trên dải: gom các mốc cách nhau ≤ 6 ngày thành một nhãn (vạch riêng cho từng ngày),
+  // nhãn nào vẫn đè nhãn trước (ước lượng theo độ dài chữ) thì lên tầng trên. trackPx: bề rộng dải tính bằng px.
+  function layoutHorizonMarkers(model, trackPx) {
+    const n = model.daysInMonth;
+    const width = trackPx || 700;
+    const byDay = new Map();
+    model.deadlines.forEach(x => { if (!byDay.has(x.day)) byDay.set(x.day, []); byDay.get(x.day).push(x); });
+    if (!byDay.has(n)) byDay.set(n, []);
+    const days = [...byDay.keys()].sort((a, b) => a - b);
+    const clusters = [];
+    days.forEach(day => {
+      const last = clusters[clusters.length - 1];
+      if (last && day - last.days[0] <= 6) last.days.push(day); else clusters.push({ days: [day] });
+    });
+    const pos = day => ((day - 0.5) / n) * 100;
+    const short = t => (t.length > 34 ? `${t.slice(0, 33)}…` : t);
+    const lockText = model.monthLocked ? "đã khóa sổ" : "khóa sổ";
+    const placed = [];
+    return clusters.map(c => {
+      const first = c.days[0], last = c.days[c.days.length - 1];
+      const items = c.days.flatMap(d => byDay.get(d));
+      const hasEnd = last === n;
+      const parts = items.length === 1 ? [short(items[0].label)] : items.length > 1 ? [`${items.length} hạn nộp`] : [];
+      if (hasEnd) parts.push(lockText);
+      const date = first === last ? ddmm(`${model.month}-${pad2(first)}`) : `${pad2(first)}–${ddmm(`${model.month}-${pad2(last)}`)}`;
+      const text = `${date}: ${parts.join(", ")}`;
+      const anchorDay = pos(last) > 62 ? last : first;
+      const side = pos(anchorDay) > 62 ? "end" : "start";
+      const textPct = (text.length * 6.2 / width) * 100;
+      const from = side === "end" ? pos(anchorDay) - textPct : pos(anchorDay);
+      const to = side === "end" ? pos(anchorDay) : pos(anchorDay) + textPct;
+      let tier = 0;
+      while (placed.some(p => p.tier === tier && from < p.to + 1 && to > p.from - 1) && tier < 1) tier++;
+      placed.push({ tier, from, to });
+      const title = [...items.map(x => `${ddmm(x.dueDate)}: ${x.label}`), ...(hasEnd ? [`${ddmm(model.monthEnd)}: khóa sổ`] : [])].join("; ");
+      return { text, title, side, tier, kind: items.length ? "due" : "lock", anchor: pos(anchorDay), ticks: c.days.map(pos) };
+    });
   }
 
   const STATUS_TEXT = { open: "đang mở", locked: "đã khóa", unlocked: "chưa khóa" };
@@ -67,6 +112,7 @@
   /* ----------------------------- Trình duyệt ----------------------------- */
 
   let closeCache = { key: "", at: 0, month: "", steps: [], summary: null };
+  let lastModel = null; // mô hình dải lần vẽ gần nhất: chuyển tab chỉ đổi dòng trạng thái, không dựng lại cả dải
 
   // state.js khai báo `let state` (không gắn vào window): đọc qua tên toàn cục.
   function appState() {
@@ -87,14 +133,20 @@
     try { return [...root.buildTaxCalendar(y, settings), ...root.buildTaxCalendar(y + 1, settings)]; } catch (_) { return []; }
   }
 
-  // Tiến độ khóa sổ; tính lại khi số chứng từ / ngày khóa đổi, hoặc sau 60 giây (sửa chứng từ không đổi số lượng).
+  // saveStateRevision (state.js) tăng mỗi lần lưu: khóa cache đổi đúng khi dữ liệu đổi.
+  function stateRevision() {
+    try { return typeof saveStateRevision !== "undefined" ? saveStateRevision : 0; } catch (_) { return 0; }
+  }
+
+  // Tiến độ khóa sổ (~30 ms trên 10.000 chứng từ): chỉ tính lại khi dữ liệu, ngày khóa hoặc tháng cần khóa đổi.
+  // Dữ liệu kéo về từ cloud không qua saveState: thời hạn 5 phút là lưới an toàn.
   function getCloseState(force) {
     const st = appState();
     if (!st || typeof root.computeMonthCloseSteps !== "function") return null;
     const today = todayLocalISO();
     const month = root.pickCloseMonth(st, today);
-    const key = `${month}|${(st.vouchers || []).length}|${st.lockedThrough || ""}|${(st.products || []).length}`;
-    if (!force && closeCache.key === key && Date.now() - closeCache.at < 60000) return closeCache;
+    const key = `${month}|${stateRevision()}|${(st.vouchers || []).length}|${st.lockedThrough || ""}`;
+    if (!force && closeCache.key === key && Date.now() - closeCache.at < 300000) return closeCache;
     let steps = [];
     try { steps = root.computeMonthCloseSteps(st, month); } catch (e) { console.warn("[horizon] month close", e); }
     closeCache = { key, at: Date.now(), month, steps, summary: root.summarizeMonthClose(steps) };
@@ -119,32 +171,29 @@
     return model.monthLocked ? "Kỳ này đã khóa sổ" : "Kỳ đang mở";
   }
 
+  // Chuyển tab: chỉ thay dòng trạng thái bên phải (dải đã vẽ). Vẽ lại cả dải khi chưa có hoặc đã sang ngày khác.
+  function renderHorizonStatus() {
+    const host = document.getElementById("horizon-band");
+    const el = host && host.querySelector(".horizon-status");
+    if (!el || !lastModel || lastModel.today !== todayLocalISO() || lastModel.revision !== stateRevision()) { renderHorizonBand(); return; }
+    const text = statusLine(lastModel, closeCache.key ? closeCache : null, activeTab());
+    if (el.textContent !== text) el.textContent = text;
+  }
+
   function renderHorizonBand() {
     const host = document.getElementById("horizon-band");
     if (!host || !appState()) return;
     const today = todayLocalISO();
     const model = computeHorizonModel(appState(), today, taxItemsAround(today));
+    lastModel = Object.assign(model, { revision: stateRevision() });
     const close = getCloseState(false);
     const n = model.daysInMonth;
     const t = (model.todayDay - 0.5) / n; // 0..1 dọc đường chân trời
     const lift = Math.sin(Math.PI * Math.min(Math.max(t, 0.04), 0.96)); // mặt trời lên cao dần đến giữa tháng
-    // Gom hạn theo ngày: một nhãn ngắn mỗi ngày, danh sách đầy đủ trong tooltip. Ngày cuối tháng gộp với mốc khóa sổ.
-    const byDay = new Map();
-    model.deadlines.forEach(x => { if (!byDay.has(x.day)) byDay.set(x.day, []); byDay.get(x.day).push(x); });
-    const lockText = model.monthLocked ? "đã khóa sổ" : "khóa sổ";
-    if (!byDay.has(n)) byDay.set(n, []);
-    const short = t => (t.length > 34 ? `${t.slice(0, 33)}…` : t);
-    const markers = [...byDay.entries()].sort((a, b) => a[0] - b[0]).map(([day, list]) => {
-      const pos = ((day - 0.5) / n) * 100;
-      const side = pos > 62 ? "end" : "start";
-      const isEnd = day === n;
-      const date = ddmm(`${model.month}-${pad2(day)}`);
-      const parts = list.length === 1 ? [short(list[0].label)] : list.length > 1 ? [`${list.length} hạn nộp`] : [];
-      if (isEnd) parts.push(lockText);
-      const title = [...list.map(x => x.label), ...(isEnd ? [`Khóa sổ ${date}`] : [])].join("; ");
-      const kind = list.length ? "horizon-marker-due" : "horizon-marker-lock";
-      return `<span class="horizon-marker ${kind} horizon-marker-${side}" style="left:${pos.toFixed(2)}%" title="${esc(title)}">${esc(date)}: ${esc(parts.join(", "))}</span>`;
-    });
+    const oldTrack = host.querySelector(".horizon-sky");
+    const markers = layoutHorizonMarkers(model, oldTrack ? oldTrack.clientWidth : 0).map(mk =>
+      mk.ticks.map(p => `<span class="horizon-tick horizon-tick-${mk.kind}" style="left:${p.toFixed(2)}%" aria-hidden="true"></span>`).join("") +
+      `<span class="horizon-marker horizon-marker-${mk.kind} horizon-marker-${mk.side}" data-tier="${mk.tier}" style="left:${mk.anchor.toFixed(2)}%" title="${esc(mk.title)}">${esc(mk.text)}</span>`);
     const days = model.days.map(d => `<span class="horizon-day${d.weekend ? " is-weekend" : ""}${d.isToday ? " is-today" : ""}${d.hasDeadline ? " is-due" : ""}${d.isMonthEnd ? " is-month-end" : ""}">${d.d}</span>`).join("");
     host.innerHTML = `
       <div class="horizon-title">
@@ -198,8 +247,15 @@
 
   function invalidateHorizon() { closeCache.key = ""; renderHorizon(); }
 
-  const api = { computeHorizonModel, computePeriodList };
-  Object.assign(root, api, { renderHorizon, renderHorizonBand, renderPeriodList, openAccountingPeriod, invalidateHorizon, getMonthCloseState: getCloseState });
+  // Gọi sau mỗi lần dữ liệu đổi (state.js noteStateChanged): gộp các lần lưu liên tiếp thành một lần vẽ lại.
+  let refreshTimer = null;
+  function scheduleHorizonRefresh() {
+    if (refreshTimer) clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => { refreshTimer = null; renderHorizon(); }, 400);
+  }
+
+  const api = { computeHorizonModel, computePeriodList, layoutHorizonMarkers };
+  Object.assign(root, api, { renderHorizon, renderHorizonBand, renderHorizonStatus, renderPeriodList, scheduleHorizonRefresh, openAccountingPeriod, invalidateHorizon, getMonthCloseState: getCloseState });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 
   if (typeof document !== "undefined") {

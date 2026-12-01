@@ -124,7 +124,7 @@ function generateReport() {
         <p style="font-size:12px;">Áp dụng theo ${isTT99Family(std) ? 'Thông tư 99/2025/TT-BTC' : 'Thông tư 133/2016/TT-BTC'}</p>
       </div>
 
-      <table class="data-table" style="width:100%; font-family:'Times New Roman', serif; border:1px solid #000; border-collapse:collapse; font-size:12px;">
+      <table class="data-table rpt-table" style="width:100%; font-family:'Times New Roman', serif; border:1px solid #000; border-collapse:collapse; font-size:12px;">
         <thead>
           <tr style="background-color:#f3f4f6;">
             <th style="border:1px solid #000; padding:6px; color:#000;">Ngày hạch toán</th>
@@ -143,23 +143,21 @@ function generateReport() {
       html += `<tr><td colspan="6" style="text-align:center; padding:10px; border:1px solid #000;">Chưa có dữ liệu chứng từ.</td></tr>`;
     } else {
       let journalRows = 0;
+      const rowsHtml = [];
       getReportVouchersChronological().forEach(v => {
         (v.entries || []).forEach((e, idx) => {
           totalVal += Number(e.amount) || 0;
           journalRows++;
           if (!reportShowAllRows && journalRows > REPORT_SCREEN_ROW_LIMIT) return;
-          html += `
-            <tr>
-              <td style="border:1px solid #000; padding:6px; color:#000;">${idx === 0 ? escapeReportText(formatDateDisplay(v.date)) : ""}</td>
-              <td style="border:1px solid #000; padding:6px; color:#000; font-weight:700;">${idx === 0 ? escapeReportText(v.id) : ""}</td>
-              <td style="border:1px solid #000; padding:6px; color:#000;">${escapeReportText(e.desc)}</td>
-              <td style="border:1px solid #000; padding:6px; color:#000; text-align:center; font-weight:700;">${escapeReportText(e.debit)}</td>
-              <td style="border:1px solid #000; padding:6px; color:#000; text-align:center; font-weight:700;">${escapeReportText(e.credit)}</td>
-              <td style="border:1px solid #000; padding:6px; color:#000; text-align:right; font-weight:700;" class="font-numeric">${formatVND(e.amount)}</td>
-            </tr>
-          `;
+          rowsHtml.push(`<tr><td>${idx === 0 ? escapeReportText(formatDateDisplay(v.date)) : ""}</td>` +
+            `<td class="b">${idx === 0 ? escapeReportText(v.id) : ""}</td>` +
+            `<td>${escapeReportText(e.desc)}</td>` +
+            `<td class="c b">${escapeReportText(e.debit)}</td>` +
+            `<td class="c b">${escapeReportText(e.credit)}</td>` +
+            `<td class="r b font-numeric">${formatVND(e.amount)}</td></tr>`);
         });
       });
+      html += rowsHtml.join("");
       if (!reportShowAllRows && journalRows > REPORT_SCREEN_ROW_LIMIT) {
         html += reportTruncatedNoticeRow(REPORT_SCREEN_ROW_LIMIT, journalRows, 6);
       }

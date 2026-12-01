@@ -347,9 +347,16 @@ let saveStateIsDirty = false;
 let saveStateRevision = 0;
 let saveStateQueue = Promise.resolve();
 
+// Dữ liệu vừa đổi: tăng phiên bản, đánh dấu các tab đã vẽ phải vẽ lại khi mở, hẹn làm mới dải chân trời.
+function noteStateChanged() {
+  saveStateRevision += 1;
+  if (typeof markAllTabsDirty === "function") markAllTabsDirty();
+  if (typeof scheduleHorizonRefresh === "function") scheduleHorizonRefresh();
+}
+
 function saveState() {
   saveStateIsDirty = true;
-  saveStateRevision += 1;
+  noteStateChanged();
   if (typeof window.clearActiveFormDraft === "function") {
     window.clearActiveFormDraft();
   }
@@ -447,13 +454,13 @@ function logDeltaActivity(diffResult, currentVouchers, currentProducts, currentP
 
 function saveStateSync() {
   saveStateIsDirty = true;
-  saveStateRevision += 1;
+  noteStateChanged();
   return executeSaveState(true);
 }
 
 function persistStateLocallyWithoutCloud() {
   saveStateIsDirty = true;
-  saveStateRevision += 1;
+  noteStateChanged();
   return executeSaveState(true, { skipCloudPush: true });
 }
 
@@ -655,7 +662,9 @@ window.persistStateLocallyWithoutCloud = persistStateLocallyWithoutCloud;
  */
 async function saveStateAndSyncVoucher() {
   saveStateIsDirty = true;
-  saveStateRevision += 1;
+  noteStateChanged();
+  // Chứng từ vừa ghi sổ: bỏ nháp của form đang mở như saveState(), nếu không lần mở form sau lại hỏi khôi phục nháp.
+  if (typeof window.clearActiveFormDraft === "function") window.clearActiveFormDraft();
   if (saveStateTimeout) {
     clearTimeout(saveStateTimeout);
     saveStateTimeout = null;

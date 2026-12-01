@@ -551,8 +551,8 @@ window.switchPartnerModalTab = function(type) {
       if (t === type) {
         btn.classList.add('active');
         btn.style.background = 'var(--color-primary)';
-        btn.style.color = '#ffffff';
-        btn.style.boxShadow = '0 4px 10px rgba(2, 132, 199, 0.25)';
+        btn.style.color = 'var(--text-inverse)'; // chữ tương phản với màu chính ở cả hai theme
+        btn.style.boxShadow = 'none';
       } else {
         btn.classList.remove('active');
         btn.style.background = 'transparent';
@@ -647,13 +647,18 @@ function renderPartnersTable() {
   const rootPartners = state.partners.filter(p => p.type !== 'project');
   const projectPartners = state.partners.filter(p => p.type === 'project');
 
-  const matchesFilter = (p) => {
-    return filteredPartnersList.some(f => f.id === p.id);
-  };
+  // Tra cứu bằng Set/Map: trước đây .some() trong vòng lặp 9.555 đối tác (~91 triệu phép so mỗi lần vẽ / mỗi phím gõ).
+  const filteredIds = new Set(filteredPartnersList.map(f => f.id));
+  const matchesFilter = (p) => filteredIds.has(p.id);
+  const childrenByParent = new Map();
+  projectPartners.forEach(c => {
+    if (!childrenByParent.has(c.parentId)) childrenByParent.set(c.parentId, []);
+    childrenByParent.get(c.parentId).push(c);
+  });
 
   rootPartners.forEach(root => {
     const isRootMatch = matchesFilter(root);
-    const children = projectPartners.filter(c => c.parentId === root.id);
+    const children = childrenByParent.get(root.id) || [];
     const matchingChildren = children.filter(c => matchesFilter(c));
 
     if (isRootMatch || matchingChildren.length > 0) {

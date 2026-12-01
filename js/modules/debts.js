@@ -2165,6 +2165,13 @@ function previewPartnerDebtNotice(partnerId) {
     addressText = ""; // Leave blank for company because there are multiple addresses
   }
 
+  // Số dư in kèm Nợ/Có theo đúng quy tắc của sổ chi tiết (formatLedgerClosingText / appendLedgerBalanceColumn).
+  const balanceSide = v => (ledger.role === "supplier" ? (v >= 0 ? "Có" : "Nợ") : (v >= 0 ? "Nợ" : "Có"));
+  const formatDebtBalance = v => (Math.abs(Number(v) || 0) < 0.5 ? "0" : `${formatDebtAmount(Math.abs(v))} (${balanceSide(v)})`);
+  const closingText = ledger.closingBothSides
+    ? `${formatDebtAmount(ledger.closingBothSides.debit)} đ (Nợ 131) / ${formatDebtAmount(ledger.closingBothSides.credit)} đ (Có 331)`
+    : `${formatDebtBalance(closingVal)} đ`;
+
   let tableRowsHtml = "";
   let currentBalance = openingVal;
   ledgerEntries.forEach((le) => {
@@ -2188,7 +2195,7 @@ function previewPartnerDebtNotice(partnerId) {
         <td style="text-align: center; font-family: monospace; font-weight: 500; border: 1px solid #000; padding: 6px;">${escapeDebtAuditText(le.id)}${subCodeStr}</td>
         <td style="border: 1px solid #000; padding: 6px;">${escapeDebtAuditText(le.desc)}</td>
         <td style="text-align: right; font-family: 'Times New Roman', serif; border: 1px solid #000; padding: 6px;" class="font-numeric">${formatDebtAmount(amount)}</td>
-        <td style="text-align: right; font-family: 'Times New Roman', serif; font-weight: bold; border: 1px solid #000; padding: 6px;" class="font-numeric">${formatDebtAmount(currentBalance)}</td>
+        <td style="text-align: right; font-family: 'Times New Roman', serif; font-weight: bold; border: 1px solid #000; padding: 6px;" class="font-numeric">${formatDebtBalance(currentBalance)}</td>
       </tr>
     `;
   });
@@ -2206,7 +2213,9 @@ function previewPartnerDebtNotice(partnerId) {
   const printArea = document.getElementById("voucher-print-area");
   if (!printArea) return;
 
-  const debtQrAmount = closingVal > 0 ? Math.round(closingVal) : 0;
+  const receivable = ledger.closingBothSides ? ledger.closingBothSides.debit
+    : (ledger.role === "supplier" ? -closingVal : closingVal);
+  const debtQrAmount = receivable > 0 ? Math.round(receivable) : 0;
   const debtQrPartnerRef = (isGrouped ? (idList || recipientName) : (p.id || recipientName || "")).toString().trim();
   const debtQrInfo = `TT cong no ${debtQrPartnerRef}`.replace(/\s+/g, " ").substring(0, 80);
   const debtHeaderHtml = typeof renderRdBrandedHeader === "function"
@@ -2230,10 +2239,10 @@ function previewPartnerDebtNotice(partnerId) {
         <div><strong>Kỳ:</strong> Từ ngày ${fromDateStr} đến ngày ${toDateStr}</div>
         
         <div><strong>Đơn vị:</strong> ${escapeDebtAuditText(unitTextValue)}</div>
-        <div><strong>Số dư đầu kỳ:</strong> <span style="font-weight: bold;">${formatDebtAmount(openingVal)} đ</span></div>
+        <div><strong>Số dư đầu kỳ:</strong> <span style="font-weight: bold;">${formatDebtBalance(openingVal)} đ</span></div>
         
         <div><strong>Địa chỉ:</strong> ${escapeDebtAuditText(addressText)}</div>
-        <div><strong>Số dư cuối kỳ:</strong> <span style="font-weight: bold; color: var(--color-primary);">${formatDebtAmount(closingVal)} đ</span></div>
+        <div><strong>Số dư cuối kỳ:</strong> <span style="font-weight: bold;">${closingText}</span></div>
         
         <div><strong>Mã số thuế:</strong> ${isGrouped ? "" : (p.taxCode || "")}</div>
         <div></div>

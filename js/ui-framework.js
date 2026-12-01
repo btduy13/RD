@@ -12,6 +12,7 @@ let tabDirtyStates = {
   reports: true,
   tax: true,
   payroll: true,
+  assets: true,
   settings: true
 };
 
@@ -211,19 +212,21 @@ function switchTab(tabId) {
     reports: { title: "Báo cáo kế toán", sub: "Sổ Nhật ký chung, Sổ Cái và Bảng Cân đối phát sinh" },
     tax: { title: "Thuế & Báo cáo tài chính", sub: "Tờ khai GTGT, TNDN tạm tính, BCTC và lịch nộp thuế" },
     payroll: { title: "Tiền lương & Thuế TNCN", sub: "Nhân viên, bảng lương, BHXH/BHYT/BHTN/KPCĐ và thuế TNCN" },
+    assets: { title: "Tài sản & dự phòng", sub: "Tài sản cố định, công cụ dụng cụ, khấu hao và dự phòng nợ khó đòi" },
     settings: { title: "Thiết lập hệ thống", sub: "Cấu hình doanh nghiệp và quản lý cơ sở dữ liệu" }
   };
 
-  if (titles[tabId]) {
-    document.getElementById("page-display-title").innerText = titles[tabId].title;
-  }
+  const titleEl = document.getElementById("page-display-title");
+  const menuLabel = document.querySelector(`.sidebar-menu .menu-item[data-tab="${tabId}"] span`);
+  const title = titles[tabId] ? titles[tabId].title : (menuLabel ? menuLabel.textContent.trim() : "");
+  if (titleEl && title) titleEl.innerText = title;
 
   // Update breadcrumb navigation
   if (typeof updateBreadcrumb === 'function') updateBreadcrumb(tabId);
   // Update sidebar notification badges
   if (typeof updateSidebarBadges === 'function') updateSidebarBadges();
   // Dải chân trời: dòng trạng thái đổi theo tab
-  if (typeof renderHorizonBand === 'function') renderHorizonBand();
+  if (typeof renderHorizonStatus === 'function') renderHorizonStatus();
 
   // Khởi tạo các combo-box hoặc nạp dữ liệu chuyên biệt cho từng màn hình
   renderTabIfNeeded(tabId);

@@ -73,11 +73,12 @@ test('số dư đầu kỳ lệch và âm kho thành việc cần làm, kèm act
   assert.strictEqual(k.stock.action, 'inventory');
 });
 
-test('lương: chỉ khoản đã chi trong tháng mới tính', () => {
+test('lương: mọi khoản đã chi đến hết tháng cần khóa, chưa trích chi phí', () => {
   const rows = [{ date: '2026-10-25', amount: 1 }, { date: '2026-11-28', amount: 2 }];
   const c = context({}, { computePayrollAccrualSuggestions: () => rows });
   assert.strictEqual(byKey(c.computeMonthCloseSteps(c.state, '2026-11')).payroll.status, 'todo');
   assert.strictEqual(byKey(c.computeMonthCloseSteps(c.state, '2026-09')).payroll.status, 'done');
+  assert.strictEqual(byKey(c.computeMonthCloseSteps(c.state, '2026-12')).payroll.status, 'todo', 'khoản tháng trước còn sót vẫn chặn khóa sổ');
 });
 
 test('khấu hao: có TSCĐ cần trích mà chưa có phiếu là việc; có phiếu KH-tháng là xong', () => {

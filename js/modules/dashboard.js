@@ -358,7 +358,7 @@ function computeDashboardQueue(health, close, taxItems, todayISO) {
 
 function dashQueueContext() {
   const today = dashToday();
-  const close = typeof getMonthCloseState === "function" ? getMonthCloseState(true) : null;
+  const close = typeof getMonthCloseState === "function" ? getMonthCloseState(false) : null;
   let taxItems = [];
   if (typeof buildTaxCalendar === "function") {
     const settings = typeof getTaxSettings === "function" ? getTaxSettings() : {};

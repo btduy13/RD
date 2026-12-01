@@ -48,8 +48,8 @@
   --color-warning: #F2B11B;
   --color-warning-rgb: 242, 177, 27;
   --color-warning-bg: rgba(242, 177, 27, 0.14);
-  --color-danger: #F07167;
-  --color-danger-rgb: 240, 113, 103;
+  --color-danger: #F58A82;
+  --color-danger-rgb: 245, 138, 130;
   --color-danger-bg: rgba(240, 113, 103, 0.14);
   --color-info: #6CB4EE;
   --color-info-rgb: 108, 180, 238;
@@ -98,7 +98,12 @@
   --transition-fast: 0.12s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-normal: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-spring: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
 
+/* Token bí danh: khai báo trên cả body vì var() được tính tại phần tử khai báo. Chỉ để ở :root thì chúng giữ
+   màu tối của :root ngay cả khi body.light-theme đổi token gốc. */
+:root,
+body {
   /* Glass (giữ tên cũ; giờ là nền đặc) */
   --glass-bg: var(--bg-secondary);
   --glass-border: var(--border-color);
@@ -6930,9 +6935,9 @@ tr.debt-row-unmatched:hover {
   height: 28px;
   padding: 0;
   margin: 0;
-  border: 1px solid #86efac;
+  border: 1px solid rgba(var(--color-success-rgb), 0.45);
   border-radius: var(--radius-sm);
-  background: #ffffff;
+  background: var(--bg-secondary);
   color: var(--color-success);
   font-size: 16px;
   font-weight: 700;
@@ -7954,3 +7959,86 @@ body.light-theme .table-card .data-table thead tr.filter-row th {
 .sync-chip .sync-status-text {
   font-variant-numeric: tabular-nums;
 }
+
+/* Mốc trên dải: vạch riêng cho từng ngày, nhãn gộp theo cụm, nhãn đè nhau lên tầng trên, chữ nằm trên mặt trời. */
+.horizon-marker {
+  z-index: 1;
+  text-shadow: 0 0 3px #0B1530, 0 0 6px #0B1530;
+}
+
+.horizon-marker::after {
+  content: none;
+}
+
+.horizon-marker[data-tier="1"] {
+  padding-bottom: 26px;
+}
+
+.horizon-marker-lock {
+  color: var(--horizon-text);
+  font-weight: 500;
+}
+
+.horizon-tick {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 9px;
+  margin-left: -1px;
+  background: var(--gold);
+}
+
+.horizon-tick-lock {
+  background: var(--horizon-text);
+}
+
+/* Chip đồng bộ: đủ chỗ cho "Đã đồng bộ 09:42" ở cỡ chữ lớn */
+.sync-chip {
+  max-width: 200px;
+}
+
+/* Báo cáo và BCTC in ra: dải chân trời là phần điều hướng màn hình, không in. */
+@media print {
+  .horizon-band,
+  .period-list {
+    display: none !important;
+  }
+}
+
+/* Thuế & BCTC (#tax-report-body nền trắng cố định): tiêu đề bảng đen trên nền giấy như báo cáo kế toán, kể cả khi theme tối. */
+#tax-report-body .data-table th {
+  background: #f3f4f6;
+  color: #000;
+}
+
+#tax-report-body .data-table td {
+  color: #000;
+}
+
+/* Màn hình thấp: dải chân trời gọn lại để vùng nội dung (bảng báo cáo) còn chỗ. */
+@media (max-height: 820px) {
+  :root { --horizon-height: 60px; }
+  .horizon-month b { font-size: 24px; }
+  .horizon-sub { display: none; }
+}
+
+/* Tiêu đề cột trong thẻ bảng: màu chữ theo token (trước ghi cứng #626b7a, tương phản 2,7:1 ở theme tối) */
+.table-card .data-table thead tr:first-child th {
+  color: var(--text-muted);
+  letter-spacing: 0;
+}
+
+/* Sổ Nhật ký chung: kiểu ô dùng chung thay cho style nội tuyến trên từng ô (bản in đủ dòng ~16.000 dòng) */
+.rpt-table tbody td {
+  border: 1px solid #000;
+  padding: 6px;
+  color: #000;
+}
+.rpt-table tbody td.b { font-weight: 700; }
+.rpt-table tbody td.c { text-align: center; }
+.rpt-table tbody td.r { text-align: right; }
+
+/* Tương phản ≥ 4,5:1: chip TK Nợ/Có ở theme sáng (có từ trước, 3,4–3,9:1), ô hôm nay trên dải (chữ trắng trên cam) */
+body.light-theme .acct-debit { color: #0369A1; }
+body.light-theme .acct-credit { color: #B83E0B; }
+.horizon-day.is-today { background: #C9440F; }

@@ -1,3 +1,21 @@
+// Quỹ tiền (111/112) của chứng từ theo bút toán thật, không theo paymentMethod: phiếu chi trả NCC có
+// paymentMethod "331" nhưng vế tiền là 111 hoặc 112. Trả về Set mã quỹ ("111", "112"); rỗng nếu không chạm quỹ.
+function cashFundsOf(v) {
+  const funds = new Set();
+  const take = acc => { const m = /^(11[12])/.exec(String(acc || "").trim()); if (m) funds.add(m[1]); };
+  (Array.isArray(v && v.entries) ? v.entries : []).forEach(e => { if (e) { take(e.debit); take(e.credit); } });
+  if (!funds.size) take(v && v.paymentMethod);
+  return funds;
+}
+
+function cashFundLabel(v) {
+  const funds = cashFundsOf(v);
+  if (funds.has("111") && funds.has("112")) return "Tiền mặt + Ngân hàng";
+  if (funds.has("111")) return "Tiền mặt (111)";
+  if (funds.has("112")) return "Ngân hàng (112)";
+  return "";
+}
+
 // Tìm hóa đơn bán hàng liên quan cho chứng từ phiếu thu/chi
 function findRelatedSalesVoucher(voucherId, description, partnerId, amount) {
     const v = state.vouchers.find(x => x.id === voucherId);
@@ -161,7 +179,7 @@ function renderCashTable() {
                     const isJournal = v.type === "general_journal";
                     const typeLabel = isJournal ? "Phiếu KT" : (v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay") ? "Phiếu Thu" : "Phiếu Chi";
                     const isReceipt = v.type === "receipt" || v.type === "escrow_receive" || v.type === "escrow_refund_pay";
-                    const methodLabel = isJournal ? "" : v.paymentMethod === "111" ? "Tiền mặt (111)" : "Ngân hàng (112)";
+                    const methodLabel = isJournal ? "" : cashFundLabel(v);
 
                     const tr = document.createElement("tr");
                     const escapedPartnerId = escapeHtmlAttr(v.partnerId);
@@ -299,7 +317,7 @@ function filterCash() {
 
     let matchesMethod = true;
     if (filterMethod !== "all") {
-      matchesMethod = v.paymentMethod === filterMethod;
+      matchesMethod = cashFundsOf(v).has(filterMethod);
     }
 
     let matchesDate = true;
@@ -893,7 +911,7 @@ function exportCashToExcel() {
 
     let matchesMethod = true;
     if (filterMethod !== "all") {
-      matchesMethod = v.paymentMethod === filterMethod;
+      matchesMethod = cashFundsOf(v).has(filterMethod);
     }
 
     let matchesDate = true;

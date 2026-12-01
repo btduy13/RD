@@ -149,6 +149,8 @@ async function savePeriodLock(unlock) {
   saveState();
   renderTaxLockSettings();
   if (typeof invalidateHorizon === "function") invalidateHorizon();
+  // Thẻ khóa sổ và hàng đợi việc trên Tổng quan đọc cùng trạng thái: vẽ lại ngay.
+  if (typeof renderDashboard === "function") renderDashboard();
   showToast(unlock ? "Đã mở khóa sổ." : `Đã khóa sổ đến ngày ${formatDateDisplay(date)}.`, "success");
 }
 
