@@ -445,6 +445,11 @@ function renderDashboardClose(close) {
 const DASH_TOOL_ACTIONS = { "opening-plug": ["openOpeningBalancePlug", "reports"], "payroll-accrual": ["openPayrollAccrualFixes", "payroll"] };
 function runDashboardAction(action) {
   if (action === "period-lock") { dashOpenPeriodLock(); return; }
+  if (String(action).startsWith("assets:")) { // tab Tài sản & dự phòng có hai tab con
+    switchTab("assets");
+    if (typeof setAssetsView === "function") setAssetsView(action.slice(7));
+    return;
+  }
   const tool = DASH_TOOL_ACTIONS[action];
   if (tool) {
     if (typeof window[tool[0]] === "function") window[tool[0]]();

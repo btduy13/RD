@@ -136,6 +136,7 @@ function faDraftFromLines(lines) {
 function toggleFixedAssetPick(voucherId, on) {
   fixedAssetsUi.picked = fixedAssetsUi.picked.filter(id => id !== voucherId);
   if (on) fixedAssetsUi.picked.push(voucherId);
+  faUpdatePickBar();
 }
 
 function createFixedAssetFromPicked() {
@@ -164,19 +165,27 @@ function editFixedAsset(id) {
 function faForm(a) {
   const v = a || fixedAssetsUi.draft || { kind: "tscd", group: "other", assetAccount: "211", expenseAccount: faDefaultExpenseAccount(), cost: 0, startDate: getLocalDateString().slice(0, 7), months: 60, note: "" };
   const opt = (val, cur, label) => `<option value="${val}"${val === cur ? " selected" : ""}>${label}</option>`;
-  return `<form onsubmit="saveFixedAsset(event)" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:8px 0;padding:8px;border:1px solid var(--border-color,#ddd);border-radius:6px;">
-    <label>Tên tài sản<input id="fa-name" class="form-control" required value="${faEsc(v.name || "")}"></label>
-    <label>Loại<select id="fa-kind" class="form-control">${opt("tscd", v.kind, "TSCĐ (khấu hao)")}${opt("ccdc", v.kind, "CCDC / chi phí trả trước (242)")}</select></label>
-    <label>Nhóm (khung TT45)<select id="fa-group" class="form-control">${Object.entries(FA_FRAMES).map(([k, f]) => opt(k, v.group, f.label)).join("")}</select></label>
-    <label>TK tài sản<input id="fa-asset-acc" class="form-control" required value="${faEsc(v.assetAccount || "")}"></label>
-    <label>TK chi phí<input id="fa-exp-acc" class="form-control" required value="${faEsc(v.expenseAccount || "")}"></label>
-    <label>Nguyên giá / giá trị phân bổ<input id="fa-cost" type="number" min="1" class="form-control" required value="${Number(v.cost) || 0}"></label>
-    <label>Tháng đưa vào sử dụng<input id="fa-start" type="month" class="form-control" required value="${faEsc(v.startDate || "")}"></label>
-    <label>Số tháng khấu hao/phân bổ<input id="fa-months" type="number" min="1" class="form-control" required value="${parseInt(v.months, 10) || 1}"></label>
-    <label>Ngày ghi giảm (thanh lý)<input id="fa-disposed" type="date" class="form-control" value="${faEsc(v.disposedDate || "")}"></label>
-    <label>Ghi chú<input id="fa-note" class="form-control" value="${faEsc(v.note || "")}"></label>
-    <div style="grid-column:1/-1;font-size:12px;opacity:.8;">${(v.sourceVoucherIds || []).length ? `Chứng từ gốc: ${faEsc(v.sourceVoucherIds.join(", "))}` : ""}</div>
-    <div style="display:flex;gap:8px;align-items:end;"><button type="submit" class="btn btn-primary" data-role-required="write">Lưu</button><button type="button" class="btn btn-secondary" onclick="editFixedAsset(null)">Hủy</button></div>
+  const src = v.sourceVoucherIds || [];
+  return `<form class="wk-form" onsubmit="saveFixedAsset(event)" aria-label="${a ? "Sửa tài sản" : "Thêm tài sản"}">
+    <div class="wk-form-title">${a ? `Sửa ${faEsc(a.name)}` : src.length ? `Tài sản mới từ ${src.length} chứng từ` : "Tài sản mới"}</div>
+    <fieldset><legend>Tài sản</legend>
+      <label class="wk-span2">Tên tài sản<input id="fa-name" class="form-control" required value="${faEsc(v.name || "")}"></label>
+      <label>Loại<select id="fa-kind" class="form-control">${opt("tscd", v.kind, "TSCĐ (khấu hao)")}${opt("ccdc", v.kind, "CCDC / chi phí trả trước (242)")}</select></label>
+      <label>Nhóm (khung TT45)<select id="fa-group" class="form-control">${Object.entries(FA_FRAMES).map(([k, f]) => opt(k, v.group, f.label)).join("")}</select></label>
+    </fieldset>
+    <fieldset><legend>Hạch toán</legend>
+      <label>TK tài sản<input id="fa-asset-acc" class="form-control" required value="${faEsc(v.assetAccount || "")}"></label>
+      <label>TK chi phí<input id="fa-exp-acc" class="form-control" required value="${faEsc(v.expenseAccount || "")}"></label>
+    </fieldset>
+    <fieldset><legend>Giá trị và thời gian</legend>
+      <label>Nguyên giá / giá trị phân bổ<input id="fa-cost" type="number" min="1" class="form-control" required value="${Number(v.cost) || 0}"></label>
+      <label>Tháng đưa vào sử dụng<input id="fa-start" type="month" class="form-control" required value="${faEsc(v.startDate || "")}"></label>
+      <label>Số tháng khấu hao/phân bổ<input id="fa-months" type="number" min="1" class="form-control" required value="${parseInt(v.months, 10) || 1}"></label>
+      <label>Ngày ghi giảm (thanh lý)<input id="fa-disposed" type="date" class="form-control" value="${faEsc(v.disposedDate || "")}"></label>
+    </fieldset>
+    <label class="wk-form-note">Ghi chú<input id="fa-note" class="form-control" value="${faEsc(v.note || "")}"></label>
+    <div class="wk-form-foot"><span class="wk-meta">${src.length ? `Chứng từ gốc: ${faEsc(src.join(", "))}` : ""}</span>
+      <span class="wk-form-btns"><button type="button" class="btn btn-secondary" onclick="editFixedAsset(null)">Hủy</button><button type="submit" class="btn btn-primary" data-role-required="write">Lưu tài sản</button></span></div>
   </form>`;
 }
 
@@ -312,63 +321,167 @@ function runFixedAssetDepreciation(catchUp) {
 
 /* ---------------------------- Render ---------------------------- */
 
+// Tab con của "Tài sản & dự phòng": sổ tài sản và danh sách dự phòng (hàng trăm khách hàng) không xếp chồng nữa.
+const ASSETS_VIEW_KEY = "rd.assetsView";
+function getAssetsView() {
+  try { return localStorage.getItem(ASSETS_VIEW_KEY) === "provisions" ? "provisions" : "assets"; } catch (_) { return "assets"; }
+}
+function setAssetsView(view) {
+  try { localStorage.setItem(ASSETS_VIEW_KEY, view === "provisions" ? "provisions" : "assets"); } catch (_) {}
+  applyAssetsView();
+}
+function applyAssetsView() {
+  if (typeof document === "undefined") return;
+  const v = getAssetsView();
+  const fa = faEl("fixed-assets-root"), pr = faEl("provisions-root");
+  if (fa) fa.hidden = v !== "assets";
+  if (pr) pr.hidden = v !== "provisions";
+  document.querySelectorAll("[data-assets-view]").forEach(b => {
+    const on = b.dataset.assetsView === v;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+}
+function setAssetsViewCount(view, text) {
+  if (typeof document === "undefined") return;
+  const el = document.querySelector(`[data-assets-view="${view}"] .wk-count`);
+  if (el) { el.textContent = text; el.hidden = !text; }
+}
+
+// Thanh "đã chọn" của danh sách chứng từ mua tài sản: cập nhật tại chỗ, không vẽ lại cả tab.
+function faUpdatePickBar() {
+  if (typeof document === "undefined") return;
+  const bar = faEl("fa-pick-bar");
+  if (!bar) return;
+  const picked = faCandidateLines().filter(l => fixedAssetsUi.picked.includes(l.voucherId));
+  const sum = picked.reduce((s, l) => s + (Number(l.amount) || 0), 0);
+  const text = bar.querySelector(".wk-pick-text");
+  const go = bar.querySelector("button");
+  if (text) text.textContent = picked.length ? `Đã chọn ${picked.length} chứng từ, cộng ${faNum(sum)} ₫` : "Chọn các chứng từ của cùng một tài sản";
+  if (go) {
+    go.disabled = !picked.length || go.dataset.onlineGateDisabled === "gate"; // chế độ chỉ đọc vẫn khóa nút
+    go.textContent = picked.length > 1 ? `Gộp ${picked.length} chứng từ thành một tài sản` : "Tạo tài sản từ chứng từ đã chọn";
+  }
+  bar.classList.toggle("has-pick", picked.length > 0);
+}
+
 function renderFixedAssetsTab() {
   const root = faEl("fixed-assets-root");
   if (!root) return;
   faEnsureState();
   if (!fixedAssetsUi.runMonth) fixedAssetsUi.runMonth = getLocalDateString().slice(0, 7);
   const runMonth = fixedAssetsUi.runMonth;
+  const runLabel = faMonthLabel(runMonth);
   const asOf = new Date(Date.UTC(Number(runMonth.slice(0, 4)), Number(runMonth.slice(5, 7)), 0)).toISOString().slice(0, 10);
-  const btn = (label, onclick, cls = "btn-secondary", write = true) => `<button class="btn ${cls}"${write ? ' data-role-required="write"' : ""} onclick="${onclick}">${label}</button>`;
+  const btn = (label, onclick, cls = "btn-secondary", extra = "") => `<button type="button" class="btn ${cls}" data-role-required="write"${extra} onclick="${onclick}">${label}</button>`;
   const editing = fixedAssetsUi.editingId;
+  const assets = state.fixedAssets;
+  const inUse = assets.filter(a => !a.disposedDate);
 
-  const rows = state.fixedAssets.map(a => {
+  const totals = { cost: 0, month: 0, acc: 0, net: 0 };
+  const rows = assets.map(a => {
     const bv = faBookValue(a, asOf);
+    const m = faAmountForMonth(a, runMonth);
+    const months = parseInt(a.months, 10) || 0;
+    const used = faSchedule(a).filter(s => s.month <= runMonth).length;
+    const pct = months ? Math.min(100, Math.round(used / months * 100)) : 0;
+    if (!a.disposedDate) { totals.cost += bv.cost; totals.month += m; totals.acc += bv.accumulated; totals.net += bv.net; }
     const warn = faWarnings(a);
-    return `<tr${a.disposedDate ? ' style="opacity:.55;"' : ""}>
-      <td>${faEsc(a.id)}</td><td>${faEsc(a.name)}${warn.length ? `<div style="color:var(--danger-color,#c0392b);font-size:11px;">${warn.map(faEsc).join("<br>")}</div>` : ""}</td>
-      <td>${a.kind === "ccdc" ? "CCDC" : "TSCĐ"}</td><td>${faEsc(a.assetAccount)} → ${faEsc(a.expenseAccount)}</td>
-      <td>${faEsc(a.startDate ? faMonthLabel(a.startDate) : "")}</td><td style="text-align:right;">${parseInt(a.months, 10) || 0}</td>
-      <td style="text-align:right;">${faNum(bv.cost)}</td><td style="text-align:right;">${faNum(faAmountForMonth(a, runMonth))}</td>
-      <td style="text-align:right;">${faNum(bv.accumulated)}</td><td style="text-align:right;">${faNum(bv.net)}</td>
-      <td>${faEsc((a.sourceVoucherIds || []).join(", "))}</td>
-      <td style="white-space:nowrap;">${btn("Sửa", `editFixedAsset('${escapeHtmlAttr(a.id)}')`)} ${btn("Xóa", `deleteFixedAsset('${escapeHtmlAttr(a.id)}')`)}</td></tr>`;
+    const src = a.sourceVoucherIds || [];
+    return `<tr${a.disposedDate ? ' class="wk-row-off"' : ""}>
+      <td><div class="wk-name">${faEsc(a.name)}</div>
+        <div class="wk-meta"><span class="badge ${a.kind === "ccdc" ? "badge-info" : "badge-success"}">${a.kind === "ccdc" ? "CCDC" : "TSCĐ"}</span>
+          <span>${faEsc(a.id)}</span><span>Nợ ${faEsc(a.expenseAccount)} / Có ${faEsc(faCreditAccount(a))}</span>
+          ${a.disposedDate ? `<span>Ghi giảm ${faEsc(formatDateDisplay(a.disposedDate))}</span>` : ""}</div>
+        ${warn.length ? `<ul class="wk-warn-list">${warn.map(w => `<li>${faEsc(w)}</li>`).join("")}</ul>` : ""}</td>
+      <td><div>${faEsc(a.startDate ? faMonthLabel(a.startDate) : "")}</div>
+        <div class="wk-progress" role="img" aria-label="Đã trích ${used} trên ${months} tháng"><span style="width:${pct}%"></span></div>
+        <div class="wk-meta">${used}/${months} tháng</div></td>
+      <td class="text-right font-numeric">${faNum(bv.cost)}</td>
+      <td class="text-right font-numeric">${m ? faNum(m) : '<span class="wk-dim">0</span>'}</td>
+      <td class="text-right font-numeric">${faNum(bv.accumulated)}</td>
+      <td class="text-right font-numeric wk-strong">${faNum(bv.net)}</td>
+      <td class="wk-src">${src.map(faEsc).join("<br>") || '<span class="wk-dim">Nhập tay</span>'}</td>
+      <td class="wk-actions">${btn("Sửa", `editFixedAsset('${escapeHtmlAttr(a.id)}')`, "btn-secondary btn-sm")}${btn("Xóa", `deleteFixedAsset('${escapeHtmlAttr(a.id)}')`, "btn-secondary btn-sm")}</td></tr>`;
   }).join("");
 
   const cands = faCandidateLines();
-  const candRows = cands.map(l => `<tr><td><input type="checkbox"${fixedAssetsUi.picked.includes(l.voucherId) ? " checked" : ""} onchange="toggleFixedAssetPick('${escapeHtmlAttr(l.voucherId)}', this.checked)" aria-label="Chọn ${faEsc(l.voucherId)}"></td>
-    <td>${faEsc(l.voucherId)}</td><td>${faEsc(formatDateDisplay(l.date))}</td><td>${faEsc(l.account)}</td><td style="text-align:right;">${faNum(l.amount)}</td><td>${faEsc(l.desc)}</td></tr>`).join("");
+  const candTotal = cands.reduce((s, l) => s + (Number(l.amount) || 0), 0);
+  const candRows = cands.map(l => `<label class="wk-pick">
+      <input type="checkbox"${fixedAssetsUi.picked.includes(l.voucherId) ? " checked" : ""} onchange="toggleFixedAssetPick('${escapeHtmlAttr(l.voucherId)}', this.checked)" aria-label="Chọn ${faEsc(l.voucherId)}">
+      <span class="wk-pick-main"><span class="wk-name">${faEsc(l.desc || "(không có diễn giải)")}</span>
+        <span class="wk-meta"><span>${faEsc(l.voucherId)}</span><span>${faEsc(formatDateDisplay(l.date))}</span><span>Nợ ${faEsc(l.account)}</span></span></span>
+      <span class="wk-pick-amt font-numeric">${faNum(l.amount)}</span></label>`).join("");
 
-  const depVouchers = state.vouchers.filter(faIsDepVoucher).sort((a, b) => b.depMonth.localeCompare(a.depMonth)).slice(0, 24);
+  const depEntries = faDepEntries(runMonth);
+  const depByPair = new Map();
+  depEntries.forEach(e => { const k = `${e.debit}|${e.credit}`; depByPair.set(k, (depByPair.get(k) || 0) + e.amount); });
+  const depTotal = depEntries.reduce((s, e) => s + e.amount, 0);
+  const depVouchers = state.vouchers.filter(faIsDepVoucher).sort((a, b) => b.depMonth.localeCompare(a.depMonth));
+  const postedNow = depVouchers.find(v => v.depMonth === runMonth);
+  const missing = assets.length ? faMonthsToPost(runMonth, true).filter(m => m !== runMonth).length : 0;
 
-  root.innerHTML = `
-  <div class="card"><div class="card-header-bar"><span class="card-title">Sổ tài sản cố định & CCDC</span>
-      ${btn("Thêm tài sản", "editFixedAsset('')", "btn-primary")}</div>
-    ${editing !== null ? faForm(state.fixedAssets.find(a => a.id === editing)) : ""}
-    <div style="overflow-x:auto;"><table class="data-table" style="width:100%;font-size:12px;">
-      <thead><tr><th>Mã</th><th>Tên</th><th>Loại</th><th>TK tài sản → chi phí</th><th>Bắt đầu</th><th>Số tháng</th><th>Nguyên giá</th><th>Khấu hao tháng ${faEsc(faMonthLabel(runMonth))}</th><th>Lũy kế</th><th>Còn lại</th><th>Chứng từ gốc</th><th></th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="12" style="text-align:center;">Chưa có tài sản</td></tr>'}</tbody></table></div>
-    <p style="font-size:12px;opacity:.8;">Khấu hao đường thẳng theo tháng từ tháng đưa vào sử dụng (TT45/2013); tháng cuối nhận phần dư. TSCĐ hữu hình ghi Có 2141, vô hình (213) Có 2143, CCDC Có 242.</p>
-  </div>
-  <div class="card" style="margin-top:16px;"><div class="card-header-bar"><span class="card-title">Trích khấu hao / phân bổ</span>
-      <span><input id="fa-run-month" type="month" class="form-control" style="display:inline-block;width:auto;" value="${faEsc(runMonth)}" onchange="fixedAssetsUi.runMonth=this.value;renderFixedAssetsTab()">
-      ${btn(`Trích khấu hao tháng ${faEsc(faMonthLabel(runMonth))}`, "runFixedAssetDepreciation(false)", "btn-primary")}
-      ${btn("Trích bù các tháng còn thiếu", "runFixedAssetDepreciation(true)")}</span></div>
-    <p style="font-size:12px;opacity:.8;">Mỗi tháng một phiếu kế toán; chạy lại cùng tháng sẽ lập lại phiếu đó theo sổ tài sản hiện tại.</p>
-    ${depVouchers.length ? `<table class="data-table" style="width:100%;font-size:12px;"><thead><tr><th>Tháng</th><th>Số phiếu</th><th>Số tiền</th></tr></thead><tbody>
-      ${depVouchers.map(v => `<tr><td>${faEsc(faMonthLabel(v.depMonth))}</td><td>${faEsc(v.id)}</td><td style="text-align:right;">${faNum(v.amount)}</td></tr>`).join("")}</tbody></table>` : "<p>Chưa trích khấu hao tháng nào.</p>"}
-  </div>
-  <div class="card" style="margin-top:16px;"><div class="card-header-bar"><span class="card-title">Tạo từ chứng từ ghi Nợ 211/213/242</span>
-      ${btn("Tạo tài sản từ chứng từ đã chọn", "createFixedAssetFromPicked()", "btn-primary")}</div>
-    <p style="font-size:12px;opacity:.8;">Mua trả nhiều đợt: chọn tất cả các phiếu của cùng một tài sản để gộp nguyên giá.</p>
-    <div style="overflow-x:auto;"><table class="data-table" style="width:100%;font-size:12px;">
-      <thead><tr><th></th><th>Chứng từ</th><th>Ngày</th><th>TK Nợ</th><th>Số tiền</th><th>Diễn giải</th></tr></thead>
-      <tbody>${candRows || '<tr><td colspan="6" style="text-align:center;">Không còn chứng từ chưa ghi sổ tài sản</td></tr>'}</tbody></table></div>
-  </div>`;
+  setAssetsViewCount("assets", cands.length ? `${cands.length} chờ vào sổ` : inUse.length ? String(inUse.length) : "");
+
+  const pickCard = cands.length ? `
+  <section class="wk-card wk-card-todo" aria-labelledby="fa-cand-title">
+    <header class="wk-head"><div><h3 class="wk-title" id="fa-cand-title">Chứng từ mua tài sản chưa vào sổ</h3>
+      <p class="wk-sub">${cands.length} chứng từ ghi Nợ 211/213/242, cộng ${faNum(candTotal)} ₫. Tài sản mua trả nhiều đợt: chọn tất cả các đợt rồi gộp thành một tài sản để có đúng nguyên giá.</p></div></header>
+    <div class="wk-pick-list">${candRows}</div>
+    <div class="wk-pick-bar" id="fa-pick-bar"><span class="wk-pick-text"></span>${btn("Tạo tài sản từ chứng từ đã chọn", "createFixedAssetFromPicked()", "btn-primary")}</div>
+  </section>` : "";
+
+  const register = `
+  <section class="wk-card" aria-labelledby="fa-reg-title">
+    <header class="wk-head"><div><h3 class="wk-title" id="fa-reg-title">Sổ tài sản cố định &amp; CCDC</h3>
+      <p class="wk-sub">Khấu hao đường thẳng theo tháng từ tháng đưa vào sử dụng (TT45/2013), tháng cuối nhận phần dư. TSCĐ hữu hình ghi Có 2141, vô hình (213) Có 2143, CCDC Có 242.</p></div>
+      <div class="wk-head-actions">${btn("Thêm tài sản", "editFixedAsset('')", editing !== null || cands.length ? "btn-secondary" : "btn-primary")}</div></header>
+    ${editing !== null ? faForm(assets.find(a => a.id === editing)) : ""}
+    ${assets.length ? `
+    <dl class="wk-figs">
+      <div class="wk-fig"><dt>Nguyên giá đang dùng</dt><dd class="font-numeric">${faNum(totals.cost)}</dd></div>
+      <div class="wk-fig"><dt>Khấu hao tháng ${faEsc(runLabel)}</dt><dd class="font-numeric">${faNum(totals.month)}</dd></div>
+      <div class="wk-fig"><dt>Lũy kế đến ${faEsc(runLabel)}</dt><dd class="font-numeric">${faNum(totals.acc)}</dd></div>
+      <div class="wk-fig"><dt>Giá trị còn lại</dt><dd class="font-numeric">${faNum(totals.net)}</dd></div>
+    </dl>
+    <div class="table-responsive"><table class="data-table wk-table">
+      <thead><tr><th>Tài sản</th><th>Đưa vào dùng</th><th class="text-right">Nguyên giá</th><th class="text-right">KH tháng ${faEsc(runLabel)}</th>
+        <th class="text-right">Lũy kế</th><th class="text-right">Còn lại</th><th>Chứng từ gốc</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><td colspan="2">Cộng ${inUse.length} tài sản đang dùng</td><td class="text-right font-numeric">${faNum(totals.cost)}</td>
+        <td class="text-right font-numeric">${faNum(totals.month)}</td><td class="text-right font-numeric">${faNum(totals.acc)}</td>
+        <td class="text-right font-numeric">${faNum(totals.net)}</td><td colspan="2"></td></tr></tfoot></table></div>`
+    : `<p class="wk-empty">Sổ chưa có tài sản nào. ${cands.length ? "Chọn chứng từ mua tài sản ở trên để tạo, hoặc thêm tài sản nhập tay." : "Bấm Thêm tài sản để ghi tài sản đầu tiên."}</p>`}
+  </section>`;
+
+  const postLines = [...depByPair].map(([k, amt]) => {
+    const [d, c] = k.split("|");
+    return `<div class="wk-post-line"><span class="wk-acc"><i>Nợ</i>${faEsc(d)}</span><span class="wk-acc"><i>Có</i>${faEsc(c)}</span><b class="font-numeric">${faNum(amt)}</b></div>`;
+  }).join("");
+  const depCard = `
+  <section class="wk-card" aria-labelledby="fa-dep-title">
+    <header class="wk-head"><div><h3 class="wk-title" id="fa-dep-title">Trích khấu hao / phân bổ</h3>
+      <p class="wk-sub">Mỗi tháng một phiếu kế toán. Chạy lại cùng tháng sẽ lập lại phiếu đó theo sổ tài sản hiện tại.</p></div>
+      <div class="wk-head-actions"><label class="wk-inline-field">Tháng <input id="fa-run-month" type="month" class="form-control" value="${faEsc(runMonth)}" onchange="fixedAssetsUi.runMonth=this.value;renderFixedAssetsTab()"></label></div></header>
+    ${assets.length ? `
+    <div class="wk-post">
+      <div class="wk-post-head">Bút toán tháng ${faEsc(runLabel)}</div>
+      <div class="wk-post-lines">${postLines || `<div class="wk-post-line wk-dim">Không có tài sản nào cần trích tháng này.</div>`}</div>
+      <div class="wk-post-state">${postedNow ? `Đã có phiếu ${faEsc(postedNow.id)}, ${faNum(postedNow.amount)} ₫${Math.round(postedNow.amount) !== Math.round(depTotal) ? ". Sổ tài sản đã đổi, nên lập lại." : "."}` : "Chưa lập phiếu tháng này."}</div>
+      <div class="wk-post-actions">${btn(postedNow ? `Lập lại phiếu tháng ${faEsc(runLabel)}` : `Trích khấu hao tháng ${faEsc(runLabel)}`, "runFixedAssetDepreciation(false)", "btn-primary")}
+        ${btn(missing ? `Trích bù ${missing} tháng còn thiếu` : "Trích bù các tháng còn thiếu", "runFixedAssetDepreciation(true)", "btn-secondary", missing ? "" : ' disabled title="Không còn tháng nào thiếu phiếu"')}</div>
+    </div>` : `<p class="wk-empty">Chưa có tài sản để trích khấu hao.</p>`}
+    ${depVouchers.length ? `<details class="wk-details" open><summary>Phiếu khấu hao đã lập (${depVouchers.length})</summary>
+      <div class="wk-month-strip">${depVouchers.slice(0, 24).map(v => `<div class="wk-month${v.depMonth === runMonth ? " is-current" : ""}"><span>${faEsc(faMonthLabel(v.depMonth))}</span><b class="font-numeric">${faNum(v.amount)}</b><small>${faEsc(v.id)}</small></div>`).join("")}</div></details>` : ""}
+  </section>`;
+
+  root.innerHTML = `<div class="wk">${cands.length && !assets.length ? pickCard + register : register + pickCard}${depCard}</div>`;
+  faUpdatePickBar();
+  applyAssetsView();
 }
 
 Object.assign(window, {
-  fixedAssetsUi, renderFixedAssetsTab, editFixedAsset, saveFixedAsset, deleteFixedAsset, toggleFixedAssetPick, createFixedAssetFromPicked,
+  fixedAssetsUi, renderFixedAssetsTab, setAssetsView, applyAssetsView, editFixedAsset, saveFixedAsset, deleteFixedAsset, toggleFixedAssetPick, createFixedAssetFromPicked,
   postFixedAssetDepreciation, runFixedAssetDepreciation,
   faSchedule, faBookValue, faWarnings, faCandidateLines, faDraftFromLines, faMonthsToPost
 });

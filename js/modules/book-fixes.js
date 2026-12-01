@@ -299,22 +299,76 @@ function renderPayrollAccrualBlock() {
   const rows = scan.rows;
   const pre = scan.preOpening.filter(p => p.account !== "3331");
   if (!rows.length && !pre.length) { root.innerHTML = ""; return; }
-  const total = rows.reduce((s, r) => s + r.amount, 0);
   const ro = bfReadOnly() ? " disabled" : "";
-  const body = rows.map(r => `<tr><td>${bfEsc(r.id)}</td><td>${bfEsc(bfDate(r.date))}</td><td>${bfEsc(r.paymentId)} (${bfEsc(bfDate(r.paymentDate))})</td>
-      <td>${bfEsc(r.description)}${r.warning ? `<div style="color:var(--color-warning,#b45309);font-size:11px;">${bfEsc(r.warning)}</div>` : ""}</td>
-      <td>Nợ ${bfEsc(r.expenseAccount)} / Có ${bfEsc(r.account)}</td><td style="text-align:right;">${bfMoney(r.amount)}</td></tr>`).join("");
-  root.innerHTML = `<div class="card" id="payroll-accrual-block" style="margin-bottom:16px;"><div class="card-header-bar"><span class="card-title">Lương, BHXH đã chi nhưng chưa trích chi phí</span></div>
-    <p style="font-size:12px;opacity:.85;">Các phiếu chi Nợ 334 (lương, thưởng) và Nợ 338 (BHXH) không có bút toán trích Có 334/338 nên hai TK này dư Nợ và chi phí bị thiếu.
-      Đề xuất lập phiếu kế toán Nợ ${bfEsc(payrollAccrualExpenseAccount())} / Có 334 (Có 338) bằng đúng số đã chi, ngày cuối tháng nêu trong diễn giải. ${bfEsc(PAYROLL_ACCRUAL_NO_SPLIT)}.
-      Hoa hồng/trích thầu không thuộc diện này.</p>
-    ${rows.length ? `<div style="overflow-x:auto;"><table class="data-table" style="width:100%;font-size:12px;"><thead><tr><th>Số phiếu trích</th><th>Ngày ghi</th><th>Phiếu chi</th><th>Diễn giải</th><th>Bút toán</th><th style="text-align:right;">Số tiền</th></tr></thead>
-      <tbody>${body}</tbody><tfoot><tr style="font-weight:600;"><td colspan="5">Tổng ${rows.length} phiếu</td><td style="text-align:right;">${bfMoney(total)}</td></tr></tfoot></table></div>
-    <button type="button" class="btn btn-primary btn-sm" data-role-required="write"${ro} style="margin-top:8px;" onclick="applyPayrollAccrualSuggestions()">Lập ${rows.length} phiếu trích</button>` : ""}
-    ${pre.length ? `<p style="font-size:12px;margin-top:8px;">Không trích (khoản của kỳ trước ngày mở sổ ${bfEsc(bfDate(scan.openingDate))}, là nợ đầu kỳ — xử lý ở Báo cáo › Số dư đầu kỳ):
-      ${pre.map(p => `${bfEsc(p.paymentId)} ${bfEsc(p.description)} ${bfMoney(p.amount)}`).join("; ")}.
-      <a href="#" onclick="openOpeningBalancePlug(); return false;">Mở số dư đầu kỳ</a></p>` : ""}
-  </div>`;
+  const num = v => formatVNDNoSymbol(Math.round(Number(v) || 0));
+  const exp = payrollAccrualExpenseAccount();
+  // Ma trận tháng × loại: mỗi tháng ghi chi phí một dòng, nhìn là thấy tháng thiếu lương hoặc nộp BHXH hai lần.
+  const COLS = [
+    { key: "salary", label: "Lương", acc: "334" },
+    { key: "insurance", label: "BHXH", acc: "338" },
+    { key: "bonus", label: "Thưởng", acc: "334" }
+  ];
+  const colOf = r => (r.kind === "insurance" ? "insurance" : r.kind === "bonus" ? "bonus" : "salary");
+  const sums = { salary: 0, insurance: 0, bonus: 0 }, counts = { salary: 0, insurance: 0, bonus: 0 };
+  rows.forEach(r => { sums[colOf(r)] += r.amount; counts[colOf(r)]++; });
+  const total = rows.reduce((s, r) => s + r.amount, 0);
+  const warnCount = rows.filter(r => r.warning).length;
+  const months = new Map();
+  rows.forEach(r => {
+    const m = String(r.date || r.paymentDate).slice(0, 7);
+    if (!months.has(m)) months.set(m, { salary: [], insurance: [], bonus: [] });
+    months.get(m)[colOf(r)].push(r);
+  });
+  const keys = [...months.keys()].sort();
+  const cell = list => list.length ? list.map(r => `<div class="wk-cell-item${r.warning ? " is-warn" : ""}"${r.warning ? ` title="${bfEsc(r.warning)}"` : ""}>
+      <b class="font-numeric">${num(r.amount)}</b>
+      <span class="wk-cell-desc">${bfEsc(r.description)}</span>
+      <span class="wk-meta">${bfEsc(r.paymentId)}, chi ${bfEsc(bfDate(r.paymentDate))}</span>
+      ${r.warning ? `<span class="wk-cell-warn">${bfEsc(r.warning)}</span>` : ""}</div>`).join("") : '<span class="wk-dim" aria-label="Không có">–</span>';
+  let lastYear = "";
+  const body = keys.map(m => {
+    const g = months.get(m);
+    const y = m.slice(0, 4);
+    const all = [...g.salary, ...g.insurance, ...g.bonus];
+    let head = "";
+    if (y !== lastYear) {
+      lastYear = y;
+      const yr = rows.filter(r => String(r.date || r.paymentDate).startsWith(y));
+      head = `<tr class="wk-group-row"><th scope="rowgroup" colspan="4">Năm ${bfEsc(y)}</th><td class="text-right font-numeric">${num(yr.reduce((s, r) => s + r.amount, 0))}</td></tr>`;
+    }
+    return `${head}<tr><th scope="row" class="wk-month-cell">T${Number(m.slice(5, 7))}/${bfEsc(y)}</th>${COLS.map(c => `<td class="wk-mx">${cell(g[c.key])}</td>`).join("")}
+      <td class="text-right font-numeric wk-strong">${num(all.reduce((s, r) => s + r.amount, 0))}</td></tr>`;
+  }).join("");
+  const has334 = sums.salary + sums.bonus, has338 = sums.insurance;
+
+  root.innerHTML = `<section class="wk"><div class="wk-card wk-card-todo" id="payroll-accrual-block" aria-labelledby="pa-title">
+    <header class="wk-head"><div><h3 class="wk-title" id="pa-title">Lương, BHXH đã chi nhưng chưa trích chi phí</h3>
+      <p class="wk-sub">Các phiếu chi Nợ 334 (lương, thưởng) và Nợ 338 (BHXH) chưa có bút toán trích Có 334/338, nên hai tài khoản này dư Nợ và chi phí bị thiếu.
+      Phiếu trích ghi đúng số đã chi, ngày cuối tháng nêu trong diễn giải. ${bfEsc(PAYROLL_ACCRUAL_NO_SPLIT)}. Hoa hồng, trích thầu không thuộc diện này.</p></div></header>
+    ${rows.length ? `
+    <dl class="wk-figs">
+      ${COLS.map(c => `<div class="wk-fig"><dt>${c.label} (Có ${c.acc})</dt><dd class="font-numeric">${num(sums[c.key])}</dd><dd class="wk-fig-note">${counts[c.key]} phiếu chi</dd></div>`).join("")}
+      <div class="wk-fig${warnCount ? " wk-fig-warn" : ""}"><dt>Cần xem lại</dt><dd class="font-numeric">${warnCount}</dd><dd class="wk-fig-note">${warnCount ? "phiếu chi trùng kỳ" : "không có trùng kỳ"}</dd></div>
+    </dl>
+    <div class="wk-post">
+      <div class="wk-post-head">${rows.length} phiếu trích sẽ lập</div>
+      <div class="wk-post-lines">
+        ${has334 ? `<div class="wk-post-line"><span class="wk-acc"><i>Nợ</i>${bfEsc(exp)}</span><span class="wk-acc"><i>Có</i>334</span><b class="font-numeric">${num(has334)}</b></div>` : ""}
+        ${has338 ? `<div class="wk-post-line"><span class="wk-acc"><i>Nợ</i>${bfEsc(exp)}</span><span class="wk-acc"><i>Có</i>338</span><b class="font-numeric">${num(has338)}</b></div>` : ""}
+      </div>
+      <div class="wk-post-state">Cộng ${num(total)} ₫. Số phiếu TL-/TBH- theo số phiếu chi.</div>
+      <div class="wk-post-actions"><button type="button" class="btn btn-primary" data-role-required="write"${ro} onclick="applyPayrollAccrualSuggestions()">Lập ${rows.length} phiếu trích</button></div>
+    </div>
+    <details class="wk-details" open><summary>Theo tháng ghi chi phí (${keys.length} tháng)</summary>
+      <div class="table-responsive"><table class="data-table wk-table wk-matrix">
+        <thead><tr><th scope="col">Tháng</th>${COLS.map(c => `<th scope="col">${c.label} <span class="wk-meta">Có ${c.acc}</span></th>`).join("")}<th scope="col" class="text-right">Cộng</th></tr></thead>
+        <tbody>${body}</tbody>
+        <tfoot><tr><th scope="row">Cộng</th>${COLS.map(c => `<td class="font-numeric">${num(sums[c.key])}</td>`).join("")}<td class="text-right font-numeric">${num(total)}</td></tr></tfoot>
+      </table></div></details>` : ""}
+    ${pre.length ? `<details class="wk-details"><summary>${pre.length} khoản của kỳ trước ngày mở sổ ${bfEsc(bfDate(scan.openingDate))}: không trích</summary>
+      <p class="wk-sub">Đây là nợ đầu kỳ, xử lý ở Báo cáo, Số dư đầu kỳ. <a href="#" onclick="openOpeningBalancePlug(); return false;">Mở số dư đầu kỳ</a></p>
+      <ul class="wk-plain-list">${pre.map(p => `<li><span>${bfEsc(p.paymentId)}, chi ${bfEsc(bfDate(p.paymentDate))}</span><span>${bfEsc(p.description)}</span><b class="font-numeric">${num(p.amount)}</b></li>`).join("")}</ul></details>` : ""}
+  </div></section>`;
 }
 
 function renderOpeningBalancePlugBanner() {

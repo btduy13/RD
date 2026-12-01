@@ -28,8 +28,9 @@ function payrollEnsureState() {
 // Bảng HTML từ mảng 2 chiều (dòng đầu là tiêu đề); số được định dạng, chuỗi được escape.
 function prTable(aoa, extraStyle = "") {
   const [head, ...rows] = aoa;
-  const cell = v => typeof v === "number" ? `<td style="text-align:right;">${prNum(v)}</td>` : `<td>${prEsc(v)}</td>`;
-  return `<table class="data-table" style="width:100%;font-size:12px;${extraStyle}"><thead><tr>${head.map(h => `<th>${prEsc(h)}</th>`).join("")}</tr></thead>
+  const cell = v => typeof v === "number" ? `<td class="text-right font-numeric" style="text-align:right;">${prNum(v)}</td>` : `<td>${prEsc(v)}</td>`;
+  // Style nội tuyến giữ lại cho cửa sổ in (printPayrollOutput không nạp styles.css).
+  return `<table class="data-table wk-table" style="width:100%;${extraStyle}"><thead><tr>${head.map(h => `<th>${prEsc(h)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(r => `<tr>${r.map(cell).join("")}</tr>`).join("") || `<tr><td colspan="${head.length}" style="text-align:center;">Không có dữ liệu</td></tr>`}</tbody></table>`;
 }
 
@@ -38,19 +39,28 @@ function prTable(aoa, extraStyle = "") {
 function payrollEmployeeForm(e) {
   const v = e || { id: `NV${String(state.employees.length + 1).padStart(3, "0")}`, dept: "admin", region: "I", dependants: 0, resident: true, active: true, insSalary: 0, baseSalary: 0 };
   const opt = (val, cur, label) => `<option value="${val}"${val === cur ? " selected" : ""}>${label}</option>`;
-  const chk = (id, on, label) => `<label><input type="checkbox" id="${id}"${on ? " checked" : ""}> ${label}</label>`;
-  return `<form onsubmit="savePayrollEmployee(event)" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:8px 0;padding:8px;border:1px solid var(--border-color,#ddd);border-radius:6px;">
-    <label>Mã NV<input id="pe-id" class="form-control" required value="${escapeHtmlText(v.id)}"${e ? " readonly" : ""}></label>
-    <label>Họ tên<input id="pe-name" class="form-control" required value="${escapeHtmlText(v.name || "")}"></label>
-    <label>MST cá nhân<input id="pe-taxCode" class="form-control" value="${escapeHtmlText(v.taxCode || "")}"></label>
-    <label>CCCD/Hộ chiếu<input id="pe-idNo" class="form-control" value="${escapeHtmlText(v.idNo || "")}"></label>
-    <label>Bộ phận<select id="pe-dept" class="form-control">${opt("admin", v.dept, "Quản lý (642)")}${opt("sales", v.dept, "Bán hàng (641)")}</select></label>
-    <label>Vùng lương tối thiểu<select id="pe-region" class="form-control">${["I", "II", "III", "IV"].map(r => opt(r, v.region, "Vùng " + r)).join("")}</select></label>
-    <label>Số người phụ thuộc<input id="pe-dependants" type="number" min="0" class="form-control" value="${Number(v.dependants) || 0}"></label>
-    <label>Lương đóng BH<input id="pe-insSalary" type="number" min="0" class="form-control" value="${Number(v.insSalary) || 0}"></label>
-    <label>Lương cơ bản (gợi ý bảng lương)<input id="pe-baseSalary" type="number" min="0" class="form-control" value="${Number(v.baseSalary) || 0}"></label>
-    <div style="display:flex;flex-direction:column;gap:4px;">${chk("pe-resident", v.resident !== false, "Cá nhân cư trú")}${chk("pe-foreign", v.foreign, "Lao động nước ngoài (không BHTN)")}${chk("pe-casual", v.casual, "Không HĐLĐ / HĐ dưới 1 tháng (khấu trừ 10%, không BH)")}${chk("pe-shortContract", v.shortContract, "HĐLĐ 1 đến dưới 3 tháng (khấu trừ 10%, có BH)")}${chk("pe-partTime", v.partTime, "Không trọn thời gian (lương dưới sàn thì không đóng BH)")}${chk("pe-active", v.active !== false, "Đang làm việc")}</div>
-    <div style="display:flex;gap:8px;align-items:end;"><button type="submit" class="btn btn-primary">Lưu</button><button type="button" class="btn btn-secondary" onclick="editPayrollEmployee(null)">Hủy</button></div>
+  const chk = (id, on, label) => `<label class="wk-check"><input type="checkbox" id="${id}"${on ? " checked" : ""}> <span>${label}</span></label>`;
+  return `<form class="wk-form" onsubmit="savePayrollEmployee(event)" aria-label="${e ? "Sửa nhân viên" : "Thêm nhân viên"}">
+    <div class="wk-form-title">${e ? `Sửa ${escapeHtmlText(e.name || e.id)}` : "Nhân viên mới"}</div>
+    <fieldset><legend>Thông tin</legend>
+      <label>Mã NV<input id="pe-id" class="form-control" required value="${escapeHtmlText(v.id)}"${e ? " readonly" : ""}></label>
+      <label class="wk-span2">Họ tên<input id="pe-name" class="form-control" required value="${escapeHtmlText(v.name || "")}"></label>
+      <label>MST cá nhân<input id="pe-taxCode" class="form-control" value="${escapeHtmlText(v.taxCode || "")}"></label>
+      <label>CCCD/Hộ chiếu<input id="pe-idNo" class="form-control" value="${escapeHtmlText(v.idNo || "")}"></label>
+      <label>Bộ phận<select id="pe-dept" class="form-control">${opt("admin", v.dept, "Quản lý (642)")}${opt("sales", v.dept, "Bán hàng (641)")}</select></label>
+    </fieldset>
+    <fieldset><legend>Lương và bảo hiểm</legend>
+      <label>Lương cơ bản (gợi ý bảng lương)<input id="pe-baseSalary" type="number" min="0" class="form-control" value="${Number(v.baseSalary) || 0}"></label>
+      <label>Lương đóng BH<input id="pe-insSalary" type="number" min="0" class="form-control" value="${Number(v.insSalary) || 0}"></label>
+      <label>Vùng lương tối thiểu<select id="pe-region" class="form-control">${["I", "II", "III", "IV"].map(r => opt(r, v.region, "Vùng " + r)).join("")}</select></label>
+      <label>Số người phụ thuộc<input id="pe-dependants" type="number" min="0" class="form-control" value="${Number(v.dependants) || 0}"></label>
+    </fieldset>
+    <fieldset class="wk-checks"><legend>Tình trạng thuế và hợp đồng</legend>
+      ${chk("pe-resident", v.resident !== false, "Cá nhân cư trú")}${chk("pe-foreign", v.foreign, "Lao động nước ngoài (không BHTN)")}
+      ${chk("pe-casual", v.casual, "Không HĐLĐ / HĐ dưới 1 tháng (khấu trừ 10%, không BH)")}${chk("pe-shortContract", v.shortContract, "HĐLĐ 1 đến dưới 3 tháng (khấu trừ 10%, có BH)")}
+      ${chk("pe-partTime", v.partTime, "Không trọn thời gian (lương dưới sàn thì không đóng BH)")}${chk("pe-active", v.active !== false, "Đang làm việc")}
+    </fieldset>
+    <div class="wk-form-foot"><span></span><span class="wk-form-btns"><button type="button" class="btn btn-secondary" onclick="editPayrollEmployee(null)">Hủy</button><button type="submit" class="btn btn-primary">Lưu nhân viên</button></span></div>
   </form>`;
 }
 
@@ -305,67 +315,102 @@ function renderPayrollTab() {
   if (!payrollUi.year) payrollUi.year = today.slice(0, 4);
   if (!payrollUi.quarter) payrollUi.quarter = `${today.slice(0, 4)}-Q${Math.ceil(Number(today.slice(5, 7)) / 3)}`;
   const editing = payrollUi.editingEmployeeId;
-  const btn = (label, onclick, cls = "btn-secondary", disabled = false) => `<button class="btn ${cls}" onclick="${onclick}"${disabled ? " disabled" : ""}>${label}</button>`;
-  const outBtns = kind => `${btn("In", `printPayrollOutput('${kind}')`)}${btn("Xuất Excel", `exportPayrollOutput('${kind}')`)}`;
+  const btn = (label, onclick, cls = "btn-secondary", disabled = false) => `<button type="button" class="btn ${cls}" onclick="${onclick}"${disabled ? " disabled" : ""}>${label}</button>`;
+  const outBtns = kind => `${btn("In", `printPayrollOutput('${kind}')`, "btn-secondary btn-sm")}${btn("Xuất Excel", `exportPayrollOutput('${kind}')`, "btn-secondary btn-sm")}`;
+  const periodLabel = `${payrollUi.period.slice(5, 7)}/${payrollUi.period.slice(0, 4)}`;
+  const emps = state.employees;
+  const activeCount = emps.filter(e => e.active !== false).length;
 
-  const empRows = state.employees.map(e => `<tr${e.active === false ? ' style="opacity:.55;"' : ""}>
-    <td>${prEsc(e.id)}</td><td>${prEsc(e.name)}</td><td>${prEsc(e.taxCode || "")}</td><td>${e.dept === "sales" ? "Bán hàng" : "Quản lý"}</td><td>${prEsc(e.region || "I")}</td>
-    <td style="text-align:right;">${Number(e.dependants) || 0}</td><td>${e.casual ? "Vãng lai" : e.shortContract ? "HĐ 1–3 tháng" : e.resident === false ? "Không cư trú" : "Cư trú"}${e.foreign ? ", nước ngoài" : ""}</td>
-    <td style="text-align:right;">${prNum(e.insSalary)}</td><td>${e.active === false ? "Nghỉ việc" : "Đang làm"}</td>
-    <td style="white-space:nowrap;">${btn("Sửa", `editPayrollEmployee('${escapeHtmlAttr(e.id)}')`)} ${btn("Xóa", `deletePayrollEmployee('${escapeHtmlAttr(e.id)}')`)}</td></tr>`).join("");
+  const taxStatus = e => `${e.casual ? "Vãng lai" : e.shortContract ? "HĐ 1–3 tháng" : e.resident === false ? "Không cư trú" : "Cư trú"}${e.foreign ? ", nước ngoài" : ""}`;
+  const empRows = emps.map(e => `<tr${e.active === false ? ' class="wk-row-off"' : ""}>
+    <td><div class="wk-name">${prEsc(e.name)}</div><div class="wk-meta"><span>${prEsc(e.id)}</span>${e.taxCode ? `<span>MST ${prEsc(e.taxCode)}</span>` : '<span class="wk-warn-text">Chưa có MST</span>'}</div></td>
+    <td>${e.dept === "sales" ? "Bán hàng (641)" : "Quản lý (642)"}</td><td>Vùng ${prEsc(e.region || "I")}</td>
+    <td class="text-right font-numeric">${Number(e.dependants) || 0}</td><td>${taxStatus(e)}</td>
+    <td class="text-right font-numeric">${prNum(e.insSalary)}</td>
+    <td>${e.active === false ? '<span class="badge badge-warning">Nghỉ việc</span>' : '<span class="badge badge-success">Đang làm</span>'}</td>
+    <td class="wk-actions">${btn("Sửa", `editPayrollEmployee('${escapeHtmlAttr(e.id)}')`, "btn-secondary btn-sm")}${btn("Xóa", `deletePayrollEmployee('${escapeHtmlAttr(e.id)}')`, "btn-secondary btn-sm")}</td></tr>`).join("");
 
   const p = state.payrolls.find(x => x.id === payrollUi.period);
-  let sheet = `<p>Chưa có bảng lương tháng này. ${btn("Tạo bảng lương", "createPayroll()", "btn-primary")}</p>`;
+  let sheet = `<p class="wk-empty">Chưa có bảng lương tháng ${prEsc(periodLabel)}.${activeCount ? ` Bảng lương mới gồm ${activeCount} nhân viên đang làm.` : " Thêm nhân viên trước khi tạo bảng lương."}
+    ${btn("Tạo bảng lương", "createPayroll()", activeCount ? "btn-primary" : "btn-secondary", !activeCount)}</p>`;
   if (p) {
     const dis = p.locked ? " disabled" : "";
     const tot = k => p.lines.reduce((s, l) => s + (Number(l[k]) || 0), 0);
-    sheet = `<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0;">
-        <label>Ngày chi trả <input id="pr-paydate" type="date" class="form-control" value="${escapeHtmlText(p.payDate)}"${dis}></label>
-        <span>${p.locked ? "Đã khóa" : "Đang soạn"}${p.voucherId ? ` · Đã ghi sổ: ${prEsc(p.voucherId)}` : ""}</span>
-        ${btn("Lưu & tính lại", "savePayroll(false)", "btn-secondary", p.locked)}${btn(p.voucherId ? "Cập nhật ghi sổ" : "Ghi sổ", "savePayroll(true)", "btn-primary")}
-        ${btn(p.locked ? "Mở khóa" : "Khóa", "togglePayrollLock()")}${btn("Xóa", "deletePayroll()", "btn-secondary", p.locked)}${outBtns("sheet")}
+    sheet = `<div class="wk-sheet-bar">
+        <span class="badge ${p.locked ? "badge-info" : "badge-warning"}">${p.locked ? "Đã khóa" : "Đang soạn"}</span>
+        <span class="wk-meta">${p.voucherId ? `Đã ghi sổ: ${prEsc(p.voucherId)}` : "Chưa ghi sổ"}</span>
+        <label class="wk-inline-field">Ngày chi trả <input id="pr-paydate" type="date" class="form-control" value="${escapeHtmlText(p.payDate)}"${dis}></label>
+        <span class="wk-btn-group">${btn("Lưu & tính lại", "savePayroll(false)", "btn-secondary", p.locked)}${btn(p.voucherId ? "Cập nhật ghi sổ" : "Ghi sổ", "savePayroll(true)", "btn-primary")}</span>
+        <span class="wk-btn-group">${btn(p.locked ? "Mở khóa" : "Khóa", "togglePayrollLock()")}${btn("Xóa", "deletePayroll()", "btn-secondary", p.locked)}</span>
+        <span class="wk-btn-group">${outBtns("sheet")}</span>
       </div>
-      <div style="overflow-x:auto;"><table class="data-table" style="width:100%;font-size:12px;">
-        <thead><tr><th>Mã NV</th><th>Họ tên</th><th>Tổng thu nhập</th><th>Phụ cấp miễn thuế</th><th>BH người LĐ</th><th>BH DN</th><th>Giảm trừ</th><th>TN tính thuế</th><th>Thuế TNCN</th><th>Thực lĩnh</th></tr></thead>
-        <tbody>${p.lines.map((l, i) => `<tr><td>${prEsc(l.employeeId)}</td><td>${prEsc(l.name)}</td>
-          <td><input id="pr-gross-${i}" type="number" min="0" class="form-control" style="min-width:110px;" value="${Number(l.gross) || 0}"${dis}></td>
-          <td><input id="pr-allow-${i}" type="number" min="0" class="form-control" style="min-width:100px;" value="${Number(l.allowancesTaxFree) || 0}"${dis}></td>
-          <td style="text-align:right;">${prNum(l.insEmployee)}</td><td style="text-align:right;">${prNum(l.insEmployer)}</td>
-          <td style="text-align:right;">${prNum(l.deductionSelf + l.deductionDependants)}</td><td style="text-align:right;">${prNum(l.taxable)}</td>
-          <td style="text-align:right;">${prNum(l.pit)}</td><td style="text-align:right;">${prNum(l.net)}</td></tr>`).join("")}</tbody>
-        <tfoot><tr style="font-weight:600;"><td colspan="2">Tổng cộng</td><td style="text-align:right;">${prNum(tot("gross"))}</td><td style="text-align:right;">${prNum(tot("allowancesTaxFree"))}</td>
-          <td style="text-align:right;">${prNum(tot("insEmployee"))}</td><td style="text-align:right;">${prNum(tot("insEmployer"))}</td><td></td><td></td>
-          <td style="text-align:right;">${prNum(tot("pit"))}</td><td style="text-align:right;">${prNum(tot("net"))}</td></tr></tfoot>
+      <dl class="wk-figs">
+        <div class="wk-fig"><dt>Tổng thu nhập</dt><dd class="font-numeric">${prNum(tot("gross"))}</dd><dd class="wk-fig-note">${p.lines.length} nhân viên</dd></div>
+        <div class="wk-fig"><dt>BH người lao động</dt><dd class="font-numeric">${prNum(tot("insEmployee"))}</dd></div>
+        <div class="wk-fig"><dt>Thuế TNCN khấu trừ</dt><dd class="font-numeric">${prNum(tot("pit"))}</dd></div>
+        <div class="wk-fig wk-fig-lead"><dt>Thực lĩnh</dt><dd class="font-numeric">${prNum(tot("net"))}</dd></div>
+        <div class="wk-fig"><dt>BH doanh nghiệp đóng</dt><dd class="font-numeric">${prNum(tot("insEmployer"))}</dd></div>
+      </dl>
+      <div class="table-responsive"><table class="data-table wk-table wk-sheet">
+        <thead><tr><th>Nhân viên</th><th class="text-right">Tổng thu nhập</th><th class="text-right">Phụ cấp miễn thuế</th><th class="text-right">BH người LĐ</th><th class="text-right">BH DN</th>
+          <th class="text-right">Giảm trừ</th><th class="text-right">TN tính thuế</th><th class="text-right">Thuế TNCN</th><th class="text-right">Thực lĩnh</th></tr></thead>
+        <tbody>${p.lines.map((l, i) => `<tr><td><div class="wk-name">${prEsc(l.name)}</div><div class="wk-meta">${prEsc(l.employeeId)}</div></td>
+          <td><input id="pr-gross-${i}" type="number" min="0" class="form-control wk-num-input" aria-label="Tổng thu nhập ${prEsc(l.name)}" value="${Number(l.gross) || 0}"${dis}></td>
+          <td><input id="pr-allow-${i}" type="number" min="0" class="form-control wk-num-input" aria-label="Phụ cấp miễn thuế ${prEsc(l.name)}" value="${Number(l.allowancesTaxFree) || 0}"${dis}></td>
+          <td class="text-right font-numeric">${prNum(l.insEmployee)}</td><td class="text-right font-numeric">${prNum(l.insEmployer)}</td>
+          <td class="text-right font-numeric">${prNum(l.deductionSelf + l.deductionDependants)}</td><td class="text-right font-numeric">${prNum(l.taxable)}</td>
+          <td class="text-right font-numeric">${prNum(l.pit)}</td><td class="text-right font-numeric wk-strong">${prNum(l.net)}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><td>Tổng cộng</td><td class="text-right font-numeric">${prNum(tot("gross"))}</td><td class="text-right font-numeric">${prNum(tot("allowancesTaxFree"))}</td>
+          <td class="text-right font-numeric">${prNum(tot("insEmployee"))}</td><td class="text-right font-numeric">${prNum(tot("insEmployer"))}</td><td></td><td></td>
+          <td class="text-right font-numeric">${prNum(tot("pit"))}</td><td class="text-right font-numeric">${prNum(tot("net"))}</td></tr></tfoot>
       </table></div>
-      ${p.payDate && p.payDate.slice(0, 4) !== p.period.slice(0, 4) ? `<p style="font-size:12px;color:var(--color-warning,#b45309);">Ngày chi trả khác năm với tháng lương: thuế TNCN tính theo biểu và giảm trừ của năm ${prEsc(p.payDate.slice(0, 4))}.</p>` : ""}
-      <p style="font-size:12px;opacity:.8;">Ngày chi trả mặc định là ngày cuối tháng lương — sửa thành ngày trả thực tế. Thuế TNCN (biểu, giảm trừ, ngưỡng 10%) tra theo ngày chi trả; trần/sàn/tỷ lệ bảo hiểm tra theo tháng lương. Nhân viên mới thêm sau khi tạo bảng lương: xóa và tạo lại bảng lương tháng.</p>`;
+      ${p.payDate && p.payDate.slice(0, 4) !== p.period.slice(0, 4) ? `<p class="wk-alert">Ngày chi trả khác năm với tháng lương: thuế TNCN tính theo biểu và giảm trừ của năm ${prEsc(p.payDate.slice(0, 4))}.</p>` : ""}
+      <details class="wk-details"><summary>Cách tính</summary><p>Ngày chi trả mặc định là ngày cuối tháng lương, sửa thành ngày trả thực tế. Thuế TNCN (biểu, giảm trừ, ngưỡng 10%) tra theo ngày chi trả; trần, sàn, tỷ lệ bảo hiểm tra theo tháng lương. Nhân viên mới thêm sau khi tạo bảng lương: xóa và tạo lại bảng lương tháng.</p></details>`;
   }
 
   const [qy, qq] = payrollUi.quarter.split("-Q");
-  root.innerHTML = `
-  <div class="card"><div class="card-header-bar"><span class="card-title">Danh mục nhân viên</span>
-      ${btn("Thêm nhân viên", "editPayrollEmployee('')", "btn-primary")}</div>
-    ${editing !== null ? payrollEmployeeForm(state.employees.find(e => e.id === editing)) : ""}
-    <div style="overflow-x:auto;"><table class="data-table" style="width:100%;font-size:12px;">
-      <thead><tr><th>Mã</th><th>Họ tên</th><th>MST</th><th>Bộ phận</th><th>Vùng</th><th>NPT</th><th>Tình trạng thuế</th><th>Lương đóng BH</th><th>Trạng thái</th><th></th></tr></thead>
-      <tbody>${empRows || '<tr><td colspan="10" style="text-align:center;">Chưa có nhân viên</td></tr>'}</tbody></table></div>
-  </div>
-  <div class="card" style="margin-top:16px;"><div class="card-header-bar"><span class="card-title">Bảng lương tháng</span>
-      <span><input id="pr-period" type="month" class="form-control" style="display:inline-block;width:auto;" value="${escapeHtmlText(payrollUi.period)}" onchange="openPayrollPeriod()"></span></div>
+  const [, ...qRows] = payrollQuarterAoa(Number(qy), Number(qq));
+  const qList = `<dl class="wk-kv">${qRows.map(([k, v]) => `<div${/^Trong đó/.test(k) ? ' class="wk-kv-sub"' : ""}><dt>${prEsc(k)}</dt><dd class="font-numeric">${typeof v === "number" ? prNum(v) : prEsc(v)}</dd></div>`).join("")}</dl>`;
+  const annual = payrollAnnualAoa(Number(payrollUi.year));
+  const annualTable = annual.length > 1 ? `<div class="table-responsive">${prTable(annual)}</div>` : `<p class="wk-empty">Năm ${prEsc(payrollUi.year)} chưa có bảng lương nào.</p>`;
+
+  root.innerHTML = `<div class="wk">
+  <section class="wk-card" aria-labelledby="pr-sheet-title">
+    <header class="wk-head"><div><h3 class="wk-title" id="pr-sheet-title">Bảng lương tháng ${prEsc(periodLabel)}</h3>
+      <p class="wk-sub">Ghi sổ lập phiếu BL-${prEsc(payrollUi.period)} gồm chi phí lương, bảo hiểm và thuế TNCN khấu trừ.</p></div>
+      <div class="wk-head-actions"><label class="wk-inline-field">Tháng <input id="pr-period" type="month" class="form-control" value="${escapeHtmlText(payrollUi.period)}" onchange="openPayrollPeriod()"></label></div></header>
     ${sheet}
-  </div>
-  <div class="card" style="margin-top:16px;"><div class="card-header-bar"><span class="card-title">Tổng hợp tờ khai 05/KK-TNCN (quý)</span>
-      <span><input type="number" class="form-control" style="display:inline-block;width:90px;" value="${escapeHtmlText(qy)}" onchange="payrollUi.quarter=this.value+'-Q${escapeHtmlAttr(qq)}';renderPayrollTab()">
-      <select class="form-control" style="display:inline-block;width:auto;" onchange="payrollUi.quarter='${escapeHtmlAttr(qy)}-Q'+this.value;renderPayrollTab()">${[1, 2, 3, 4].map(n => `<option value="${n}"${String(n) === qq ? " selected" : ""}>Quý ${n}</option>`).join("")}</select>
-      ${outBtns("quarter")}</span></div>
-    <p style="font-size:12px;opacity:.8;">Khai theo quý từ kỳ tháng 4/2026 đến hết 28/02/2027 (NQ 66.16/2026). Thu nhập ghi nhận theo ngày chi trả.</p>
-    ${prTable(payrollQuarterAoa(Number(qy), Number(qq)))}
-  </div>
-  <div class="card" style="margin-top:16px;"><div class="card-header-bar"><span class="card-title">Số liệu quyết toán 05/QTT-TNCN (năm)</span>
-      <span><input type="number" class="form-control" style="display:inline-block;width:90px;" value="${escapeHtmlText(payrollUi.year)}" onchange="payrollUi.year=this.value;renderPayrollTab()">${outBtns("annual")}</span></div>
-    <p style="font-size:12px;opacity:.8;">Tính lại cả năm theo biểu năm (ngưỡng bậc × 12); giảm trừ bản thân 12 tháng, người phụ thuộc theo số tháng đã giảm trừ trên bảng lương. Mẫu 05/QTT-TNCN cho năm 2026 chưa xác minh (TT 87/2026, TT 89/2026).</p>
-    <div style="overflow-x:auto;">${prTable(payrollAnnualAoa(Number(payrollUi.year)))}</div>
-  </div>`;
+  </section>
+  <section class="wk-card" aria-labelledby="pr-emp-title">
+    <header class="wk-head"><div><h3 class="wk-title" id="pr-emp-title">Nhân viên <span class="wk-meta">${activeCount} đang làm${emps.length > activeCount ? `, ${emps.length - activeCount} nghỉ việc` : ""}</span></h3></div>
+      <div class="wk-head-actions">${btn("Thêm nhân viên", "editPayrollEmployee('')", emps.length ? "btn-secondary" : "btn-primary")}</div></header>
+    ${editing !== null ? payrollEmployeeForm(emps.find(e => e.id === editing)) : ""}
+    ${emps.length ? `<div class="table-responsive"><table class="data-table wk-table">
+      <thead><tr><th>Nhân viên</th><th>Bộ phận</th><th>Vùng lương</th><th class="text-right">Người phụ thuộc</th><th>Tình trạng thuế</th><th class="text-right">Lương đóng BH</th><th>Trạng thái</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+      <tbody>${empRows}</tbody></table></div>`
+      : `<p class="wk-empty">Chưa có nhân viên. Thêm nhân viên để lập bảng lương tháng, tờ khai 05/KK-TNCN và quyết toán 05/QTT-TNCN.</p>`}
+  </section>
+  <div class="wk-stackcards">
+    <section class="wk-card" aria-labelledby="pr-q-title">
+      <header class="wk-head"><div><h3 class="wk-title" id="pr-q-title">Tờ khai 05/KK-TNCN</h3>
+        <p class="wk-sub">Khai theo quý từ kỳ tháng 4/2026 đến hết 28/02/2027 (NQ 66.16/2026). Thu nhập ghi nhận theo ngày chi trả.</p></div></header>
+      <div class="wk-params">
+        <label>Năm <input type="number" class="form-control wk-year" value="${escapeHtmlText(qy)}" onchange="payrollUi.quarter=this.value+'-Q${escapeHtmlAttr(qq)}';renderPayrollTab()"></label>
+        <label>Quý <select class="form-control" onchange="payrollUi.quarter='${escapeHtmlAttr(qy)}-Q'+this.value;renderPayrollTab()">${[1, 2, 3, 4].map(n => `<option value="${n}"${String(n) === qq ? " selected" : ""}>Quý ${n}</option>`).join("")}</select></label>
+        <span class="wk-btn-group">${outBtns("quarter")}</span>
+      </div>
+      ${qList}
+    </section>
+    <section class="wk-card" aria-labelledby="pr-y-title">
+      <header class="wk-head"><div><h3 class="wk-title" id="pr-y-title">Quyết toán 05/QTT-TNCN</h3>
+        <p class="wk-sub">Tính lại cả năm theo biểu năm (ngưỡng bậc × 12); giảm trừ bản thân 12 tháng, người phụ thuộc theo số tháng đã giảm trừ trên bảng lương. Mẫu cho năm 2026 chưa xác minh (TT 87/2026, TT 89/2026).</p></div></header>
+      <div class="wk-params">
+        <label>Năm <input type="number" class="form-control wk-year" value="${escapeHtmlText(payrollUi.year)}" onchange="payrollUi.year=this.value;renderPayrollTab()"></label>
+        <span class="wk-btn-group">${outBtns("annual")}</span>
+      </div>
+      ${annualTable}
+    </section>
+  </div></div>`;
 }
 
 Object.assign(window, {

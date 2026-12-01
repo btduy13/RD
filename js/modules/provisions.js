@@ -13,7 +13,7 @@ const WRITE_OFF_REASONS = {
   full3y: { label: "Đã trích 100% đủ 3 năm chưa thu được", deductible: true },
   other: { label: "Khác (không đủ điều kiện TT 48 — chi phí không được trừ)", deductible: false }
 };
-const provisionUi = { date: "", creditDays: null, writeOffDate: "", openingDate: "" };
+const provisionUi = { date: "", creditDays: null, writeOffDate: "", openingDate: "", search: "", evidenceFilter: "all", band: 0, limit: 50 };
 
 const provDate = (iso, months, days) => {
   const [y, m, d] = String(iso).split("-").map(Number);
@@ -236,11 +236,71 @@ function setProvisionUi(field, value) {
   renderProvisionsTab();
 }
 
+// Danh sách khách hàng có thể lên tới vài trăm dòng: lọc/tìm/xem thêm chỉ vẽ lại phần danh sách để ô tìm kiếm giữ focus.
+const PROVISION_PAGE = 50;
+let provisionLastCalc = null;
+
+function setProvisionFilter(field, value) {
+  if (field === "band") provisionUi.band = Number(provisionUi.band) === Number(value) ? 0 : Number(value) || 0;
+  else provisionUi[field] = value;
+  if (field !== "limit") provisionUi.limit = PROVISION_PAGE;
+  renderProvisionList();
+}
+
+function provisionFilteredRows(calc) {
+  const q = String(provisionUi.search || "").trim().toLowerCase();
+  const band = Number(provisionUi.band) || 0;
+  return calc.rows.filter(r => (provisionUi.evidenceFilter === "missing" ? !r.evidence : provisionUi.evidenceFilter === "has" ? r.evidence : true)
+    && (!band || r.bands.some(b => b.rate === band))
+    && (!q || String(r.name || "").toLowerCase().includes(q) || String(r.partnerId || "").toLowerCase().includes(q)));
+}
+
+function renderProvisionList() {
+  const box = typeof document !== "undefined" && document.getElementById("prov-list");
+  const calc = provisionLastCalc;
+  if (!box || !calc) return;
+  const esc = escapeHtmlText;
+  const money = v => formatVNDNoSymbol(Math.round(Number(v) || 0));
+  const ro = provisionReadOnly() ? " disabled" : "";
+  const all = provisionFilteredRows(calc);
+  const limit = Number(provisionUi.limit) || PROVISION_PAGE;
+  const shown = all.slice(0, limit);
+  const sum = all.reduce((s, r) => s + r.provision, 0);
+  const band = Number(provisionUi.band) || 0;
+  document.querySelectorAll("[data-prov-band]").forEach(b => {
+    const on = Number(b.dataset.provBand) === band;
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const rows = shown.map(r => `<tr>
+      <td><div class="wk-name">${esc(r.name || r.partnerId)}</div>
+        ${r.opening ? `<div class="wk-meta">${r.opening.amount >= r.gross ? "Toàn bộ là số dư đầu kỳ" : `Gồm số dư đầu kỳ ${money(r.opening.amount)}`}, tính tuổi từ ${esc(formatDateDisplay(r.opening.from))}</div>` : ""}</td>
+      <td class="text-right font-numeric">${money(r.gross)}</td>
+      <td class="text-right font-numeric">${r.payable ? money(r.payable) : '<span class="wk-dim">0</span>'}</td>
+      <td>${r.bands.map(b => `<div class="wk-stack"><span class="wk-band wk-band-${b.rate}">${b.rate}%</span> ${esc(b.label)}</div>`).join("")}</td>
+      <td class="text-right font-numeric">${r.bands.map(b => `<div class="wk-stack">${money(b.amount)}</div>`).join("")}</td>
+      <td class="text-right font-numeric wk-strong">${r.bands.length > 1 ? r.bands.map(b => `<div class="wk-stack wk-dim">${money(b.provision)}</div>`).join("") : ""}<div class="wk-stack">${money(r.provision)}</div></td>
+      <td class="text-center"><input type="checkbox" aria-label="${esc(r.name || r.partnerId)} có hồ sơ TT 48"${r.evidence ? " checked" : ""}${ro}
+        onchange="toggleProvisionEvidence(${esc(JSON.stringify(String(r.partnerId)))}, this.checked)"></td></tr>`).join("");
+  box.innerHTML = `
+    <div class="table-responsive"><table class="data-table wk-table">
+      <thead><tr><th>Khách hàng</th><th class="text-right">Phải thu</th><th class="text-right">Bù trừ phải trả</th><th>Tuổi nợ quá hạn</th>
+        <th class="text-right">Nợ tính dự phòng</th><th class="text-right">Dự phòng</th><th class="text-center">Có hồ sơ</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="7" class="wk-empty-cell">${calc.rows.length ? "Không có khách hàng nào khớp bộ lọc." : `Không có khoản nợ quá hạn từ 6 tháng tại ngày ${esc(formatDateDisplay(calc.date))}.`}</td></tr>`}</tbody>
+      ${all.length ? `<tfoot><tr><td colspan="5">${all.length === calc.rows.length ? `Cộng ${all.length} khách hàng` : `Cộng ${all.length} khách hàng đang lọc`}</td><td class="text-right font-numeric">${money(sum)}</td><td></td></tr></tfoot>` : ""}
+    </table></div>
+    ${all.length > shown.length ? `<div class="wk-more"><span>Đang hiện ${shown.length}/${all.length} khách hàng, xếp theo số dự phòng giảm dần.</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="setProvisionFilter('limit', ${limit + PROVISION_PAGE})">Xem thêm ${Math.min(PROVISION_PAGE, all.length - shown.length)}</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="setProvisionFilter('limit', ${all.length})">Xem tất cả</button></div>` : ""}`;
+  const count = document.getElementById("prov-filter-count");
+  if (count) count.textContent = all.length === calc.rows.length ? `${all.length} khách hàng` : `${all.length}/${calc.rows.length} khách hàng`;
+}
+
 function renderProvisionsTab() {
   const root = document.getElementById("provisions-root");
   if (!root) return;
   const esc = escapeHtmlText;
-  const money = v => formatVND(v);
+  const money = v => formatVNDNoSymbol(Math.round(Number(v) || 0));
   if (!provisionUi.date) provisionUi.date = lastYearEnd();
   if (!provisionUi.writeOffDate) provisionUi.writeOffDate = getLocalDateString();
   const year = Number(provisionUi.date.slice(0, 4));
@@ -248,63 +308,94 @@ function renderProvisionsTab() {
   if (provisionUi.creditDays === null) provisionUi.creditDays = booked ? Number(booked.provisionCreditDays) || 0 : 0;
   if (!provisionUi.openingDate) provisionUi.openingDate = (booked && booked.provisionOpeningDate) || earliestVoucherDate();
   const { voucher, calc, current, diff } = buildProvisionVoucher(provisionUi.date, provisionUi.creditDays, provisionUi.openingDate);
+  provisionLastCalc = calc;
   const ro = provisionReadOnly() ? " disabled" : "";
-  const rows = calc.rows.flatMap(r => r.bands.map((b, i) => `<tr>
-      <td>${i ? "" : esc(r.name || r.partnerId)}${!i && r.opening ? `<div class="text-muted" style="font-size:11px;">Số dư đầu kỳ (từ ${esc(formatDateDisplay(r.opening.from))}): ${money(r.opening.amount)}</div>` : ""}</td>
-      <td class="text-right font-numeric">${i ? "" : money(r.gross)}</td>
-      <td class="text-right font-numeric">${i ? "" : money(r.payable)}</td>
-      <td>${esc(b.label)}</td><td class="text-right font-numeric">${money(b.amount)}</td>
-      <td class="text-right">${b.rate}%</td><td class="text-right font-numeric">${money(b.provision)}</td>
-      <td style="text-align:center;">${i ? "" : `<input type="checkbox" aria-label="Có hồ sơ TT 48" ${r.evidence ? "checked" : ""}${ro}
-        onchange="toggleProvisionEvidence(${esc(JSON.stringify(String(r.partnerId)))}, this.checked)">`}</td></tr>`)).join("");
+  const withEvidence = calc.rows.filter(r => r.evidence).length;
+  const ladder = PROVISION_BANDS.slice().reverse().map(b => {
+    const rs = calc.rows.filter(r => r.bands.some(x => x.rate === b.rate));
+    const amount = rs.reduce((s, r) => s + r.bands.filter(x => x.rate === b.rate).reduce((t, x) => t + x.amount, 0), 0);
+    const provision = rs.reduce((s, r) => s + r.bands.filter(x => x.rate === b.rate).reduce((t, x) => t + x.provision, 0), 0);
+    return { ...b, count: rs.length, amount, provision };
+  });
+  const maxProv = Math.max(1, ...ladder.map(l => l.provision));
+  // Đổi ngày/số ngày nợ làm bậc đang lọc hết khách hàng: bỏ lọc, vì nút của bậc trống không còn hiện.
+  if (provisionUi.band && !ladder.some(l => l.rate === Number(provisionUi.band) && l.count)) provisionUi.band = 0;
   const reg = state.writtenOffDebts || [];
   const late = findReceiptsAfterWriteOff();
   const debtors = partnerDebtsAt(provisionUi.writeOffDate).filter(d => d.kpiReceivable > 0)
     .sort((a, b) => String(a.name).localeCompare(String(b.name), "vi"));
-  root.innerHTML = `
-  <div class="card"><div class="card-header"><h3 class="card-title">Dự phòng nợ phải thu khó đòi (TK 2293)</h3></div>
-    <p class="text-muted">Theo TT 48/2019/TT-BTC (sửa bởi TT 24/2022), hiệu lực đến 31/12/2026. Trích lập tại ngày lập BCTC năm; mỗi khoản nợ cần hợp đồng/cam kết nợ,
-      biên bản đối chiếu hoặc công văn đòi nợ có bằng chứng gửi. Chỉ khách hàng tích "Có hồ sơ" được tính vào chi phí được trừ.</p>
-    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
+  const e = voucher.entries[0];
+  if (typeof setAssetsViewCount === "function") setAssetsViewCount("provisions", calc.rows.length ? String(calc.rows.length) : "");
+  const evFilter = provisionUi.evidenceFilter || "all";
+  const evOpt = (v, label) => `<option value="${v}"${evFilter === v ? " selected" : ""}>${label}</option>`;
+
+  root.innerHTML = `<div class="wk">
+  <section class="wk-card" aria-labelledby="prov-title">
+    <header class="wk-head"><div><h3 class="wk-title" id="prov-title">Dự phòng nợ phải thu khó đòi (TK 2293)</h3>
+      <p class="wk-sub">Trích lập tại ngày lập BCTC năm theo TT 48/2019 (sửa bởi TT 24/2022, hiệu lực đến 31/12/2026). Chỉ khách hàng có hồ sơ được tính vào chi phí được trừ.</p></div></header>
+    <div class="wk-params">
       <label>Ngày trích lập <input type="date" class="form-control" value="${esc(provisionUi.date)}" onchange="setProvisionUi('date', this.value)"></label>
       <label>Số ngày được nợ <input type="number" min="0" class="form-control" value="${provisionUi.creditDays}" onchange="setProvisionUi('creditDays', this.value)"></label>
       <label>Ngày số dư đầu kỳ <input type="date" class="form-control" value="${esc(provisionUi.openingDate)}" onchange="setProvisionUi('openingDate', this.value)"></label>
+      <details class="wk-details wk-params-note"><summary>Cách tính</summary>
+        <p>Chứng từ không lưu hạn thanh toán, nên hạn = ngày hóa đơn + ${provisionUi.creditDays} ngày. Tiền thu trừ vào hóa đơn cũ nhất (FIFO); phần nợ không có hóa đơn là số dư đầu kỳ, tính tuổi từ ngày số dư đầu kỳ.
+        Số dư phải trả cùng đối tượng (Dư Có 331) được bù trừ, phân bổ theo tỷ lệ. Chưa áp dụng thang nhanh cho bán lẻ trả góp (TT 48 k2b).</p>
+        <p>Hồ sơ mỗi khoản nợ: hợp đồng hoặc cam kết nợ, biên bản đối chiếu hoặc công văn đòi nợ có bằng chứng gửi.</p></details>
     </div>
-    <p class="text-muted">Giả định: chứng từ không lưu hạn thanh toán, nên hạn = ngày hóa đơn + ${provisionUi.creditDays} ngày. Tiền thu trừ vào hóa đơn cũ nhất (FIFO); phần nợ không có hóa đơn là số dư đầu kỳ, tính tuổi từ ngày số dư đầu kỳ.
-      Số dư phải trả cùng đối tượng (Dư Có 331) được bù trừ, phân bổ theo tỷ lệ. Chưa áp dụng thang nhanh cho bán lẻ trả góp (TT 48 k2b).</p>
-    <div class="table-responsive"><table class="table"><thead><tr><th>Đối tượng</th><th class="text-right">Phải thu</th><th class="text-right">Phải trả bù trừ</th>
-      <th>Thời gian quá hạn</th><th class="text-right">Số nợ sau bù trừ</th><th class="text-right">Tỷ lệ</th><th class="text-right">Dự phòng</th><th>Có hồ sơ</th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="8" class="text-muted">Không có khoản nợ quá hạn từ 6 tháng tại ngày ${esc(formatDateDisplay(calc.date))}.</td></tr>`}</tbody></table></div>
-    <p>Phải trích: <b>${money(calc.required)}</b> (được trừ: ${money(calc.deductible)}; không được trừ: ${money(calc.nonDeductible)}).
-      Số dư 2293 hiện có: ${money(current)}. ${diff > 0 ? `Trích thêm ${money(diff)}` : diff < 0 ? `Hoàn nhập ${money(-diff)}` : "Không chênh lệch"}.
-      ${booked ? `Đã có phiếu ${esc(booked.id)} cho năm ${year} — lập lại sẽ cập nhật phiếu này.` : ""}</p>
-    <button type="button" class="btn btn-primary btn-sm" data-role-required="write"${ro} onclick="applyProvisionEntry()">Lập bút toán trích lập</button>
-    <span class="text-muted">${voucher.entries[0] ? `Nợ ${voucher.entries[0].debit} / Có ${voucher.entries[0].credit}` : ""}</span>
-  </div>
-  <div class="card" style="margin-top:16px;"><div class="card-header"><h3 class="card-title">Xóa nợ phải thu khó đòi</h3></div>
-    <p class="text-muted">Bút toán Nợ 2293 (tối đa dự phòng đã trích cho đối tượng) + Nợ ${provisionExpenseAccount()} (phần thiếu) / Có 131, không qua quỹ.
-      Cần biên bản Hội đồng xử lý nợ, quyết định xóa nợ và chứng cứ theo TT 48 Điều 6 k4.</p>
-    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
-      <label>Đối tượng <select id="prov-wo-partner" class="form-control"><option value="">— Chọn —</option>
-        ${debtors.map(d => `<option value="${esc(d.id)}">${esc(d.name || d.id)} — ${money(d.kpiReceivable)}</option>`).join("")}</select></label>
-      <label>Lý do <select id="prov-wo-reason" class="form-control"><option value="">— Chọn lý do TT 48 —</option>
+    <dl class="wk-figs">
+      <div class="wk-fig wk-fig-lead"><dt>Phải trích tại ${esc(formatDateDisplay(calc.date))}</dt><dd class="font-numeric">${money(calc.required)}</dd></div>
+      <div class="wk-fig"><dt>Được trừ khi tính thuế</dt><dd class="font-numeric">${money(calc.deductible)}</dd><dd class="wk-fig-note">${withEvidence}/${calc.rows.length} khách hàng có hồ sơ</dd></div>
+      <div class="wk-fig"><dt>Không được trừ</dt><dd class="font-numeric">${money(calc.nonDeductible)}</dd></div>
+      <div class="wk-fig"><dt>Số dư 2293 hiện có</dt><dd class="font-numeric">${money(current)}</dd></div>
+    </dl>
+    <div class="wk-post">
+      <div class="wk-post-head">${diff > 0 ? "Trích thêm" : diff < 0 ? "Hoàn nhập" : "Không chênh lệch"}</div>
+      <div class="wk-post-lines">${e ? `<div class="wk-post-line"><span class="wk-acc"><i>Nợ</i>${esc(e.debit)}</span><span class="wk-acc"><i>Có</i>${esc(e.credit)}</span><b class="font-numeric">${money(e.amount)}</b></div>`
+        : `<div class="wk-post-line wk-dim">Số dư 2293 đã bằng số phải trích.</div>`}</div>
+      <div class="wk-post-state">${booked ? `Năm ${year} đã có phiếu ${esc(booked.id)}. Lập lại sẽ cập nhật phiếu này.` : `Năm ${year} chưa có phiếu trích lập.`}</div>
+      <div class="wk-post-actions"><button type="button" class="btn btn-primary" data-role-required="write"${ro} onclick="applyProvisionEntry()">Lập bút toán trích lập</button></div>
+    </div>
+    ${calc.rows.length ? `
+    <div class="wk-ladder" role="group" aria-label="Lọc theo tuổi nợ">
+      ${ladder.filter(l => l.count).map(l => `<button type="button" class="wk-rung wk-band-${l.rate}" data-prov-band="${l.rate}" aria-pressed="false" onclick="setProvisionFilter('band', ${l.rate})">
+        <span class="wk-rung-top"><b>${l.rate}%</b> ${esc(l.label)}</span>
+        <span class="wk-rung-bar"><span style="width:${Math.round(l.provision / maxProv * 100)}%"></span></span>
+        <span class="wk-rung-val font-numeric">${money(l.provision)}</span>
+        <span class="wk-meta">${l.count} khách hàng, nợ ${money(l.amount)}</span></button>`).join("")}
+    </div>
+    <div class="wk-toolbar">
+      <input type="search" class="form-control wk-search" placeholder="Tìm khách hàng" aria-label="Tìm khách hàng" value="${esc(provisionUi.search || "")}" oninput="setProvisionFilter('search', this.value)">
+      <select class="form-control" aria-label="Lọc hồ sơ" onchange="setProvisionFilter('evidenceFilter', this.value)">${evOpt("all", "Tất cả")}${evOpt("missing", "Chưa có hồ sơ")}${evOpt("has", "Có hồ sơ")}</select>
+      <span class="wk-meta" id="prov-filter-count"></span>
+    </div>` : ""}
+    <div id="prov-list"></div>
+  </section>
+  <section class="wk-card" aria-labelledby="prov-wo-title">
+    <header class="wk-head"><div><h3 class="wk-title" id="prov-wo-title">Xóa nợ phải thu khó đòi</h3>
+      <p class="wk-sub">Bút toán Nợ 2293 (tối đa dự phòng đã trích cho đối tượng) + Nợ ${esc(provisionExpenseAccount())} (phần thiếu) / Có 131, không qua quỹ.
+      Cần biên bản Hội đồng xử lý nợ, quyết định xóa nợ và chứng cứ theo TT 48 Điều 6 k4.</p></div></header>
+    <div class="wk-params">
+      <label class="wk-grow">Đối tượng <select id="prov-wo-partner" class="form-control"><option value="">Chọn khách hàng còn nợ</option>
+        ${debtors.map(d => `<option value="${esc(d.id)}">${esc(d.name || d.id)}: ${money(d.kpiReceivable)}</option>`).join("")}</select></label>
+      <label class="wk-grow">Lý do <select id="prov-wo-reason" class="form-control"><option value="">Chọn lý do theo TT 48</option>
         ${Object.entries(WRITE_OFF_REASONS).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join("")}</select></label>
       <label>Ngày <input type="date" id="prov-wo-date" class="form-control" value="${esc(provisionUi.writeOffDate)}" onchange="setProvisionUi('writeOffDate', this.value)"></label>
-      <button type="button" class="btn btn-danger btn-sm" data-role-required="write"${ro} onclick="applyDebtWriteOff()">Xóa nợ</button>
+      <button type="button" class="btn btn-danger" data-role-required="write"${ro} onclick="applyDebtWriteOff()">Xóa nợ</button>
     </div>
-    <h4 style="margin-top:16px;">Sổ theo dõi nợ đã xóa (theo dõi tối thiểu 10 năm)</h4>
-    <div class="table-responsive"><table class="table"><thead><tr><th>Ngày</th><th>Đối tượng</th><th class="text-right">Số tiền</th><th class="text-right">Dùng dự phòng</th>
+    ${late.map(r => `<p class="wk-alert">Phiếu thu ${esc(r.id)} ngày ${esc(formatDateDisplay(r.date))} của ${esc(r.partnerName || r.partnerId)} (${money(r.amount)} ₫) lập sau ngày xóa nợ:
+      nên ghi Có 711 (thu nhập khác) thay vì Có 131.</p>`).join("")}
+    <h4 class="wk-subtitle">Sổ theo dõi nợ đã xóa <span class="wk-meta">lưu tối thiểu 10 năm</span></h4>
+    ${reg.length ? `<div class="table-responsive"><table class="data-table wk-table"><thead><tr><th>Ngày</th><th>Đối tượng</th><th class="text-right">Số tiền</th><th class="text-right">Dùng dự phòng</th>
       <th>Lý do</th><th>Chi phí được trừ</th><th>Phiếu</th></tr></thead><tbody>
       ${reg.map(w => `<tr><td>${esc(formatDateDisplay(w.date))}</td><td>${esc(w.partnerName || w.partnerId)}</td><td class="text-right font-numeric">${money(w.amount)}</td>
         <td class="text-right font-numeric">${money(w.provisionUsed || 0)}</td><td>${esc((WRITE_OFF_REASONS[w.reason] || {}).label || w.reason)}</td>
-        <td>${w.deductible ? "Có" : "Không"}</td><td>${esc(w.voucherId || "")}</td></tr>`).join("") || `<tr><td colspan="7" class="text-muted">Chưa có khoản nợ nào đã xóa.</td></tr>`}
-    </tbody></table></div>
-    ${late.map(r => `<p style="color:var(--color-warning);">Phiếu thu ${esc(r.id)} ngày ${esc(formatDateDisplay(r.date))} của ${esc(r.partnerName || r.partnerId)} (${money(r.amount)}) sau ngày xóa nợ:
-      nên ghi Có 711 (thu nhập khác) thay vì Có 131.</p>`).join("")}
-  </div>`;
+        <td>${w.deductible ? '<span class="badge badge-success">Có</span>' : '<span class="badge badge-warning">Không</span>'}</td><td>${esc(w.voucherId || "")}</td></tr>`).join("")}
+    </tbody></table></div>` : `<p class="wk-empty">Chưa xóa khoản nợ nào.</p>`}
+  </section></div>`;
+  renderProvisionList();
 }
 
 Object.assign(window, {
   computeDoubtfulDebtProvision, buildProvisionVoucher, buildWriteOffVoucher, partnerProvisionAvailable, findReceiptsAfterWriteOff,
-  applyProvisionEntry, applyDebtWriteOff, toggleProvisionEvidence, setProvisionUi, renderProvisionsTab
+  applyProvisionEntry, applyDebtWriteOff, toggleProvisionEvidence, setProvisionUi, renderProvisionsTab, setProvisionFilter, renderProvisionList
 });

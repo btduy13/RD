@@ -2811,8 +2811,14 @@
           <div id="tax-calendar-root"></div>
         </section>
         <section id="view-assets" class="tab-view">
-          <div id="fixed-assets-root"></div>
-          <div id="provisions-root" style="margin-top: 24px;"></div>
+          <div class="sub-tabs-bar" role="tablist" aria-label="Tài sản và dự phòng">
+            <button type="button" class="sub-tab-btn active" role="tab" aria-selected="true" aria-controls="fixed-assets-root"
+              data-assets-view="assets" onclick="setAssetsView('assets')">Tài sản cố định &amp; CCDC <span class="wk-count" hidden></span></button>
+            <button type="button" class="sub-tab-btn" role="tab" aria-selected="false" aria-controls="provisions-root"
+              data-assets-view="provisions" onclick="setAssetsView('provisions')">Dự phòng nợ khó đòi <span class="wk-count" hidden></span></button>
+          </div>
+          <div id="fixed-assets-root" role="tabpanel"></div>
+          <div id="provisions-root" role="tabpanel" hidden></div>
         </section>
         <section id="view-payroll" class="tab-view">
           <div id="payroll-accrual-root"></div>

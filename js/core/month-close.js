@@ -94,7 +94,7 @@
     steps.push(depPosted
       ? step("depreciation", "Trích khấu hao TSCĐ, phân bổ CCDC", "done", `Đã có phiếu KH-${month}`, "")
       : depNeeded
-        ? step("depreciation", "Trích khấu hao TSCĐ, phân bổ CCDC", "todo", `Chưa lập phiếu khấu hao tháng ${monthLabel(month)}`, "assets")
+        ? step("depreciation", "Trích khấu hao TSCĐ, phân bổ CCDC", "todo", `Chưa lập phiếu khấu hao tháng ${monthLabel(month)}`, "assets:assets")
         : step("depreciation", "Trích khấu hao TSCĐ, phân bổ CCDC", "na", "Tháng này không phát sinh khấu hao", ""));
 
     // Dự phòng nợ khó đòi: lập theo năm, chỉ xét ở tháng 12.
@@ -104,7 +104,7 @@
       const done = (st.vouchers || []).some(v => v && v.type === "general_journal" && v.provisionYear === year);
       steps.push(done
         ? step("provision", "Dự phòng nợ phải thu khó đòi", "done", `Đã có phiếu dự phòng năm ${year}`, "")
-        : step("provision", "Dự phòng nợ phải thu khó đòi", "todo", `Chưa lập dự phòng năm ${year}`, "assets"));
+        : step("provision", "Dự phòng nợ phải thu khó đòi", "todo", `Chưa lập dự phòng năm ${year}`, "assets:provisions"));
     }
 
     steps.push(isLockedThrough(st, month)
