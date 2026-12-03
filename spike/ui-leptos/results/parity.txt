@@ -1,0 +1,32 @@
+┌─────────┬───────────────────────────────┬─────────┬─────────────┬──────┬────────┬──────┬──────────┬───────────┐
+│ (index) │ name                          │ jsCount │ leptosCount │ ids  │ totals │ info │ pageRows │ firstDiff │
+├─────────┼───────────────────────────────┼─────────┼─────────────┼──────┼────────┼──────┼──────────┼───────────┤
+│ 0       │ 'all'                         │ 3595    │ 3595        │ true │ true   │ true │ true     │ -1        │
+│ 1       │ 'q:anh'                       │ 1622    │ 1622        │ true │ true   │ true │ true     │ -1        │
+│ 2       │ 'q:anh tam'                   │ 21      │ 21          │ true │ true   │ true │ true     │ -1        │
+│ 3       │ 'q:tâm (diacritics)'          │ 41      │ 41          │ true │ true   │ true │ true     │ -1        │
+│ 4       │ 'q:ANH TÂM (upper)'           │ 21      │ 21          │ true │ true   │ true │ true     │ -1        │
+│ 5       │ 'q:cty|chi (or)'              │ 1186    │ 1186        │ true │ true   │ true │ true     │ -1        │
+│ 6       │ 'q:cty, chi (comma)'          │ 1186    │ 1186        │ true │ true   │ true │ true     │ -1        │
+│ 7       │ 'q:-cty (negation)'           │ 1591    │ 1591        │ true │ true   │ true │ true     │ -1        │
+│ 8       │ 'q:>10m'                      │ 997     │ 997         │ true │ true   │ true │ true     │ -1        │
+│ 9       │ 'q:100k-500k'                 │ 568     │ 568         │ true │ true   │ true │ true     │ -1        │
+│ 10      │ 'q:=1000000'                  │ 30      │ 30          │ true │ true   │ true │ true     │ -1        │
+│ 11      │ 'q:pt139'                     │ 74      │ 74          │ true │ true   │ true │ true     │ -1        │
+│ 12      │ 'q:no match'                  │ 0       │ 0           │ true │ true   │ true │ true     │ -1        │
+│ 13      │ 'type:receipt'                │ 2715    │ 2715        │ true │ true   │ true │ true     │ -1        │
+│ 14      │ 'type:payment'                │ 850     │ 850         │ true │ true   │ true │ true     │ -1        │
+│ 15      │ 'type:needsReview'            │ 0       │ 0           │ true │ true   │ true │ true     │ -1        │
+│ 16      │ 'type:general_journal'        │ 0       │ 0           │ true │ true   │ true │ true     │ -1        │
+│ 17      │ 'method:111'                  │ 3528    │ 3528        │ true │ true   │ true │ true     │ -1        │
+│ 18      │ 'method:112'                  │ 67      │ 67          │ true │ true   │ true │ true     │ -1        │
+│ 19      │ 'receipt+112'                 │ 18      │ 18          │ true │ true   │ true │ true     │ -1        │
+│ 20      │ 'payment+111'                 │ 801     │ 801         │ true │ true   │ true │ true     │ -1        │
+│ 21      │ 'dates 2026-01..2026-03'      │ 680     │ 680         │ true │ true   │ true │ true     │ -1        │
+│ 22      │ 'from 2026-11-01'             │ 125     │ 125         │ true │ true   │ true │ true     │ -1        │
+│ 23      │ 'to 2025-01-31'               │ 203     │ 203         │ true │ true   │ true │ true     │ -1        │
+│ 24      │ 'combo anh+receipt+111+dates' │ 673     │ 673         │ true │ true   │ true │ true     │ -1        │
+└─────────┴───────────────────────────────┴─────────┴─────────────┴──────┴────────┴──────┴──────────┴───────────┘
+KPI js    : 5.704.372.854 ₫ | -2.695.733.636 ₫ | 24.864.873.253 ₫ | 22.506.234.035 ₫
+KPI leptos: 5.704.372.854 ₫ | -2.695.733.636 ₫ | 24.864.873.253 ₫ | 22.506.234.035 ₫
+PARITY OK: 25 cases identical

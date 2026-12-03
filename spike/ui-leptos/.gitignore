@@ -1,0 +1,5 @@
+target/
+dist/
+src-tauri/gen/
+results/*.png
+results/summary.json

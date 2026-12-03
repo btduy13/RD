@@ -1,0 +1,11 @@
+[package]
+name = "cash-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The cash-screen rules shared by the Tauri side (builds the rows) and the wasm UI (filters them).
+# Pure Rust, no I/O, so `cargo test -p cash-core` runs natively and the same code runs in wasm.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+unicode-normalization = "0.1"
