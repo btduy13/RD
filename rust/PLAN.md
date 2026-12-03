@@ -65,8 +65,8 @@ Không còn JS trong app. Node chỉ còn dùng cho công cụ test, nếu cần
   - Mỗi phase phát hành cho một máy thử trước, rồi mới đến các máy khác.
   - Bản Electron cuối cùng tự cập nhật sang Tauri.
   - Luôn giữ đường quay lại.
-- [ ] **D4. Framework giao diện:** Leptos (WASM) hay Dioxus desktop (native, chạy trong WebView).
-  S2 sẽ chọn bằng số liệu.
+- [ ] **D4. Framework giao diện:** S2 đề xuất Leptos (WASM) chạy trong cửa sổ Tauri, chờ chủ dự án duyệt.
+  Dioxus desktop không nằm được trong cửa sổ Tauri. Xem `rust/DECISIONS.md`.
 - [ ] **D5. Thay đổi trong lúc chuyển:**
   - Đề xuất: vẫn cho sửa lỗi và thêm tính năng nhỏ trong JS.
   - Mỗi lần như vậy phải `rust-anything map`/`app drift`, ghi lại (record) rồi port theo.
@@ -135,13 +135,14 @@ E0 theme Bình minh cho bản JS (bắt đầu ngay) ─┘
 
 ### S2. Leptos hay Dioxus desktop (chốt D4)
 
-- [ ] Phụ thuộc: không có. File: `spike/ui-leptos/`, `spike/ui-dioxus/`.
-- [ ] Thay đổi: dựng màn hình "Thu chi" (danh sách và bộ lọc) bằng cả hai framework, dùng nguyên
+- [x] Phụ thuộc: không có. File: `spike/ui-leptos/`, `spike/ui-dioxus/`.
+- [x] Thay đổi: dựng màn hình "Thu chi" (danh sách và bộ lọc) bằng cả hai framework, dùng nguyên
   `styles.css` và dữ liệu thật từ bản sao DB.
-- [ ] Sống: so ảnh chụp với bản JS ở 1600x900, 1300x850, 1024x700 và zoom 130%. Thử cuộn chuột,
+- [x] Sống: so ảnh chụp với bản JS ở 1600x900, 1300x850, 1024x700 và zoom 130%. Thử cuộn chuột,
   phím tắt và gõ tiếng Việt có dấu (IME) trong ô lọc.
-- [ ] Hiệu năng: thời gian hiện 5.000 dòng, thời gian lọc khi gõ, RAM. So với bản JS.
-- [ ] Kết quả: ghi ADR chốt D4 vào `rust/DECISIONS.md`, kèm số liệu.
+- [x] Hiệu năng: thời gian hiện 5.000 dòng, thời gian lọc khi gõ, RAM. So với bản JS.
+- [x] Kết quả: ghi ADR chốt D4 vào `rust/DECISIONS.md`, kèm số liệu. Nhánh `spike/s2-leptos` và
+  `spike/s2-dioxus`.
 
 ---
 
