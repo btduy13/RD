@@ -1,0 +1,23 @@
+[
+  { "name": "all" },
+  { "name": "receipt", "type": "receipt" },
+  { "name": "payment", "type": "payment" },
+  { "name": "receipt-111", "type": "receipt", "method": "111" },
+  { "name": "payment-112", "type": "payment", "method": "112" },
+  { "name": "fund-111", "method": "111" },
+  { "name": "fund-112", "method": "112" },
+  { "name": "needs-review", "type": "needsReview" },
+  { "name": "journal", "type": "general_journal" },
+  { "name": "date-range", "from": "2025-01-01", "to": "2025-06-30" },
+  { "name": "q-thanh-toan", "q": "thanh toan" },
+  { "name": "q-accented", "q": "Thanh toán" },
+  { "name": "q-nguyen", "q": "nguyễn" },
+  { "name": "q-single", "q": "tien" },
+  { "name": "q-neg", "q": "-tien" },
+  { "name": "q-or", "q": "PT|PC" },
+  { "name": "q-gt-1m", "q": ">1m" },
+  { "name": "q-range", "q": "100k-500k" },
+  { "name": "q-id", "q": "PT13" },
+  { "name": "q-none", "q": "zzzz-no-match-zzzz" },
+  { "name": "combo", "q": "tien", "type": "payment", "method": "111", "from": "2024-01-01", "to": "2026-12-31" }
+]
