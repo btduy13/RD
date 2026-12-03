@@ -12,6 +12,7 @@ function sandbox(extra = {}) {
   const ctx = { console, setTimeout, clearTimeout, ...extra };
   ctx.window = ctx;
   vm.createContext(ctx);
+  vm.runInContext(read("js/core/utils-core.js"), ctx, { filename: "utils-core.js" });
   vm.runInContext(read("js/utils.js"), ctx, { filename: "utils.js" });
   return ctx;
 }

@@ -1,5 +1,5 @@
 // Tính lại sổ kế toán trên đối tượng trạng thái truyền vào: không đọc biến toàn cục `state`, không chạm DOM.
-// Nạp trước: utils.js (safeParseFloat), chart-of-accounts.js, tax-rules.js, accounting-engine.js.
+// Nạp trước: utils-core.js (safeParseFloat, findPartnerForVoucher), chart-of-accounts.js, tax-rules.js, accounting-engine.js.
 // payroll-calc.js (buildPayrollEntries) nạp sau và được tra lúc gọi.
 // Tài khoản ký quỹ trên phiếu thu/chi lập tay đi theo chế độ kế toán hiện hành
 // lúc ghi sổ (giống chứng từ escrow_*), không sửa dữ liệu đã lưu một lần cho xong:
@@ -476,7 +476,7 @@ function recalculateAccountingState(st) {
   // BƯỚC C2 (Bug C): Suy diễn remainingDebt từ bút toán bằng phân bổ FIFO
   // partnerId chỉ được phân giải cục bộ để tính toán; KHÔNG ghi ngược vào chứng từ (dữ liệu đồng bộ).
   // Nếu một tên khớp nhiều đối tác thì không đoán, giữ nguyên partnerId gốc.
-  const resolveVoucherPartnerIdForCalc = createVoucherPartnerResolver(st.partners);
+  const resolveVoucherPartnerIdForCalc = createStateVoucherPartnerResolver(st);
   const openingRemaining = Object.create(null);
   const arQueues = Object.create(null);
   const apQueues = Object.create(null);

@@ -42,7 +42,8 @@ function sandbox(vouchers = [], partners = []) {
   vm.createContext(ctx);
   FILES.forEach(file => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), ctx, { filename: file }));
   ctx.showToast = (message, type) => ctx.toasts.push({ message, type });
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "js/utils.js"), "utf8"), Object.assign(ctx.utils = {}, { window: ctx.utils }));
+  Object.assign(ctx.utils = {}, { window: ctx.utils });
+  ["js/core/utils-core.js", "js/utils.js"].forEach(file => vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", file), "utf8"), ctx.utils));
   ctx.formatDateDisplay = ctx.utils.formatDateDisplay;
   ctx.escapeHtmlAttr = ctx.escapeHtmlText = value => String(value ?? "");
   return ctx;
