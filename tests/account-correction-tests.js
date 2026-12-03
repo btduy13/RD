@@ -487,7 +487,7 @@ async function main() {
         { id: 'BH6', type: 'sales', date: '2025-01-08', partnerId: 'KH1', partnerName: 'Anh Lực', totalAmount: 1 }
       ]
     };
-    const c = makeContext(state, ['js/utils.js', 'js/core/partner-identity.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/excel-integration.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/utils-core.js', 'js/utils.js', 'js/core/partner-identity.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/excel-integration.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     c.showConfirmModal = async () => true;
     let saved = 0;
     c.saveStateAndSyncVoucher = async () => { saved++; return true; };
@@ -524,7 +524,7 @@ async function main() {
         { id: 'PC1', type: 'payment', date: '2025-05-29', partnerId: 'DT_8061', partnerName: 'BÁN HÀNG THU TIỀN MẶT', amount: 3, description: 'Chi thầu anh chinh', entries: [{ debit: '331', credit: '111', amount: 3, desc: 'Chi thầu anh chinh' }] }
       ]
     };
-    const c = makeContext(state, ['js/utils.js', 'js/core/partner-identity.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/excel-integration.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/utils-core.js', 'js/utils.js', 'js/core/partner-identity.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/excel-integration.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     c.showConfirmModal = async () => true;
     c.saveStateAndSyncVoucher = async () => true;
     c.recalculateAccounting = () => {};

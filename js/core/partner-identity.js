@@ -1,6 +1,7 @@
 /* ==========================================================================
    PARTNER IDENTITY — Nhận diện cùng một thương hiệu/công ty qua nhiều tên mã
    ========================================================================== */
+// Không đọc biến toàn cục, không chạm DOM. removeAccents (js/core/utils-core.js) tra theo tên lúc gọi; thiếu thì chỉ hạ chữ thường.
 
 const PARTNER_IDENTITY_RULES = [
   {
@@ -98,9 +99,19 @@ function findPartnerByIdentity(name, partners) {
   return list[0];
 }
 
-window.PARTNER_IDENTITY_RULES = PARTNER_IDENTITY_RULES;
-window.getPartnerIdentityKey = getPartnerIdentityKey;
-window.getPartnerIdentityDisplayName = getPartnerIdentityDisplayName;
-window.getPartnerGroupKey = getPartnerGroupKey;
-window.getPartnerGroupDisplayName = getPartnerGroupDisplayName;
-window.findPartnerByIdentity = findPartnerByIdentity;
+if (typeof window !== "undefined") {
+  window.PARTNER_IDENTITY_RULES = PARTNER_IDENTITY_RULES;
+  window.getPartnerIdentityKey = getPartnerIdentityKey;
+  window.getPartnerIdentityDisplayName = getPartnerIdentityDisplayName;
+  window.getPartnerGroupKey = getPartnerGroupKey;
+  window.getPartnerGroupDisplayName = getPartnerGroupDisplayName;
+  window.findPartnerByIdentity = findPartnerByIdentity;
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    PARTNER_IDENTITY_RULES, normalizePartnerNameForIdentity, getPartnerIdentityRule, getPartnerIdentityKey,
+    getPartnerIdentityDisplayName, stripPartnerSuffixForGroupKey, getPartnerGroupKey, getPartnerGroupDisplayName,
+    findPartnerByIdentity
+  };
+}

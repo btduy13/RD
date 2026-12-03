@@ -116,7 +116,7 @@ function pruneResolvedDeletionMarkers(currentState, now = Date.now()) {
   return currentState;
 }
 
-function buildStateDelta(state, lastSavedState) {
+function buildStateDelta(st, lastSavedState) {
   const delta = {
     metadata: {},
     vouchers: { upsert: [], deleteIds: [] },
@@ -128,7 +128,7 @@ function buildStateDelta(state, lastSavedState) {
   let hasProductChanges = false;
   let hasPartnerChanges = false;
 
-  const currentVouchers = state.vouchers || [];
+  const currentVouchers = st.vouchers || [];
   const currentVoucherIds = new Set();
   const addedVouchers = [];
   const updatedVouchers = [];
@@ -155,7 +155,7 @@ function buildStateDelta(state, lastSavedState) {
     }
   }
 
-  const currentProducts = state.products || [];
+  const currentProducts = st.products || [];
   const currentProductIds = new Set();
   const addedProducts = [];
   const updatedProducts = [];
@@ -182,7 +182,7 @@ function buildStateDelta(state, lastSavedState) {
     }
   }
 
-  const currentPartners = state.partners || [];
+  const currentPartners = st.partners || [];
   const currentPartnerIds = new Set();
   const addedPartners = [];
   const updatedPartners = [];
@@ -211,8 +211,8 @@ function buildStateDelta(state, lastSavedState) {
 
   let hasMetaChanges = false;
   STATE_METADATA_KEYS.forEach((key) => {
-    if (!sameJsonValue(state[key], lastSavedState[key])) {
-      delta.metadata[key] = JSON.stringify(state[key] !== undefined ? state[key] : null);
+    if (!sameJsonValue(st[key], lastSavedState[key])) {
+      delta.metadata[key] = JSON.stringify(st[key] !== undefined ? st[key] : null);
       hasMetaChanges = true;
     }
   });
@@ -262,5 +262,10 @@ if (typeof window !== "undefined") {
   window.buildStateDelta = buildStateDelta;
   window.applyDeltaToSnapshot = applyDeltaToSnapshot;
 }
-// main.js (Node) reads the shared metadata key list.
-if (typeof module !== "undefined" && module.exports) module.exports = { STATE_METADATA_KEYS };
+// main.js (Node) reads the shared metadata key list; headless callers use the rest.
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    STATE_METADATA_KEYS, sameJsonValue, entityChanged, touchEntityUpdatedAt, pruneResolvedDeletionMarkers, buildStateDelta,
+    applyDeltaToSnapshot
+  };
+}

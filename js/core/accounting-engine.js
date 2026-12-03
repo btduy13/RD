@@ -36,8 +36,8 @@ function compareVouchersForAccounting(a, b) {
 
 // Resolves a voucher's partner id for COMPUTATION / lookups only; never writes back to the voucher.
 // Exact (trimmed) id match wins; otherwise a strict name/id lookup, but a name shared by several
-// partners is not guessed (raw id is kept).
-function createVoucherPartnerResolver(partners) {
+// partners is not guessed (raw id is kept). findStrict(raw) is the strict lookup of a partner by id.
+function buildVoucherPartnerResolver(partners, findStrict) {
   const idSet = new Set();
   const idByUpper = new Map();
   const nameCount = Object.create(null);
@@ -58,14 +58,25 @@ function createVoucherPartnerResolver(partners) {
     // Mã đối tác là chữ hoa: chứng từ ghi mã khác hoa/thường vẫn thuộc đúng đối tác
     const upperHit = idByUpper.get(raw.trim().toUpperCase());
     if (upperHit) return upperHit;
-    if (typeof getPartnerForVoucher !== "function") return raw;
     // Only the partnerId field is used (partnerName is a display snapshot and must not rebind a voucher).
-    const p = getPartnerForVoucher({ partnerId: raw }, { strict: true });
+    const p = findStrict(raw);
     if (!p || p.id === undefined || p.id === null) return raw;
     const nk = String(p.name || "").trim().toLowerCase();
     if (nk && nameCount[nk] > 1) return raw;
     return String(p.id);
   };
+}
+
+// Strict lookup falls back to getPartnerForVoucher, i.e. the global state.partners (callers pass that same list).
+function createVoucherPartnerResolver(partners) {
+  return buildVoucherPartnerResolver(partners, raw => (typeof getPartnerForVoucher === "function"
+    ? getPartnerForVoucher({ partnerId: raw }, { strict: true }) : null));
+}
+
+// Same resolver over st.partners, with the strict lookup on st too: no global state.
+function createStateVoucherPartnerResolver(st) {
+  return buildVoucherPartnerResolver(st && st.partners, raw => (st && typeof findPartnerForVoucher === "function"
+    ? findPartnerForVoucher(st, { partnerId: raw }, { strict: true }) : null));
 }
 
 // +1 nhập kho, −1 xuất kho, 0 không đổi tồn.
@@ -690,7 +701,7 @@ function isVoucherInLockedPeriod(st, v) {
 // giảm vào kỳ thanh toán. Chỉ liệt kê để cảnh báo, không tự ghi sổ. Tất toán FIFO theo NCC như recalculateAccounting.
 // shortcut: bỏ qua phiếu chi Nợ 331 cho đối tác vai trò khách (recalc đọc thành 131) — hiếm, chỉ làm lệch cảnh báo.
 function getNonDeductibleCashSettlements(st) {
-  const resolvePid = createVoucherPartnerResolver(st && st.partners);
+  const resolvePid = createStateVoucherPartnerResolver(st);
   const openingCredit = Object.create(null);
   ((st && st.partners) || []).forEach(p => {
     const op = p && p.type === "supplier" && ((st.partnerOpeningBalances || {})[p.id]);
@@ -758,6 +769,7 @@ if (typeof window !== "undefined") {
   window.classifyLegacyInventoryAdjusts = classifyLegacyInventoryAdjusts;
   window.isBankLikePartner = isBankLikePartner;
   window.createVoucherPartnerResolver = createVoucherPartnerResolver;
+  window.createStateVoucherPartnerResolver = createStateVoucherPartnerResolver;
   window.compareVouchersForAccounting = compareVouchersForAccounting;
   window.calculateInventoryValueAt = calculateInventoryValueAt;
   window.findNegativeStockProducts = findNegativeStockProducts;
@@ -768,7 +780,8 @@ if (typeof window !== "undefined") {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    accountingTypeRank, compareVouchersForAccounting, createVoucherPartnerResolver, stockDirection, stockOpening,
+    accountingTypeRank, compareVouchersForAccounting, createVoucherPartnerResolver, createStateVoucherPartnerResolver,
+    stockDirection, stockOpening,
     lastPurchasePrices, applyStockItem, findNegativeStockProducts, negativeStockProductsAt, calculateInventoryValueAt,
     foldAccountingText, isBankLikePartner, isWalkInBucketPartner, buildPartnerDebtVoucherStats, suggestCashAccountFix,
     isBankChannelDescription, suggestCashVoucherAccountFixes, suggestBankChannelFixes, classifyRetailDoubleCash,

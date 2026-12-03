@@ -253,7 +253,7 @@ function testFifoMatchesDebtSummaryForLoanReceipt() {
 
 // ---- Task 2: nhập Excel không phân loại sai tài khoản, không bịa mã đối tác ----
 
-// Real-source sandbox: utils.js + partner-identity.js + excel-integration.js,
+// Real-source sandbox: utils-core.js + utils.js + partner-identity.js + excel-integration.js,
 // with XLSX / IPC / FileReader stubbed so the import functions read synthetic rows.
 function loadImportSandbox(partners) {
   const sandbox = {
@@ -294,7 +294,7 @@ function loadImportSandbox(partners) {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  ["js/utils.js", "js/core/partner-identity.js", "js/excel-integration.js"].forEach(rel => {
+  ["js/core/utils-core.js", "js/utils.js", "js/core/partner-identity.js", "js/excel-integration.js"].forEach(rel => {
     vm.runInContext(fs.readFileSync(path.join(repoRoot, rel), "utf8"), sandbox, { filename: rel });
   });
   // utils.js defines the real IPC reader; replace it after loading.

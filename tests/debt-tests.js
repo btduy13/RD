@@ -116,6 +116,7 @@ function loadUtils(initialPartners) {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "utils-core.js"), "utf8"), sandbox, { filename: "utils-core.js" });
   vm.runInContext(source, sandbox, { filename: "utils.js" });
   return sandbox;
 }
