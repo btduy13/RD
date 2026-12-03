@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>print</title></head>
+<body>
+<script>
+  // S1 spike: fetch the pending voucher document from Rust and replace this page with it.
+  window.__TAURI__.core.invoke("print_take").then(function (doc) {
+    if (!doc) return;
+    document.open();
+    document.write(doc);
+    document.close();
+  });
+</script>
+</body></html>
