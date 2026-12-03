@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
+const coreSource = fs.readFileSync(path.join(__dirname, '..', 'js', 'core', 'inventory-core.js'), 'utf8');
 const source = fs.readFileSync(path.join(__dirname, '..', 'js', 'modules', 'inventory.js'), 'utf8');
 const sandbox = {
   window: {},
@@ -21,6 +22,7 @@ const sandbox = {
   JSON
 };
 vm.createContext(sandbox);
+vm.runInContext(coreSource, sandbox, { filename: 'inventory-core.js' });
 vm.runInContext(source, sandbox, { filename: 'inventory.js' });
 
 const movement = sandbox.window.getInventoryVoucherProductMovement;

@@ -1,63 +1,9 @@
 let inventoryCurrentPage = 1;
 
 // 8. RENDER DỮ LIỆU PHÂN HỆ KHO HÀNG (INVENTORY)
-function getInventoryVoucherProductMovement(voucher, productId) {
-  if (!voucher || !Array.isArray(voucher.items)) return null;
-
-  const matchingItems = voucher.items.filter(item =>
-    item && String(item.productId) === String(productId)
-  );
-  if (matchingItems.length === 0) return null;
-
-  let inQty = 0;
-  let outQty = 0;
-  let weightedCost = 0;
-  let weightedQty = 0;
-
-  matchingItems.forEach(item => {
-    const qty = Number(item.qty) || 0;
-    if (qty <= 0) return;
-
-    let direction = "";
-    if (voucher.type === "purchase" || voucher.type === "sales_return") direction = "in";
-    else if (voucher.type === "sales" || voucher.type === "purchase_return") direction = "out";
-    else if (voucher.type === "inventory_adjust") direction = item.adjustDir === "in" ? "in" : "out";
-
-    if (direction === "in") inQty += qty;
-    if (direction === "out") outQty += qty;
-
-    const unitCost = Number(
-      (direction === "out" ? item.cogsUnit : item.price) ?? item.price ?? item.cogsUnit ?? 0
-    ) || 0;
-    weightedCost += unitCost * qty;
-    weightedQty += qty;
-  });
-
-  if (inQty === 0 && outQty === 0) return null;
-  return {
-    inQty,
-    outQty,
-    netQty: inQty - outQty,
-    unitCost: weightedQty > 0 ? weightedCost / weightedQty : 0,
-    items: matchingItems
-  };
-}
-
+// getInventoryVoucherProductMovement and getInventoryOpeningDateLabel live in js/core/inventory-core.js.
 function generateUniqueInventoryVoucherId(prefix, timestamp = Date.now()) {
-  const baseId = `${prefix}${timestamp}`;
-  const existingIds = new Set((state.vouchers || []).map(v => String(v && v.id || "").toLowerCase()));
-  let candidate = baseId;
-  let suffix = 1;
-  while (existingIds.has(candidate.toLowerCase())) {
-    candidate = `${baseId}-${suffix}`;
-    suffix++;
-  }
-  return candidate;
-}
-
-function getInventoryOpeningDateLabel() {
-  // Opening balances in the current schema are explicitly anchored at 01/01/2026.
-  return "01/01/2026";
+  return generateUniqueInventoryVoucherIdIn(state, prefix, timestamp);
 }
 
 function buildInventoryTableRowHtml(p) {
@@ -354,31 +300,11 @@ function renderStockLedger() {
     </tr>
   `;
 
-  // 2. Lọc chứng từ phát sinh chứa sản phẩm này
-  let filteredVouchers = state.vouchers.filter(v => {
-    if (v.type !== "purchase" && v.type !== "sales" && v.type !== "purchase_return" && v.type !== "sales_return" && v.type !== "inventory_adjust") return false;
-    if (!getInventoryVoucherProductMovement(v, prodId)) return false;
-    if (fromDate && v.date < fromDate) return false;
-    if (toDate && v.date > toDate) return false;
-    return true;
-  });
+  // 2. Chứng từ phát sinh chứa sản phẩm này, kèm tồn lũy kế (tính ở inventory-core.js)
+  const ledger = buildStockLedger(state, prodId, fromDate, toDate);
 
-  // Sắp xếp chứng từ tăng dần theo ngày
-  filteredVouchers.sort((a, b) => a.date.localeCompare(b.date) || naturalCompare(a.id, b.id));
-
-  let runningStock = initStock;
-
-  filteredVouchers.forEach(v => {
-    const movement = getInventoryVoucherProductMovement(v, prodId);
-    if (!movement) return;
-    const item = {
-      qty: movement.inQty > 0 ? movement.inQty : movement.outQty,
-      price: movement.unitCost,
-      cogsUnit: movement.unitCost
-    };
-
+  ledger.rows.forEach(({ voucher: v, movement, item, runningStock }) => {
     if (v.type === "purchase") {
-      runningStock += movement.inQty;
       html += `
         <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
           <td>${formatDateDisplay(v.date)}</td>
@@ -389,7 +315,6 @@ function renderStockLedger() {
         </tr>
       `;
     } else if (v.type === "sales_return") {
-      runningStock += movement.inQty;
       html += `
         <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
           <td>${formatDateDisplay(v.date)}</td>
@@ -400,7 +325,6 @@ function renderStockLedger() {
         </tr>
       `;
     } else if (v.type === "sales" || v.type === "purchase_return") {
-      runningStock -= movement.outQty;
       html += `
         <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
           <td>${formatDateDisplay(v.date)}</td>
@@ -412,7 +336,6 @@ function renderStockLedger() {
       `;
     } else if (v.type === "inventory_adjust") {
       if (movement.inQty > 0) {
-        runningStock += movement.inQty;
         html += `
           <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
             <td>${formatDateDisplay(v.date)}</td>
@@ -423,7 +346,6 @@ function renderStockLedger() {
           </tr>
         `;
       } else {
-        runningStock -= movement.outQty;
         html += `
           <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
             <td>${formatDateDisplay(v.date)}</td>
@@ -527,29 +449,10 @@ function exportStockLedgerToExcel() {
     rowIdx++;
 
     // DATA ROWS
-    let filteredVouchers = state.vouchers.filter(v => {
-      if (v.type !== "purchase" && v.type !== "sales" && v.type !== "purchase_return" && v.type !== "sales_return" && v.type !== "inventory_adjust") return false;
-      if (!getInventoryVoucherProductMovement(v, prodId)) return false;
-      if (fromDate && v.date < fromDate) return false;
-      if (toDate && v.date > toDate) return false;
-      return true;
-    });
+    const ledger = buildStockLedger(state, prodId, fromDate, toDate);
+    const totalImport = ledger.totalImport, totalExport = ledger.totalExport;
 
-    filteredVouchers.sort((a, b) => a.date.localeCompare(b.date) || naturalCompare(a.id, b.id));
-
-    let runningStock = initStock;
-    let totalImport = 0, totalExport = 0;
-
-    filteredVouchers.forEach((v, idx) => {
-      const movement = getInventoryVoucherProductMovement(v, prodId);
-      if (!movement) return;
-      const item = {
-        qty: movement.inQty > 0 ? movement.inQty : movement.outQty,
-        price: movement.unitCost,
-        cogsUnit: movement.unitCost,
-        adjustDir: movement.inQty > 0 ? "in" : "out"
-      };
-
+    ledger.rows.forEach(({ voucher: v, item, runningStock }, idx) => {
       const bg = idx % 2 === 0 ? null : altBg;
 
       sc(rowIdx, 0, v.date, 's', bs(cC, bg));
@@ -557,35 +460,25 @@ function exportStockLedgerToExcel() {
       sc(rowIdx, 2, v.description || (v.type === 'purchase' ? 'Nhập kho mua hàng' : v.type === 'sales_return' ? 'Nhập hàng bán trả lại' : v.type === 'purchase_return' ? 'Xuất trả nhà cung cấp' : v.type === 'inventory_adjust' ? 'Điều chỉnh tồn kho' : 'Xuất kho bán hàng'), 's', bs(cL, bg));
 
       if (v.type === "purchase") {
-        runningStock += item.qty;
-        totalImport += item.qty;
         sc(rowIdx, 3, item.qty, 'n', bs(cR, bg), "#,##0.##");
         sc(rowIdx, 4, "-", 's', bs(cR, bg));
         sc(rowIdx, 5, item.price, 'n', bs(cR, bg), numFmt);
       } else if (v.type === "sales_return") {
-        runningStock += item.qty;
-        totalImport += item.qty;
         sc(rowIdx, 3, item.qty, 'n', bs(cR, bg), "#,##0.##");
         sc(rowIdx, 4, "-", 's', bs(cR, bg));
         sc(rowIdx, 5, item.price, 'n', bs(cR, bg), numFmt);
       } else if (v.type === "inventory_adjust") {
         const isIn = item.adjustDir === "in";
         if (isIn) {
-          runningStock += item.qty;
-          totalImport += item.qty;
           sc(rowIdx, 3, item.qty, 'n', bs(cR, bg), "#,##0.##");
           sc(rowIdx, 4, "-", 's', bs(cR, bg));
           sc(rowIdx, 5, item.price || 0, 'n', bs(cR, bg), numFmt);
         } else {
-          runningStock -= item.qty;
-          totalExport += item.qty;
           sc(rowIdx, 3, "-", 's', bs(cR, bg));
           sc(rowIdx, 4, item.qty, 'n', bs(cR, bg), "#,##0.##");
           sc(rowIdx, 5, item.price || item.cogsUnit || 0, 'n', bs(cR, bg), numFmt);
         }
       } else {
-        runningStock -= item.qty;
-        totalExport += item.qty;
         sc(rowIdx, 3, "-", 's', bs(cR, bg));
         sc(rowIdx, 4, item.qty, 'n', bs(cR, bg), "#,##0.##");
         sc(rowIdx, 5, item.cogsUnit || 0, 'n', bs(cR, bg), numFmt);
@@ -601,7 +494,7 @@ function exportStockLedgerToExcel() {
     sc(rowIdx, 3, totalImport, 'n', ts(cR), "#,##0.##");
     sc(rowIdx, 4, totalExport, 'n', ts(cR), "#,##0.##");
     sc(rowIdx, 5, "", 's', ts(cC));
-    sc(rowIdx, 6, runningStock, 'n', ts(cR), "#,##0.##");
+    sc(rowIdx, 6, ledger.closingStock, 'n', ts(cR), "#,##0.##");
 
     ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rowIdx, c: ncols - 1 } });
     ws['!merges'] = merges;
@@ -677,10 +570,7 @@ async function handleProductSubmit(e) {
   state.products.push(newProduct);
 
   // Cộng dồn giá trị sản phẩm vào Số dư đầu kỳ tài khoản 156
-  let newInvOpBal = 0;
-  state.products.forEach(p => {
-    newInvOpBal += (p.initialStock || 0) * (p.initialCost || 0);
-  });
+  const newInvOpBal = sumProductOpeningValue(state);
   state.initialBalances["156"].balance = newInvOpBal;
 
   // Changing inventory openings does not authorize changing entered capital.
@@ -896,19 +786,14 @@ function handleAdjustStockSubmit(e) {
     const p = state.products.find(x => String(x.id) === String(prodId));
     if (!p) return;
 
-    const currentStock = Number((p.stock || 0).toFixed(3));
-    const targetQty = Number(newQty.toFixed(3));
-    const delta = Number((targetQty - currentStock).toFixed(3));
+    const { currentStock, targetQty, delta } = computeStockAdjustment(p, newQty);
 
     if (delta === 0) {
       showToast("Số lượng tồn mới trùng với tồn hiện tại, không cần điều chỉnh.", "warning");
       return;
     }
 
-    const avgCost = p.avgCost || p.initialCost || 0;
-    const absQty = Math.abs(delta);
-    const amount = Math.round(absQty * avgCost);
-    const adjustDir = delta > 0 ? "in" : "out";
+    const { avgCost, absQty, amount, adjustDir } = computeStockAdjustment(p, newQty);
     const updatedAt = Date.now();
     const adjustId = generateUniqueInventoryVoucherId("DK", updatedAt);
 
@@ -1407,10 +1292,7 @@ async function handleQuickAddProductSubmit(e) {
     state.products.push(newProduct);
 
     // Cập nhật số dư đầu kỳ TK 156
-    let newInvOpBal = 0;
-    state.products.forEach(p => {
-      newInvOpBal += (p.initialStock || 0) * (p.initialCost || 0);
-    });
+    const newInvOpBal = sumProductOpeningValue(state);
     if (state.initialBalances && state.initialBalances["156"]) {
       state.initialBalances["156"].balance = newInvOpBal;
     }
@@ -1868,7 +1750,6 @@ async function triggerUpdateFlow(auto = false) {
 }
 // Đăng ký toàn cục các hàm phục vụ cập nhật
 window.renderInventoryTable = renderInventoryTable;
-window.getInventoryVoucherProductMovement = getInventoryVoucherProductMovement;
 window.generateUniqueInventoryVoucherId = generateUniqueInventoryVoucherId;
 window.initLocalVersionDisplay = initLocalVersionDisplay;
 window.checkForUpdates = checkForUpdates;
