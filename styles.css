@@ -8047,6 +8047,23 @@ body.light-theme .acct-credit { color: #B83E0B; }
    KHUNG PHIẾU BÊN CẠNH DANH SÁCH (js/modules/voucher-detail-pane.js)
    ========================================================================== */
 .vdp-split { container: vdp / inline-size; }
+/* Hai lớp bọc nằm giữa vùng chứa flex (overflow: hidden) và .table-card: phải nối tiếp chuỗi flex, nếu không thẻ bảng
+   cao bằng toàn bộ nội dung, bị cắt ở đáy và .table-responsive không còn gì để cuộn. */
+.vdp-split,
+.vdp-grid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+/* Màn hình thấp hoặc cỡ chữ lớn: vùng cuộn danh sách giữ tối thiểu 220px, thiếu chỗ thì cả vùng tab cuộn thay vì ép
+   danh sách còn vài px. contain: size để chiều cao toàn bảng không đẩy mức tối thiểu lên (lỗi cũ quay lại). */
+.vdp-split .table-responsive { contain: size; min-height: 220px; }
+.vdp-split,
+.vdp-grid,
+.vdp-split .table-card { min-height: min-content; }
+.purchase-subtab-content,
+.sales-subtab-content,
+#view-cash { overflow-y: auto; }
 .vdp-grid > .vdp-pane { display: none; }
 .vdp-clear { display: none; }
 
@@ -8055,16 +8072,16 @@ body.light-theme .acct-credit { color: #B83E0B; }
   .vdp-split.is-open .vdp-grid {
     display: grid;
     grid-template-columns: minmax(360px, 38%) minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr);
     gap: 14px;
-    align-items: start;
+    align-items: stretch;
   }
+  /* Danh sách và khung phiếu cùng cao bằng vùng chứa; mỗi bên tự cuộn. Khung phiếu không góp chiều cao nội dung
+     vào hàng lưới (contain: size), nên hàng chỉ cao tối thiểu bằng danh sách. */
   .vdp-split.is-open .vdp-grid > .vdp-pane {
     display: flex;
     flex-direction: column;
-    position: sticky;
-    top: 12px;
-    max-height: calc(100vh - 250px);
-    min-height: 320px;
+    contain: size;
     overflow: auto;
     container: vdp-pane / inline-size;
     background: var(--bg-secondary);
@@ -8086,8 +8103,9 @@ body.light-theme .acct-credit { color: #B83E0B; }
   .vdp-split.is-open .data-table thead tr:first-child { display: contents; }
   .vdp-split.is-open .data-table thead tr:first-child > th { display: none; }
   .vdp-split.is-open .data-table thead tr:first-child > th:first-child { display: block; width: auto; padding: 8px 0 8px 14px; border: 0; background: none; }
+  /* Ô lọc một hàng, cuộn ngang: xếp nhiều dòng trong cột hẹp chiếm ~150px của vùng danh sách. */
   .vdp-split.is-open .data-table thead tr.filter-row {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px 8px 10px;
+    display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 6px; padding: 8px 12px 8px 10px;
   }
   .vdp-split.is-open .data-table thead tr.filter-row > th:first-child { display: none; }
   /* Đầu bảng cũ dính cố định và cao cố định (.table-card .data-table thead ... th): bỏ trong danh sách hai dòng. */
@@ -8096,7 +8114,11 @@ body.light-theme .acct-credit { color: #B83E0B; }
   .vdp-split.is-open .table-card .data-table thead tr:first-child > th:first-child { padding: 8px 0 8px 14px !important; background: none; border: 0; }
   .vdp-split.is-open .card-header-bar { flex-wrap: wrap; gap: 6px 10px; }
   .vdp-split.is-open .card-header-bar > .card-title { flex: 1 1 100%; }
-  .vdp-split.is-open .data-table thead tr.filter-row > th { display: block; flex: 1 1 90px; min-width: 0; padding: 0; border: 0; background: none; }
+  .vdp-split.is-open .data-table thead tr.filter-row > th { display: block; flex: 0 0 120px; min-width: 0; padding: 0; border: 0; background: none; }
+  .vdp-split.is-open .data-table thead tr.filter-row > th:has(.range-filter) { flex-basis: 170px; }
+  /* Phân trang: dòng "Hiển thị x - y của z" đã có trên đầu thẻ; trong cột hẹp chỉ giữ các nút, gọn một dòng. */
+  .vdp-split.is-open [id$="-pagination-controls"] { padding: 8px 10px !important; justify-content: center !important; }
+  .vdp-split.is-open [id$="-pagination-controls"] > span:first-child { display: none; }
   .vdp-split.is-open .data-table thead tr.filter-row .table-filter-input,
   .vdp-split.is-open .data-table thead tr.filter-row .table-filter-select { width: 100%; min-width: 0; }
   .vdp-split.is-open .range-filter { display: flex; gap: 4px; }
