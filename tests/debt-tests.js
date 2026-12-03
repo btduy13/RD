@@ -44,6 +44,7 @@ function loadDebtModule() {
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "chart-of-accounts.js"), "utf8"), sandbox, { filename: "chart-of-accounts.js" });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-engine.js"), "utf8"), sandbox, { filename: "accounting-engine.js" });
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "debts-core.js"), "utf8"), sandbox, { filename: "debts-core.js" });
   vm.runInContext(debtsSource, sandbox, { filename: "debts.js" });
   return sandbox;
 }
