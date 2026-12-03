@@ -570,6 +570,7 @@ function testReportAccountsName1388BothStandards() {
     // Tên tài khoản lấy từ danh mục theo chế độ
     vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "chart-of-accounts.js"), "utf8"), sandbox, { filename: "chart-of-accounts.js" });
     vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-engine.js"), "utf8"), sandbox, { filename: "accounting-engine.js" });
+    vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "reports-core.js"), "utf8"), sandbox, { filename: "reports-core.js" });
     vm.runInContext(src, sandbox, { filename: "reports.js" });
     const acc = sandbox.getReportAccounts().find(a => a.code === "1388");
     assert.ok(acc && acc.name === "Phải thu khác", `${std}: 1388 named "Phải thu khác"`);

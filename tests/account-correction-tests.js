@@ -113,7 +113,7 @@ async function main() {
         { id: 'KQ2', type: 'escrow_receive', date: '2026-01-20', paymentMethod: '111', amount: 15000000, entries: [{ debit: '111', credit: '3386', amount: 15000000 }] }
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/reports.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/core/reports-core.js', 'js/modules/reports.js']);
     assert.equal(c.getAccountBalance('1386'), 70000000, 'dashboard escrow paid includes opening');
     assert.equal(c.getAccountBalance('3386'), 45000000, 'dashboard escrow received includes opening');
     const codes = c.getReportAccounts().map(a => a.code);
@@ -664,7 +664,7 @@ async function main() {
 
   await test('report catalog uses official TT133/TT200 names', () => {
     const state = { accountingStandard: 'TT133', initialBalances: {}, vouchers: [{ id: 'X', entries: [{ debit: '211', credit: '1111', amount: 1 }, { debit: '156', credit: '1121', amount: 1 }] }] };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/modules/reports.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/reports-core.js', 'js/modules/reports.js']);
     const name = code => c.getReportAccounts().find(a => a.code === code).name;
     assert.equal(name('211'), 'Tài sản cố định');
     assert.equal(name('1111'), 'Tiền Việt Nam');
@@ -675,7 +675,7 @@ async function main() {
 
   await test('report catalog names new tax account 3338', () => {
     const state = { accountingStandard: 'TT133', initialBalances: {}, vouchers: [{ id: 'X', entries: [{ debit: '3338', credit: '111', amount: 1 }] }] };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/modules/reports.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/reports-core.js', 'js/modules/reports.js']);
     assert.equal(c.getReportAccounts().find(a => a.code === '3338').name, 'Thuế bảo vệ môi trường và các loại thuế khác');
   });
 
