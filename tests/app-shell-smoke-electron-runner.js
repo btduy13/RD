@@ -428,8 +428,10 @@ async function main() {
 
     let forcePullCalls = 0;
     pullAndMergeFromCloud = async () => { forcePullCalls += 1; return true; };
-    window.confirm = () => false;
-    const cancelledForcePull = await forcePullFromCloud();
+    const forcePullPending = forcePullFromCloud();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    document.getElementById('custom-confirm-btn-cancel').click();
+    const cancelledForcePull = await forcePullPending;
     const forcePullCancelState = { result: cancelledForcePull, calls: forcePullCalls };
 
     const toastEvents = [];

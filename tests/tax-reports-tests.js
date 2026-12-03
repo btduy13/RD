@@ -339,7 +339,7 @@ test("B2: không cho kết chuyển khi còn tồn kho âm tại ngày cuối k�
   const c = context("TT99", [{ id: "BH1", type: "sales", date: "2026-02-10", partnerId: "KH1", paymentMethod: "131", taxRate: 0, items: [item(1, 0, 1200)], isManual: true }]);
   const toasts = [];
   c.showToast = msg => toasts.push(msg);
-  c.confirm = () => { throw new Error("must not ask"); };
+  c.showConfirmModal = () => { throw new Error("must not ask"); };
   c.setTaxUi("kind", "month"); c.setTaxUi("year", 2026); c.setTaxUi("n", 2);
   c.runPeriodClose();
   assert.ok(/tồn kho âm/.test(toasts[0]), toasts[0]);

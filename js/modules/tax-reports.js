@@ -1006,7 +1006,13 @@ async function createCitProvisionVoucher() {
   if (!v.amount) { if (typeof showToast === "function") showToast(`Quý ${q}/${p.year} không có số thuế TNDN phải tạm nộp thêm.`, "warning"); return; }
   const tag = v.citProvision;
   const exists = state.vouchers.some(x => x && x.type === "general_journal" && x.citProvision === tag);
-  if (!confirm(`${exists ? "Thay" : "Tạo"} phiếu kế toán ngày ${v.date}: Nợ ${v.entries[0].debit} / Có 3334 số tiền ${trMoney(v.amount)} (tạm tính thuế TNDN quý ${q}/${p.year})?`)) return;
+  if (!(await showConfirmModal({
+    title: "Tạm tính thuế TNDN",
+    message: `${exists ? "Thay" : "Tạo"} phiếu kế toán ngày ${v.date}: Nợ ${v.entries[0].debit} / Có 3334 số tiền ${trMoney(v.amount)} (tạm tính thuế TNDN quý ${q}/${p.year})?`,
+    confirmText: exists ? "Thay phiếu" : "Tạo phiếu",
+    cancelText: "Hủy bỏ",
+    type: "warning"
+  }))) return;
   await upsertTaxVoucher(v, x => x.type === "general_journal" && x.citProvision === tag, "PKT");
 }
 
@@ -1020,7 +1026,13 @@ async function runPeriodClose() {
     return false;
   }
   const exists = state.vouchers.some(v => v && v.type === "period_close" && trDate(v) === p.to);
-  if (!confirm(`${exists ? "Lập lại" : "Lập"} chứng từ kết chuyển cuối kỳ ${p.label} (${p.from} – ${p.to})? Bút toán do hệ thống sinh theo số liệu hiện tại.`)) return;
+  if (!(await showConfirmModal({
+    title: "Kết chuyển cuối kỳ",
+    message: `${exists ? "Lập lại" : "Lập"} chứng từ kết chuyển cuối kỳ ${p.label} (${p.from} – ${p.to})? Bút toán do hệ thống sinh theo số liệu hiện tại.`,
+    confirmText: exists ? "Lập lại" : "Lập chứng từ",
+    cancelText: "Hủy bỏ",
+    type: "warning"
+  }))) return;
   await upsertTaxVoucher(buildPeriodCloseVoucher(p.from, p.to), v => v.type === "period_close" && trDate(v) === p.to, "KC");
 }
 

@@ -165,7 +165,13 @@ async function setAccountingStandard(standard) {
   // Phiếu kế toán nhập tay không tự đổi TK (trừ phiếu tạm tính TNDN) — báo trước số phiếu sẽ có TK ngoài danh mục mới.
   const invalidJournals = state.vouchers.filter(v => v && v.type === "general_journal" && !v.citProvision && (v.entries || [])
     .some(e => e && [e.debit, e.credit].some(code => !isValidAccount(code, standard)))).length;
-  if (invalidJournals && !confirm(`Có ${invalidJournals} phiếu kế toán dùng tài khoản không có trong danh mục ${label}. Các phiếu này vẫn ghi sổ nhưng cần sửa tay. Tiếp tục?`)) return;
+  if (invalidJournals && !(await showConfirmModal({
+    title: "Phiếu kế toán ngoài danh mục",
+    message: `Có ${invalidJournals} phiếu kế toán dùng tài khoản không có trong danh mục ${label}. Các phiếu này vẫn ghi sổ nhưng cần sửa tay. Tiếp tục?`,
+    confirmText: "Tiếp tục",
+    cancelText: "Hủy bỏ",
+    type: "warning"
+  }))) return;
   const ok = await showConfirmModal({
     title: "Xác nhận đổi chế độ kế toán",
     message: `Chuyển sang chế độ kế toán theo ${label}? Thay đổi này áp dụng cho mọi trạm làm việc và hệ thống sẽ tính toán lại (ghi sổ lại) toàn bộ sổ sách kế toán.`,
