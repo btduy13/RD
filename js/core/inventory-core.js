@@ -1,6 +1,6 @@
 // Tính toán kho (thẻ kho, giá trị tồn đầu kỳ, điều chỉnh tồn) trên đối tượng trạng thái truyền vào:
 // không đọc biến toàn cục `state`, không chạm DOM.
-// Nạp trước: utils.js (naturalCompare, tra lúc gọi buildStockLedger).
+// Nạp trước: utils-core.js (naturalCompare, tra lúc gọi buildStockLedger).
 // Tồn kho / giá vốn bình quân / định giá tại ngày nằm ở accounting-engine.js và accounting-recalc.js.
 function getInventoryVoucherProductMovement(voucher, productId) {
   if (!voucher || !Array.isArray(voucher.items)) return null;

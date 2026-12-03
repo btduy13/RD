@@ -1,6 +1,6 @@
 // Công nợ phải thu / phải trả tính trên đối tượng trạng thái truyền vào: không đọc biến toàn cục `state`, không chạm DOM.
-// Nạp trước js/modules/debts.js. Hàm tra theo tên lúc gọi (không cần nạp trước): ensureRemainingDebt (utils.js),
-// salesReturnAccount, computeAccountBalance (accounting-recalc.js), createVoucherPartnerResolver, buildPartnerDebtVoucherStats,
+// Nạp trước js/modules/debts.js. Hàm tra theo tên lúc gọi (không cần nạp trước): ensureRemainingDebt (utils-core.js),
+// salesReturnAccount, computeAccountBalance (accounting-recalc.js), createStateVoucherPartnerResolver, buildPartnerDebtVoucherStats,
 // suggestCashVoucherAccountFixes, suggestBankChannelFixes (accounting-engine.js), getPartnerGroupKey, getPartnerGroupDisplayName
 // (partner-identity.js, có nhánh dự phòng khi thiếu). debts.js giữ các tên cũ làm lớp bọc truyền `state` vào.
 
@@ -261,7 +261,7 @@ function priorDebtCountersFor(st, partnerId, partnerType, fromDate) {
     const prior = createEmptyDebtCounters();
     if (!fromDate) return prior;
 
-    const resolvePid = createVoucherPartnerResolver(st.partners);
+    const resolvePid = createStateVoucherPartnerResolver(st);
     st.vouchers.forEach(v => {
         if (resolvePid(v) !== partnerId) return;
         // Cùng điều kiện "trước kỳ" với calculatePartnerDebts: chứng từ thiếu ngày thuộc kỳ,
@@ -289,7 +289,7 @@ function partnerDebtLedger(st, matchingPartners, fromDate = "", toDate = "", deb
             else has131 = true;
         }
     });
-    const resolvePid = createVoucherPartnerResolver(st.partners);
+    const resolvePid = createStateVoucherPartnerResolver(st);
     st.vouchers.forEach(v => {
         if (!matchingIds.has(resolvePid(v))) return;
         if (toDate && v.date > toDate) return;
@@ -411,7 +411,7 @@ function partnerDebtBalances(st, fromDate = "", toDate = "") {
         };
     });
 
-    const resolvePid = createVoucherPartnerResolver(st.partners);
+    const resolvePid = createStateVoucherPartnerResolver(st);
     st.vouchers.forEach(v => {
         if (toDate && v.date > toDate) return;
         if (!v.partnerId) return;
@@ -809,7 +809,7 @@ function possibleDoubleRefunds(st, allDebts, fromDate = "", toDate = "") {
     }
   });
   if (customerIds.size === 0) return result;
-  const resolvePid = createVoucherPartnerResolver(st.partners);
+  const resolvePid = createStateVoucherPartnerResolver(st);
   const cashReturns = new Map();
   (st.vouchers || []).forEach(v => {
     if (!v || v.type !== "sales_return" || !Array.isArray(v.entries)) return;
