@@ -59,7 +59,10 @@
     "test:inventory": "node tests/inventory-regression-tests.js",
     "test:shell": "node tests/app-shell-smoke-tests.js",
     "db:dedupe-products": "electron scripts/db-migrate-product-dedupe.js",
-    "build-win": "electron-builder build --win --x64"
+    "build-win": "electron-builder build --win --x64",
+    "tauri:dist": "node scripts/tauri-dist.js",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "qc:tauri-store": "node scripts/qc/tauri-store-xcheck.js --db data/rd_local.db"
   },
   "keywords": [
     "accounting",

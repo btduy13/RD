@@ -27,3 +27,6 @@ sync_debug.log
 # Test screenshots and graphify knowledge graph output
 diagnostics/
 graphify-out/
+
+# Tauri frontend copy
+dist-tauri/
