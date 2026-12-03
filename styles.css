@@ -164,7 +164,7 @@ body.light-theme {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -8431,3 +8431,161 @@ body.light-theme .acct-credit { color: #B83E0B; }
 }
 .wk input[type="checkbox"]:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .wk input[type="checkbox"]:disabled { cursor: not-allowed; opacity: 0.5; }
+/* ==========================================================================
+   BÌNH MINH (quyết định D6, rust/design/binh-minh.md): lớp cuối, ghi đè Rạng đông.
+   Chế độ tối là mặc định. Thanh bên luôn màu đêm, kể cả ở chế độ sáng.
+   ========================================================================== */
+:root {
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --radius-input: 12px;
+}
+
+/* Nút chính ở chế độ sáng là màu nắng sớm. #C9440F thay #E8541C vì chữ trắng trên #E8541C chỉ đạt 3.7:1. */
+body.light-theme {
+  --color-primary: #C9440F;
+  --color-primary-hover: #B33A0B;
+  --color-primary-rgb: 201, 68, 15;
+  --color-primary-subtle: rgba(232, 84, 28, 0.10);
+}
+
+/* Token tối đặt thẳng trên thanh bên để cả cây con đổi theo, kèm các token bí danh (xem ghi chú ở đầu file). */
+body.light-theme .sidebar {
+  --bg-primary: #0E182C;
+  --bg-secondary: #14213D;
+  --bg-tertiary: #1A2948;
+  --bg-elevated: #1F3053;
+  --bg-hover: rgba(238, 243, 247, 0.06);
+  --border-color: rgba(201, 212, 230, 0.14);
+  --border-subtle: rgba(201, 212, 230, 0.07);
+  --border-strong: rgba(201, 212, 230, 0.24);
+  --text-primary: #EEF3F7;
+  --text-secondary: #AEBBD3;
+  --text-muted: #8F9CB3;
+  --text-inverse: #14213D;
+  --color-primary: #F07A45;
+  --color-primary-hover: #E8541C;
+  --color-primary-rgb: 240, 122, 69;
+  --color-primary-subtle: rgba(240, 122, 69, 0.14);
+  --color-success: #4CC38A;
+  --color-success-bg: rgba(76, 195, 138, 0.14);
+  --color-warning: #F2B11B;
+  --color-warning-bg: rgba(242, 177, 27, 0.14);
+  --color-danger: #F58A82;
+  --color-danger-bg: rgba(240, 113, 103, 0.14);
+  --glass-bg: var(--bg-secondary);
+  --glass-border: var(--border-color);
+  --accent-color: var(--color-primary);
+  --text-tertiary: var(--text-muted);
+  --color-text-muted: var(--text-muted);
+  --surface-subtle: var(--bg-tertiary);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-right-color: var(--border-color);
+}
+
+/* Logo JPG nền trắng: luôn đặt trên tấm nền trắng vì thanh bên luôn tối. */
+body.light-theme .sidebar-brand .brand-logo {
+  background: #FFFFFF;
+  border-radius: var(--radius-md);
+  padding: 4px 8px;
+  margin-left: 0;
+}
+
+/* Mục menu đang mở: nền nắng sớm nhạt, chữ trắng. */
+.menu-item a {
+  border-radius: 10px;
+}
+
+.menu-item.active a,
+.menu-item.active a:hover {
+  background: rgba(240, 122, 69, 0.2);
+  color: #FFFFFF;
+}
+
+.menu-item.active a svg {
+  color: #F07A45;
+}
+
+/* Nút, ô tìm kiếm, segmented: bo tròn hẳn. */
+.btn,
+.vdp-toggle,
+.vdp-clear,
+.switch-btn {
+  border-radius: var(--radius-full);
+}
+
+.search-input,
+.form-control {
+  border-radius: var(--radius-input);
+}
+
+.search-input {
+  border-radius: var(--radius-full);
+}
+
+/* Ô nhập nằm trong bảng dòng hàng giữ góc nhỏ để không lệch lưới. */
+.data-table .form-control,
+.dynamic-items-table .form-control {
+  border-radius: var(--radius-sm);
+}
+
+/* Tab con dạng viên thuốc; tab đang mở dùng nền màu chữ chính. */
+.sub-tabs-bar {
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 0;
+}
+
+.sub-tab-btn {
+  min-height: 34px;
+  padding: 0 15px;
+  border-radius: var(--radius-full);
+  font-weight: 500;
+}
+
+.sub-tab-btn.active,
+.sub-tab-btn.active:hover {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.sub-tab-btn.active::after {
+  display: none;
+}
+
+/* Badge trạng thái trong bảng có chấm tròn phía trước. */
+.data-table .badge::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.data-table .badge {
+  gap: 5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Thẻ và khung phiếu: bo 16px, viền mảnh. */
+.vdp-pane {
+  border-radius: var(--radius-lg);
+}
+
+/* Tab của màn Công nợ: cùng dạng viên thuốc, có biểu tượng. */
+.debts-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.debts-view-tabs .sub-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-base);
+}
