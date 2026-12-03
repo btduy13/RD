@@ -141,7 +141,7 @@ async function main() {
         { id: 'PC3', type: 'payment', date: '2025-01-18', partnerId: 'TQ', paymentMethod: '111', amount: 9, description: 'Trả nợ NCC', entries: [{ debit: '331', credit: '111', amount: 9 }] }
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     let saved = 0, recalcs = 0, logged = '';
     c.showConfirmModal = async () => true;
     c.saveStateAndSyncVoucher = async () => { saved++; return true; };
@@ -252,7 +252,7 @@ async function main() {
         { id: 'PC2', type: 'payment', date: '2026-07-04', partnerId: 'ML1', paymentMethod: '111', amount: 20, description: 'chi mua vật tư tm', entries: [{ debit: '331', credit: '111', amount: 20 }] }
       ]
     };
-    const d = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/modules/debts.js']);
+    const d = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     let confirmMsg = '', logged = '';
     d.showConfirmModal = async o => { confirmMsg = o.message; return true; };
     d.saveStateAndSyncVoucher = async () => true;
@@ -315,7 +315,7 @@ async function main() {
         sale('BH6', '2026-03-02', 'KH5', 50)
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     let saved = 0, logged = '';
     c.showConfirmModal = async () => true;
     c.saveStateAndSyncVoucher = async () => { saved++; return true; };
@@ -416,7 +416,7 @@ async function main() {
         legacy('DK6', '2025-12-30', 'P', 1, 'out', 100) // thuộc kỳ đã khóa sổ
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     let saved = 0, logged = '';
     c.showConfirmModal = async () => true;
     c.saveStateAndSyncVoucher = async () => { saved++; return true; };
@@ -487,7 +487,7 @@ async function main() {
         { id: 'BH6', type: 'sales', date: '2025-01-08', partnerId: 'KH1', partnerName: 'Anh Lực', totalAmount: 1 }
       ]
     };
-    const c = makeContext(state, ['js/utils.js', 'js/core/partner-identity.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/excel-integration.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/utils.js', 'js/core/partner-identity.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/excel-integration.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     c.showConfirmModal = async () => true;
     let saved = 0;
     c.saveStateAndSyncVoucher = async () => { saved++; return true; };
@@ -524,7 +524,7 @@ async function main() {
         { id: 'PC1', type: 'payment', date: '2025-05-29', partnerId: 'DT_8061', partnerName: 'BÁN HÀNG THU TIỀN MẶT', amount: 3, description: 'Chi thầu anh chinh', entries: [{ debit: '331', credit: '111', amount: 3, desc: 'Chi thầu anh chinh' }] }
       ]
     };
-    const c = makeContext(state, ['js/utils.js', 'js/core/partner-identity.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/excel-integration.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/utils.js', 'js/core/partner-identity.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/excel-integration.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     c.showConfirmModal = async () => true;
     c.saveStateAndSyncVoucher = async () => true;
     c.recalculateAccounting = () => {};
@@ -552,7 +552,7 @@ async function main() {
         { id: 'PT2', type: 'receipt', date: '2025-01-20', partnerId: 'KH', amount: 9, entries: [{ debit: '111', credit: '511', amount: 9 }] }
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/tax-rules.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/tax-rules.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     c.showConfirmModal = async () => true;
     c.saveStateAndSyncVoucher = async () => true;
     c.logUserAction = () => {};
@@ -579,7 +579,7 @@ async function main() {
       partnerOpeningBalances: { KH1: { debit: 100, credit: 0 }, KH2: { debit: 0, credit: 30 }, NCC1: { debit: 0, credit: 50 }, GONE: { debit: 999, credit: 0 } },
       initialBalances: { '131': { name: 'Phải thu', type: 'debit', balance: 40 }, '331': { name: 'Phải trả', type: 'credit', balance: 50 } }
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/core/debts-core.js', 'js/modules/debts.js']);
     c.showConfirmModal = async () => true;
     let saved = 0, logged = '';
     c.saveStateAndSyncVoucher = async () => { saved++; return true; };

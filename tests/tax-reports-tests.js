@@ -214,6 +214,7 @@ const DEBT_VOUCHERS = () => [
 ];
 const withDebts = c => {
   c.document = { getElementById() { return null; }, addEventListener() {}, querySelectorAll() { return []; } };
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/core/debts-core.js"), "utf8"), c, { filename: "debts-core.js" });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/modules/debts.js"), "utf8"), c, { filename: "debts.js" });
   return c;
 };
