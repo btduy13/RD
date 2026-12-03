@@ -10,46 +10,9 @@ function escapeReportText(value) {
     .replace(/'/g, "&#039;");
 }
 
-// Tên tài khoản lấy từ danh mục theo chế độ (js/core/chart-of-accounts.js). Chỉ dùng để đặt tên cho tài
-// khoản thực sự có số liệu (số dư đầu kỳ hoặc bút toán) — không tự thêm tài khoản bằng 0 vào báo cáo.
-// Mã không có trong danh mục chế độ hiện hành thì thử tên ở danh mục chế độ kia (dữ liệu cũ, vd. 641 dưới TT133).
-function getReportAccountCatalogName(code, std) {
-  if (typeof getAccountName !== "function") return "";
-  return getAccountName(code, std) || getAccountName(code, isTT99Family(std) ? "TT133" : "TT99");
-}
+function getReportAccounts() { return reportAccounts(state); }
 
-// Tài khoản luôn hiện trên báo cáo (kể cả chưa có số liệu); ký quỹ theo chế độ: TT99 244/344, TT133 1386/3386.
-function getReportBaseAccountCodes(std) {
-  const tt99 = isTT99Family(std);
-  return ["111", "112", "131", "1331", "1388", "156", tt99 ? "244" : "1386", "331", "3331", tt99 ? "344" : "3386", "411", "511", "632"];
-}
-
-function getReportAccounts() {
-  const std = state.accountingStandard;
-
-  // Danh sách các tài khoản sử dụng
-  const accounts = getReportBaseAccountCodes(std).map(code => ({ code, name: getReportAccountCatalogName(code, std) || `Tài khoản ${code}` }));
-
-  const byCode = new Map(accounts.map(account => [account.code, account]));
-  const include = (rawCode, name) => {
-    const code = String(rawCode ?? '').trim();
-    if (!/^\d{3,}$/.test(code) || byCode.has(code)) return;
-    byCode.set(code, { code, name: name || getReportAccountCatalogName(code, std) || `Tài khoản ${code}` });
-  };
-  Object.entries(state.initialBalances || {}).forEach(([code, balance]) => {
-    // TT133: số dư 244/344 được gộp vào 1386/3386 (getReportOpeningBalance), không hiện dòng riêng.
-    if (isHiddenOpeningAlias(code, std)) return;
-    include(code, balance && balance.name);
-  });
-  (state.vouchers || []).forEach(v => (v.entries || []).forEach(e => {
-    include(e.debit); include(e.credit);
-  }));
-  return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code));
-}
-
-function getReportOpeningBalance(acctCode) {
-  return getOpeningBalanceForAccount(state.initialBalances, acctCode, state.accountingStandard);
-}
+function getReportOpeningBalance(acctCode) { return reportOpeningBalance(state, acctCode); }
 
 function populateReportAccountDropdown() {
   const select = document.getElementById("select-report-account");
@@ -99,12 +62,6 @@ function reportTruncatedNoticeRow(shown, total, colspan) {
     — khi in báo cáo luôn in đủ.</td></tr>`;
 }
 
-// Chứng từ theo thứ tự thời gian (ngày, rồi số chứng từ) — số dư lũy kế phải chạy theo ngày.
-function getReportVouchersChronological() {
-  return (state.vouchers || []).slice().sort((a, b) =>
-    String(a.date || "").localeCompare(String(b.date || "")) || String(a.id || "").localeCompare(String(b.id || "")));
-}
-
 // Tạo lập Báo cáo Động
 function generateReport() {
   const container = document.getElementById("printable-report-area");
@@ -142,20 +99,17 @@ function generateReport() {
     if (state.vouchers.length === 0) {
       html += `<tr><td colspan="6" style="text-align:center; padding:10px; border:1px solid #000;">Chưa có dữ liệu chứng từ.</td></tr>`;
     } else {
-      let journalRows = 0;
+      const journal = journalReportRows(state);
+      totalVal = journal.total;
+      const journalRows = journal.rows.length;
       const rowsHtml = [];
-      getReportVouchersChronological().forEach(v => {
-        (v.entries || []).forEach((e, idx) => {
-          totalVal += Number(e.amount) || 0;
-          journalRows++;
-          if (!reportShowAllRows && journalRows > REPORT_SCREEN_ROW_LIMIT) return;
+      (reportShowAllRows ? journal.rows : journal.rows.slice(0, REPORT_SCREEN_ROW_LIMIT)).forEach(({ v, e, idx }) => {
           rowsHtml.push(`<tr><td>${idx === 0 ? escapeReportText(formatDateDisplay(v.date)) : ""}</td>` +
             `<td class="b">${idx === 0 ? escapeReportText(v.id) : ""}</td>` +
             `<td>${escapeReportText(e.desc)}</td>` +
             `<td class="c b">${escapeReportText(e.debit)}</td>` +
             `<td class="c b">${escapeReportText(e.credit)}</td>` +
             `<td class="r b font-numeric">${formatVND(e.amount)}</td></tr>`);
-        });
       });
       html += rowsHtml.join("");
       if (!reportShowAllRows && journalRows > REPORT_SCREEN_ROW_LIMIT) {
@@ -205,10 +159,7 @@ function generateReport() {
         <tbody>
     `;
 
-    // Lấy số dư đầu kỳ
-    const initBalObj = getReportOpeningBalance(acctCode);
-    let currentBalance = Number(initBalObj.balance) || 0;
-    const isDebitAccount = initBalObj.type === "debit";
+    const ledger = ledgerReportRows(state, acctCode);
 
     html += `
       <tr style="background-color: rgba(0,0,0,0.02); font-style: italic;">
@@ -218,40 +169,12 @@ function generateReport() {
         <td style="text-align:center;">-</td>
         <td class="text-right">-</td>
         <td class="text-right">-</td>
-        <td class="text-right font-numeric" style="font-weight:700;">${formatVND(currentBalance)}</td>
+        <td class="text-right font-numeric" style="font-weight:700;">${formatVND(ledger.opening)}</td>
       </tr>
     `;
 
-    let totalDebit = 0;
-    let totalCredit = 0;
-
-    // Quét qua các nghiệp vụ trong nhật ký (theo thứ tự ngày để số dư lũy kế đúng)
-    let ledgerRows = 0;
-    getReportVouchersChronological().forEach(v => {
-      (v.entries || []).forEach(e => {
-        const debitCode = String(e.debit ?? '').trim();
-        const creditCode = String(e.credit ?? '').trim();
-        if (debitCode !== acctCode && creditCode !== acctCode) return;
-        ledgerRows++;
-
-        let dbAmt = 0;
-        let crAmt = 0;
-        let oppositeAcct = "";
-
-        if (debitCode === acctCode) {
-          dbAmt = Number(e.amount) || 0;
-          totalDebit += dbAmt;
-          oppositeAcct = e.credit;
-          currentBalance += isDebitAccount ? dbAmt : -dbAmt;
-        }
-        if (creditCode === acctCode) {
-          crAmt = Number(e.amount) || 0;
-          totalCredit += crAmt;
-          oppositeAcct = e.debit;
-          currentBalance += isDebitAccount ? -crAmt : crAmt;
-        }
-
-        if (!reportShowAllRows && ledgerRows > REPORT_SCREEN_ROW_LIMIT) return;
+    const ledgerRows = ledger.rows.length;
+    (reportShowAllRows ? ledger.rows : ledger.rows.slice(0, REPORT_SCREEN_ROW_LIMIT)).forEach(({ v, e, dbAmt, crAmt, oppositeAcct, balance }) => {
         html += `
           <tr>
             <td style="border:1px solid #000; padding:6px; color:#000;">${escapeReportText(formatDateDisplay(v.date))}</td>
@@ -260,10 +183,9 @@ function generateReport() {
             <td style="border:1px solid #000; padding:6px; color:#000; text-align:center; font-weight:700;">${escapeReportText(oppositeAcct)}</td>
             <td style="border:1px solid #000; padding:6px; color:#000; text-align:right;" class="font-numeric">${dbAmt > 0 ? formatVND(dbAmt) : "-"}</td>
             <td style="border:1px solid #000; padding:6px; color:#000; text-align:right;" class="font-numeric">${crAmt > 0 ? formatVND(crAmt) : "-"}</td>
-            <td style="border:1px solid #000; padding:6px; color:#000; text-align:right;" class="font-numeric">${formatVND(currentBalance)}</td>
+            <td style="border:1px solid #000; padding:6px; color:#000; text-align:right;" class="font-numeric">${formatVND(balance)}</td>
           </tr>
         `;
-      });
     });
     if (!reportShowAllRows && ledgerRows > REPORT_SCREEN_ROW_LIMIT) {
       html += reportTruncatedNoticeRow(REPORT_SCREEN_ROW_LIMIT, ledgerRows, 7);
@@ -272,13 +194,13 @@ function generateReport() {
     html += `
           <tr style="background-color:#f3f4f6; font-weight:bold;">
             <td colspan="4" style="border:1px solid #000; padding:8px; text-align:center;">CỘNG PHÁT SINH TRONG KỲ</td>
-            <td style="border:1px solid #000; padding:8px; text-align:right;" class="font-numeric">${formatVND(totalDebit)}</td>
-            <td style="border:1px solid #000; padding:8px; text-align:right;" class="font-numeric">${formatVND(totalCredit)}</td>
+            <td style="border:1px solid #000; padding:8px; text-align:right;" class="font-numeric">${formatVND(ledger.totalDebit)}</td>
+            <td style="border:1px solid #000; padding:8px; text-align:right;" class="font-numeric">${formatVND(ledger.totalCredit)}</td>
             <td style="border:1px solid #000; padding:8px; text-align:right;" class="font-numeric">-</td>
           </tr>
           <tr style="background-color:#e5e7eb; font-weight:bold;">
             <td colspan="6" style="border:1px solid #000; padding:8px; text-align:center;">SỐ DƯ CUỐI KỲ</td>
-            <td style="border:1px solid #000; padding:8px; text-align:right; color:var(--color-primary);" class="font-numeric">${formatVND(currentBalance)}</td>
+            <td style="border:1px solid #000; padding:8px; text-align:right; color:var(--color-primary);" class="font-numeric">${formatVND(ledger.closing)}</td>
           </tr>
         </tbody>
       </table>
@@ -425,76 +347,7 @@ function printReport() {
   }, 500);
 }
 
-// Tính bảng cân đối phát sinh tài khoản
-function calculateTrialBalance() {
-  const accounts = getReportAccounts();
-
-  const trialRows = [];
-
-  // H9 Fix: Single-pass aggregation for all accounts (runs ONCE, not per-account)
-  const acctMoves = {};
-  accounts.forEach(a => { acctMoves[a.code] = { deb: 0, cre: 0 }; });
-
-  state.vouchers.forEach(v => {
-    (v.entries || []).forEach(e => {
-      const debitCode = String(e.debit ?? '').trim();
-      const creditCode = String(e.credit ?? '').trim();
-      if (acctMoves[debitCode]) acctMoves[debitCode].deb += Number(e.amount) || 0;
-      if (acctMoves[creditCode]) acctMoves[creditCode].cre += Number(e.amount) || 0;
-    });
-  });
-
-  accounts.forEach(acct => {
-    // 1. Số dư đầu kỳ
-    const initBalObj = getReportOpeningBalance(acct.code);
-    let openDeb = 0;
-    let openCre = 0;
-
-    if (initBalObj.type === "debit") {
-      openDeb = Number(initBalObj.balance) || 0;
-    } else {
-      openCre = Number(initBalObj.balance) || 0;
-    }
-
-    // 2. Cộng phát sinh trong kỳ (from single-pass result)
-    const moves = acctMoves[acct.code] || { deb: 0, cre: 0 };
-    const moveDeb = moves.deb;
-    const moveCre = moves.cre;
-
-    // 3. Số dư cuối kỳ
-    let closeDeb = 0;
-    let closeCre = 0;
-
-    if (initBalObj.type === "debit") {
-      const net = openDeb + moveDeb - moveCre;
-      if (net >= 0) {
-        closeDeb = net;
-      } else {
-        closeCre = -net;
-      }
-    } else {
-      const net = openCre + moveCre - moveDeb;
-      if (net >= 0) {
-        closeCre = net;
-      } else {
-        closeDeb = -net;
-      }
-    }
-
-    trialRows.push({
-      code: acct.code,
-      name: acct.name,
-      openDebit: openDeb,
-      openCredit: openCre,
-      moveDebit: moveDeb,
-      moveCredit: moveCre,
-      closeDebit: closeDeb,
-      closeCredit: closeCre
-    });
-  });
-
-  return trialRows;
-}
+function calculateTrialBalance() { return trialBalanceRows(state); }
 
 window.populateReportAccountDropdown = populateReportAccountDropdown;
 window.handleReportTypeChange = handleReportTypeChange;
