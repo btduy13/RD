@@ -138,6 +138,7 @@ function loadCloudSync() {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "sync-core.js"), "utf8"), sandbox, { filename: "sync-core.js" });
   vm.runInContext(source, sandbox, { filename: "cloud-sync.js" });
   return sandbox;
 }

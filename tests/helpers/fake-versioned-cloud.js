@@ -1,9 +1,10 @@
 // Generic in-memory fake of the versioned Supabase RPCs plus a multi-station vm harness.
-// Loads the REAL js/cloud-sync.js into one vm context per station. Test-only; no network.
+// Loads the REAL js/core/sync-core.js + js/cloud-sync.js into one vm context per station. Test-only; no network.
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const REPO = path.resolve(__dirname, '..', '..');
+const CORE_SRC = fs.readFileSync(path.join(REPO, 'js', 'core', 'sync-core.js'), 'utf8');
 const SRC = fs.readFileSync(path.join(REPO, 'js', 'cloud-sync.js'), 'utf8');
 const clone = v => JSON.parse(JSON.stringify(v));
 
@@ -92,6 +93,7 @@ function makeStation(name, server, initialState = {}, opts = {}) {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  vm.runInContext(CORE_SRC, sandbox, { filename: 'sync-core.js' });
   vm.runInContext(`var lastSyncedCloudTs = 0; var clientSessionId = "${opts.sessionId || 'session-' + name}";\n${SRC}\n
     cloudSyncActive = true; isStartupPullCompleted = true; cloudUsesVersionedRpc = true; supabaseClient = __client;
     function __eval(code) { return eval(code); }`, sandbox, { filename: 'cloud-sync.js' });
