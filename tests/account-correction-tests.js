@@ -64,7 +64,7 @@ async function main() {
           items: [{ productId: 'X', qty: 2, price: 1000, amount: 2000 }] }
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/accounting.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js']);
     c.recalculateAccounting(false);
     const bh = state.vouchers.find(v => v.id === 'BH1');
     const nk = state.vouchers.find(v => v.id === 'NK1');
@@ -113,7 +113,7 @@ async function main() {
         { id: 'KQ2', type: 'escrow_receive', date: '2026-01-20', paymentMethod: '111', amount: 15000000, entries: [{ debit: '111', credit: '3386', amount: 15000000 }] }
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/accounting.js', 'js/modules/reports.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/reports.js']);
     assert.equal(c.getAccountBalance('1386'), 70000000, 'dashboard escrow paid includes opening');
     assert.equal(c.getAccountBalance('3386'), 45000000, 'dashboard escrow received includes opening');
     const codes = c.getReportAccounts().map(a => a.code);
@@ -315,7 +315,7 @@ async function main() {
         sale('BH6', '2026-03-02', 'KH5', 50)
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/accounting.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/debts.js']);
     let saved = 0, logged = '';
     c.showConfirmModal = async () => true;
     c.saveStateAndSyncVoucher = async () => { saved++; return true; };
@@ -416,7 +416,7 @@ async function main() {
         legacy('DK6', '2025-12-30', 'P', 1, 'out', 100) // thuộc kỳ đã khóa sổ
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/accounting.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/debts.js']);
     let saved = 0, logged = '';
     c.showConfirmModal = async () => true;
     c.saveStateAndSyncVoucher = async () => { saved++; return true; };
@@ -552,7 +552,7 @@ async function main() {
         { id: 'PT2', type: 'receipt', date: '2025-01-20', partnerId: 'KH', amount: 9, entries: [{ debit: '111', credit: '511', amount: 9 }] }
       ]
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/tax-rules.js', 'js/core/accounting-engine.js', 'js/accounting.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/tax-rules.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/debts.js']);
     c.showConfirmModal = async () => true;
     c.saveStateAndSyncVoucher = async () => true;
     c.logUserAction = () => {};
@@ -579,7 +579,7 @@ async function main() {
       partnerOpeningBalances: { KH1: { debit: 100, credit: 0 }, KH2: { debit: 0, credit: 30 }, NCC1: { debit: 0, credit: 50 }, GONE: { debit: 999, credit: 0 } },
       initialBalances: { '131': { name: 'Phải thu', type: 'debit', balance: 40 }, '331': { name: 'Phải trả', type: 'credit', balance: 50 } }
     };
-    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/accounting.js', 'js/modules/debts.js']);
+    const c = makeContext(state, ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/debts.js']);
     c.showConfirmModal = async () => true;
     let saved = 0, logged = '';
     c.saveStateAndSyncVoucher = async () => { saved++; return true; };

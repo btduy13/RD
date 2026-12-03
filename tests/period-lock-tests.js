@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const FILES = ["data.js", "js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/accounting.js",
+const FILES = ["data.js", "js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/core/accounting-recalc.js", "js/accounting.js",
   "js/modules/reports.js", "js/modules/tax-reports.js", "js/core/voucher-form-ui.js", "js/modules/cash.js"];
 function context(standard, vouchers, extra = {}) {
   const ctx = {

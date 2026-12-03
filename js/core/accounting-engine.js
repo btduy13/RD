@@ -456,8 +456,6 @@ function getOpeningBalanceForAccount(initialBalances, code, standard) {
   return { name: (primary && primary.name) || alias.name, type, balance: type === "credit" ? -net : net };
 }
 
-window.getOpeningBalanceForAccount = getOpeningBalanceForAccount;
-window.isHiddenOpeningAlias = isHiddenOpeningAlias;
 // ---------------------------------------------------------------------------
 // Số dư đầu kỳ TK 131/331 = tổng số dư đầu kỳ chi tiết đối tác (khách: Nợ − Có; NCC: Có − Nợ).
 // Chi tiết đối tác đồng bộ cloud theo TỪNG mã còn tổng 131/331 đồng bộ cả tài khoản, nên sau khi
@@ -742,24 +740,40 @@ function getNonDeductibleCashSettlements(st) {
   return out;
 }
 
-window.computeVatBreakdown = computeVatBreakdown;
-window.getAccountTurnover = getAccountTurnover;
-window.buildPeriodCloseEntries = buildPeriodCloseEntries;
-window.createCloseLedger = createCloseLedger;
-window.computePartnerOpeningTotals = computePartnerOpeningTotals;
-window.applyPartnerOpeningTotals = applyPartnerOpeningTotals;
-window.partnerOpeningTotalsInputKey = partnerOpeningTotalsInputKey;
-window.buildPartnerDebtVoucherStats = buildPartnerDebtVoucherStats;
-window.suggestCashAccountFix = suggestCashAccountFix;
-window.suggestCashVoucherAccountFixes = suggestCashVoucherAccountFixes;
-window.suggestBankChannelFixes = suggestBankChannelFixes;
-window.classifyRetailDoubleCash = classifyRetailDoubleCash;
-window.classifyLegacyInventoryAdjusts = classifyLegacyInventoryAdjusts;
-window.isBankLikePartner = isBankLikePartner;
-window.createVoucherPartnerResolver = createVoucherPartnerResolver;
-window.compareVouchersForAccounting = compareVouchersForAccounting;
-window.calculateInventoryValueAt = calculateInventoryValueAt;
-window.findNegativeStockProducts = findNegativeStockProducts;
-window.negativeStockProductsAt = negativeStockProductsAt;
-window.isVoucherInLockedPeriod = isVoucherInLockedPeriod;
-window.getNonDeductibleCashSettlements = getNonDeductibleCashSettlements;
+if (typeof window !== "undefined") {
+  window.getOpeningBalanceForAccount = getOpeningBalanceForAccount;
+  window.isHiddenOpeningAlias = isHiddenOpeningAlias;
+  window.computeVatBreakdown = computeVatBreakdown;
+  window.getAccountTurnover = getAccountTurnover;
+  window.buildPeriodCloseEntries = buildPeriodCloseEntries;
+  window.createCloseLedger = createCloseLedger;
+  window.computePartnerOpeningTotals = computePartnerOpeningTotals;
+  window.applyPartnerOpeningTotals = applyPartnerOpeningTotals;
+  window.partnerOpeningTotalsInputKey = partnerOpeningTotalsInputKey;
+  window.buildPartnerDebtVoucherStats = buildPartnerDebtVoucherStats;
+  window.suggestCashAccountFix = suggestCashAccountFix;
+  window.suggestCashVoucherAccountFixes = suggestCashVoucherAccountFixes;
+  window.suggestBankChannelFixes = suggestBankChannelFixes;
+  window.classifyRetailDoubleCash = classifyRetailDoubleCash;
+  window.classifyLegacyInventoryAdjusts = classifyLegacyInventoryAdjusts;
+  window.isBankLikePartner = isBankLikePartner;
+  window.createVoucherPartnerResolver = createVoucherPartnerResolver;
+  window.compareVouchersForAccounting = compareVouchersForAccounting;
+  window.calculateInventoryValueAt = calculateInventoryValueAt;
+  window.findNegativeStockProducts = findNegativeStockProducts;
+  window.negativeStockProductsAt = negativeStockProductsAt;
+  window.isVoucherInLockedPeriod = isVoucherInLockedPeriod;
+  window.getNonDeductibleCashSettlements = getNonDeductibleCashSettlements;
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    accountingTypeRank, compareVouchersForAccounting, createVoucherPartnerResolver, stockDirection, stockOpening,
+    lastPurchasePrices, applyStockItem, findNegativeStockProducts, negativeStockProductsAt, calculateInventoryValueAt,
+    foldAccountingText, isBankLikePartner, isWalkInBucketPartner, buildPartnerDebtVoucherStats, suggestCashAccountFix,
+    isBankChannelDescription, suggestCashVoucherAccountFixes, suggestBankChannelFixes, classifyRetailDoubleCash,
+    classifyLegacyInventoryAdjusts, isHiddenOpeningAlias, getOpeningBalanceForAccount, computePartnerOpeningTotals,
+    applyPartnerOpeningTotals, partnerOpeningTotalsInputKey, vatRateKey, computeVatBreakdown, sumAccountMovements,
+    getAccountTurnover, createCloseLedger, buildPeriodCloseEntries, isVoucherInLockedPeriod, getNonDeductibleCashSettlements
+  };
+}
