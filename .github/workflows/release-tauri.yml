@@ -1,0 +1,85 @@
+name: Release Tauri installer
+
+# Builds the signed Tauri NSIS installer for an existing release tag and writes the assets both updaters read
+# (scripts/release/tauri-release-assets.js). With upload off it only keeps them as a workflow artifact; with upload on it
+# attaches them to that release, which makes every Electron 3.9+ install move to Tauri and every Tauri install update.
+# Needs the TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD secrets, and the matching pubkey committed in
+# src-tauri/tauri.conf.json.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build, e.g. v3.9.0 (must match the version in tauri.conf.json)
+        required: true
+      upload:
+        description: Attach the assets to the release (customers get them)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-tauri-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Checkout the tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Refuse the placeholder updater pubkey
+        shell: bash
+        run: |
+          node -e "
+            const key = require('./src-tauri/tauri.conf.json').plugins.updater.pubkey;
+            if (key.startsWith('REPLACE_')) throw new Error('Commit the real pubkey from tauri signer generate first');
+          "
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install the Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build the signed NSIS installer
+        working-directory: src-tauri
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: cargo tauri build --bundles nsis
+
+      - name: Name the assets, write latest.json and the .sha256 sidecar
+        shell: bash
+        run: node scripts/release/tauri-release-assets.js --tag "$TAG" --bundle-dir src-tauri/target/release/bundle/nsis --out release-assets
+
+      - name: Keep the assets as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tauri-release-${{ inputs.tag }}
+          path: release-assets/
+
+      - name: Attach the assets to the release
+        if: ${{ inputs.upload }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" release-assets/* --clobber

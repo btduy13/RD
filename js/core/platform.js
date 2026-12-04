@@ -1,17 +1,44 @@
 // window.electronAPI on both shells. Electron's preload defines it; under Tauri the same calls go to Rust commands.
-// Calls Tauri does not have yet answer like a failed Electron call ({ ok: false, error }), so callers take their
-// existing error path.
 (function () {
   if (window.electronAPI || !window.__TAURI__ || !window.__TAURI__.core) return;
   const { invoke } = window.__TAURI__.core;
-  const missing = (name) => () => Promise.resolve({ ok: false, error: `Bản Tauri chưa hỗ trợ ${name}.` });
+  let pendingUpdate = null;
+  let reportProgress = () => {};
+
+  async function installPendingUpdate() {
+    if (!pendingUpdate) return { ok: false, error: "Chưa tìm thấy bản cập nhật." };
+    try {
+      let total = 0;
+      let received = 0;
+      await pendingUpdate.download((event) => {
+        if (event.event === "Started") total = event.data.contentLength || 0;
+        if (event.event === "Progress" && total > 0) {
+          received += event.data.chunkLength;
+          reportProgress(Math.min(99, Math.round((received / total) * 100)));
+        }
+      });
+      // install() runs the installer and exits the process with no window close event, so save first as close.rs does.
+      await autoSaveBeforeClose();
+      reportProgress(100);
+      await pendingUpdate.install();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: String((err && err.message) || err) };
+    }
+  }
 
   window.electronAPI = {
     getLocalVersion: () => window.__TAURI__.app.getVersion(),
     getBootSessionId: () => invoke("get_boot_session_id"),
     openExternalUrl: (url) => invoke("open_external_url", { url }),
-    downloadAndInstallUpdate: missing("cập nhật"),
-    onDownloadProgress: () => {},
+    // Only Tauri has checkForUpdate: the updater plugin reads latest.json and compares versions itself.
+    checkForUpdate: async () => {
+      pendingUpdate = await window.__TAURI__.updater.check();
+      return pendingUpdate && window.RDUpdateOffer.offerFromTauriUpdate(pendingUpdate);
+    },
+    // Installs what the last check found. The plugin downloads only that URL and refuses a bad signature.
+    downloadAndInstallUpdate: () => installPendingUpdate(),
+    onDownloadProgress: (callback) => { reportProgress = callback; },
     readExcelFile: (filename) => invoke("read_excel_file", { filename }),
     saveBackupOnExit: (jsonData) => invoke("save_backup_on_exit", { jsonData }),
     openBackupFolder: () => invoke("open_backup_folder"),

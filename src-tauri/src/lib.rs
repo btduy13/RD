@@ -121,6 +121,7 @@ fn with_store<R: Runtime>(builder: Builder<R>) -> Builder<R> {
 pub fn run() {
     let closing = AtomicBool::new(false);
     with_store(Builder::default())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .on_window_event(move |window, event| close::on_window_event(window, event, &closing))
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
