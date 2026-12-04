@@ -1,0 +1,128 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "js/core/backup-store.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "backup-store-rs",
+  "exports": [
+    {
+      "name": "listJsonBackupsNewestFirst",
+      "file": "js/core/backup-store.js",
+      "line": 52,
+      "params": [
+        {
+          "name": "backupDir",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "makeBackupTimestamp",
+      "file": "js/core/backup-store.js",
+      "line": 24,
+      "params": [
+        {
+          "name": "now",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "readLatestValidJsonBackup",
+      "file": "js/core/backup-store.js",
+      "line": 63,
+      "params": [
+        {
+          "name": "backupDir",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateSerializedState",
+      "file": "js/core/backup-store.js",
+      "line": 9,
+      "params": [
+        {
+          "name": "jsonData",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "maxBytes",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "writeJsonBackup",
+      "file": "js/core/backup-store.js",
+      "line": 31,
+      "params": [
+        {
+          "name": "backupDir",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "jsonData",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "end_state": "scaffold"
+}

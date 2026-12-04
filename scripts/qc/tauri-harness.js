@@ -30,6 +30,12 @@ const dbSource = arg('db', '');
 if (!dbSource) throw new Error('--db is required: the release build would otherwise open the real database');
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rd-tauri-qc-db-'));
 const db = path.join(work, 'rd_local.db');
+// userData (backups, sync log) and Downloads (Excel exports) live in the temp folder too; RD_OPEN_LOG records what the
+// app would open instead of starting Excel, Explorer or a browser.
+const userData = path.join(work, 'userData');
+const downloads = path.join(userData, 'Downloads');
+const openLog = path.join(work, 'opened.txt');
+[userData, downloads].forEach(dir => fs.mkdirSync(dir, { recursive: true }));
 ['', '-wal', '-shm'].forEach(s => { if (fs.existsSync(dbSource + s)) fs.copyFileSync(dbSource + s, db + s); });
 
 async function connect() {
@@ -50,7 +56,7 @@ async function connect() {
 
 (async () => {
   const t0 = Date.now();
-  const child = spawn(exe, [], { stdio: 'ignore', env: { ...process.env, RD_DB_PATH: db,
+  const child = spawn(exe, [], { stdio: 'ignore', env: { ...process.env, RD_DB_PATH: db, RD_DATA_DIR: userData, RD_DOWNLOADS_DIR: downloads, RD_OPEN_LOG: openLog,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` } });
   let report;
   try {
@@ -93,7 +99,8 @@ async function connect() {
       document.querySelectorAll('.toast').forEach(t => t.remove());
     })()`);
     await wait(800);
-    const qc = { js, wait, outDir, shell: 'tauri', consoleLines, errorsSince: (t) => consoleLines.filter(l => l.t >= t && l.level >= 3), startup: { ...ready, startupMs } };
+    const opened = () => (fs.existsSync(openLog) ? fs.readFileSync(openLog, 'utf8').split(/\r?\n/).filter(Boolean) : []);
+    const qc = { js, wait, outDir, shell: 'tauri', userData, downloads, opened, consoleLines, errorsSince: (t) => consoleLines.filter(l => l.t >= t && l.level >= 3), startup: { ...ready, startupMs } };
     let result, failure = null;
     try { result = await require(scenarioPath)(qc); } catch (e) { failure = String(e && e.stack || e); }
     report = { shell: 'tauri', scenario: scenarioPath, startup: qc.startup, result, failure, errors: consoleLines.filter(l => l.level >= 3).slice(0, 50) };
