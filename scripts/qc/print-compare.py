@@ -5,8 +5,9 @@
 Each page is rasterized with PyMuPDF at --dpi on white. A pixel counts as different when an RGB channel differs by
 more than --threshold of 255; `strictPct` also reports any difference at all. Electron 31 (Chromium 126) and WebView2
 (Chromium 158) place the same glyphs up to 0.03 pt apart, which changes anti-aliased edge pixels by a few levels
-without moving anything a reader can see, hence the threshold. Prints one JSON line per file and exits 1 unless every
-file has the same page count and every page is under 1% at the threshold.
+without moving anything a reader can see, hence the threshold. Prints one JSON line per file and exits 1 unless the
+electron dir holds at least one PDF, both dirs hold the same file names, every file has the same page count and every
+page is under 1% at the threshold.
 --diff-dir writes a red-on-grey image of the differing pixels per page (keep it outside the repo: vouchers hold
 customer names and amounts).
 """
@@ -37,12 +38,16 @@ def main():
     ap.add_argument("--threshold", type=int, default=32)
     ap.add_argument("--diff-dir")
     args = ap.parse_args()
-    ok = True
-    for left in sorted(pathlib.Path(args.electron).glob("*.pdf")):
-        right = pathlib.Path(args.tauri) / left.name
-        row = {"file": left.name}
-        if not right.exists():
-            row["error"] = "missing in tauri dir"
+    lefts = {p.name for p in pathlib.Path(args.electron).glob("*.pdf")}
+    rights = {p.name for p in pathlib.Path(args.tauri).glob("*.pdf")}
+    ok = bool(lefts)
+    if not lefts:
+        print(json.dumps({"error": "no PDFs in electron dir"}))
+    for name in sorted(lefts | rights):
+        left, right = pathlib.Path(args.electron) / name, pathlib.Path(args.tauri) / name
+        row = {"file": name}
+        if name not in rights or name not in lefts:
+            row["error"] = "missing in tauri dir" if name not in rights else "missing in electron dir"
             ok = False
             print(json.dumps(row))
             continue

@@ -1,14 +1,16 @@
 //! Tauri shell. The four state commands answer like main.js's ipcMain handlers: `{ ok: true, ... }` or
 //! `{ ok: false, error }`, never a rejected promise.
 
+mod close;
 mod commands;
 pub mod store;
 
 use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
-use tauri::{ipc::Response, Builder, Manager, Runtime, State};
+use tauri::{ipc::Response, Builder, Manager, RunEvent, Runtime, State};
 
 struct Db {
     path: PathBuf,
@@ -109,12 +111,23 @@ fn with_store<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::print::print_window,
             commands::print::print_to_pdf,
             commands::print::print_html_to_pdf,
-            commands::print::print_html
+            commands::print::print_html,
+            close::close_window
         ])
 }
 
 pub fn run() {
-    with_store(Builder::default()).run(tauri::generate_context!()).expect("error while running tauri application");
+    let closing = AtomicBool::new(false);
+    with_store(Builder::default())
+        .on_window_event(move |window, event| close::on_window_event(window, event, &closing))
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            // main.js app.whenReady: ensureBackupDir(); cleanOldBackups();
+            if let RunEvent::Ready = event {
+                commands::files::rotate_backups(app);
+            }
+        });
 }
 
 #[cfg(test)]
