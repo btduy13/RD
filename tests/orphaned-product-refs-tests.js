@@ -61,7 +61,7 @@ test('tồn kho và giá vốn: dòng bán ghi mã khác hoa/thường vẫn tr�
   c.recalculateAccounting(false);
   assert.strictEqual(c.state.products[0].stock, 7);
   const cogs = c.state.vouchers[0].entries.filter(e => e.debit === '632' && e.credit === '156');
-  assert.deepStrictEqual(cogs.map(e => e.amount), [3000]);
+  assert.deepStrictEqual(Array.from(cogs, e => e.amount), [3000]);
 });
 
 test('tồn kho: danh mục có hai mã chỉ khác hoa/thường thì mỗi dòng về đúng mã của nó', () => {

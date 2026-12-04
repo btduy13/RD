@@ -159,14 +159,14 @@ function computeDashboardHealth(st, toDate, fromDate) {
   }
 
   // e2. Dòng hàng có mã không có trong danh mục: dòng mua ghi Nợ 156 nhưng không vào kho, dòng bán không có giá vốn
-  const knownProductIds = new Set((st.products || []).filter(p => p).map(p => String(p.id)));
+  const productOf = createProductResolver(st.products);
   const orphanTypes = new Set(["purchase", "sales", "sales_return", "purchase_return"]);
   const orphanIds = new Set();
   let orphanLines = 0, orphanAmount = 0;
   (st.vouchers || []).forEach(v => {
     if (!v || !orphanTypes.has(v.type) || !Array.isArray(v.items)) return;
     v.items.forEach(it => {
-      if (!it || !it.productId || knownProductIds.has(String(it.productId))) return;
+      if (!it || !it.productId || productOf(it.productId)) return;
       orphanLines++;
       orphanIds.add(String(it.productId));
       if (v.type === "purchase") orphanAmount += Number(it.amount) || 0;

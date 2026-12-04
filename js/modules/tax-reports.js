@@ -116,7 +116,7 @@ function suggestVatCarryForward(st, period) {
 function buildVatReductionAppendix(st, from, to) {
   const rule = getTaxRule("vat.reduced8.window", to) || getTaxRule("vat.reduced8.window", from);
   const { rate = 8, baseRate = 10 } = (rule && rule.value) || {};
-  const products = new Map(((st && st.products) || []).map(p => [p && p.id, p || {}]));
+  const productOf = createProductResolver(st && st.products);
   const lines = {};
   ((st && st.vouchers) || []).forEach(v => {
     const side = v && TR_VAT_SIDES[v.type];
@@ -126,7 +126,7 @@ function buildVatReductionAppendix(st, from, to) {
       if (!item) return;
       const own = item.vatRate !== undefined && item.vatRate !== null && item.vatRate !== "";
       if (vatRateKey(own ? item.vatRate : v.taxRate || 0) !== String(rate)) return;
-      const name = item.productName || item.name || (products.get(item.productId) || {}).name || item.productId || "";
+      const name = item.productName || item.name || (productOf(item.productId) || {}).name || item.productId || "";
       const line = lines[name] || (lines[name] = { name, base: 0 });
       line.base += side[1] * (Number(item.amount) || 0);
     });

@@ -93,6 +93,9 @@ function recalculateAccounting(shouldSave = true) {
   // BƯỚC A: Reset lại danh mục sản phẩm về số dư đầu kỳ, sau đó chạy lần lượt các chứng từ theo thời gian.
 
   const productBalanceMap = {};
+  // Dòng hàng về mặt hàng trong danh mục theo mã (mã ghi khác hoa/thường vẫn về đúng mặt hàng).
+  const productOf = createProductResolver(state.products);
+  const balanceOf = productId => { const p = productOf(productId); return p ? productBalanceMap[p.id] : undefined; };
 
   // Tính lượng chênh lệch tồn kho từ các chứng từ nhập khẩu (isImported)
   const voucherChanges = {};
@@ -100,19 +103,21 @@ function recalculateAccounting(shouldSave = true) {
     state.vouchers.forEach(v => {
       if (v.isImported && v.items) {
         v.items.forEach(item => {
-          if (!voucherChanges[item.productId]) {
-            voucherChanges[item.productId] = { purchases: 0, sales: 0 };
+          const id = lineProductId(productOf, item);
+          if (!id) return;
+          if (!voucherChanges[id]) {
+            voucherChanges[id] = { purchases: 0, sales: 0 };
           }
           if (v.type === "purchase") {
-            voucherChanges[item.productId].purchases += (item.qty || 0);
+            voucherChanges[id].purchases += (item.qty || 0);
           } else if (v.type === "sales_return") {
             // Bán trả lại → hàng về kho → cộng stock (giống purchase)
-            voucherChanges[item.productId].purchases += (item.qty || 0);
+            voucherChanges[id].purchases += (item.qty || 0);
           } else if (v.type === "purchase_return") {
             // Mua trả lại → xuất kho trả NCC → trừ stock (giống sales)
-            voucherChanges[item.productId].sales += (item.qty || 0);
+            voucherChanges[id].sales += (item.qty || 0);
           } else if (v.type === "sales") {
-            voucherChanges[item.productId].sales += (item.qty || 0);
+            voucherChanges[id].sales += (item.qty || 0);
           }
         });
       }
@@ -120,7 +125,7 @@ function recalculateAccounting(shouldSave = true) {
   }
 
   // Số dư đầu kỳ chốt một lần trên chính sản phẩm (initialStock/initialCost); sản phẩm chưa chốt lấy stock/avgCost hiện có.
-  const purchasePrices = lastPurchasePrices(state.vouchers);
+  const purchasePrices = lastPurchasePrices(state.vouchers, productOf);
   state.products.forEach(p => {
     if (p.initialStock === undefined) {
       // Sản phẩm nhập từ Excel có actualStock: tính ngược tồn đầu kỳ để tồn cuối kỳ chính là actualStock
@@ -178,7 +183,7 @@ function recalculateAccounting(shouldSave = true) {
       allocateVatInCost(v.items, capitalizeVat ? taxAmount : 0, v.taxRate || 0);
       let itemSubtotal = 0, negAdjust = 0;
       (v.items || []).forEach(item => {
-        const p = productBalanceMap[item.productId];
+        const p = balanceOf(item.productId);
         if (p) negAdjust += applyStockItem(p, "purchase", item).adjust;
         itemSubtotal += item.amount;
       });
@@ -218,7 +223,7 @@ function recalculateAccounting(shouldSave = true) {
       let itemSubtotal = 0, negAdjust = 0;
 
       (v.items || []).forEach(item => {
-        const p = productBalanceMap[item.productId];
+        const p = balanceOf(item.productId);
         if (p) {
           const r = applyStockItem(p, "sales_return", item);
           item.cogsUnit = r.unit;
@@ -275,7 +280,7 @@ function recalculateAccounting(shouldSave = true) {
       if (nonDeductiblePR) v.vatNonDeductible = true; else delete v.vatNonDeductible;
 
       (v.items || []).forEach(item => {
-        const p = productBalanceMap[item.productId];
+        const p = balanceOf(item.productId);
         if (!p) returnCost += item.amount;
         if (p) {
           // Xuất trả NCC → trừ kho theo giá vốn (và thuế đã tính vào giá kho)
@@ -329,7 +334,7 @@ function recalculateAccounting(shouldSave = true) {
       let itemSubtotal = 0, negAdjust = 0;
 
       (v.items || []).forEach(item => {
-        const p = productBalanceMap[item.productId];
+        const p = balanceOf(item.productId);
         if (p) {
           // Lưu giá vốn bình quân tại thời điểm xuất kho vào chi tiết hóa đơn
           const r = applyStockItem(p, "sales", item);
@@ -417,7 +422,7 @@ function recalculateAccounting(shouldSave = true) {
       // Điều chỉnh tồn kho: tăng/giảm số lượng theo đơn giá bình quân hiện tại (không đổi avgCost)
       let totalAmount = 0, negAdjust = 0;
       (v.items || []).forEach(item => {
-        const p = productBalanceMap[item.productId];
+        const p = balanceOf(item.productId);
         if (!p) return;
         const r = applyStockItem(p, "inventory_adjust", item);
         item.price = r.unit;
