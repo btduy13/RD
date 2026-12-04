@@ -1,0 +1,258 @@
+//! JS bindings for `js/core/backup-store.js`: generated from the signatures in `port.rs` by rust-anything.
+//! Regenerate with `rust-anything refresh` after changing them.
+
+use napi_derive::napi;
+
+pub mod js;
+pub mod port;
+pub mod wire;
+
+#[allow(unused_imports)]
+use serde_json::Value;
+pub mod utf16;
+
+fn panic_message(payload: &(dyn std::any::Any + Send)) -> String {
+    payload
+        .downcast_ref::<&str>()
+        .map(|s| (*s).to_string())
+        .or_else(|| payload.downcast_ref::<String>().cloned())
+        .unwrap_or_else(|| "unknown panic".into())
+}
+
+#[allow(dead_code)]
+fn run<T>(f: impl FnOnce() -> Result<T, String>) -> napi::Result<T> {
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+        Ok(result) => result.map_err(napi::Error::from_reason),
+        Err(payload) => Err(napi::Error::from_reason(format!("Rust panic: {}", panic_message(&*payload)))),
+    }
+}
+
+/// `makeBackupTimestamp`.
+#[napi(js_name = "makeBackupTimestamp")]
+pub fn make_backup_timestamp(now: String) -> napi::Result<String> {
+    run(move || {
+        let now = crate::js::from_json(&now)?;
+        let out = port::make_backup_timestamp(now)?;
+        crate::js::to_json(&out)
+    })
+}
+
+/// `validateSerializedState`.
+#[napi(js_name = "validateSerializedState")]
+pub fn validate_serialized_state(json_data: String, max_bytes: String) -> napi::Result<String> {
+    run(move || {
+        let json_data = crate::js::from_json(&json_data)?;
+        let max_bytes = crate::js::from_json(&max_bytes)?;
+        let out = port::validate_serialized_state(json_data, max_bytes)?;
+        crate::js::to_json(&out)
+    })
+}
+
+/// `writeJsonBackup`.
+#[napi(js_name = "writeJsonBackup")]
+pub fn write_json_backup(backup_dir: String, json_data: String, options: String) -> napi::Result<String> {
+    run(move || {
+        let backup_dir = crate::js::from_json(&backup_dir)?;
+        let json_data = crate::js::from_json(&json_data)?;
+        let options = crate::js::from_json(&options)?;
+        let out = port::write_json_backup(backup_dir, json_data, options)?;
+        crate::js::to_json(&out)
+    })
+}
+
+/// `listJsonBackupsNewestFirst`.
+#[napi(js_name = "listJsonBackupsNewestFirst")]
+pub fn list_json_backups_newest_first(backup_dir: String) -> napi::Result<String> {
+    run(move || {
+        let backup_dir = crate::js::from_json(&backup_dir)?;
+        let out = port::list_json_backups_newest_first(backup_dir)?;
+        crate::js::to_json(&out)
+    })
+}
+
+/// `readLatestValidJsonBackup`.
+#[napi(js_name = "readLatestValidJsonBackup")]
+pub fn read_latest_valid_json_backup(backup_dir: String, options: String) -> napi::Result<String> {
+    run(move || {
+        let backup_dir = crate::js::from_json(&backup_dir)?;
+        let options = crate::js::from_json(&options)?;
+        let out = port::read_latest_valid_json_backup(backup_dir, options)?;
+        crate::js::to_json(&out)
+    })
+}
+
+// ---- the binary wire ------------------------------------------------------------------------
+
+type WireBuffers =
+    (napi::bindgen_prelude::Uint8Array, napi::bindgen_prelude::Uint8Array, napi::bindgen_prelude::Uint32Array);
+
+thread_local! {
+    static WIRE: std::cell::RefCell<Option<WireBuffers>> = const { std::cell::RefCell::new(None) };
+    static PENDING: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+    static SCRATCH: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Registers the argument, result and argument-length buffers `index.cjs` uses.
+#[napi(js_name = "rustAnythingWireInit")]
+pub fn rust_anything_wire_init(
+    input: napi::bindgen_prelude::Uint8Array,
+    output: napi::bindgen_prelude::Uint8Array,
+    mut len: napi::bindgen_prelude::Uint32Array,
+) {
+    WIRE.with(|w| {
+        let mut w = w.borrow_mut();
+        if let Some((_, _, old)) = w.as_mut() {
+            // SAFETY: the call is synchronous; JS does not touch `wLen` until it returns.
+            let old = unsafe { old.as_mut() };
+            if let Some(owner) = old.get_mut(1) {
+                *owner = 0;
+            }
+        }
+        // SAFETY: the call is synchronous; JS does not touch `wLen` until it returns.
+        if let Some(owner) = unsafe { len.as_mut() }.get_mut(1) {
+            *owner = 1;
+        }
+        *w = Some((input, output, len));
+    });
+}
+
+/// Copies a result that did not fit into the (now larger) result buffer.
+#[napi(js_name = "rustAnythingWireFlush")]
+pub fn rust_anything_wire_flush() -> f64 {
+    let bytes = PENDING.with(|p| std::mem::take(&mut *p.borrow_mut()));
+    WIRE.with(|w| {
+        let mut w = w.borrow_mut();
+        let Some((_, output, _)) = w.as_mut() else {
+            return -1.0;
+        };
+        // SAFETY: the call is synchronous; JS does not touch `output` until it returns.
+        let out = unsafe { output.as_mut() };
+        let n = bytes.len().min(out.len());
+        out[..n].copy_from_slice(&bytes[..n]);
+        n as f64
+    })
+}
+
+/// Reads the argument bytes (`wLen[0]` of them), runs `f`, and writes its result; a negative
+/// return is the size of a result that did not fit, kept for `rustAnythingWireFlush`.
+fn wire_io(f: impl FnOnce(&mut wire::Reader, &mut wire::Writer) -> Result<(), String>) -> napi::Result<f64> {
+    WIRE.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        let Some((input, output, len)) = guard.as_mut() else {
+            return Err(napi::Error::from_reason("rust-anything: the wire buffers are not registered"));
+        };
+        let len = (len.first().copied().unwrap_or(0) as usize).min(input.len());
+        let mut w = wire::Writer(SCRATCH.with(|s| std::mem::take(&mut *s.borrow_mut())));
+        w.0.clear();
+        let result = run(|| f(&mut wire::Reader::new(&input[..len]), &mut w));
+        let keep = |w: wire::Writer| SCRATCH.with(|s| *s.borrow_mut() = w.0);
+        match result {
+            // A result of another shape than the TS type: JS runs the call through JSON.
+            Err(e) if e.reason.starts_with(wire::MISMATCH) => {
+                keep(w);
+                return Ok(f64::NAN);
+            }
+            Err(e) => {
+                keep(w);
+                let mut m = wire::Writer::default();
+                m.string16(&e.reason);
+                // SAFETY: the call is synchronous; JS does not touch `output` until it returns.
+                let out = unsafe { output.as_mut() };
+                if m.0.len() > out.len() {
+                    return Err(e);
+                }
+                out[..m.0.len()].copy_from_slice(&m.0);
+                return Ok(f64::INFINITY);
+            }
+            Ok(()) => {}
+        }
+        // SAFETY: the call is synchronous; JS does not touch `output` until it returns.
+        let out = unsafe { output.as_mut() };
+        let n = w.0.len();
+        if n > out.len() {
+            PENDING.with(|p| *p.borrow_mut() = w.0);
+            return Ok(-(n as f64));
+        }
+        out[..n].copy_from_slice(&w.0);
+        keep(w);
+        Ok(n as f64)
+    })
+}
+
+static S_MAKE_BACKUP_TIMESTAMP_0: wire::Schema = wire::Schema::Dyn;
+static S_MAKE_BACKUP_TIMESTAMP_OUT: wire::Schema = wire::Schema::Dyn;
+
+/// `makeBackupTimestamp` over the binary wire.
+#[napi(js_name = "makeBackupTimestampWire")]
+pub fn make_backup_timestamp_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let now: serde_json::Value = wire::read_value(r, &S_MAKE_BACKUP_TIMESTAMP_0)?;
+        let out = &port::make_backup_timestamp(now)?;
+        wire::write_value(w, out, &S_MAKE_BACKUP_TIMESTAMP_OUT)?;
+        Ok(())
+    })
+}
+
+static S_VALIDATE_SERIALIZED_STATE_0: wire::Schema = wire::Schema::Dyn;
+static S_VALIDATE_SERIALIZED_STATE_1: wire::Schema = wire::Schema::Dyn;
+static S_VALIDATE_SERIALIZED_STATE_OUT: wire::Schema = wire::Schema::Dyn;
+
+/// `validateSerializedState` over the binary wire.
+#[napi(js_name = "validateSerializedStateWire")]
+pub fn validate_serialized_state_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let json_data: serde_json::Value = wire::read_value(r, &S_VALIDATE_SERIALIZED_STATE_0)?;
+        let max_bytes: serde_json::Value = wire::read_value(r, &S_VALIDATE_SERIALIZED_STATE_1)?;
+        let out = &port::validate_serialized_state(json_data, max_bytes)?;
+        wire::write_value(w, out, &S_VALIDATE_SERIALIZED_STATE_OUT)?;
+        Ok(())
+    })
+}
+
+static S_WRITE_JSON_BACKUP_0: wire::Schema = wire::Schema::Dyn;
+static S_WRITE_JSON_BACKUP_1: wire::Schema = wire::Schema::Dyn;
+static S_WRITE_JSON_BACKUP_2: wire::Schema = wire::Schema::Dyn;
+static S_WRITE_JSON_BACKUP_OUT: wire::Schema = wire::Schema::Dyn;
+
+/// `writeJsonBackup` over the binary wire.
+#[napi(js_name = "writeJsonBackupWire")]
+pub fn write_json_backup_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let backup_dir: serde_json::Value = wire::read_value(r, &S_WRITE_JSON_BACKUP_0)?;
+        let json_data: serde_json::Value = wire::read_value(r, &S_WRITE_JSON_BACKUP_1)?;
+        let options: serde_json::Value = wire::read_value(r, &S_WRITE_JSON_BACKUP_2)?;
+        let out = &port::write_json_backup(backup_dir, json_data, options)?;
+        wire::write_value(w, out, &S_WRITE_JSON_BACKUP_OUT)?;
+        Ok(())
+    })
+}
+
+static S_LIST_JSON_BACKUPS_NEWEST_FIRST_0: wire::Schema = wire::Schema::Dyn;
+static S_LIST_JSON_BACKUPS_NEWEST_FIRST_OUT: wire::Schema = wire::Schema::Dyn;
+
+/// `listJsonBackupsNewestFirst` over the binary wire.
+#[napi(js_name = "listJsonBackupsNewestFirstWire")]
+pub fn list_json_backups_newest_first_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let backup_dir: serde_json::Value = wire::read_value(r, &S_LIST_JSON_BACKUPS_NEWEST_FIRST_0)?;
+        let out = &port::list_json_backups_newest_first(backup_dir)?;
+        wire::write_value(w, out, &S_LIST_JSON_BACKUPS_NEWEST_FIRST_OUT)?;
+        Ok(())
+    })
+}
+
+static S_READ_LATEST_VALID_JSON_BACKUP_0: wire::Schema = wire::Schema::Dyn;
+static S_READ_LATEST_VALID_JSON_BACKUP_1: wire::Schema = wire::Schema::Dyn;
+static S_READ_LATEST_VALID_JSON_BACKUP_OUT: wire::Schema = wire::Schema::Dyn;
+
+/// `readLatestValidJsonBackup` over the binary wire.
+#[napi(js_name = "readLatestValidJsonBackupWire")]
+pub fn read_latest_valid_json_backup_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let backup_dir: serde_json::Value = wire::read_value(r, &S_READ_LATEST_VALID_JSON_BACKUP_0)?;
+        let options: serde_json::Value = wire::read_value(r, &S_READ_LATEST_VALID_JSON_BACKUP_1)?;
+        let out = &port::read_latest_valid_json_backup(backup_dir, options)?;
+        wire::write_value(w, out, &S_READ_LATEST_VALID_JSON_BACKUP_OUT)?;
+        Ok(())
+    })
+}

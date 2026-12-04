@@ -5,19 +5,18 @@
   if (window.electronAPI || !window.__TAURI__ || !window.__TAURI__.core) return;
   const { invoke } = window.__TAURI__.core;
   const missing = (name) => () => Promise.resolve({ ok: false, error: `Bản Tauri chưa hỗ trợ ${name}.` });
-  const bootSessionId = `tauri-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
   window.electronAPI = {
     getLocalVersion: () => window.__TAURI__.app.getVersion(),
-    getBootSessionId: () => Promise.resolve(bootSessionId),
-    openExternalUrl: missing("mở liên kết"),
+    getBootSessionId: () => invoke("get_boot_session_id"),
+    openExternalUrl: (url) => invoke("open_external_url", { url }),
     downloadAndInstallUpdate: missing("cập nhật"),
     onDownloadProgress: () => {},
-    readExcelFile: missing("đọc file Excel mẫu"),
-    saveBackupOnExit: missing("sao lưu"),
-    openBackupFolder: missing("mở thư mục sao lưu"),
-    saveExcelAndOpen: missing("lưu file Excel"),
-    writeLog: missing("ghi log"),
+    readExcelFile: (filename) => invoke("read_excel_file", { filename }),
+    saveBackupOnExit: (jsonData) => invoke("save_backup_on_exit", { jsonData }),
+    openBackupFolder: () => invoke("open_backup_folder"),
+    saveExcelAndOpen: (filename, base64Data) => invoke("save_excel_and_open", { filename, base64Data }),
+    writeLog: (content) => invoke("write_log", { content }),
     printWindow: missing("in"),
     getPrinters: () => Promise.resolve([]),
     printToPDF: missing("xuất PDF"),

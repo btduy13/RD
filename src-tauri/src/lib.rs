@@ -1,6 +1,7 @@
 //! Tauri shell. The four state commands answer like main.js's ipcMain handlers: `{ ok: true, ... }` or
 //! `{ ok: false, error }`, never a rejected promise.
 
+mod commands;
 pub mod store;
 
 use rusqlite::Connection;
@@ -96,7 +97,14 @@ fn with_store<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             read_state_file,
             write_state_file,
             write_state_delta,
-            get_database_health
+            get_database_health,
+            commands::files::read_excel_file,
+            commands::files::save_backup_on_exit,
+            commands::files::open_backup_folder,
+            commands::files::save_excel_and_open,
+            commands::files::write_log,
+            commands::system::open_external_url,
+            commands::system::get_boot_session_id
         ])
 }
 

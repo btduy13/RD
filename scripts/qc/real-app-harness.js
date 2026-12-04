@@ -44,6 +44,9 @@ if (dbSource) {
 
 const { app, BrowserWindow, session, ipcMain, shell, dialog } = electron;
 app.setPath('userData', userData);
+const downloads = path.join(userData, 'Downloads');
+fs.mkdirSync(downloads, { recursive: true });
+app.setPath('downloads', downloads);
 app.disableHardwareAcceleration();
 
 // Cửa sổ luôn ẩn: show/focus thành no-op để app không bao giờ chiếm màn hình hay focus của người dùng.
@@ -89,7 +92,8 @@ async function main() {
   await app.whenReady();
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, cb) =>
     cb({ cancel: !/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(d.url) }));
-  ['print-window', 'print-html', 'download-and-install-update', 'save-excel-and-open', 'open-backup-folder', 'open-external-url'].forEach(ch => {
+  // Excel export, the backup folder and links keep their real handlers: shell.openPath/openExternal above only record.
+  ['print-window', 'print-html', 'download-and-install-update'].forEach(ch => {
     try { ipcMain.removeHandler(ch); } catch (_) { /* chưa đăng ký */ }
     ipcMain.handle(ch, async (_e, ...a) => { blocked.prints.push(ch); return { success: true, stubbed: true, argc: a.length }; });
   });
@@ -141,7 +145,8 @@ async function main() {
   })()`);
   await wait(800);
 
-  const qc = { win, js, shot, wait, outDir, appDir, errorsSince, consoleLines, blocked, startup: { ...ready, startupMs } };
+  const qc = { win, js, shot, wait, outDir, appDir, shell: 'electron', userData, downloads, opened: () => blocked.externalOpens,
+    errorsSince, consoleLines, blocked, startup: { ...ready, startupMs } };
   let result, failure = null;
   try {
     result = await require(scenarioPath)(qc);

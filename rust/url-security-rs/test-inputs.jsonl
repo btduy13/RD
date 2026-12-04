@@ -1,0 +1,6 @@
+{"fn":"isAllowedUpdateRequestUrl","args":["https://release-assets.githubusercontent.com/signed-asset"]}
+{"fn":"isAllowedUpdateRequestUrl","args":["https://objects.githubusercontent.com/github-production-release-asset"]}
+{"fn":"isAllowedUpdateRequestUrl","args":["https://evil.example/update.exe"]}
+{"fn":"isAllowedUpdateRequestUrl","args":["https://github.com/btduy13/RD/releases/download/v3.4.22/rd-accounting-setup-3.4.22.exe"]}
+{"fn":"isAllowedUpdateRequestUrl","args":["https://github.com/btduy13/RD/releases/latest"]}
+{"fn":"isAllowedUpdateRequestUrl","args":["https://evil.example/btduy13/RD/releases/download/v1/a.exe"]}

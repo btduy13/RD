@@ -1,0 +1,117 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "js/core/url-security.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "url-security-rs",
+  "exports": [
+    {
+      "name": "isAllowedExternalUrl",
+      "file": "js/core/url-security.js",
+      "line": 18,
+      "params": [
+        {
+          "name": "rawUrl",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isAllowedUpdateRequestUrl",
+      "file": "js/core/url-security.js",
+      "line": 23,
+      "params": [
+        {
+          "name": "rawUrl",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isAllowedUpdateRedirectUrl",
+      "file": "js/core/url-security.js",
+      "line": 29,
+      "params": [
+        {
+          "name": "rawUrl",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseReleaseAssetUrl",
+      "file": "js/core/url-security.js",
+      "line": 36,
+      "params": [
+        {
+          "name": "rawUrl",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "expectedSha256FromRelease",
+      "file": "js/core/url-security.js",
+      "line": 43,
+      "params": [
+        {
+          "name": "release",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "assetName",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "sha256File",
+      "file": "js/core/url-security.js",
+      "line": 49,
+      "reason": "returns a Promise and streams a file for the updater (A6); the Tauri commands in A3 do not call it"
+    }
+  ],
+  "messages": true,
+  "end_state": "scaffold"
+}

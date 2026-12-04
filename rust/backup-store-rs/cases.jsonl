@@ -1,0 +1,1135 @@
+{"fn":"listJsonBackupsNewestFirst","args":[true],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[{"a":{"b":"c"}}],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":["x"],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[0],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[["a",1]],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[{}],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[{"a":"b"}],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[[]],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[null],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":[],"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[[3,1,2]],"ok":[],"post":true}
+{"fn":"makeBackupTimestamp","args":[[]],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[["a",1]],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[{"a":{"b":"c"}}],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[{}],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[0],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":["x"],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[true],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[{"$undefined":true}],"ok":"20231114_221320_000","post":true}
+{"fn":"makeBackupTimestamp","args":[{"a":"b"}],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[null],"error":"Cannot read properties of null (reading 'getFullYear')","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[],"ok":"20231114_221320_000","post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x",["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,"x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x",{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},"x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},"x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,"x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x",{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,"x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],"x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},"x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],"x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x",[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x",{"a":"b"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x",0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x",true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x",null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[0,[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x","x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[],["a",1]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[["a",1],{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[true,0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x",{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":["x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{},true],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":{"b":"c"}},0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null,{"a":{"b":"c"}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"a":"b"},null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"readLatestValidJsonBackup","args":[[3,1,2],0],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"validateSerializedState","args":[{},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[null,{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[0,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[],{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x",{}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["x"],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true,["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[null,["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[],"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[],null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[0,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[],true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x","x"],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":[0,["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[0,{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{},null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[null,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x",true],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":[null,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[],[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{},"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[0,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[null,{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{},{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[],{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true,{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x",{"a":"b"}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[0,null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x",["a",1]],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":[[],["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[],{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true,null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true,"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[0,{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[null,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[0,"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[[],0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[null,null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[0,{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x",{"a":{"b":"c"}}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":[null,"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[0,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[null,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x",{"$undefined":true}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":[true,{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[["a",1],{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[null,{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[true,{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"a":{"b":"c"}},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["x","X"],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[[3,1,2],0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],null,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,{"a":{"b":"c"}},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",true,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],["a",1],["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,{},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],"x"],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},null,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,null,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",{"a":"b"},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x","X",{"a":"b"}],"error":"Unexpected token 'X', \"X\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{},{},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},{},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{"a":"b"},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],["a",1],{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",{"a":{"b":"c"}},"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},["a",1],["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,true,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,{"a":{"b":"c"}},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",{"a":"b"},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",{"a":{"b":"c"}},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,[],0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,{},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,[],0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,"x",true],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[null,{"a":"b"},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",{},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},null,null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},0,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,true,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},"x"],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[0,"x",["a",1]],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},null,{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],true,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],[],["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},["a",1],{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,["a",1],{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},0,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,{"a":"b"},"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",0,{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",true,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],[],{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],[],0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,["a",1],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},{"a":"b"},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},true,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,"x",{"a":"b"}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},0,{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,null,{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},{},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},"x",{"a":{"b":"c"}}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},0,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{"a":{"b":"c"}},{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,"x",{}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{"a":"b"},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],[],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},true,"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},0,null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},[],true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,{"a":{"b":"c"}},"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},"x",["a",1]],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[null,{"a":{"b":"c"}},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],null,{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],["a",1],"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",[],"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},[],"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},null,{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,{},"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},0,{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,["a",1],0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],null,"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},0,["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],0,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},true,null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,{"a":{"b":"c"}},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},null,["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,["a",1],{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",null,["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{"a":"b"},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],{"a":"b"},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,null,{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],0,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},{"a":{"b":"c"}},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,0,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,"x","x"],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[true,0,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},["a",1],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,{"a":"b"},null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,{},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},{},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},{},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{"a":"b"},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},{"a":"b"},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],"x",{"$undefined":true}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{},0,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",{"a":"b"},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{"a":{"b":"c"}},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],"x",["a",1]],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[[],"x",{"a":"b"}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[null,["a",1],["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},true,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",0,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,["a",1],{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,{"a":{"b":"c"}},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},["a",1],"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},true,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},["a",1],{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],{},null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},"x",0],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[0,{},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{"a":"b"},null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",0,{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",[],{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],{"a":"b"},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",[],[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],{"a":{"b":"c"}},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],"x","x"],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[true,[],true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},null,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",null,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],true,["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",{"a":"b"},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],[],{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,[],{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},[],true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,0,"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],["a",1],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,true,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},{},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,true,["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,"x",true],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},{"a":"b"},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,{"a":{"b":"c"}},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,0,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x","x",{"a":"b"}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},"x",{"a":"b"}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{},{"a":"b"},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},true,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{"a":{"b":"c"}},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},["a",1],true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,null,{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},null,null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],{"a":"b"},{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,["a",1],{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],{"a":{"b":"c"}},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},true,{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,0,"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",null,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],["a",1],{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,null,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,0,null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{"a":{"b":"c"}},{"a":"b"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,{"a":"b"},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,"x",{"a":"b"}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{},{},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",[],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},[],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],["a",1],true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},[],["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x","x","x"],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},{},{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[["a",1],true,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,[],[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},{"a":{"b":"c"}},[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,["a",1],null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},{"a":"b"},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,[],{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{},null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[true,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["x",null,{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,{},["a",1]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},{"a":"b"},null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,"x",{"$undefined":true}],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{},0,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[0,{"a":"b"},{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,{"a":{"b":"c"}},0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{"a":{"b":"c"}},"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,"x"],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":"b"},"x",true],"error":"Unexpected token 'x', \"x\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"a":{"b":"c"}},0,"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},null,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},null,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[3,1,2],null,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},null,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],[3,1,2],true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],{},true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":["[]",{"$undefined":true}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",5],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",9],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",10],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",11],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",100],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]","5"],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]"," 12 "],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]","abc"],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",[7]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",["8"]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",[1,2]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",{}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["[]",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",{"$undefined":true}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",5],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",9],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",10],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",11],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",100],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null","5"],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null"," 12 "],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null","abc"],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",[7]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",["8"]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",[1,2]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",{}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["null",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",{"$undefined":true}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",5],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",9],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",10],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",11],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",100],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1","5"],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1"," 12 "],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1","abc"],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",true],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",[7]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",["8"]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",[1,2]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",{}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["1",1.5],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",{"$undefined":true}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",5],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",9],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",10],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",11],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",100],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"","5"],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\""," 12 "],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"","abc"],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",[7]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",["8"]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",[1,2]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",{}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["\"s\"",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{}",{"$undefined":true}],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",5],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",9],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",10],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",11],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",100],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{}","5"],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}"," 12 "],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}","abc"],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{}",[7]],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",["8"]],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",[1,2]],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",{}],"ok":{},"post":true}
+{"fn":"validateSerializedState","args":["{}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",{"$undefined":true}],"ok":{"vouchers":[]},"post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",100],"ok":{"vouchers":[]},"post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n","abc"],"ok":{"vouchers":[]},"post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",[1,2]],"ok":{"vouchers":[]},"post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",{}],"ok":{"vouchers":[]},"post":true}
+{"fn":"validateSerializedState","args":[" {\"vouchers\":[]}\n",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",{"$undefined":true}],"ok":{"x":"12345"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",100],"ok":{"x":"12345"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}","abc"],"ok":{"x":"12345"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",[1,2]],"ok":{"x":"12345"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",{}],"ok":{"x":"12345"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"12345\"}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",{"$undefined":true}],"ok":{"a":"ệ"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",11],"ok":{"a":"ệ"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",100],"ok":{"a":"ệ"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}"," 12 "],"ok":{"a":"ệ"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}","abc"],"ok":{"a":"ệ"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",[1,2]],"ok":{"a":"ệ"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",{}],"ok":{"a":"ệ"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"ệ\"}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken",{"$undefined":true}],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken",9],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",10],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",11],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",100],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken"," 12 "],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken","abc"],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{broken",[7]],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",["8"]],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",[1,2]],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",{}],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{broken",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["",{"$undefined":true}],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",5],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",9],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",10],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",11],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",100],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",0],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["",null],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["","5"],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":[""," 12 "],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["","abc"],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",""],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",true],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",false],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",[]],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",[7]],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",["8"]],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",[1,2]],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",{}],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["",1.5],"error":"Unexpected end of JSON input","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",{"$undefined":true}],"ok":{"a":2},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",100],"ok":{"a":2},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}","abc"],"ok":{"a":2},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",[1,2]],"ok":{"a":2},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",{}],"ok":{"a":2},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1,\"a\":2}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",{"$undefined":true}],"ok":{"s":{"$utf16":[55296]}},"post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",100],"ok":{"s":{"$utf16":[55296]}},"post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}","abc"],"ok":{"s":{"$utf16":[55296]}},"post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",[1,2]],"ok":{"s":{"$utf16":[55296]}},"post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",{}],"ok":{"s":{"$utf16":[55296]}},"post":true}
+{"fn":"validateSerializedState","args":["{\"s\":\"\\ud800\"}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",{"$undefined":true}],"ok":{"n":{"$num":"Infinity"}},"post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",11],"ok":{"n":{"$num":"Infinity"}},"post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",100],"ok":{"n":{"$num":"Infinity"}},"post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}"," 12 "],"ok":{"n":{"$num":"Infinity"}},"post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}","abc"],"ok":{"n":{"$num":"Infinity"}},"post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",[1,2]],"ok":{"n":{"$num":"Infinity"}},"post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",{}],"ok":{"n":{"$num":"Infinity"}},"post":true}
+{"fn":"validateSerializedState","args":["{\"n\":1e400}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",{"$undefined":true}],"ok":{"a":[1,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",100],"ok":{"a":[1,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}","abc"],"ok":{"a":[1,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",[1,2]],"ok":{"a":[1,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",{}],"ok":{"a":[1,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,2,{\"b\":null}]}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",{"$undefined":true}],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",9],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",10],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",11],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",100],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x"," 12 "],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x","abc"],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",["8"]],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",[1,2]],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",{}],"error":"Unexpected non-whitespace character after JSON at position 7 (line 1 column 8)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":1}x",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",{"$undefined":true}],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",5],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",9],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",10],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",11],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",100],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["﻿{}","5"],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}"," 12 "],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}","abc"],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",[7]],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",["8"]],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",[1,2]],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",{}],"error":"Unexpected token '﻿', \"﻿{}\" is not valid JSON","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["﻿{}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":[7,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,5],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,9],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,10],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,11],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,100],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,0],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,-1],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,null],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,"5"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7," 12 "],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,"abc"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,""],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,true],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,false],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,[7]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,["8"]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,[1,2]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"validateSerializedState","args":[7,1.5],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",{"$undefined":true}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",{"$undefined":true}],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",{"$undefined":true}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,{"$undefined":true}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",{}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",{}],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",{}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,{}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",{}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]","x"],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken","x"],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}","x"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,"x"],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder","x"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",3],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",3],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",3],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,3],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",3],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",[]],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",[]],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",[]],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,[]],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",[]],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",{"maxBytes":5}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",{"maxBytes":5}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",{"maxBytes":5}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,{"maxBytes":5}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",{"maxBytes":5}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,{"maxBytes":null}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",{"maxBytes":null}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",{"now":null}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",{"now":null}],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",{"now":null}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,{"now":null}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",{"now":null}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",{"now":5}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",{"now":5}],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",{"now":5}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,{"now":5}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",{"now":5}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",{"now":{"$undefined":true}}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",{"now":{"$undefined":true}}],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",{"now":{"$undefined":true}}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,{"now":{"$undefined":true}}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",{"now":{"$undefined":true}}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"[]",{"maxBytes":100,"now":"x"}],"error":"Backup data must contain a JSON object.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{broken",{"maxBytes":100,"now":"x"}],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"12345\"}",{"maxBytes":100,"now":"x"}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},7,{"maxBytes":100,"now":"x"}],"error":"Backup data must be a JSON string.","error_type":"TypeError","post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder",{"maxBytes":100,"now":"x"}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"writeJsonBackup","args":[7,"{}"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received type number (7)","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[null,"{}"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received null","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{},"{}"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received an instance of Object","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[[],"{}"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received an instance of Array","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":["","{}"],"error":"ENOENT: no such file or directory, mkdir ''","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":["a\u0000b","{}"],"error":"The argument 'path' must be a string, Uint8Array, or URL without null bytes. Received 'a\\x00b'","error_type":"TypeError","post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[{"$undefined":true}],"ok":[],"post":true}
+{"fn":"readLatestValidJsonBackup","args":[{"$undefined":true}],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[7],"ok":[],"post":true}
+{"fn":"readLatestValidJsonBackup","args":[7],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[null],"ok":[],"post":true}
+{"fn":"readLatestValidJsonBackup","args":[null],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":[""],"ok":[],"post":true}
+{"fn":"readLatestValidJsonBackup","args":[""],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":["no-such-backup-folder"],"ok":[],"post":true}
+{"fn":"readLatestValidJsonBackup","args":["no-such-backup-folder"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"listJsonBackupsNewestFirst","args":["a\u0000b"],"ok":[],"post":true}
+{"fn":"readLatestValidJsonBackup","args":["a\u0000b"],"ok":{"ok":false,"error":"No backup file is available.","invalidFiles":[]},"post":true}
+{"fn":"makeBackupTimestamp","args":[{"$undefined":true}],"ok":"20231114_221320_000","post":true}
+{"fn":"makeBackupTimestamp","args":[null],"error":"Cannot read properties of null (reading 'getFullYear')","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[0],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":["x"],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"makeBackupTimestamp","args":[{}],"error":"now.getFullYear is not a function","error_type":"TypeError","post":true}
+{"fn":"listJsonBackupsNewestFirst","args":["C:\\Users\\Public\\rd-ra-tmp\\rd-platform-test-mwlLSw"],"ok":[],"post":true}
+{"fn":"makeBackupTimestamp","args":[{"$date":"2026-07-12T12:00:00.000Z"}],"ok":"20260712_120000_000","post":true}
+{"fn":"validateSerializedState","args":["{\"vouchers\":[{\"id\":\"BH1\"}]}",{"$undefined":true}],"ok":{"vouchers":[{"id":"BH1"}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"vouchers\":[{\"id\":\"BH2\"}]}",{"$undefined":true}],"ok":{"vouchers":[{"id":"BH2"}]},"post":true}
+{"fn":"validateSerializedState","args":["{invalid",{"$undefined":true}],"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)","error_type":"SyntaxError","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",{"$undefined":true}],"ok":{"x":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",100],"ok":{"x":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}","abc"],"ok":{"x":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",[1,2]],"ok":{"x":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",{}],"ok":{"x":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"héllo wörld\"}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",{"$undefined":true}],"ok":{"a":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",100],"ok":{"a":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}","abc"],"ok":{"a":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",[1,2]],"ok":{"a":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",{}],"ok":{"a":"héllo wörld"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"héllo wörld\"}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",{"$undefined":true}],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",9],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",10],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",11],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",100],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}"," 12 "],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}","abc"],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",["8"]],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",[1,2]],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",{}],"ok":{"a":-7},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-7}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",{"$undefined":true}],"ok":{"a":[-7,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",100],"ok":{"a":[-7,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}","abc"],"ok":{"a":[-7,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",[1,2]],"ok":{"a":[-7,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",{}],"ok":{"a":[-7,2,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[-7,2,{\"b\":null}]}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"vouchers\":[{\"id\":\"héllo wörld\"}]}",{"$undefined":true}],"ok":{"vouchers":[{"id":"héllo wörld"}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",{"$undefined":true}],"ok":{"x":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",100],"ok":{"x":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}","abc"],"ok":{"x":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",[1,2]],"ok":{"x":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",{}],"ok":{"x":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"x\":\"👍🏽 thumbs\"}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",{"$undefined":true}],"ok":{"a":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",100],"ok":{"a":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}","abc"],"ok":{"a":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",[1,2]],"ok":{"a":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",{}],"ok":{"a":"👍🏽 thumbs"},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":\"👍🏽 thumbs\"}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",{"$undefined":true}],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",9],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",10],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",11],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",100],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}"," 12 "],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}","abc"],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",["8"]],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",[1,2]],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",{}],"ok":{"a":-1},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":-1}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",{"$undefined":true}],"ok":{"a":[1,-7,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",9],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",10],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",11],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",100],"ok":{"a":[1,-7,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",0],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",-1],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",null],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}","5"],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}"," 12 "],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}","abc"],"ok":{"a":[1,-7,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",""],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",true],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",false],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",[]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",[7]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",["8"]],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",[1,2]],"ok":{"a":[1,-7,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",{}],"ok":{"a":[1,-7,{"b":null}]},"post":true}
+{"fn":"validateSerializedState","args":["{\"a\":[1,-7,{\"b\":null}]}",1.5],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"validateSerializedState","args":["{\"vouchers\":[{\"id\":\"👍🏽 thumbs\"}]}",{"$undefined":true}],"ok":{"vouchers":[{"id":"👍🏽 thumbs"}]},"post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",{"$undefined":true}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",{}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}","x"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",3],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",[]],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",{"maxBytes":5}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",{"now":null}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",{"now":5}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",{"now":{"$undefined":true}}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"héllo wörld\"}",{"maxBytes":100,"now":"x"}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",{"$undefined":true}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",{}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}","x"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",3],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",[]],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",{"maxBytes":5}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",{"now":null}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",{"now":5}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",{"now":{"$undefined":true}}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"👍🏽 thumbs\"}",{"maxBytes":100,"now":"x"}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",{"$undefined":true}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",{}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}","x"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",3],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",[]],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",{"maxBytes":5}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",{"now":null}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",{"now":5}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",{"now":{"$undefined":true}}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"日本語\"}",{"maxBytes":100,"now":"x"}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",{"$undefined":true}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",{}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}","x"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",3],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",[]],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",{"maxBytes":5}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",{"now":null}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",{"now":5}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",{"now":{"$undefined":true}}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"\"}",{"maxBytes":100,"now":"x"}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",{"$undefined":true}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",{}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}","x"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",3],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",[]],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",{"maxBytes":5}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",{"now":null}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",{"now":5}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",{"now":{"$undefined":true}}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"é\"}",{"maxBytes":100,"now":"x"}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",{"$undefined":true}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",{}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}","x"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",3],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",[]],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",{"maxBytes":5}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",{"now":null}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",{"now":5}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",{"now":{"$undefined":true}}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"İstanbul\"}",{"maxBytes":100,"now":"x"}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",{"$undefined":true}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",{}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",null],"error":"Cannot read properties of null (reading 'maxBytes')","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}","x"],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",3],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",[]],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",{"maxBytes":5}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",{"maxBytes":null}],"error":"Backup data is too large.","error_type":"Error","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",{"now":null}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",{"now":5}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",{"now":{"$undefined":true}}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
+{"fn":"writeJsonBackup","args":[{"$undefined":true},"{\"x\":\"straße\"}",{"maxBytes":100,"now":"x"}],"error":"The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined","error_type":"TypeError","post":true}
