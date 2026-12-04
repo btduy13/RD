@@ -48,6 +48,10 @@ const probe = body => `(() => {
   };
 })()`;
 
+const MODES = ['pane-on', 'pane-off'];
+// Every key the scenario writes into results; the matrix judge fails a run that left one out.
+const RESULT_KEYS = MODES.flatMap(mode => LISTS.map(l => `${mode}:${l.name}`));
+
 module.exports = async (qc) => {
   await qc.js(`document.head.insertAdjacentHTML('beforeend', '<style id="qc-no-anim">*,*::before,*::after{animation:none!important;transition:none!important}</style>')`);
   const dbg = qc.win.webContents.debugger;
@@ -55,7 +59,7 @@ module.exports = async (qc) => {
   const wheel = (x, y) => dbg.sendCommand('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: 600 });
 
   const results = {};
-  for (const mode of ['pane-on', 'pane-off']) {
+  for (const mode of MODES) {
     for (const l of LISTS) {
       await qc.js(`switchTab(${JSON.stringify(l.tab)})`);
       if (l.sub) await qc.js(`${l.sub[0]}(${JSON.stringify(l.sub[1])})`);
@@ -86,3 +90,4 @@ module.exports = async (qc) => {
   const failed = Object.entries(results).filter(([, r]) => r.ok === false).map(([k]) => k);
   return { ok: failed.length === 0, failed, results };
 };
+module.exports.RESULT_KEYS = RESULT_KEYS;
