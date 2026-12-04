@@ -206,6 +206,48 @@ mod tests {
         assert_eq!(basename("/"), "");
     }
 
+    /// Node's JSON.parse accepts these 100,000 deep and throws the messages below; the recursive parser overflowed
+    /// the stack and aborted the app.
+    #[test]
+    fn backups_nested_100000_deep_parse_as_json_parse_does() {
+        let n = 100_000;
+        let temp = tempfile::tempdir().expect("tempdir");
+        let dir = Value::String(temp.path().display().to_string());
+        let wrap = |inner: &str| format!("{{\"a\":{inner}}}");
+        let arrays = "[".repeat(n) + &"]".repeat(n);
+        for text in [wrap(&arrays), wrap(&("{\"b\":".repeat(n) + "1" + &"}".repeat(n)))] {
+            let path = backup_store::write_json_backup(dir.clone(), json!(text), undefined()).expect("written");
+            assert_eq!(fs::read_to_string(path.as_str().unwrap_or_default()).ok(), Some(text));
+            let latest = backup_store::read_latest_valid_json_backup(dir.clone(), json!({})).expect("read");
+            assert_eq!((&latest["ok"], &latest["invalidFiles"]), (&json!(true), &json!([])));
+        }
+        let error = |text: String| backup_store::validate_serialized_state(json!(text), undefined()).err();
+        let at = |message: &str, n: usize| format!("SyntaxError: {message} at position {n} (line 1 column {})", n + 1);
+        assert_eq!(error(arrays.clone()).as_deref(), Some("Backup data must contain a JSON object."));
+        let trailing = at("Unexpected non-whitespace character after JSON", 200_001);
+        assert_eq!(error(arrays.clone() + " x"), Some(trailing));
+        let after_value = at("Expected ',' or '}' after property value in JSON", 200_006);
+        assert_eq!(error(wrap(&(arrays + " x"))), Some(after_value));
+        let open = format!("{{\"a\":{}", "[".repeat(n));
+        assert_eq!(error(open).as_deref(), Some("SyntaxError: Unexpected end of JSON input"));
+    }
+
+    #[test]
+    fn fifty_thousand_keys_validate_in_linear_time() {
+        let keys: Vec<String> = (0..50_000).map(|k| format!("\"k{k}\":{k}")).collect();
+        let text = format!("{{{},\"k0\":\"last\"}}", keys.join(","));
+        let start = std::time::Instant::now();
+        let parsed = backup_store::validate_serialized_state(json!(text), undefined()).expect("valid");
+        let took = start.elapsed();
+        // Like JSON.parse, a repeated key keeps its first place and takes its last value.
+        let object = parsed.as_object().expect("object");
+        assert_eq!((object.len(), object.keys().next().map(String::as_str)), (50_000, Some("k0")));
+        assert_eq!(object["k0"], "last");
+        // Scanning every earlier key for duplicates took 6.5 s for this in a release build.
+        let limit = if cfg!(debug_assertions) { 1000 } else { 100 };
+        assert!(took.as_millis() < limit, "50,000 keys took {took:?}");
+    }
+
     /// One test, because the commands read RD_DATA_DIR, RD_DOWNLOADS_DIR and RD_OPEN_LOG from the process.
     #[test]
     fn commands_answer_like_the_electron_handlers() {

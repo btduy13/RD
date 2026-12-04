@@ -171,20 +171,81 @@ impl Parser<'_> {
         Ok(())
     }
 
-    fn value(&mut self) -> Result<Value, String> {
-        self.ws();
-        match self.at() {
-            Some(b'{') => self.object(),
-            Some(b'[') => self.array(),
-            Some(b'"') => {
-                self.string().map(|u| String::from_utf16(&u).map_or_else(|_| json!({ "$utf16": u }), Value::String))
+    /// One value, without recursion. Arrays and objects not yet closed wait on `open`, each object's next key
+    /// on `keys`, so depth costs heap rather than stack, as in V8. The caller discards what is left on `open`.
+    fn nest(&mut self, open: &mut Vec<Value>, keys: &mut Vec<String>) -> Result<Value, String> {
+        loop {
+            self.ws();
+            let mut value = match self.at() {
+                Some(bracket @ (b'[' | b'{')) => {
+                    self.i += 1;
+                    self.ws();
+                    open.push(if bracket == b'[' { json!([]) } else { json!({}) });
+                    // `]` and `}` come two code points after `[` and `{`.
+                    if self.at() != Some(bracket + 2) {
+                        if bracket == b'{' {
+                            keys.push(self.key("Expected property name or '}'")?);
+                        }
+                        continue;
+                    }
+                    self.i += 1;
+                    open.pop().unwrap_or_default()
+                }
+                Some(b'"') => self
+                    .string()
+                    .map(|u| String::from_utf16(&u).map_or_else(|_| json!({ "$utf16": u }), Value::String))?,
+                Some(b't') => self.word("true", Value::Bool(true))?,
+                Some(b'f') => self.word("false", Value::Bool(false))?,
+                Some(b'n') => self.word("null", Value::Null)?,
+                Some(b'-' | b'0'..=b'9') => self.number()?,
+                _ => return self.fail(None),
+            };
+            loop {
+                self.ws();
+                let Some(container) = open.last_mut() else { return Ok(value) };
+                let close = if container.is_array() { b']' } else { b'}' };
+                match container {
+                    Value::Array(items) => items.push(value),
+                    // Like V8, a repeated key keeps its first place and takes the last value.
+                    object => object[keys.pop().unwrap_or_default()] = value,
+                }
+                match self.at() {
+                    Some(b',') => {
+                        self.i += 1;
+                        self.ws();
+                        if close == b'}' {
+                            keys.push(self.key("Expected double-quoted property name")?);
+                        }
+                        break;
+                    }
+                    Some(b) if b == close => self.i += 1,
+                    _ if close == b']' => return self.fail(Some("Expected ',' or ']' after array element")),
+                    _ => return self.fail(Some("Expected ',' or '}' after property value")),
+                }
+                value = open.pop().unwrap_or_default();
+                if let Value::Object(entries) = &mut value {
+                    // V8's key order: array-index keys first and ascending, then the rest as they came.
+                    let index = |k: &str| k.parse::<u32>().ok().filter(|n| *n != u32::MAX && n.to_string() == k);
+                    let mut sorted: Vec<_> = std::mem::take(entries).into_iter().collect();
+                    sorted.sort_by_key(|(k, _)| index(k).map_or((1, 0), |n| (0, n)));
+                    *entries = sorted.into_iter().collect();
+                }
             }
-            Some(b't') => self.word("true", Value::Bool(true)),
-            Some(b'f') => self.word("false", Value::Bool(false)),
-            Some(b'n') => self.word("null", Value::Null),
-            Some(b'-' | b'0'..=b'9') => self.number(),
-            _ => self.fail(None),
         }
+    }
+
+    /// A property name and its colon.
+    fn key(&mut self, missing: &str) -> Result<String, String> {
+        if self.at() != Some(b'"') {
+            return self.fail(Some(missing));
+        }
+        let key = String::from_utf16_lossy(&self.string()?);
+        self.ws();
+        if self.at() != Some(b':') {
+            return self.fail(Some("Expected ':' after property name"));
+        }
+        self.i += 1;
+        Ok(key)
     }
 
     fn word(&mut self, word: &str, value: Value) -> Result<Value, String> {
@@ -237,16 +298,6 @@ impl Parser<'_> {
                 0x00..=0x1F => return self.fail(Some("Bad control character in string literal")),
                 0x5C => {
                     self.i += 1;
-                    let simple = [
-                        (b'"', 0x22),
-                        (b'\\', 0x5C),
-                        (b'/', 0x2F),
-                        (b'b', 8),
-                        (b'f', 0x0C),
-                        (b'n', 0x0A),
-                        (b'r', 0x0D),
-                        (b't', 9),
-                    ];
                     match self.at() {
                         None => return self.fail(None),
                         Some(b'u') => {
@@ -260,8 +311,8 @@ impl Parser<'_> {
                             }
                             out.push(code);
                         }
-                        Some(c) => match simple.iter().find(|(e, _)| *e == c) {
-                            Some(&(_, decoded)) => out.push(decoded),
+                        Some(c) => match b"\"\\/bfnrt".iter().position(|&e| e == c) {
+                            Some(k) => out.push([0x22, 0x5C, 0x2F, 8, 0x0C, 0x0A, 0x0D, 9][k]),
                             None => return self.fail(Some("Bad escaped character")),
                         },
                     }
@@ -273,60 +324,15 @@ impl Parser<'_> {
         self.i += 1;
         Ok(out)
     }
+}
 
-    fn array(&mut self) -> Result<Value, String> {
-        self.i += 1;
-        self.ws();
-        let mut items = Vec::new();
-        if self.at() != Some(b']') {
-            loop {
-                items.push(self.value()?);
-                self.ws();
-                match self.at() {
-                    Some(b',') => self.i += 1,
-                    Some(b']') => break,
-                    _ => return self.fail(Some("Expected ',' or ']' after array element")),
-                }
-            }
-        }
-        self.i += 1;
-        Ok(Value::Array(items))
-    }
-
-    fn object(&mut self) -> Result<Value, String> {
-        self.i += 1;
-        self.ws();
-        let mut entries: Vec<(String, Value)> = Vec::new();
-        let mut expect_key = "Expected property name or '}'";
-        while self.at() != Some(b'}') || !entries.is_empty() {
-            if self.at() != Some(b'"') {
-                return self.fail(Some(expect_key));
-            }
-            let key = String::from_utf16_lossy(&self.string()?);
-            self.ws();
-            if self.at() != Some(b':') {
-                return self.fail(Some("Expected ':' after property name"));
-            }
-            self.i += 1;
-            let value = self.value()?;
-            match entries.iter_mut().find(|(k, _)| *k == key) {
-                Some(entry) => entry.1 = value,
-                None => entries.push((key, value)),
-            }
-            self.ws();
-            if self.at() == Some(b'}') {
-                break;
-            } else if self.at() != Some(b',') {
-                return self.fail(Some("Expected ',' or '}' after property value"));
-            }
-            self.i += 1;
-            self.ws();
-            expect_key = "Expected double-quoted property name";
-        }
-        self.i += 1;
-        let index = |k: &str| k.parse::<u32>().ok().filter(|n| *n != u32::MAX && n.to_string() == k);
-        entries.sort_by_key(|(k, _)| index(k).map_or((1, 0), |n| (0, n)));
-        Ok(Value::Object(entries.into_iter().collect()))
+/// Drops a parsed tree without recursion. serde_json's own Drop recurses once per level, which overflows
+/// the stack on a backup nested 100,000 deep.
+fn discard(value: Value) {
+    let mut rest = vec![value];
+    while let Some(mut value) = rest.pop() {
+        rest.extend(value.as_array_mut().map(std::mem::take).unwrap_or_default());
+        rest.extend(value.as_object_mut().map(std::mem::take).into_iter().flatten().map(|(_, v)| v));
     }
 }
 
@@ -338,17 +344,19 @@ fn validate(json_data: &Value, max_bytes: &Value) -> Result<Value, String> {
     if bytes as f64 > max {
         return Err("Backup data is too large.".into());
     }
-    let mut parser = Parser { s: &units, i: 0 };
-    let parsed = parser.value()?;
-    parser.ws();
+    let (mut parser, mut open) = (Parser { s: &units, i: 0 }, Vec::new());
+    let parsed = parser.nest(&mut open, &mut Vec::new());
+    discard(Value::Array(open));
+    // A top-level `{"$num": ...}` is a number, not an object.
+    let object = units.iter().find(|u| !matches!(u, 0x20 | 0x09 | 0x0A | 0x0D)) == Some(&0x7B);
+    if parser.i == units.len() && object {
+        return parsed;
+    }
+    discard(parsed?);
     if parser.i != units.len() {
         return parser.fail(Some("Unexpected non-whitespace character after JSON"));
     }
-    // A top-level `{"$num": ...}` is a number, not an object.
-    if units.iter().find(|u| !matches!(u, 0x20 | 0x09 | 0x0A | 0x0D)) != Some(&0x7B) {
-        return Err("Backup data must contain a JSON object.".into());
-    }
-    Ok(parsed)
+    Err("Backup data must contain a JSON object.".into())
 }
 
 /// The local time JS reads with getHours() and friends. Node follows `TZ`, which rust-anything sets
@@ -382,7 +390,7 @@ pub fn make_backup_timestamp(now: serde_json::Value) -> Result<serde_json::Value
     timestamp(&now).map(Value::String)
 }
 
-/// Port of `validateSerializedState` (`js/core/backup-store.js:9`).
+/// Port of `validateSerializedState` (`js/core/backup-store.js:9`). Drop a deeply nested result with `discard`.
 pub fn validate_serialized_state(
     json_data: serde_json::Value,
     max_bytes: serde_json::Value,
@@ -437,7 +445,7 @@ pub fn write_json_backup(
     json_data: serde_json::Value,
     options: serde_json::Value,
 ) -> Result<serde_json::Value, String> {
-    validate(&json_data, &option(&options, "maxBytes")?)?;
+    validate(&json_data, &option(&options, "maxBytes")?).map(discard)?;
     let dir = Path::new(make_dir(&backup_dir)?);
     let stamp = timestamp(&option(&options, "now")?)?;
     let mut suffix = [0u8; 4];
@@ -489,7 +497,7 @@ pub fn read_latest_valid_json_backup(
         let path = Path::new(backup_dir.as_str().unwrap_or_default()).join(name);
         let attempt = fs::read(&path).map_err(|e| e.to_string()).and_then(|bytes| {
             let data = Value::String(String::from_utf8_lossy(&bytes).into_owned());
-            validate(&data, &option(&options, "maxBytes")?).map(|_| data)
+            validate(&data, &option(&options, "maxBytes")?).map(discard).map(|()| data)
         });
         match attempt {
             Ok(data) => {
