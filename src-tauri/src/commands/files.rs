@@ -328,6 +328,8 @@ mod tests {
             open_external_url(Some(json!("https://img.vietqr.io/image/970436-1-compact2.png?amount=1&addInfo=PT1"))),
             json!({ "ok": true })
         );
+        // The check parses the link, so the opener must get the parsed form: raw quotes would reach the command line.
+        assert_eq!(open_external_url(Some(json!("https://x.com/\" --flag=\"calc\" "))), json!({ "ok": true }));
         assert_eq!(open_external_url(Some(json!("file:///C:/Windows/System32/calc.exe"))), blocked);
         assert_eq!(open_external_url(None), blocked);
         let opened = fs::read_to_string(&opened).expect("open log");
@@ -336,6 +338,7 @@ mod tests {
             exported,
             "https://abc.supabase.co/auth/v1/verify".into(),
             "https://img.vietqr.io/image/970436-1-compact2.png?amount=1&addInfo=PT1".into(),
+            "https://x.com/%22%20--flag=%22calc%22".into(),
         ];
         assert_eq!(opened.lines().collect::<Vec<_>>(), expected);
 

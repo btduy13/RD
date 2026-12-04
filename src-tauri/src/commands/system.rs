@@ -25,8 +25,11 @@ pub fn open(target: &str) -> Result<(), String> {
 #[tauri::command(async)]
 pub fn open_external_url(url: Option<Value>) -> Value {
     let url = url.unwrap_or_else(|| json!({ "$undefined": true }));
-    let opened = match (url_security::is_allowed_external_url(url.clone()), url.as_str()) {
-        (Ok(Value::Bool(true)), Some(link)) => open(link),
+    // Open the link as the check parsed it, so quotes and spaces reach ShellExecute percent-encoded, as Electron
+    // opens the GURL it parsed.
+    let parsed = url.as_str().and_then(|link| url::Url::parse(link).ok());
+    let opened = match (url_security::is_allowed_external_url(url.clone()), parsed) {
+        (Ok(Value::Bool(true)), Some(link)) => open(link.as_str()),
         _ => Err("URL không hợp lệ hoặc giao thức không được phép.".into()),
     };
     match opened {
