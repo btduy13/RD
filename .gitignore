@@ -30,3 +30,7 @@ graphify-out/
 
 # Tauri frontend copy
 dist-tauri/
+
+# Tauri updater: throwaway signing keys and built release assets
+.updater-keys/
+release-assets/

@@ -55,5 +55,57 @@ assert.equal(salesReturn.inQty, 2, 'sales returns must re-enter inventory');
 sandbox.state.vouchers = [{ id: 'PNK-Q1000' }, { id: 'PNK-Q1000-1' }];
 assert.equal(makeId('PNK-Q', 1000), 'PNK-Q1000-2', 'generated inventory voucher IDs must avoid collisions');
 
-console.log('inventory regression tests passed');
+// The update UI end to end on each shell: what it hands to downloadAndInstallUpdate after a check.
+async function installedUrlAfterCheck({ release, checkForUpdate }) {
+  const installed = [];
+  const element = () => ({ style: {}, innerHTML: '', innerText: '' });
+  const elements = new Map();
+  const updateSandbox = {
+    window: {
+      RDUpdateOffer: require('../js/core/update-offer'),
+      electronAPI: {
+        getLocalVersion: async () => '3.8.4',
+        downloadAndInstallUpdate: async (url) => { installed.push(url); return { ok: true }; },
+        onDownloadProgress: () => {},
+        ...(checkForUpdate ? { checkForUpdate } : {})
+      }
+    },
+    document: { getElementById: (id) => elements.get(id) || elements.set(id, element()).get(id) },
+    fetch: async (url) => {
+      if (!release || !url.includes('/releases/latest')) return { ok: false, status: 500 };
+      return { ok: true, json: async () => release };
+    },
+    AbortSignal: { timeout: () => undefined },
+    showToast: () => {},
+    setTimeout: () => {},
+    console
+  };
+  vm.createContext(updateSandbox);
+  vm.runInContext(source, updateSandbox, { filename: 'inventory.js' });
+  await updateSandbox.window.initLocalVersionDisplay();
+  await updateSandbox.window.checkForUpdates(true);
+  await updateSandbox.window.triggerUpdateFlow();
+  return installed;
+}
+
+(async () => {
+  const download = (name) => `https://github.com/btduy13/RD/releases/download/v3.9.0/${name}`;
+  const asset = (name) => ({ name, browser_download_url: download(name) });
+  const electronRelease = { tag_name: 'v3.9.0', assets: [asset('rd-accounting-setup-3.9.0.exe')] };
+  assert.deepEqual(await installedUrlAfterCheck({ release: electronRelease }), [download('rd-accounting-setup-3.9.0.exe')]);
+
+  const bridgeRelease = { tag_name: 'v3.9.0', assets: [...electronRelease.assets, asset('rd-accounting-tauri-setup-3.9.0.exe')] };
+  assert.deepEqual(await installedUrlAfterCheck({ release: bridgeRelease }), [download('rd-accounting-tauri-setup-3.9.0.exe')],
+    'Electron must install the Tauri installer when the release carries it');
+
+  const tauriOffer = { version: '3.9.1', shell: 'tauri', url: 'https://example.test/t.exe', signature: 'c2ln' };
+  assert.deepEqual(await installedUrlAfterCheck({ checkForUpdate: async () => tauriOffer }), [tauriOffer.url],
+    'Tauri must install what its updater plugin found, without the GitHub API');
+  assert.deepEqual(await installedUrlAfterCheck({ checkForUpdate: async () => null }), [], 'nothing newer installs nothing');
+
+  console.log('inventory regression tests passed');
+})().catch(err => {
+  console.error(err);
+  process.exit(1);
+});
 

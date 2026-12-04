@@ -3,6 +3,7 @@
 
 mod close;
 mod commands;
+mod instance_lock;
 pub mod store;
 
 use rusqlite::Connection;
@@ -88,6 +89,7 @@ fn get_database_health(db: State<'_, Db>) -> Value {
 
 fn with_store<R: Runtime>(builder: Builder<R>) -> Builder<R> {
     builder
+        .plugin(instance_lock::plugin(db_path))
         .setup(|app| {
             let path = db_path(app.handle())?;
             // main.js requireDatabase: every command reports the same message while the store is not open.
@@ -119,6 +121,7 @@ fn with_store<R: Runtime>(builder: Builder<R>) -> Builder<R> {
 pub fn run() {
     let closing = AtomicBool::new(false);
     with_store(Builder::default())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(commands::browser_storage::BrowserStorage::default())
         .on_window_event(move |window, event| close::on_window_event(window, event, &closing))
         .build(tauri::generate_context!())

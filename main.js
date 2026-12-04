@@ -41,6 +41,8 @@ const hasSingleInstanceLock = app.requestSingleInstanceLock();
 if (!hasSingleInstanceLock) {
   app.quit();
 } else {
+  // Also refuses when the Tauri shell has this data folder open; exits before the store is touched.
+  require('./js/core/instance-lock').holdOrExit(path.join(app.getPath('userData'), 'data'), dialog);
   app.on('second-instance', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
