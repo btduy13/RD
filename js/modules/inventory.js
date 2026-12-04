@@ -1150,21 +1150,64 @@ function updateBatchProductsUI() {
   }
 }
 
+// Số dòng hàng trên chứng từ của từng mã sắp xóa (Map mã → số dòng), theo mã danh mục mà dòng thuộc về.
+function countProductVoucherLines(ids) {
+  const wanted = new Set(ids.map(String));
+  const productOf = createProductResolver(state.products);
+  const counts = new Map();
+  (state.vouchers || []).forEach(v => (v && Array.isArray(v.items) ? v.items : []).forEach(item => {
+    const p = item && productOf(item.productId);
+    if (p && wanted.has(String(p.id))) counts.set(String(p.id), (counts.get(String(p.id)) || 0) + 1);
+  }));
+  return counts;
+}
+
+// Xóa mã còn trên chứng từ làm các dòng đó thành "ngoài danh mục" (mất tên, tồn kho, giá vốn), nên không xóa;
+// đề nghị chuyển các mã đó sang Ngừng theo dõi.
+async function offerInactiveForReferencedProducts(counts) {
+  const list = Array.from(counts, ([id, lines]) => `${id} (${lines} dòng)`);
+  const ok = await showConfirmModal({
+    title: "Không xóa được mã còn trên chứng từ",
+    message: `${counts.size} mã hàng còn trên chứng từ: ${list.slice(0, 5).join(", ")}${list.length > 5 ? "…" : ""}. `
+      + "Xóa sẽ làm các dòng hàng này mất tên, tồn kho và giá vốn. Chuyển sang Ngừng theo dõi? Không mã nào bị xóa.",
+    confirmText: "Ngừng theo dõi",
+    cancelText: "Hủy bỏ",
+    type: "warning"
+  });
+  if (!ok) return;
+  const now = Date.now();
+  state.products.forEach(p => {
+    if (!counts.has(String(p.id)) || p.inactive) return;
+    p.inactive = true;
+    p._updatedAt = now;
+    if (typeof ensureProductExcelRow === "function") ensureProductExcelRow(p);
+  });
+  saveState();
+  renderInventoryTable();
+  showToast(`Đã chuyển ${counts.size} mã hàng sang Ngừng theo dõi.`, "success");
+}
+
 async function batchDeleteProducts() {
   if (window.assertCanWriteRole?.() === false) return; // utils.js có thể chưa nạp (sandbox test)
   const checked = Array.from(document.querySelectorAll(".product-checkbox")).filter(cb => cb.checked);
   if (checked.length === 0) return;
 
+  const idsToDelete = checked.map(cb => cb.value);
+  const referenced = countProductVoucherLines(idsToDelete);
+  if (referenced.size > 0) {
+    await offerInactiveForReferencedProducts(referenced);
+    return;
+  }
+
   const ok = await showConfirmModal({
     title: "Xác nhận xóa sản phẩm",
-    message: `Bạn có chắc chắn muốn xóa ${checked.length} sản phẩm đã chọn? Các chứng từ liên quan có thể bị ảnh hưởng.`,
+    message: `Bạn có chắc chắn muốn xóa ${checked.length} sản phẩm đã chọn?`,
     confirmText: "Xóa sản phẩm",
     cancelText: "Hủy bỏ",
     type: "danger"
   });
   if (!ok) return;
 
-  const idsToDelete = checked.map(cb => cb.value);
   // Đưa các ID vào danh sách xóa cloud (prefix 'p_') trước khi xóa khỏi state
   trackDeletedIds(idsToDelete, 'product');
   state.products = state.products.filter(p => !idsToDelete.includes(p.id));
@@ -1202,6 +1245,11 @@ async function batchDeleteProducts() {
 
 async function deleteProduct(prodId) {
   if (window.assertCanWriteRole?.() === false) return; // utils.js có thể chưa nạp (sandbox test)
+  const referenced = countProductVoucherLines([prodId]);
+  if (referenced.size > 0) {
+    await offerInactiveForReferencedProducts(referenced);
+    return;
+  }
   const ok = await showConfirmModal({
     title: "Xác nhận xóa sản phẩm",
     message: `Bạn có chắc chắn muốn xóa sản phẩm "${prodId}"? Dữ liệu tồn kho liên quan có thể bị ảnh hưởng.`,
