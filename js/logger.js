@@ -31,7 +31,7 @@ try {
 }
 
 function addErrorLog(context, message, err = null) {
-  const timestamp = new Date().toLocaleString();
+  const timestamp = new Date().toLocaleString('vi-VN');
   let fullMessage = message;
   if (err) {
     const extraInfo = [];
@@ -93,7 +93,7 @@ function updateErrorLogsUI() {
     }
     return `[${log.timestamp}] [${log.context}] ${log.message}${errStr}`;
   }).join("\n\n");
-  container.style.color = "#ef4444"; // Slate red for premium error contrast
+  container.style.color = "var(--color-danger)";
 }
 
 function clearErrorLogs() {

@@ -15,10 +15,10 @@ function getPartnerTypeLabel(type) {
 
 function getPartnerTypeBadgeHtml(type) {
   const styles = {
-    enterprise: 'background-color: #6366f1; color: white;',
-    project: 'background-color: #f59e0b; color: white;',
-    retail: 'background-color: #10b981; color: white;',
-    supplier: 'background-color: #3b82f6; color: white;'
+    enterprise: 'background-color: #4f46e5; color: white;',
+    project: 'background-color: #b45309; color: white;',
+    retail: 'background-color: #047857; color: white;',
+    supplier: 'background-color: #1d4ed8; color: white;'
   };
   const style = styles[type] || '';
   return `<span class="badge" style="${style}">${getPartnerTypeLabel(type)}</span>`;

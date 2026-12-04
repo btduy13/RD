@@ -1569,7 +1569,7 @@ function showF3LookupModal(activeInput, type) {
     tbody.innerHTML = filteredItems.map((item, idx) => {
       const isSelected = idx === selectedIndex ? 'selected' : '';
       if (type === 'product') {
-        const costStr = typeof formatVND === 'function' ? formatVND(item.avgCost) : item.avgCost.toLocaleString() + ' đ';
+        const costStr = typeof formatVND === 'function' ? formatVND(item.avgCost) : item.avgCost.toLocaleString('vi-VN') + ' đ';
         const stockVal = item.actualStock !== undefined ? item.actualStock : (item.stock || 0);
         return `
           <tr class="f3-lookup-row ${isSelected}" data-index="${idx}">

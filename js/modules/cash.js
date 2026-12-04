@@ -102,7 +102,7 @@ if (typeof registerVoucherEditForm === "function") {
 function resetReceiptForm() {
     editingReceiptId = null;
     const modalTitle = document.querySelector("#modal-add-receipt .card-title");
-    if (modalTitle) modalTitle.innerText = "Lập Phiếu Thu Tiền (Cash Receipt)";
+    if (modalTitle) modalTitle.innerText = "Lập Phiếu Thu Tiền";
     if (typeof updateVoucherModeBadge === "function") updateVoucherModeBadge("modal-add-receipt", false);
     const submitBtn = document.querySelector("#form-receipt button[type='submit']");
     if (submitBtn) submitBtn.innerText = "Ghi sổ";
@@ -130,7 +130,7 @@ function resetPaymentForm() {
     paymentDebitChosen = false;
     editingPaymentId = null;
     const modalTitle = document.querySelector("#modal-add-payment .card-title");
-    if (modalTitle) modalTitle.innerText = "Lập Phiếu Chi Tiền (Cash Payment)";
+    if (modalTitle) modalTitle.innerText = "Lập Phiếu Chi Tiền";
     if (typeof updateVoucherModeBadge === "function") updateVoucherModeBadge("modal-add-payment", false);
     const submitBtn = document.querySelector("#form-payment button[type='submit']");
     if (submitBtn) submitBtn.innerText = "Ghi sổ";

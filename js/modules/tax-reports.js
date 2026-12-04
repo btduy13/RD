@@ -626,6 +626,8 @@ ${TR_B03_TAIL}`
 // TT99: tiền gồm cả tương đương tiền 1281 (B01 mã 110 = 111 + 112), để B03 cuối kỳ khớp B01; B01-DNN (TT133) mã 110 chỉ 111–113.
 const trCashTest = tt99 => code => /^11[123]/.test(code) || (tt99 && code.startsWith("1281"));
 const trDayBefore = date => new Date(Date.parse(date) - 864e5).toISOString().slice(0, 10);
+// Ngày hiển thị trên báo cáo và thông báo: dd/mm/yyyy (dữ liệu bên trong vẫn là YYYY-MM-DD).
+const trDmy = iso => String(iso).replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1");
 const trSum = (nets, test) => Object.entries(nets).reduce((s, [c, v]) => s + (test(c) ? v : 0), 0);
 
 function buildCashFlowStatement(st, from, to) {
@@ -715,7 +717,7 @@ function buildFinancialNotes(st, from, to) {
     form: tt99 ? "B09-DN" : "B09-DNN", from, to,
     info: [
       `Tên doanh nghiệp: ${(st && st.companyName) || ""}`, `Mã số thuế: ${(st && st.taxCode) || ""}`, `Địa chỉ: ${(st && st.address) || ""}`,
-      `Kỳ kế toán: từ ${from} đến ${to}. Đơn vị tiền tệ sử dụng trong kế toán: đồng Việt Nam (VND).`
+      `Kỳ kế toán: từ ${trDmy(from)} đến ${trDmy(to)}. Đơn vị tiền tệ sử dụng trong kế toán: đồng Việt Nam (VND).`
     ],
     policies: [
       `Chế độ kế toán áp dụng: ${tt99 ? "Chế độ kế toán doanh nghiệp ban hành theo Thông tư 99/2025/TT-BTC" : "Chế độ kế toán doanh nghiệp nhỏ và vừa ban hành theo Thông tư 133/2016/TT-BTC (sửa đổi bởi Thông tư 46/2025/TT-BTC)"}.`,
@@ -775,7 +777,7 @@ function renderVatListHTML(st, p) {
     return `<h3 style="font-size:15px; margin:14px 0 6px;">${escapeReportText(title)}</h3>` +
       trTable(["Chứng từ", "Mẫu số, ký hiệu", "Số HĐ", "Ngày HĐ", "Người mua/bán", "MST", "Doanh số chưa thuế", "Thuế GTGT", "Ghi chú"], body, 11);
   };
-  return trHeader(st, "Bảng kê hóa đơn hàng hóa, dịch vụ bán ra và mua vào", `Kỳ: ${p.label} (${p.from} – ${p.to})`) +
+  return trHeader(st, "Bảng kê hóa đơn hàng hóa, dịch vụ bán ra và mua vào", `Kỳ: ${p.label} (${trDmy(p.from)} – ${trDmy(p.to)})`) +
     side("sales", "1. Hàng hóa, dịch vụ bán ra") + side("purchase", "2. Hàng hóa, dịch vụ mua vào");
 }
 
@@ -886,7 +888,7 @@ function renderTaxReportHTML(st, ui) {
   if (ui.report === "list") html = renderVatListHTML(st, p);
   else if (ui.report === "cit") html = renderCitHTML(st, p);
   else if (ui.report === "b01") html = renderStatementHTML(st, buildBalanceSheet(st, p.to), "Báo cáo tình hình tài chính",
-    `Mẫu ${tt99 ? "B01-DN (Thông tư 99/2025/TT-BTC)" : "B01a-DNN (Thông tư 133/2016/TT-BTC)"} — tại ngày ${p.to}`);
+    `Mẫu ${tt99 ? "B01-DN (Thông tư 99/2025/TT-BTC)" : "B01a-DNN (Thông tư 133/2016/TT-BTC)"} — tại ngày ${trDmy(p.to)}`);
   else if (ui.report === "b02") html = renderStatementHTML(st, buildIncomeStatement(st, p.from, p.to), "Báo cáo kết quả hoạt động kinh doanh",
     `Mẫu ${tt99 ? "B02-DN (Thông tư 99/2025/TT-BTC)" : "B02-DNN (Thông tư 133/2016/TT-BTC)"} — ${p.label}`);
   else if (ui.report === "b03") html = renderStatementHTML(st, buildCashFlowStatement(st, p.from, p.to), "Báo cáo lưu chuyển tiền tệ",
@@ -1022,13 +1024,13 @@ async function runPeriodClose() {
   const negative = negativeStockProductsAt(state, p.to);
   if (negative.length) {
     const names = negative.map(id => (state.products.find(x => String(x.id) === id) || {}).name || id).join(", ");
-    if (typeof showToast === "function") showToast(`Không thể kết chuyển ${p.label}: còn tồn kho âm tại ${p.to} (${names}). Bổ sung phiếu nhập hoặc sửa số lượng xuất trước.`, "danger");
+    if (typeof showToast === "function") showToast(`Không thể kết chuyển ${p.label}: còn tồn kho âm tại ${trDmy(p.to)} (${names}). Bổ sung phiếu nhập hoặc sửa số lượng xuất trước.`, "danger");
     return false;
   }
   const exists = state.vouchers.some(v => v && v.type === "period_close" && trDate(v) === p.to);
   if (!(await showConfirmModal({
     title: "Kết chuyển cuối kỳ",
-    message: `${exists ? "Lập lại" : "Lập"} chứng từ kết chuyển cuối kỳ ${p.label} (${p.from} – ${p.to})? Bút toán do hệ thống sinh theo số liệu hiện tại.`,
+    message: `${exists ? "Lập lại" : "Lập"} chứng từ kết chuyển cuối kỳ ${p.label} (${trDmy(p.from)} – ${trDmy(p.to)})? Bút toán do hệ thống sinh theo số liệu hiện tại.`,
     confirmText: exists ? "Lập lại" : "Lập chứng từ",
     cancelText: "Hủy bỏ",
     type: "warning"

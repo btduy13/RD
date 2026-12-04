@@ -1663,15 +1663,15 @@ function updateExcelHubUI() {
     const statVouch = document.getElementById("excel-stat-vouchers");
     const statStatus = document.getElementById("excel-stat-status");
 
-    if (statProds && state.products) statProds.innerText = state.products.length.toLocaleString();
-    if (statParts && state.partners) statParts.innerText = state.partners.length.toLocaleString();
-    if (statVouch && state.vouchers) statVouch.innerText = state.vouchers.length.toLocaleString();
+    if (statProds && state.products) statProds.innerText = state.products.length.toLocaleString('vi-VN');
+    if (statParts && state.partners) statParts.innerText = state.partners.length.toLocaleString('vi-VN');
+    if (statVouch && state.vouchers) statVouch.innerText = state.vouchers.length.toLocaleString('vi-VN');
     if (statStatus) {
         if (state.vouchers && state.vouchers.length > 5) {
-            statStatus.innerText = "Excel Database Active";
+            statStatus.innerText = "Dữ liệu Excel đã nạp";
             statStatus.style.color = "var(--color-success)";
         } else {
-            statStatus.innerText = "Demo Database Active";
+            statStatus.innerText = "Dữ liệu mẫu";
             statStatus.style.color = "var(--color-warning)";
         }
     }
