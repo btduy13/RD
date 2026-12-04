@@ -492,11 +492,13 @@ function renderMissingProductsBlock() {
     ? `Ghi khác hoa/thường với ${bfEsc(r.candidate.id)}: sửa về ${bfEsc(r.candidate.id)}`
     : r.candidate ? `Đã xóa: khôi phục "${bfEsc(r.candidate.name || r.id)}" từ bản sao lưu` : "Đã xóa: khôi phục với tên = mã (chưa có bản sao lưu)";
   const lines = fixable.reduce((s, r) => s + r.refs, 0);
-  root.innerHTML = `<div class="card" id="missing-products-banner" style="margin-bottom:16px;border-left:4px solid var(--color-warning,#b45309);">
-    <div class="card-header-bar"><span class="card-title">${fixable.length} mã hàng còn trên ${lines} dòng chứng từ nhưng không có trong danh mục</span></div>
+  // Thu gọn mặc định: thẻ mở sẵn chiếm hết chiều cao tab ở cửa sổ 1024x700 hoặc phóng 130%, bảng tồn kho bên dưới còn 2px, không cuộn được.
+  const open = root.querySelector("details[open]") ? " open" : "";
+  root.innerHTML = `<details class="card" id="missing-products-banner"${open} style="margin-bottom:12px;flex-shrink:0;border-left:4px solid var(--color-warning,#b45309);">
+    <summary class="card-title" style="cursor:pointer;padding:10px 14px;">${fixable.length} mã hàng còn trên ${lines} dòng chứng từ nhưng không có trong danh mục — bấm để xem và khôi phục</summary>
     <p style="font-size:12px;">Các dòng này hiện "ngoài danh mục": không có tên, không vào tồn kho, không có giá vốn. Mã đã xóa được khôi phục
       (bỏ dấu xóa để máy khác cũng nhận lại), mã ghi khác hoa/thường được sửa về đúng mã. Chọn file sao lưu cũ (.json) để lấy lại tên, ĐVT, tài khoản và tồn đầu kỳ.</p>
-    <div style="overflow-x:auto;max-height:260px;"><table class="data-table" style="width:100%;font-size:12px;"><thead><tr><th>Mã trên chứng từ</th><th style="text-align:right;">Số dòng</th><th>Xử lý</th></tr></thead>
+    <div style="overflow:auto;max-height:200px;"><table class="data-table" style="width:100%;font-size:12px;"><thead><tr><th>Mã trên chứng từ</th><th style="text-align:right;">Số dòng</th><th>Xử lý</th></tr></thead>
       <tbody>${fixable.map(r => `<tr><td>${bfEsc(r.id)}</td><td style="text-align:right;">${r.refs}</td><td>${action(r)}</td></tr>`).join("")}</tbody></table></div>
     ${never.length ? `<p style="font-size:12px;">Giữ nguyên ${never.length} mã chưa từng có trong danh mục (dòng ghi tay không chọn mã): ${never.slice(0, 8).map(r => `${bfEsc(r.id)} (${r.refs} dòng)`).join(", ")}${never.length > 8 ? "…" : ""}.</p>` : ""}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -504,12 +506,14 @@ function renderMissingProductsBlock() {
         <input type="file" accept=".json,.bak,application/json" style="display:none;" onchange="loadMissingProductSource(this.files[0])"></label>
       <button type="button" class="btn btn-primary btn-sm" data-role-required="write"${ro} onclick="applyMissingProductRepair()">Khôi phục và sửa ${fixable.length} mã</button>
     </div>
-  </div>`;
+  </details>`;
 }
 
 function openMissingProductRepair() {
   if (typeof switchTab === "function") switchTab("inventory");
   renderMissingProductsBlock();
+  const banner = typeof document !== "undefined" && document.getElementById("missing-products-banner");
+  if (banner) banner.open = true;
   bfScrollTo("missing-products-root");
 }
 
