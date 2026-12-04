@@ -1563,8 +1563,7 @@ function accountingDatalistOptionValue(value) {
 function refreshPartnerDatalist(query = "") {
     const datalist = document.getElementById("datalist-partners");
     if (!datalist) return;
-    const needle = String(query || "").trim().toLocaleLowerCase("vi-VN");
-    if (needle.length < 2) {
+    if (String(query || "").trim().length < 2) {
         datalist.replaceChildren();
         return;
     }
@@ -1572,11 +1571,14 @@ function refreshPartnerDatalist(query = "") {
     const partnersById = new Map(
         partners.filter(partner => partner && partner.id).map(partner => [partner.id, partner])
     );
+    const found = CatalogSearch.searchCatalog(
+        partners,
+        query,
+        partner => `${partner.name || ""} (${partner.id || ""}) ${partner.phone || ""}`,
+        ACCOUNTING_DATALIST_RESULT_LIMIT
+    );
     const matches = [];
-    for (const partner of partners) {
-        if (!partner) continue;
-        const searchable = `${partner.name || ""} ${partner.id || ""} ${partner.phone || ""}`.toLocaleLowerCase("vi-VN");
-        if (!searchable.includes(needle)) continue;
+    for (const partner of found) {
         const typeLabel = partner.type === "supplier" ? "NCC" : (partner.type === "enterprise" ? "DN" : (partner.type === "project" ? "CT" : "KL"));
         let parentInfo = "";
         if (partner.type === "project" && partner.parentId) {
@@ -1584,7 +1586,6 @@ function refreshPartnerDatalist(query = "") {
             if (parent) parentInfo = ` - Thuộc: ${parent.name}`;
         }
         matches.push(`<option value="${accountingDatalistOptionValue(`${partner.name || ""} (${partner.id || ""})`)}">[${typeLabel}${accountingDatalistOptionValue(parentInfo)}]</option>`);
-        if (matches.length >= ACCOUNTING_DATALIST_RESULT_LIMIT) break;
     }
     datalist.innerHTML = matches.join("");
 }
@@ -1592,21 +1593,19 @@ function refreshPartnerDatalist(query = "") {
 function refreshProductDatalists(query = "") {
     const salesDatalist = document.getElementById("datalist-sales-products");
     const purchaseDatalist = document.getElementById("datalist-purchase-products");
-    const needle = String(query || "").trim().toLocaleLowerCase("vi-VN");
-    if (needle.length < 2) {
+    if (String(query || "").trim().length < 2) {
         if (salesDatalist) salesDatalist.replaceChildren();
         if (purchaseDatalist) purchaseDatalist.replaceChildren();
         return;
     }
-    const matches = [];
-    for (const product of (Array.isArray(state.products) ? state.products : [])) {
-        if (!product) continue;
-        const searchable = `${product.name || ""} ${product.id || ""}`.toLocaleLowerCase("vi-VN");
-        if (!searchable.includes(needle)) continue;
-        matches.push(`<option value="${accountingDatalistOptionValue(`${product.name || ""} (${product.id || ""})`)}">(Tồn: ${Number(product.stock) || 0})</option>`);
-        if (matches.length >= ACCOUNTING_DATALIST_RESULT_LIMIT) break;
-    }
-    const html = matches.join("");
+    const html = CatalogSearch.searchCatalog(
+        Array.isArray(state.products) ? state.products : [],
+        query,
+        product => `${product.name || ""} (${product.id || ""})`,
+        ACCOUNTING_DATALIST_RESULT_LIMIT
+    ).map(product =>
+        `<option value="${accountingDatalistOptionValue(`${product.name || ""} (${product.id || ""})`)}">(Tồn: ${Number(product.stock) || 0})</option>`
+    ).join("");
     if (salesDatalist) salesDatalist.innerHTML = html;
     if (purchaseDatalist) purchaseDatalist.innerHTML = html;
 }

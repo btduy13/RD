@@ -1007,25 +1007,18 @@ function showCustomDropdown(input) {
   const datalist = document.getElementById(listId);
   if (!datalist) return;
 
-  const query = input.value.trim().toLowerCase();
+  const query = input.value.trim();
   if (query === '') {
     closeCustomDropdown();
     return;
   }
-  filteredOptions = [];
 
-  const options = datalist.querySelectorAll('option');
-  for (let i = 0; i < options.length; i++) {
-    const opt = options[i];
-    const val = opt.value || '';
-    const text = opt.textContent || '';
-    if (!query || val.toLowerCase().includes(query) || text.toLowerCase().includes(query)) {
-      filteredOptions.push({ value: val, label: text });
-      if (filteredOptions.length >= 30) {
-        break; // Giới hạn tối đa 30 gợi ý để tránh quá tải DOM gây lag/văng ứng dụng
-      }
-    }
-  }
+  const options = Array.from(datalist.querySelectorAll('option'), opt => ({
+    value: opt.value || '',
+    label: opt.textContent || ''
+  }));
+  // Tối đa 30 gợi ý để tránh quá tải DOM gây lag/văng ứng dụng
+  filteredOptions = CatalogSearch.searchCatalog(options, query, opt => `${opt.value} ${opt.label}`, 30);
 
   if (filteredOptions.length === 0) {
     closeCustomDropdown();
