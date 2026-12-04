@@ -67,6 +67,7 @@ function renderTabIfNeeded(tabId) {
       populateProductLedgerDropdown();
       renderInventoryTable();
       renderStockLedger();
+      if (typeof renderMissingProductsBlock === "function") renderMissingProductsBlock();
     } else if (tabId === "logs") {
       if (typeof renderActivityLogTable === "function") {
         renderActivityLogTable();

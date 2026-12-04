@@ -283,6 +283,47 @@
     };
   }
 
+  // Mã trên dòng hàng không có trong danh mục (đúng từng ký tự). Mỗi mã một MissingProductRef
+  // { id, refs: số dòng, source, candidate }, nhiều dòng trước:
+  //   "case"       danh mục có mã chỉ khác hoa/thường; candidate = sản phẩm đó (sửa dòng về mã này).
+  //   "tombstoned" mã đã xóa (có dấu xóa p_<mã>); candidate = bản cũ đầu tiên tìm thấy trong sources, hoặc null.
+  //   "never"      chưa từng có trong danh mục (vd SP_GENERIC: dòng ghi tay không chọn mã); candidate = null.
+  // sources: các danh sách sản phẩm cũ (file sao lưu…), ưu tiên theo thứ tự. Chỉ đọc.
+  function findMissingProductRefs(stateObj, sources) {
+    const products = (stateObj && stateObj.products) || [];
+    const indexOf = (list) => {
+      const byId = new Map();
+      const byKey = new Map();
+      list.forEach((p) => {
+        if (!p || p.id === undefined || p.id === null) return;
+        if (!byId.has(String(p.id))) byId.set(String(p.id), p);
+        if (!byKey.has(productIdKey(p.id))) byKey.set(productIdKey(p.id), p);
+      });
+      return (id) => byId.get(String(id)) || byKey.get(productIdKey(id)) || null;
+    };
+    const catalogOf = indexOf(products);
+    const sourceOf = indexOf([].concat(...(sources || []).filter(Array.isArray)));
+    const exact = new Set(products.map((p) => p && String(p.id)));
+    const tombstoned = new Set(((stateObj && stateObj.deletedCloudKeys) || [])
+      .map(String).filter((k) => k.startsWith("p_")).map((k) => productIdKey(k.slice(2))));
+
+    const refs = new Map();
+    ((stateObj && stateObj.vouchers) || []).forEach((v) => {
+      (v && Array.isArray(v.items) ? v.items : []).forEach((item) => {
+        if (!item || item.productId === undefined || item.productId === null || item.productId === "") return;
+        const id = String(item.productId);
+        if (!exact.has(id)) refs.set(id, (refs.get(id) || 0) + 1);
+      });
+    });
+
+    return Array.from(refs, ([id, count]) => {
+      const inCatalog = catalogOf(id);
+      if (inCatalog) return { id, refs: count, source: "case", candidate: inCatalog };
+      if (tombstoned.has(productIdKey(id))) return { id, refs: count, source: "tombstoned", candidate: sourceOf(id) };
+      return { id, refs: count, source: "never", candidate: null };
+    }).sort((a, b) => b.refs - a.refs || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  }
+
   return {
     normalizeProductId,
     productIdKey,
@@ -290,6 +331,7 @@
     findProductById,
     dedupeProductCatalogOnState,
     cleanGarbageProducts,
-    relinkVoucherProductIds
+    relinkVoucherProductIds,
+    findMissingProductRefs
   };
 });

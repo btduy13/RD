@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SỬA SỔ CÓ XÁC NHẬN — trích lương/BHXH bị bỏ sót và số dư đầu kỳ chưa cân.
+   SỬA SỔ CÓ XÁC NHẬN — trích lương/BHXH bị bỏ sót, số dư đầu kỳ chưa cân, mã hàng đã xóa còn trên chứng từ.
    Mẫu như computeCashAccountFixSuggestions / applyCashAccountFixes (debts.js): compute chỉ đọc,
    apply cần người dùng không phải "chỉ xem", hỏi xác nhận, bỏ qua kỳ đã khóa sổ, ghi sổ lại, lưu & đồng bộ.
    Không có gì được áp dụng tự động.
@@ -290,6 +290,98 @@ async function applyOpeningBalancePlug() {
   return true;
 }
 
+/* -------------- Mã hàng còn trên chứng từ nhưng không có trong danh mục -------------- */
+
+// Danh mục cũ (products của file sao lưu người dùng chọn) để lấy lại tên, ĐVT, nhóm, tài khoản, tồn đầu kỳ của mã đã xóa.
+let bfProductSources = [];
+
+function computeMissingProductRefs(sources = bfProductSources) {
+  return ProductCaseDedupe.findMissingProductRefs(state, sources);
+}
+
+// Khôi phục mã đã xóa mà dòng hàng còn dùng (bỏ dấu xóa để đồng bộ giữ bản khôi phục), sửa dòng ghi mã khác hoa/thường
+// về đúng mã trong danh mục, tính lại kho. Mã chưa từng có trong danh mục giữ nguyên. Mã khôi phục hết tồn để Ngừng theo dõi.
+// Không có bản cũ thì khôi phục với tên = mã, tồn đầu kỳ 0.
+async function applyMissingProductRepair(sources = bfProductSources) {
+  const none = { restored: [], relinked: 0 };
+  if (bfReadOnly()) { showToast("Tài khoản chỉ xem không được sửa danh mục.", "error"); return none; }
+  const refs = computeMissingProductRefs(sources);
+  const deleted = refs.filter(r => r.source === "tombstoned");
+  const cased = refs.filter(r => r.source === "case");
+  if (!deleted.length && !cased.length) { showToast("Không còn dòng hàng nào trỏ tới mã đã xóa.", "info"); return none; }
+  const fromBackup = deleted.filter(r => r.candidate);
+  const openingValue = fromBackup.reduce((s, r) => s + (Number(r.candidate.initialStock) || 0) * (Number(r.candidate.initialCost) || 0), 0);
+  const ok = await bfConfirm("Khôi phục mã hàng còn trên chứng từ",
+    `Khôi phục ${deleted.length} mã đã xóa (${fromBackup.length} mã lấy tên, ĐVT, tài khoản, tồn đầu kỳ từ bản sao lưu`
+    + `${openingValue ? `, tổng giá trị tồn đầu kỳ ${bfMoney(openingValue)}` : ""}; còn lại lấy tên = mã, tồn đầu kỳ 0) `
+    + `và sửa ${cased.reduce((s, r) => s + r.refs, 0)} dòng ghi mã khác hoa/thường. Tồn kho và giá vốn được tính lại; `
+    + "mã khôi phục hết tồn để Ngừng theo dõi.",
+    "Khôi phục");
+  if (!ok) return none;
+
+  const before = JSON.parse(JSON.stringify({
+    products: state.products, deletedIds: state.deletedIds || [], deletedCloudKeys: state.deletedCloudKeys || [],
+    deletedTs: state._deletedCloudKeyTs || {}
+  }));
+  const now = Date.now();
+  const session = typeof clientSessionId !== "undefined" ? clientSessionId : "";
+  const restoredKeys = new Set();
+  const restored = [];
+  deleted.forEach(r => {
+    const base = r.candidate ? JSON.parse(JSON.stringify(r.candidate)) : { id: r.id, name: r.id, unit: "", nature: "Vật tư hàng hóa", initialStock: 0, initialCost: 0 };
+    const key = ProductCaseDedupe.productIdKey(base.id);
+    if (restoredKeys.has(key)) return; // cùng mã khác hoa/thường: dòng còn lại được sửa về mã vừa khôi phục
+    restoredKeys.add(key);
+    const p = { ...base, _updatedAt: now, _sessionId: session };
+    state.products.push(p);
+    cloudSyncClearDeletionMarkerForActiveRow(state, `p_${p.id}`, p.id);
+    restored.push(p);
+  });
+  // Dòng sửa mã giữ nguyên khi lưu lỗi: cùng một mặt hàng, chỉ khác hoa/thường.
+  const relinked = ProductCaseDedupe.relinkVoucherProductIds(state, typeof touchEntityUpdatedAt === "function" ? touchEntityUpdatedAt : null);
+  if (typeof recalculateAccounting === "function") recalculateAccounting(false);
+  restored.forEach(p => {
+    p.inactive = Math.abs(Number(p.stock) || 0) < 0.0005;
+    if (typeof ensureProductExcelRow === "function") ensureProductExcelRow(p);
+  });
+  try {
+    if (typeof saveStateAndSyncVoucher === "function") await saveStateAndSyncVoucher();
+    else saveState();
+  } catch (err) {
+    state.products = before.products;
+    state.deletedIds = before.deletedIds;
+    state.deletedCloudKeys = before.deletedCloudKeys;
+    state._deletedCloudKeyTs = before.deletedTs;
+    if (typeof recalculateAccounting === "function") recalculateAccounting(false);
+    console.error("[BookFixes] Lưu khôi phục mã hàng thất bại:", err);
+    showToast("Không lưu được khôi phục mã hàng: " + err.message, "error");
+    return none;
+  }
+  if (typeof logUserAction === "function") {
+    logUserAction("Khôi phục mã hàng", `Khôi phục ${restored.length} mã đã xóa còn trên chứng từ, sửa ${relinked} dòng ghi mã khác hoa/thường: `
+      + `${restored.slice(0, 30).map(p => p.id).join(", ")}${restored.length > 30 ? "…" : ""}`);
+  }
+  showToast(`Đã khôi phục ${restored.length} mã hàng và sửa ${relinked} dòng hàng.`, "success");
+  if (typeof markAllTabsDirty === "function") markAllTabsDirty();
+  if (typeof renderInventoryTable === "function") renderInventoryTable();
+  renderMissingProductsBlock();
+  return { restored: restored.map(p => p.id), relinked };
+}
+
+// File sao lưu .json (RD_Backup_*.json, rd_state*.json): dùng danh sách products của nó làm bản cũ.
+async function loadMissingProductSource(file) {
+  if (!file) return;
+  try {
+    const products = JSON.parse(await file.text()).products;
+    if (!Array.isArray(products)) throw new Error("file không có danh mục hàng hóa (products)");
+    bfProductSources = [products];
+    showToast(`Đã đọc ${products.length} mã hàng từ ${file.name}.`, "success");
+  } catch (err) {
+    showToast("Không đọc được file sao lưu: " + err.message, "error");
+  }
+  renderMissingProductsBlock();
+}
+
 /* ---------------------------- Giao diện ---------------------------- */
 
 function renderPayrollAccrualBlock() {
@@ -388,6 +480,39 @@ function renderOpeningBalancePlugBanner() {
   </div>`;
 }
 
+function renderMissingProductsBlock() {
+  const root = typeof document !== "undefined" && document.getElementById("missing-products-root");
+  if (!root) return;
+  const refs = computeMissingProductRefs();
+  const fixable = refs.filter(r => r.source !== "never");
+  if (!fixable.length) { root.innerHTML = ""; return; }
+  const never = refs.filter(r => r.source === "never");
+  const ro = bfReadOnly() ? " disabled" : "";
+  const action = r => r.source === "case"
+    ? `Ghi khác hoa/thường với ${bfEsc(r.candidate.id)}: sửa về ${bfEsc(r.candidate.id)}`
+    : r.candidate ? `Đã xóa: khôi phục "${bfEsc(r.candidate.name || r.id)}" từ bản sao lưu` : "Đã xóa: khôi phục với tên = mã (chưa có bản sao lưu)";
+  const lines = fixable.reduce((s, r) => s + r.refs, 0);
+  root.innerHTML = `<div class="card" id="missing-products-banner" style="margin-bottom:16px;border-left:4px solid var(--color-warning,#b45309);">
+    <div class="card-header-bar"><span class="card-title">${fixable.length} mã hàng còn trên ${lines} dòng chứng từ nhưng không có trong danh mục</span></div>
+    <p style="font-size:12px;">Các dòng này hiện "ngoài danh mục": không có tên, không vào tồn kho, không có giá vốn. Mã đã xóa được khôi phục
+      (bỏ dấu xóa để máy khác cũng nhận lại), mã ghi khác hoa/thường được sửa về đúng mã. Chọn file sao lưu cũ (.json) để lấy lại tên, ĐVT, tài khoản và tồn đầu kỳ.</p>
+    <div style="overflow-x:auto;max-height:260px;"><table class="data-table" style="width:100%;font-size:12px;"><thead><tr><th>Mã trên chứng từ</th><th style="text-align:right;">Số dòng</th><th>Xử lý</th></tr></thead>
+      <tbody>${fixable.map(r => `<tr><td>${bfEsc(r.id)}</td><td style="text-align:right;">${r.refs}</td><td>${action(r)}</td></tr>`).join("")}</tbody></table></div>
+    ${never.length ? `<p style="font-size:12px;">Giữ nguyên ${never.length} mã chưa từng có trong danh mục (dòng ghi tay không chọn mã): ${never.slice(0, 8).map(r => `${bfEsc(r.id)} (${r.refs} dòng)`).join(", ")}${never.length > 8 ? "…" : ""}.</p>` : ""}
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <label class="btn btn-secondary btn-sm" style="cursor:pointer;">Chọn file sao lưu (.json)
+        <input type="file" accept=".json,.bak,application/json" style="display:none;" onchange="loadMissingProductSource(this.files[0])"></label>
+      <button type="button" class="btn btn-primary btn-sm" data-role-required="write"${ro} onclick="applyMissingProductRepair()">Khôi phục và sửa ${fixable.length} mã</button>
+    </div>
+  </div>`;
+}
+
+function openMissingProductRepair() {
+  if (typeof switchTab === "function") switchTab("inventory");
+  renderMissingProductsBlock();
+  bfScrollTo("missing-products-root");
+}
+
 function bfScrollTo(id) {
   const el = typeof document !== "undefined" && document.getElementById(id);
   if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -408,5 +533,6 @@ function openOpeningBalancePlug() {
 Object.assign(window, {
   getBooksOpeningDate, parseDescribedPeriod, classifyPayrollPayment, computePayrollAccrualSuggestions, applyPayrollAccrualSuggestions,
   computeOpeningBalancePlug, applyOpeningBalancePlug, openingBalanceTotals, renderPayrollAccrualBlock, renderOpeningBalancePlugBanner,
-  openPayrollAccrualFixes, openOpeningBalancePlug
+  openPayrollAccrualFixes, openOpeningBalancePlug, computeMissingProductRefs, applyMissingProductRepair, loadMissingProductSource,
+  renderMissingProductsBlock, openMissingProductRepair
 });

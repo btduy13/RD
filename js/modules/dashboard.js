@@ -86,7 +86,7 @@ function computeDashboardAging(items, asOf) {
 
 // Kiểm tra sổ sách. Trả về [{ key, severity, title, detail, count, amount, action }], nặng trước;
 // mục không có vấn đề không xuất hiện. action: mã tab cho switchTab, "debt-audit", hoặc mã công cụ sửa
-// ("opening-plug", "payroll-accrual" — runDashboardAction mở công cụ nếu module đã nạp).
+// ("opening-plug", "payroll-accrual", "missing-products" — runDashboardAction mở công cụ nếu module đã nạp).
 // Kiểm tra c/d dùng công cụ ở debts.js (đọc state toàn cục) — bỏ qua khi module chưa nạp.
 function computeDashboardHealth(st, toDate, fromDate) {
   const items = [];
@@ -173,7 +173,8 @@ function computeDashboardHealth(st, toDate, fromDate) {
     });
   });
   if (orphanIds.size) {
-    add("orphan-product-lines", "warning", "Dòng hàng không có trong danh mục", orphanIds.size, orphanAmount, "inventory",
+    add("orphan-product-lines", "warning", "Dòng hàng không có trong danh mục", orphanIds.size, orphanAmount,
+      typeof window.openMissingProductRepair === "function" ? "missing-products" : "inventory",
       `${orphanLines} dòng · ${orphanIds.size} mã · ${formatVND(orphanAmount)} vào TK 156 không có trong kho`);
   }
 
@@ -442,7 +443,8 @@ function renderDashboardClose(close) {
 
 // "debt-audit": bảng kiểm chứng ở tab Công nợ › Tổng quan; "opening-plug"/"payroll-accrual": công cụ sửa
 // (về tab Báo cáo/Lương khi module chưa nạp); còn lại là mã tab.
-const DASH_TOOL_ACTIONS = { "opening-plug": ["openOpeningBalancePlug", "reports"], "payroll-accrual": ["openPayrollAccrualFixes", "payroll"] };
+const DASH_TOOL_ACTIONS = { "opening-plug": ["openOpeningBalancePlug", "reports"], "payroll-accrual": ["openPayrollAccrualFixes", "payroll"],
+  "missing-products": ["openMissingProductRepair", "inventory"] };
 function runDashboardAction(action) {
   if (action === "period-lock") { dashOpenPeriodLock(); return; }
   if (String(action).startsWith("assets:")) { // tab Tài sản & dự phòng có hai tab con
