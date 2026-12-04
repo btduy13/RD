@@ -434,7 +434,7 @@ function renderDashboardClose(close) {
       <span class="dash-close-mark" aria-hidden="true"></span>
       <span class="dash-close-text">
         <span class="dash-close-label">${escapeHtmlText(st.label)}</span>
-        <span class="dash-close-detail">${escapeHtmlText(st.detail)}</span>
+        <span class="dash-close-detail" title="${escapeHtmlAttr(st.detail)}">${escapeHtmlText(st.detail)}</span>
       </span>
       ${st.status === "todo" && st.action ? `<button type="button" class="btn btn-secondary btn-sm" aria-label="Làm bước: ${escapeHtmlAttr(st.label)}"
         onclick="runDashboardAction('${escapeHtmlAttr(st.action)}')">Mở</button>` : `<span class="dash-sr">${DASH_CLOSE_STATUS[st.status]}</span>`}
@@ -667,7 +667,7 @@ function renderRecentActivities() {
     return `
       <div class="activity-item type-${v.type}">
         <div class="activity-desc">
-          <span class="activity-title">${escapeHtmlText(v.description)}</span>
+          <span class="activity-title" title="${escapeHtmlAttr(v.description)}">${escapeHtmlText(v.description)}</span>
           <span class="activity-date">${formatDateDisplay(v.date)} &bull; ${escapeHtmlText(v.id)}</span>
         </div>
         <div class="dash-activity-side">

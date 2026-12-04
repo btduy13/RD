@@ -629,7 +629,7 @@ function renderActivityLogTable() {
         <td style="color: var(--text-secondary);">${formattedTime}</td>
         <td><code>${escapeHtmlText(log.username)}</code></td>
         <td style="font-weight: 500;">${escapeHtmlText(log.name)}</td>
-        <td><span class="badge badge-info" style="font-weight: 600; background-color: var(--color-primary-light); color: white; padding: 2px 6px; border-radius: 4px;">${escapeHtmlText(log.action)}</span></td>
+        <td><span class="badge badge-info" style="font-weight: 600;">${escapeHtmlText(log.action)}</span></td>
         <td style="color: var(--text-primary);">${escapeHtmlText(log.description)}</td>
       </tr>
     `;

@@ -141,8 +141,8 @@ body.light-theme {
   --color-success: #13795B;
   --color-success-rgb: 19, 121, 91;
   --color-success-bg: rgba(19, 121, 91, 0.09);
-  --color-warning: #A86A00;
-  --color-warning-rgb: 168, 106, 0;
+  --color-warning: #8A5A00;
+  --color-warning-rgb: 138, 90, 0;
   --color-warning-bg: rgba(242, 177, 27, 0.16);
   --color-danger: #B83227;
   --color-danger-rgb: 184, 50, 39;
@@ -4445,7 +4445,7 @@ body.light-theme .data-table.table-striped tbody tr:nth-child(even) {
   align-items: center;
   justify-content: center;
   background-color: var(--color-danger);
-  color: #fff;
+  color: var(--text-inverse);
   font-size: 9px;
   font-weight: 800;
   border-radius: 9999px;
@@ -8431,3 +8431,49 @@ body.light-theme .acct-credit { color: #B83E0B; }
 }
 .wk input[type="checkbox"]:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
 .wk input[type="checkbox"]:disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* Cột thao tác dính mép phải: bảng rộng hơn khung vẫn thấy nút sửa/xóa mà không phải cuộn ngang (1024px, phóng 130%). */
+.sticky-actions tr > :last-child {
+  position: sticky; right: 0; z-index: 2;
+  background: var(--bg-secondary);
+  box-shadow: -1px 0 0 var(--border-color);
+}
+body.light-theme .sticky-actions tr > :last-child { background: #ffffff; }
+.table-card .sticky-actions thead tr > :last-child { background: var(--bg-tertiary); z-index: 22; right: 0; }
+body.light-theme .table-card .sticky-actions thead tr > :last-child { background: #f8fafc; }
+.sticky-actions tbody tr:hover > :last-child {
+  background: linear-gradient(var(--color-primary-subtle), var(--color-primary-subtle)), var(--bg-secondary);
+}
+body.light-theme .sticky-actions tbody tr:hover > :last-child {
+  background: linear-gradient(var(--color-primary-subtle), var(--color-primary-subtle)), #ffffff;
+}
+/* Khung phiếu hai dòng (danh sách hẹp) không phải bảng cuộn ngang: bỏ dính để không đè lên hàng lưới. */
+@container vdp (min-width: 901px) {
+  .vdp-split.is-open .sticky-actions tr > :last-child { position: static; box-shadow: none; background: transparent; }
+}
+
+/* Đầu trang: tiêu đề giữ tối thiểu 170px; khi hẹp (phóng chữ 130%: bề rộng CSS chỉ còn ~1100px nhưng media query vẫn tính theo cửa sổ)
+   thì chip tên công ty co lại trước, các nút còn lại giữ nguyên. */
+.header { grid-template-columns: minmax(170px, 1fr) minmax(0, auto); }
+.header-actions > * { flex-shrink: 0; }
+.header-actions > .company-chip { flex-shrink: 1; min-width: 0; }
+
+/* Khung phiếu: "Công nợ (131)" bị cắt mất số tài khoản khi cột hẹp; cho xuống dòng thay vì cắt. */
+.vdp-facts dd { white-space: normal; overflow-wrap: anywhere; }
+
+/* Chữ nút đỏ: chữ trắng trên nền san hô của chế độ tối chỉ đạt tương phản 2,4; dùng màu chữ đảo theo theme. */
+.btn-danger { color: var(--text-inverse); }
+
+/* Tờ báo cáo luôn trắng, kể cả ở chế độ tối: nút "Hiện toàn bộ" phải sáng trên giấy (trước đây chữ đen trên nền xanh đậm). */
+#printable-report-area .btn-secondary { color: #14213D; background: #ffffff; border: 1px solid #cbd5e1; }
+
+/* Liên kết trong bàn việc (ví dụ "Mở số dư đầu kỳ"): mặc định của trình duyệt là xanh đậm, gần như vô hình trên nền tối. */
+.wk-sub a { color: var(--color-info); text-decoration: underline; }
+
+/* Chữ cam #E8541C trên nền sáng chỉ đạt tương phản ~3,2; dùng cam đậm hơn ở chế độ sáng cho chip tài khoản và nhãn "đang mở". */
+body.light-theme .user-chip,
+body.light-theme .period-item.is-open .period-status { color: #B8400F; }
+
+/* Bảng có cột thao tác dính: bớt đệm ngang để ở 1600px bảng vừa khung và cột "Trạng thái" không bị cột thao tác che. */
+.sticky-actions td { padding-left: 9px; padding-right: 9px; }
+.table-card .sticky-actions thead tr:first-child th { padding-left: 9px !important; padding-right: 9px !important; }

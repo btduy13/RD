@@ -180,9 +180,7 @@
 .dash-kpi-line .dash-kpi-sub {
   font-size: var(--text-xs);
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* Khóa sổ tháng: 9 bước */
@@ -282,9 +280,11 @@
 .dash-close-detail {
   font-size: var(--text-xs);
   color: var(--text-secondary);
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* 3. Dải công nợ & ký quỹ */
@@ -409,6 +409,19 @@
 .dash-table {
   width: 100%;
   font-size: var(--text-sm);
+}
+
+/* Thẻ nửa hàng ở cửa sổ hẹp hoặc phóng 130%: cho tiêu đề và tên đối tác xuống dòng để nút "Sửa" không bị đẩy ra ngoài vùng cuộn. */
+.dash-table th,
+.dash-table td {
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.dash-table th {
+  white-space: normal;
+  letter-spacing: 0.02em;
 }
 
 .dash-table .btn-sm {

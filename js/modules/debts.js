@@ -1266,7 +1266,7 @@ function renderDebtsGroupedTable() {
     pageItems.forEach(g => {
       const groupIndex = debtsGroupedRowsForClick.push(g) - 1;
       const countBadge = g.childIds.length > 1
-        ? `<span style="display:inline-block; background:var(--color-primary); color:#fff; border-radius:9px; padding:1px 8px; font-size:11px; font-weight:700; margin-left:6px;">${g.childIds.length} mã</span>`
+        ? `<span style="display:inline-block; background:var(--color-primary); color:var(--text-inverse); border-radius:9px; padding:1px 8px; font-size:11px; font-weight:700; margin-left:6px;">${g.childIds.length} mã</span>`
         : '';
       const tr = document.createElement('tr');
       tr.className = 'clickable-row';
@@ -4487,7 +4487,7 @@ function renderDebtsCompanyGroupedTable() {
   pageItems.forEach((g, localIdx) => {
     const globalIdx = startIdx + localIdx; // index into _companyGroupCache
     const countBadge = g.childIds.length > 1
-      ? `<span style="display:inline-block; background:var(--color-primary); color:#fff; border-radius:9px; padding:1px 8px; font-size:11px; font-weight:700; margin-left:6px;">${g.childIds.length} công trình</span>` : '';
+      ? `<span style="display:inline-block; background:var(--color-primary); color:var(--text-inverse); border-radius:9px; padding:1px 8px; font-size:11px; font-weight:700; margin-left:6px;">${g.childIds.length} công trình</span>` : '';
 
     // Build child IDs list safely via DOM (no encoding needed)
     const childIdHtml = g.childIds.map(id => `<span style="display:block;">• ${escapeHtmlAttr(id)}</span>`).join('');

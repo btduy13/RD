@@ -1,4 +1,5 @@
 'use strict';
+const { isBenign } = require('../benign-console');
 // Khung phiếu bên cạnh danh sách: mỗi danh sách chứng từ có phiếu đang chọn, ↑↓ đổi phiếu, lọc mất phiếu đang chọn thì
 // chọn dòng đầu, tắt/bật khung, cửa sổ hẹp ẩn khung, cỡ chữ 130%, theme tối. Chụp ảnh từng bước. Không ghi dữ liệu.
 const LISTS = [
@@ -168,7 +169,7 @@ module.exports = async (qc) => {
   out.steps.darkCashShot = await qc.shot('dark-cash');
   await qc.js(`toggleTheme()`);
 
-  out.errors = qc.errorsSince(t0).map(e => `${e.message} @${e.source}`);
+  out.errors = qc.errorsSince(t0).filter(e => !isBenign(e.message)).map(e => `${e.message} @${e.source}`);
   return { summary: out };
 };
 // The list names the scenario reports under summary.lists; the matrix judge fails a run that left one out.

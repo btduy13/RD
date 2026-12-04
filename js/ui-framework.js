@@ -3002,7 +3002,7 @@ function exportVoucherToExcel(id) {
         item.qty || 0,
         item.price || 0,
         itemAmt,
-        item.discount ? (item.discount > 100 ? `${item.discount.toLocaleString()} đ` : `${item.discount}%`) : ""
+        item.discount ? (item.discount > 100 ? `${item.discount.toLocaleString('vi-VN')} đ` : `${item.discount}%`) : ""
       ]);
     });
 
