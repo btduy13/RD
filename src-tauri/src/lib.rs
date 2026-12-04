@@ -104,7 +104,12 @@ fn with_store<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::files::save_excel_and_open,
             commands::files::write_log,
             commands::system::open_external_url,
-            commands::system::get_boot_session_id
+            commands::system::get_boot_session_id,
+            commands::print::get_printers,
+            commands::print::print_window,
+            commands::print::print_to_pdf,
+            commands::print::print_html_to_pdf,
+            commands::print::print_html
         ])
 }
 

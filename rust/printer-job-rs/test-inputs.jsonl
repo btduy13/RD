@@ -1,0 +1,14 @@
+{"fn":"normalizePaperSize","args":["A5"]}
+{"fn":"normalizePaperSize","args":["A4"]}
+{"fn":"normalizePrintRequest","args":[{"directPrint":true}]}
+{"fn":"normalizePrintRequest","args":[{"directPrint":false,"deviceName":"Backup_Printer"}]}
+{"fn":"normalizePrintRequest","args":[{"directPrint":false}]}
+{"fn":"normalizePrintRequest","args":[{"deviceName":"Missing_Printer"}]}
+{"fn":"sanitizePrinterInfo","args":[{"name":"RD_Printer_A5","displayName":"Máy in Rạng Đông","description":"Văn phòng","status":0,"isDefault":true,"options":{"secretDriverValue":"must not cross IPC"}}]}
+{"fn":"sanitizePrinterInfo","args":[{"name":"RD_Printer_A5","displayName":"Duplicate must be removed"}]}
+{"fn":"sanitizePrinterInfo","args":[{"name":"Backup_Printer","displayName":"Backup\u0000 printer","status":"3","isDefault":false}]}
+{"fn":"sanitizePrinterInfo","args":[{"displayName":"Missing system name"}]}
+{"fn":"sanitizePrinterInfo","args":[{"name":"Only","isDefault":false}]}
+{"fn":"sanitizePrinterList","args":[[{"name":"RD_Printer_A5","displayName":"Máy in Rạng Đông","description":"Văn phòng","status":0,"isDefault":true,"options":{"secretDriverValue":"must not cross IPC"}},{"name":"RD_Printer_A5","displayName":"Duplicate must be removed"},{"name":"Backup_Printer","displayName":"Backup\u0000 printer","status":"3","isDefault":false},{"displayName":"Missing system name"}]]}
+{"fn":"sanitizePrinterList","args":[[]]}
+{"fn":"sanitizePrinterList","args":[[{"name":"Only","isDefault":false}]]}

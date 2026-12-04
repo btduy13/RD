@@ -10,7 +10,8 @@
  *
  * Dùng:
  *   electron scripts/qc/real-app-harness.js --app <thư mục app> --db <rd_local.db> --out <thư mục kết quả>
- *            --scenario <file.js> [--width 1440] [--height 900] [--keep]
+ *            --scenario <file.js> [--width 1440] [--height 900] [--keep] [--save-dir <thư mục>]
+ * --save-dir: hộp thoại Lưu trả về <thư mục>/<tên file mặc định> thay vì Hủy (để kịch bản xuất PDF).
  * Kịch bản là module CommonJS: module.exports = async (qc) => { ... return kếtQuả; }
  */
 const fs = require('fs');
@@ -31,6 +32,8 @@ const scenarioPath = path.resolve(arg('scenario', path.join(__dirname, 'scenario
 const width = Number(arg('width', 1440));
 const height = Number(arg('height', 900));
 const keepUserData = process.argv.includes('--keep');
+const saveDir = arg('save-dir', '');
+if (saveDir) fs.mkdirSync(saveDir, { recursive: true });
 
 fs.mkdirSync(outDir, { recursive: true });
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'rd-qc-userdata-'));
@@ -50,9 +53,13 @@ app.setPath('downloads', downloads);
 app.disableHardwareAcceleration();
 
 // Cửa sổ luôn ẩn: show/focus thành no-op để app không bao giờ chiếm màn hình hay focus của người dùng.
+// Chỉ cửa sổ đầu tiên (cửa sổ chính) lấy --width/--height; cửa sổ in ẩn giữ kích thước main.js đặt.
+let mainWindowSized = false;
 class HiddenWindow extends BrowserWindow {
   constructor(opts = {}) {
-    super({ ...opts, width, height, show: false, paintWhenInitiallyHidden: true, skipTaskbar: true,
+    const size = mainWindowSized ? {} : { width, height };
+    mainWindowSized = true;
+    super({ ...opts, ...size, show: false, paintWhenInitiallyHidden: true, skipTaskbar: true,
       webPreferences: { ...(opts.webPreferences || {}), backgroundThrottling: false } });
   }
   show() {}
@@ -70,7 +77,11 @@ shell.openPath = async p => { blocked.externalOpens.push(String(p)); return ''; 
 shell.showItemInFolder = p => { blocked.externalOpens.push(String(p)); };
 dialog.showMessageBoxSync = (...a) => { blocked.dialogs.push(String((a[a.length - 1] || {}).message || '')); return 0; };
 dialog.showMessageBox = async (...a) => { blocked.dialogs.push(String((a[a.length - 1] || {}).message || '')); return { response: 0 }; };
-dialog.showSaveDialog = async () => ({ canceled: true });
+dialog.showSaveDialog = async (...a) => {
+  const opts = a[a.length - 1] || {};
+  if (!saveDir || !opts.defaultPath) return { canceled: true };
+  return { canceled: false, filePath: path.join(saveDir, path.basename(opts.defaultPath)) };
+};
 dialog.showOpenDialog = async () => ({ canceled: true, filePaths: [] });
 
 const electronProxy = new Proxy(electron, { get: (t, k) => (k === 'BrowserWindow' ? HiddenWindow : t[k]) });

@@ -1,0 +1,4 @@
+# Same style as src-tauri, which compiles port.rs as a module (edition 2021).
+max_width = 120
+use_small_heuristics = "Max"
+style_edition = "2021"
