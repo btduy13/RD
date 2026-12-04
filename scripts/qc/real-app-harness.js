@@ -10,7 +10,7 @@
  *
  * Dùng:
  *   electron scripts/qc/real-app-harness.js --app <thư mục app> --db <rd_local.db> --out <thư mục kết quả>
- *            --scenario <file.js> [--width 1440] [--height 900] [--keep] [--save-dir <thư mục>]
+ *            --scenario <file.js> [--width 1440] [--height 900] [--zoom 1.3] [--keep] [--save-dir <thư mục>]
  * --save-dir: hộp thoại Lưu trả về <thư mục>/<tên file mặc định> thay vì Hủy (để kịch bản xuất PDF).
  * Kịch bản là module CommonJS: module.exports = async (qc) => { ... return kếtQuả; }
  */
@@ -31,6 +31,7 @@ const outDir = path.resolve(arg('out', path.join(os.tmpdir(), `rd-qc-${Date.now(
 const scenarioPath = path.resolve(arg('scenario', path.join(__dirname, 'scenarios', 'smoke.js')));
 const width = Number(arg('width', 1440));
 const height = Number(arg('height', 900));
+const zoom = Number(arg('zoom', 1)); // cỡ chữ của app (applyFontSizeScale), 1.3 = 130%
 const keepUserData = process.argv.includes('--keep');
 const saveDir = arg('save-dir', '');
 if (saveDir) fs.mkdirSync(saveDir, { recursive: true });
@@ -154,17 +155,19 @@ async function main() {
     const lo = document.getElementById('login-overlay'); if (lo) lo.style.display = 'none';
     document.querySelectorAll('.toast').forEach(t => t.remove());
   })()`);
+  if (zoom !== 1) await js(`typeof applyFontSizeScale === 'function' ? applyFontSizeScale(${zoom}) : (document.body.style.zoom = ${zoom})`);
   await wait(800);
 
+  const viewport = await js(`({ innerWidth, innerHeight, dpr: devicePixelRatio, bodyZoom: document.body.style.zoom })`);
   const qc = { win, js, shot, wait, outDir, appDir, shell: 'electron', userData, downloads, opened: () => blocked.externalOpens,
-    errorsSince, consoleLines, blocked, startup: { ...ready, startupMs } };
+    errorsSince, consoleLines, blocked, startup: { ...ready, startupMs }, viewport };
   let result, failure = null;
   try {
     result = await require(scenarioPath)(qc);
   } catch (e) {
     failure = String(e && e.stack || e);
   }
-  const report = { appDir, scenario: scenarioPath, width, height, userData: keepUserData ? userData : undefined, startup: qc.startup, result, failure, blocked,
+  const report = { shell: 'electron', appDir, scenario: scenarioPath, width, height, zoom, viewport, userData: keepUserData ? userData : undefined, startup: qc.startup, result, failure, blocked,
     consoleErrors: consoleLines.filter(l => l.level >= 3) };
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
   console.log(`[qc] report ${path.join(outDir, 'report.json')}${failure ? ' (scenario failed)' : ''}`);

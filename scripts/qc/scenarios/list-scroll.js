@@ -32,7 +32,13 @@ const probe = body => `(() => {
   }
   const first = rows[0].getBoundingClientRect();
   // Cỡ chữ dùng zoom trên body; Chromium của Electron 31 trả tọa độ chưa nhân zoom, chuột CDP cần tọa độ màn hình.
-  const z = parseFloat(document.body.style.zoom) || 1;
+  // Từ Chromium 128 (WebView2 của Tauri) tọa độ đã nhân zoom: đo bằng một thẻ rộng 100px thay vì đoán theo vỏ app.
+  const bodyZoom = parseFloat(document.body.style.zoom) || 1;
+  const ruler = document.createElement('div');
+  ruler.style.cssText = 'position:absolute;width:100px;height:1px;visibility:hidden';
+  document.body.appendChild(ruler);
+  const z = ruler.getBoundingClientRect().width > 100.5 ? 1 : bodyZoom;
+  ruler.remove();
   return {
     rows: rows.length,
     x: Math.round((first.left + Math.min(first.width / 2, 200)) * z),
