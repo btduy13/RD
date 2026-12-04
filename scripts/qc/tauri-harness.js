@@ -2,8 +2,11 @@
 // Runs a QC scenario in the Tauri build, like real-app-harness.js does in Electron: the DB is a COPY of --db, the
 // frontend is built with --offline (connect-src limited to Tauri IPC, so cloud sync cannot reach the server), and the
 // scenario gets the same qc.js / qc.wait / qc.startup. The page is driven through WebView2's DevTools port.
-//   node scripts/qc/tauri-harness.js --db <rd_local.db> --out <dir> --scenario <file.js> [--build]
+//   node scripts/qc/tauri-harness.js --db <rd_local.db> --out <dir> --scenario <file.js> [--build] [--save-dir <dir>]
 // --build runs `cargo tauri build --no-bundle` with the offline frontend first.
+// --save-dir makes the PDF save dialog answer <dir>/<default file name> (RD_QC_SAVE_DIR), like real-app-harness.js.
+// WebView2 resolves no host names, so a page whose own CSP allows a remote image (the voucher's VietQR code) cannot
+// reach the network either; Electron's harness cancels those requests the same way.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -18,6 +21,8 @@ const outDir = path.resolve(arg('out', path.join(os.tmpdir(), `rd-tauri-qc-${Dat
 const scenarioPath = path.resolve(arg('scenario', path.join(__dirname, 'scenarios', 'smoke.js')));
 const exe = path.join(root, 'src-tauri', 'target', 'release', 'rd-accounting.exe');
 const port = Number(arg('port', 9333));
+const saveDir = arg('save-dir', '');
+if (saveDir) fs.mkdirSync(saveDir, { recursive: true });
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -57,7 +62,8 @@ async function connect() {
 (async () => {
   const t0 = Date.now();
   const child = spawn(exe, [], { stdio: 'ignore', env: { ...process.env, RD_DB_PATH: db, RD_DATA_DIR: userData, RD_DOWNLOADS_DIR: downloads, RD_OPEN_LOG: openLog,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}` } });
+    ...(saveDir ? { RD_QC_SAVE_DIR: path.resolve(saveDir) } : {}),
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE localhost"` } });
   let report;
   try {
     const ws = await connect();

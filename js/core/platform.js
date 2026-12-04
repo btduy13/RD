@@ -17,11 +17,13 @@
     openBackupFolder: () => invoke("open_backup_folder"),
     saveExcelAndOpen: (filename, base64Data) => invoke("save_excel_and_open", { filename, base64Data }),
     writeLog: (content) => invoke("write_log", { content }),
-    printWindow: missing("in"),
-    getPrinters: () => Promise.resolve([]),
-    printToPDF: missing("xuất PDF"),
-    printHtmlToPDF: missing("xuất PDF"),
-    printHtml: missing("in"),
+    printWindow: () => invoke("print_window"),
+    getPrinters: () => invoke("get_printers"),
+    printToPDF: (filename) => invoke("print_to_pdf", { filename }),
+    printHtmlToPDF: (voucherHtml, filename, printFontScale, printPaperSize) =>
+      invoke("print_html_to_pdf", { voucherHtml, filename, printFontScale, printPaperSize }),
+    printHtml: (voucherHtml, printFontScale, printPaperSize, printerOptions) =>
+      invoke("print_html", { voucherHtml, printFontScale, printPaperSize, printerOptions }),
     writeStateFile: (json) => invoke("write_state_file", { json }),
     readStateFile: () => invoke("read_state_file"),
     getDatabaseHealth: () => invoke("get_database_health"),
