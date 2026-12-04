@@ -1,5 +1,6 @@
 //! File commands: Excel templates and exports, backups and the sync log. Each answers like its main.js
-//! ipcMain handler, `{ ok: true, ... }` or `{ ok: false, error }`, with the same paths and messages.
+//! ipcMain handler, `{ ok: true, ... }` or `{ ok: false, error }`, with the same paths and messages. They run as
+//! `command(async)` on Tauri's async runtime: a plain command runs on the window's thread and freezes it.
 
 #[path = "../../../rust/backup-store-rs/src/port.rs"]
 #[rustfmt::skip]
@@ -62,6 +63,13 @@ fn clean_old_backups(dir: &Path) {
     }
 }
 
+/// main.js at startup: `ensureBackupDir(); cleanOldBackups();`.
+pub fn rotate_backups<R: Runtime>(app: &AppHandle<R>) {
+    if let Ok(dir) = backup_dir(app) {
+        clean_old_backups(&dir);
+    }
+}
+
 /// `resolvePackagedExcelFile` (js/core/platform-paths.js): a plain .xls/.xlsx name, looked up in excel/ and then
 /// excel/phieu mau/. Tauri embeds both folders in the app, so the lookup reads the embedded assets.
 fn read_packaged_excel<R: Runtime>(app: &AppHandle<R>, filename: &Value) -> Result<Vec<u8>, String> {
@@ -85,7 +93,7 @@ fn read_packaged_excel<R: Runtime>(app: &AppHandle<R>, filename: &Value) -> Resu
 }
 
 /// main.js `read-excel-file`.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn read_excel_file<R: Runtime>(app: AppHandle<R>, filename: Option<Value>) -> Value {
     match read_packaged_excel(&app, &filename.unwrap_or_else(undefined)) {
         Ok(bytes) => {
@@ -96,7 +104,7 @@ pub fn read_excel_file<R: Runtime>(app: AppHandle<R>, filename: Option<Value>) -
 }
 
 /// main.js `save-backup-on-exit`: writes the page's JSON with the backup-store port, then rotates old backups.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn save_backup_on_exit<R: Runtime>(app: AppHandle<R>, json_data: Option<Value>) -> Value {
     let saved = backup_dir(&app).and_then(|dir| {
         let path = backup_store::write_json_backup(
@@ -114,7 +122,7 @@ pub fn save_backup_on_exit<R: Runtime>(app: AppHandle<R>, json_data: Option<Valu
 }
 
 /// main.js `open-backup-folder`.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn open_backup_folder<R: Runtime>(app: AppHandle<R>) -> Value {
     match backup_dir(&app).and_then(|dir| open(&dir.display().to_string())) {
         Ok(()) => json!({ "ok": true }),
@@ -142,7 +150,7 @@ fn downloads_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
 }
 
 /// main.js `save-excel-and-open`: saves the export to Downloads and opens it with the default app.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn save_excel_and_open<R: Runtime>(
     app: AppHandle<R>,
     filename: Option<String>,
@@ -174,7 +182,7 @@ pub fn save_excel_and_open<R: Runtime>(
 }
 
 /// main.js `write-log`: appends a timestamped line to userData/sync_debug.log, keeping one older generation.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn write_log<R: Runtime>(app: AppHandle<R>, content: String) -> Value {
     let written = user_data_dir(&app).and_then(|dir| {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -204,6 +212,48 @@ mod tests {
         assert_eq!(basename("../x/y.xlsx/"), "y.xlsx");
         assert_eq!(basename("C:y.xlsx"), "y.xlsx");
         assert_eq!(basename("/"), "");
+    }
+
+    /// Node's JSON.parse accepts these 100,000 deep and throws the messages below; the recursive parser overflowed
+    /// the stack and aborted the app.
+    #[test]
+    fn backups_nested_100000_deep_parse_as_json_parse_does() {
+        let n = 100_000;
+        let temp = tempfile::tempdir().expect("tempdir");
+        let dir = Value::String(temp.path().display().to_string());
+        let wrap = |inner: &str| format!("{{\"a\":{inner}}}");
+        let arrays = "[".repeat(n) + &"]".repeat(n);
+        for text in [wrap(&arrays), wrap(&("{\"b\":".repeat(n) + "1" + &"}".repeat(n)))] {
+            let path = backup_store::write_json_backup(dir.clone(), json!(text), undefined()).expect("written");
+            assert_eq!(fs::read_to_string(path.as_str().unwrap_or_default()).ok(), Some(text));
+            let latest = backup_store::read_latest_valid_json_backup(dir.clone(), json!({})).expect("read");
+            assert_eq!((&latest["ok"], &latest["invalidFiles"]), (&json!(true), &json!([])));
+        }
+        let error = |text: String| backup_store::validate_serialized_state(json!(text), undefined()).err();
+        let at = |message: &str, n: usize| format!("SyntaxError: {message} at position {n} (line 1 column {})", n + 1);
+        assert_eq!(error(arrays.clone()).as_deref(), Some("Backup data must contain a JSON object."));
+        let trailing = at("Unexpected non-whitespace character after JSON", 200_001);
+        assert_eq!(error(arrays.clone() + " x"), Some(trailing));
+        let after_value = at("Expected ',' or '}' after property value in JSON", 200_006);
+        assert_eq!(error(wrap(&(arrays + " x"))), Some(after_value));
+        let open = format!("{{\"a\":{}", "[".repeat(n));
+        assert_eq!(error(open).as_deref(), Some("SyntaxError: Unexpected end of JSON input"));
+    }
+
+    #[test]
+    fn fifty_thousand_keys_validate_in_linear_time() {
+        let keys: Vec<String> = (0..50_000).map(|k| format!("\"k{k}\":{k}")).collect();
+        let text = format!("{{{},\"k0\":\"last\"}}", keys.join(","));
+        let start = std::time::Instant::now();
+        let parsed = backup_store::validate_serialized_state(json!(text), undefined()).expect("valid");
+        let took = start.elapsed();
+        // Like JSON.parse, a repeated key keeps its first place and takes its last value.
+        let object = parsed.as_object().expect("object");
+        assert_eq!((object.len(), object.keys().next().map(String::as_str)), (50_000, Some("k0")));
+        assert_eq!(object["k0"], "last");
+        // Scanning every earlier key for duplicates took 6.5 s for this in a release build.
+        let limit = if cfg!(debug_assertions) { 1000 } else { 100 };
+        assert!(took.as_millis() < limit, "50,000 keys took {took:?}");
     }
 
     /// One test, because the commands read RD_DATA_DIR, RD_DOWNLOADS_DIR and RD_OPEN_LOG from the process.
@@ -285,6 +335,8 @@ mod tests {
             open_external_url(Some(json!("https://img.vietqr.io/image/970436-1-compact2.png?amount=1&addInfo=PT1"))),
             json!({ "ok": true })
         );
+        // The check parses the link, so the opener must get the parsed form: raw quotes would reach the command line.
+        assert_eq!(open_external_url(Some(json!("https://x.com/\" --flag=\"calc\" "))), json!({ "ok": true }));
         assert_eq!(open_external_url(Some(json!("file:///C:/Windows/System32/calc.exe"))), blocked);
         assert_eq!(open_external_url(None), blocked);
         let opened = fs::read_to_string(&opened).expect("open log");
@@ -293,6 +345,7 @@ mod tests {
             exported,
             "https://abc.supabase.co/auth/v1/verify".into(),
             "https://img.vietqr.io/image/970436-1-compact2.png?amount=1&addInfo=PT1".into(),
+            "https://x.com/%22%20--flag=%22calc%22".into(),
         ];
         assert_eq!(opened.lines().collect::<Vec<_>>(), expected);
 
