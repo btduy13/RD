@@ -38,6 +38,10 @@ const BEFORE_CLOSE: &str = r#"(async () => {
 
 pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent, closing: &AtomicBool) {
     let WindowEvent::CloseRequested { api, .. } = event else { return };
+    // Only the app window holds the state; a print window closing (say at Windows shutdown) must not use up the flag.
+    if window.label() != "main" {
+        return;
+    }
     if closing.swap(true, Ordering::SeqCst) {
         return;
     }
