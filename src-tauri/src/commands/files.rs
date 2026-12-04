@@ -63,6 +63,13 @@ fn clean_old_backups(dir: &Path) {
     }
 }
 
+/// main.js at startup: `ensureBackupDir(); cleanOldBackups();`.
+pub fn rotate_backups<R: Runtime>(app: &AppHandle<R>) {
+    if let Ok(dir) = backup_dir(app) {
+        clean_old_backups(&dir);
+    }
+}
+
 /// `resolvePackagedExcelFile` (js/core/platform-paths.js): a plain .xls/.xlsx name, looked up in excel/ and then
 /// excel/phieu mau/. Tauri embeds both folders in the app, so the lookup reads the embedded assets.
 fn read_packaged_excel<R: Runtime>(app: &AppHandle<R>, filename: &Value) -> Result<Vec<u8>, String> {
