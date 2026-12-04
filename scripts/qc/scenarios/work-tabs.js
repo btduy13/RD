@@ -2,6 +2,16 @@
 // Tab "Tài sản & dự phòng" và "Tiền lương" sau khi làm lại giao diện: chụp trạng thái thật (rỗng) rồi tạo tài sản,
 // trích khấu hao, thêm nhân viên, lập bảng lương trên BẢN SAO CSDL để chụp trạng thái có dữ liệu. Kiểm tra tràn ngang,
 // lỗi console, theme tối, cửa sổ 1024px.
+// The only console errors this scenario ignores: the app runs offline here, so its update check and its web font and CDN script fail,
+// and the Tauri build's CSP refuses the update check's fetches. Anything else (a ReferenceError in an update function, say) counts.
+const UPDATE_HOSTS = /(?:api\.github\.com|raw\.githubusercontent\.com|cdn\.jsdelivr\.net)/.source;
+const BENIGN = [
+  /^Check update error: Error: Không thể kết nối máy chủ cập nhật/,
+  /^Failed to load resource: net::ERR_NAME_NOT_RESOLVED \(https:\/\/(?:fonts\.googleapis\.com|cdn\.jsdelivr\.net)\//,
+  new RegExp(`^Connecting to 'https://${UPDATE_HOSTS}/[^']*' violates the following Content Security Policy directive`),
+  new RegExp(`^Fetch API cannot load https://${UPDATE_HOSTS}/\\S* Refused to connect because it violates the document's Content Security Policy`)
+];
+
 module.exports = async (qc) => {
   const t0 = Date.now();
   await qc.js(`document.head.insertAdjacentHTML('beforeend', '<style id="qc-no-anim">*,*::before,*::after{animation:none!important;transition:none!important}</style>')`);
@@ -149,6 +159,6 @@ module.exports = async (qc) => {
     const r = await qc.shot('21-zoom-prov');
     await qc.js(`document.body.style.zoom = ''`); return { shot: r };
   });
-  out.errors = qc.errorsSince(t0).filter(e => !/Failed to fetch|cập nhật|update|net::|ERR_|blocked/i.test(e.message)).map(e => `${e.message} @ ${e.source}`);
+  out.errors = qc.errorsSince(t0).filter(e => !BENIGN.some(re => re.test(e.message))).map(e => `${e.message} @ ${e.source}`);
   return out;
 };
