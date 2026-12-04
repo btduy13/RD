@@ -171,3 +171,5 @@ module.exports = async (qc) => {
   out.errors = qc.errorsSince(t0).map(e => `${e.message} @${e.source}`);
   return { summary: out };
 };
+// The list names the scenario reports under summary.lists; the matrix judge fails a run that left one out.
+module.exports.LIST_NAMES = LISTS.map(l => l.name);

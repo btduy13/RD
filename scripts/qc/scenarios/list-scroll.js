@@ -32,7 +32,13 @@ const probe = body => `(() => {
   }
   const first = rows[0].getBoundingClientRect();
   // Cỡ chữ dùng zoom trên body; Chromium của Electron 31 trả tọa độ chưa nhân zoom, chuột CDP cần tọa độ màn hình.
-  const z = parseFloat(document.body.style.zoom) || 1;
+  // Từ Chromium 128 (WebView2 của Tauri) tọa độ đã nhân zoom: đo bằng một thẻ rộng 100px thay vì đoán theo vỏ app.
+  const bodyZoom = parseFloat(document.body.style.zoom) || 1;
+  const ruler = document.createElement('div');
+  ruler.style.cssText = 'position:absolute;width:100px;height:1px;visibility:hidden';
+  document.body.appendChild(ruler);
+  const z = ruler.getBoundingClientRect().width > 100.5 ? 1 : bodyZoom;
+  ruler.remove();
   return {
     rows: rows.length,
     x: Math.round((first.left + Math.min(first.width / 2, 200)) * z),
@@ -42,6 +48,10 @@ const probe = body => `(() => {
   };
 })()`;
 
+const MODES = ['pane-on', 'pane-off'];
+// Every key the scenario writes into results; the matrix judge fails a run that left one out.
+const RESULT_KEYS = MODES.flatMap(mode => LISTS.map(l => `${mode}:${l.name}`));
+
 module.exports = async (qc) => {
   await qc.js(`document.head.insertAdjacentHTML('beforeend', '<style id="qc-no-anim">*,*::before,*::after{animation:none!important;transition:none!important}</style>')`);
   const dbg = qc.win.webContents.debugger;
@@ -49,7 +59,7 @@ module.exports = async (qc) => {
   const wheel = (x, y) => dbg.sendCommand('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: 600 });
 
   const results = {};
-  for (const mode of ['pane-on', 'pane-off']) {
+  for (const mode of MODES) {
     for (const l of LISTS) {
       await qc.js(`switchTab(${JSON.stringify(l.tab)})`);
       if (l.sub) await qc.js(`${l.sub[0]}(${JSON.stringify(l.sub[1])})`);
@@ -80,3 +90,4 @@ module.exports = async (qc) => {
   const failed = Object.entries(results).filter(([, r]) => r.ok === false).map(([k]) => k);
   return { ok: failed.length === 0, failed, results };
 };
+module.exports.RESULT_KEYS = RESULT_KEYS;

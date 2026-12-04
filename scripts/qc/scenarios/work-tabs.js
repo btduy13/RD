@@ -2,6 +2,8 @@
 // Tab "Tài sản & dự phòng" và "Tiền lương" sau khi làm lại giao diện: chụp trạng thái thật (rỗng) rồi tạo tài sản,
 // trích khấu hao, thêm nhân viên, lập bảng lương trên BẢN SAO CSDL để chụp trạng thái có dữ liệu. Kiểm tra tràn ngang,
 // lỗi console, theme tối, cửa sổ 1024px.
+const { isBenign } = require('../benign-console');
+
 module.exports = async (qc) => {
   const t0 = Date.now();
   await qc.js(`document.head.insertAdjacentHTML('beforeend', '<style id="qc-no-anim">*,*::before,*::after{animation:none!important;transition:none!important}</style>')`);
@@ -149,6 +151,6 @@ module.exports = async (qc) => {
     const r = await qc.shot('21-zoom-prov');
     await qc.js(`document.body.style.zoom = ''`); return { shot: r };
   });
-  out.errors = qc.errorsSince(t0).filter(e => !/Failed to fetch|cập nhật|update|net::|ERR_|blocked/i.test(e.message)).map(e => `${e.message} @ ${e.source}`);
+  out.errors = qc.errorsSince(t0).filter(e => !isBenign(e.message)).map(e => `${e.message} @ ${e.source}`);
   return out;
 };

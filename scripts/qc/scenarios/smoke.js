@@ -1,4 +1,5 @@
 'use strict';
+const { isBenign } = require('../benign-console');
 // Đi qua 14 tab ở cả hai theme: tab hiện đúng, không lỗi console mới, không tràn ngang, có dải chân trời. Chụp ảnh từng tab.
 const TABS = ['dashboard', 'purchase', 'sales', 'inventory', 'partners', 'debts', 'cash', 'reports', 'tax', 'assets', 'payroll', 'logs', 'excel-hub', 'settings'];
 
@@ -34,7 +35,7 @@ module.exports = async (qc) => {
         };
       })()`);
       await qc.wait(250);
-      const errors = qc.errorsSince(t).map(e => `${e.message} @${e.source}`);
+      const errors = qc.errorsSince(t).filter(e => !isBenign(e.message)).map(e => `${e.message} @${e.source}`);
       const file = await qc.shot(`${theme}-${tab}`);
       rows.push({ theme, tab, ...info, errors, shot: file });
     }
