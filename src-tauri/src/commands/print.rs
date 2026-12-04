@@ -4,8 +4,9 @@
 //!
 //! A voucher is printed the way Electron does it: the document from `voucher-print-document.js` (ported in
 //! `document`) is loaded into a hidden window, its images are awaited, then WebView2 prints it or saves it as PDF.
-//! Dialog printing shows the Windows print dialog (`PrintDlgEx`, the one Chromium shows) and then prints to the
-//! printer picked there, so cancelling answers `PRINT_CANCELLED` as in Electron.
+//! Dialog printing shows the Windows print dialog (`PrintDlgEx`, the one Chromium shows) and then prints what was
+//! picked there (printer, copies, collation, paper, orientation, duplex, colour), so cancelling answers
+//! `PRINT_CANCELLED` as in Electron. WebView2's print settings have no paper source, so a tray pick is not kept.
 //!
 //! `RD_QC_SAVE_DIR` makes the PDF save dialog answer `<dir>/<file name>` without showing, like the Electron QC
 //! harness's stubbed dialog; QC sets it, the app never does.
@@ -27,23 +28,35 @@ use tauri::{AppHandle, LogicalSize, Manager, Runtime, Url, WebviewUrl, WebviewWi
 use tokio::sync::oneshot;
 use webview2_com::Microsoft::Web::WebView2::Win32::{
     ICoreWebView2, ICoreWebView2Environment6, ICoreWebView2PrintSettings, ICoreWebView2PrintSettings2,
-    ICoreWebView2_16, ICoreWebView2_2, ICoreWebView2_7, COREWEBVIEW2_PRINT_COLOR_MODE_COLOR,
-    COREWEBVIEW2_PRINT_DIALOG_KIND_SYSTEM, COREWEBVIEW2_PRINT_MEDIA_SIZE_CUSTOM,
+    ICoreWebView2_16, ICoreWebView2_2, ICoreWebView2_7, COREWEBVIEW2_PRINT_COLLATION,
+    COREWEBVIEW2_PRINT_COLLATION_COLLATED, COREWEBVIEW2_PRINT_COLLATION_DEFAULT,
+    COREWEBVIEW2_PRINT_COLLATION_UNCOLLATED, COREWEBVIEW2_PRINT_COLOR_MODE, COREWEBVIEW2_PRINT_COLOR_MODE_COLOR,
+    COREWEBVIEW2_PRINT_COLOR_MODE_GRAYSCALE, COREWEBVIEW2_PRINT_DUPLEX, COREWEBVIEW2_PRINT_DUPLEX_DEFAULT,
+    COREWEBVIEW2_PRINT_DUPLEX_ONE_SIDED, COREWEBVIEW2_PRINT_DUPLEX_TWO_SIDED_LONG_EDGE,
+    COREWEBVIEW2_PRINT_DUPLEX_TWO_SIDED_SHORT_EDGE, COREWEBVIEW2_PRINT_MEDIA_SIZE_CUSTOM,
+    COREWEBVIEW2_PRINT_MEDIA_SIZE_DEFAULT, COREWEBVIEW2_PRINT_ORIENTATION, COREWEBVIEW2_PRINT_ORIENTATION_LANDSCAPE,
     COREWEBVIEW2_PRINT_ORIENTATION_PORTRAIT, COREWEBVIEW2_PRINT_STATUS, COREWEBVIEW2_PRINT_STATUS_PRINTER_UNAVAILABLE,
     COREWEBVIEW2_PRINT_STATUS_SUCCEEDED,
 };
 use webview2_com::{CallDevToolsProtocolMethodCompletedHandler, PrintCompletedHandler, PrintToPdfCompletedHandler};
 use windows::core::{Interface, HSTRING, PCWSTR, PWSTR};
-use windows::Win32::Foundation::{GlobalFree, ERROR_CANCELLED, HGLOBAL, HWND};
-use windows::Win32::Graphics::Printing::{
-    EnumPrintersW, GetDefaultPrinterW, PRINTER_ENUM_CONNECTIONS, PRINTER_ENUM_LOCAL, PRINTER_INFO_2W,
+use windows::Win32::Foundation::{GlobalFree, ERROR_CANCELLED, HGLOBAL, HWND, POINT};
+use windows::Win32::Graphics::Gdi::{
+    DEVMODEW, DEVMODE_DUPLEX, DMCOLLATE_TRUE, DMCOLOR_COLOR, DMCOLOR_MONOCHROME, DMDUP_HORIZONTAL, DMDUP_SIMPLEX,
+    DMDUP_VERTICAL, DMORIENT_LANDSCAPE, DMORIENT_PORTRAIT, DMPAPER_A4, DMPAPER_A5, DM_COLLATE, DM_COLOR, DM_COPIES,
+    DM_DUPLEX, DM_IN_BUFFER, DM_ORIENTATION, DM_OUT_BUFFER, DM_PAPERLENGTH, DM_PAPERSIZE, DM_PAPERWIDTH,
 };
+use windows::Win32::Graphics::Printing::{
+    ClosePrinter, DocumentPropertiesW, EnumPrintersW, GetDefaultPrinterW, OpenPrinterW, PRINTER_ENUM_CONNECTIONS,
+    PRINTER_ENUM_LOCAL, PRINTER_HANDLE, PRINTER_INFO_2W,
+};
+use windows::Win32::Storage::Xps::{DeviceCapabilitiesW, DC_PAPERS, DC_PAPERSIZE};
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED,
 };
 use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE, GMEM_ZEROINIT};
 use windows::Win32::UI::Controls::Dialogs::{
-    PrintDlgExW, DEVNAMES, PD_NOCURRENTPAGE, PD_NOPAGENUMS, PD_NOSELECTION, PD_RESULT_PRINT, PRINTDLGEXW,
+    PrintDlgExW, DEVNAMES, PD_COLLATE, PD_NOCURRENTPAGE, PD_NOPAGENUMS, PD_NOSELECTION, PD_RESULT_PRINT, PRINTDLGEXW,
     START_PAGE_GENERAL,
 };
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
@@ -187,23 +200,33 @@ fn default_printer() -> Option<String> {
     }
 }
 
-/// Opens the system print dialog for the app window and answers at once, as main.js does.
+/// Prints the app window as main.js does: answers at once, then shows the Windows print dialog and prints what it
+/// returns with backgrounds, in colour and with no margins of its own. A DEVMODE that names no paper prints on the
+/// printer's default paper: WebView2 has no setting that prefers the page's `@page` size.
 #[tauri::command]
 pub async fn print_window<R: Runtime>(window: WebviewWindow<R>) -> Value {
-    // SAFETY: ShowPrintUI runs on the UI thread inside `on_core`.
-    let shown = on_core(&window, |core, reply: Reply<()>| unsafe {
-        core.cast::<ICoreWebView2_16>()?.ShowPrintUI(COREWEBVIEW2_PRINT_DIALOG_KIND_SYSTEM)?;
-        send(&reply, Ok(()));
-        Ok(())
-    })
-    .await;
-    match shown {
-        Ok(()) => json!({ "ok": true }),
+    let owner = match window.hwnd() {
+        Ok(hwnd) => hwnd.0 as isize,
         Err(e) => {
             eprintln!("[Print] Lỗi khi xử lý in ấn: {e}");
-            failed(e)
+            return failed(e.to_string());
         }
-    }
+    };
+    tauri::async_runtime::spawn(async move {
+        let printed = async {
+            let picks = on_sta_thread(move || ask_printer(owner, "", None, 1)).await??.ok_or("Print job canceled")?;
+            let status = send_to_printer(&window, print_values(&picks, None)).await?;
+            if status == COREWEBVIEW2_PRINT_STATUS_SUCCEEDED {
+                Ok::<_, String>(())
+            } else {
+                Err(format!("{status:?}"))
+            }
+        };
+        if let Err(e) = printed.await {
+            eprintln!("[Print] In thất bại hoặc bị hủy: {e}");
+        }
+    });
+    json!({ "ok": true })
 }
 
 /// Saves the app window itself as PDF.
@@ -317,19 +340,20 @@ async fn print_voucher<R: Runtime>(
     }))?;
     let copies = options["copies"].as_u64().unwrap_or(1) as u32;
 
-    let target = if request.direct_print {
-        Some((device_name.clone(), copies))
+    let picks = if request.direct_print {
+        Some(DialogPicks { printer: device_name.clone(), copies, ..Default::default() })
     } else {
         let owner = window.hwnd().map_err(|e| e.to_string())?.0 as isize;
         let preselect = device_name.clone();
-        on_sta_thread(move || ask_printer(owner, &preselect, copies)).await??
+        on_sta_thread(move || ask_printer(owner, &preselect, Some(paper), copies)).await??
     };
-    let Some((printer, copies)) = target else {
+    let Some(picks) = picks else {
         let e = job::print_failure(&json!("Print job canceled"));
         return Ok(json!({ "ok": false, "code": e.code, "error": e.message }));
     };
 
-    let status = send_to_printer(&page.window, paper, &printer, copies).await?;
+    let paper_mm = (settings::get_paper_width_mm(paper), settings::get_paper_height_mm(paper));
+    let status = send_to_printer(&page.window, print_values(&picks, Some(paper_mm))).await?;
     if status != COREWEBVIEW2_PRINT_STATUS_SUCCEEDED {
         // The failure reasons Electron's print callback gives for the same outcomes.
         let reason = if status == COREWEBVIEW2_PRINT_STATUS_PRINTER_UNAVAILABLE {
@@ -567,22 +591,137 @@ async fn save_pdf<R: Runtime>(
     }
 }
 
+/// What a job goes out with, as the Windows print dialog returned it. Direct printing has no dialog: only the printer
+/// and copies are set, and every other field leaves the job's own value.
+#[derive(Debug, Clone, PartialEq, Default)]
+struct DialogPicks {
+    printer: String,
+    copies: u32,
+    /// The Collate box; `None` without a dialog.
+    collate: Option<bool>,
+    landscape: bool,
+    grayscale: bool,
+    /// Paper width and length in mm, as in portrait.
+    paper_mm: Option<(f64, f64)>,
+    duplex: Option<DEVMODE_DUPLEX>,
+}
+
+impl DialogPicks {
+    /// The dialog's answer: its printer, its copies and Collate box (PrintDlgEx leaves both to the app when
+    /// PD_USEDEVMODECOPIESANDCOLLATE is off), and the DEVMODE fields `dmFields` marks as set. `paper_mm` is the driver's
+    /// size for a `dmPaperSize` code; `dmPaperWidth` and `dmPaperLength` override it, as they do for the driver.
+    fn read(
+        printer: String,
+        copies: u32,
+        collate: bool,
+        dm: &DEVMODEW,
+        paper_mm: impl FnOnce(i16) -> Option<(f64, f64)>,
+    ) -> Self {
+        let has = |field| dm.dmFields.contains(field);
+        // SAFETY: the printer half of the union, which a printer's DEVMODE holds; any bits are a valid i16.
+        let p = unsafe { dm.Anonymous1.Anonymous1 };
+        let size = if has(DM_PAPERSIZE) { paper_mm(p.dmPaperSize) } else { None };
+        let tenths = |field, value: i16| (has(field) && value > 0).then(|| f64::from(value) / 10.0);
+        let width = tenths(DM_PAPERWIDTH, p.dmPaperWidth).or(size.map(|(w, _)| w));
+        let length = tenths(DM_PAPERLENGTH, p.dmPaperLength).or(size.map(|(_, l)| l));
+        Self {
+            printer,
+            copies: copies.max(if has(DM_COPIES) { p.dmCopies.max(1) as u32 } else { 1 }),
+            collate: Some(collate || (has(DM_COLLATE) && dm.dmCollate == DMCOLLATE_TRUE)),
+            landscape: has(DM_ORIENTATION) && p.dmOrientation == DMORIENT_LANDSCAPE as i16,
+            grayscale: has(DM_COLOR) && dm.dmColor == DMCOLOR_MONOCHROME,
+            paper_mm: width.zip(length),
+            duplex: has(DM_DUPLEX).then_some(dm.dmDuplex),
+        }
+    }
+}
+
+/// The settings WebView2 prints a job with.
+#[derive(Debug, Clone, PartialEq)]
+struct PrintValues {
+    printer: String,
+    copies: i32,
+    collation: COREWEBVIEW2_PRINT_COLLATION,
+    color: COREWEBVIEW2_PRINT_COLOR_MODE,
+    duplex: COREWEBVIEW2_PRINT_DUPLEX,
+    orientation: COREWEBVIEW2_PRINT_ORIENTATION,
+    /// Page width and height in inches, as in portrait; `None` prints on the printer's default paper.
+    page_in: Option<(f64, f64)>,
+}
+
+/// The picks under WebView2's names, on `paper_mm` (the voucher's paper) where they name none.
+fn print_values(picks: &DialogPicks, paper_mm: Option<(f64, f64)>) -> PrintValues {
+    PrintValues {
+        printer: picks.printer.clone(),
+        copies: picks.copies.max(1) as i32,
+        collation: match picks.collate {
+            Some(true) => COREWEBVIEW2_PRINT_COLLATION_COLLATED,
+            Some(false) => COREWEBVIEW2_PRINT_COLLATION_UNCOLLATED,
+            None => COREWEBVIEW2_PRINT_COLLATION_DEFAULT,
+        },
+        color: if picks.grayscale {
+            COREWEBVIEW2_PRINT_COLOR_MODE_GRAYSCALE
+        } else {
+            COREWEBVIEW2_PRINT_COLOR_MODE_COLOR
+        },
+        duplex: match picks.duplex {
+            Some(DMDUP_SIMPLEX) => COREWEBVIEW2_PRINT_DUPLEX_ONE_SIDED,
+            Some(DMDUP_VERTICAL) => COREWEBVIEW2_PRINT_DUPLEX_TWO_SIDED_LONG_EDGE,
+            Some(DMDUP_HORIZONTAL) => COREWEBVIEW2_PRINT_DUPLEX_TWO_SIDED_SHORT_EDGE,
+            _ => COREWEBVIEW2_PRINT_DUPLEX_DEFAULT,
+        },
+        orientation: if picks.landscape {
+            COREWEBVIEW2_PRINT_ORIENTATION_LANDSCAPE
+        } else {
+            COREWEBVIEW2_PRINT_ORIENTATION_PORTRAIT
+        },
+        page_in: picks.paper_mm.or(paper_mm).map(|(width, length)| (width / 25.4, length / 25.4)),
+    }
+}
+
+/// Print settings for `values`, backgrounds on and no margins of WebView2's own (the page's `@page` margins still
+/// apply, as with Electron's `marginType: 'none'`).
+///
+/// # Safety
+/// Call on the UI thread that owns `core`.
+unsafe fn job_settings(
+    core: &ICoreWebView2,
+    values: &PrintValues,
+) -> windows::core::Result<ICoreWebView2PrintSettings> {
+    // SAFETY: per the function contract; the printer name outlives SetPrinterName.
+    unsafe {
+        let settings = print_settings(core, None)?;
+        settings.SetOrientation(values.orientation)?;
+        settings.SetMarginTop(0.0)?;
+        settings.SetMarginBottom(0.0)?;
+        settings.SetMarginLeft(0.0)?;
+        settings.SetMarginRight(0.0)?;
+        let more: ICoreWebView2PrintSettings2 = settings.cast()?;
+        more.SetPrinterName(&HSTRING::from(values.printer.as_str()))?;
+        more.SetCopies(values.copies)?;
+        more.SetCollation(values.collation)?;
+        more.SetColorMode(values.color)?;
+        more.SetDuplex(values.duplex)?;
+        match values.page_in {
+            Some((width, height)) => {
+                settings.SetPageWidth(width)?;
+                settings.SetPageHeight(height)?;
+                more.SetMediaSize(COREWEBVIEW2_PRINT_MEDIA_SIZE_CUSTOM)?;
+            }
+            None => more.SetMediaSize(COREWEBVIEW2_PRINT_MEDIA_SIZE_DEFAULT)?,
+        }
+        Ok(settings)
+    }
+}
+
 async fn send_to_printer<R: Runtime>(
     window: &WebviewWindow<R>,
-    paper: &'static str,
-    printer: &str,
-    copies: u32,
+    values: PrintValues,
 ) -> Result<COREWEBVIEW2_PRINT_STATUS, String> {
-    let printer = HSTRING::from(printer);
     on_core(window, move |core, reply: Reply<COREWEBVIEW2_PRINT_STATUS>| {
-        // SAFETY: COM calls on the UI thread; `printer` outlives SetPrinterName.
+        // SAFETY: COM calls on the UI thread.
         unsafe {
-            let settings = print_settings(core, Some(paper))?;
-            let more: ICoreWebView2PrintSettings2 = settings.cast()?;
-            more.SetPrinterName(&printer)?;
-            more.SetCopies(copies as i32)?;
-            more.SetColorMode(COREWEBVIEW2_PRINT_COLOR_MODE_COLOR)?;
-            more.SetMediaSize(COREWEBVIEW2_PRINT_MEDIA_SIZE_CUSTOM)?;
+            let settings = job_settings(core, &values)?;
             let handler = PrintCompletedHandler::create(Box::new(move |result, status| {
                 send(&reply, result.map(|()| status).map_err(|e| e.message()));
                 Ok(())
@@ -608,26 +747,40 @@ async fn on_sta_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static
     rx.await.map_err(|_| "Hộp thoại hệ thống không phản hồi".to_string())
 }
 
-/// The Windows print dialog over `owner`, preselecting `device_name`. `None` when cancelled.
-fn ask_printer(owner: isize, device_name: &str, copies: u32) -> Result<Option<(String, u32)>, String> {
+/// The Windows print dialog over `owner`, on `device_name` (the default printer when empty) with the Collate box
+/// ticked. With a voucher `paper` it opens on that paper in portrait, in colour and with `copies`, as Chromium opens it
+/// from Electron's print options, so a dialog left alone prints what direct printing does. `None` when cancelled.
+fn ask_printer(
+    owner: isize,
+    device_name: &str,
+    paper: Option<&str>,
+    copies: u32,
+) -> Result<Option<DialogPicks>, String> {
+    let printer = if device_name.is_empty() { default_printer().unwrap_or_default() } else { device_name.to_string() };
     let mut dialog = PRINTDLGEXW {
         lStructSize: std::mem::size_of::<PRINTDLGEXW>() as u32,
         hwndOwner: HWND(owner as *mut _),
-        Flags: PD_NOPAGENUMS | PD_NOSELECTION | PD_NOCURRENTPAGE,
+        Flags: PD_NOPAGENUMS | PD_NOSELECTION | PD_NOCURRENTPAGE | PD_COLLATE,
         nCopies: copies,
         nStartPage: START_PAGE_GENERAL,
         ..Default::default()
     };
-    // SAFETY: the DEVNAMES block is built and read inside the handles PrintDlgExW owns or returns, and both
-    // handles are freed once read.
+    // SAFETY: the DEVNAMES and DEVMODE blocks are built and read inside the handles PrintDlgExW owns or returns, and
+    // both handles are freed once read.
     unsafe {
-        if !device_name.is_empty() {
-            dialog.hDevNames = dev_names(device_name).map_err(|e| e.message())?;
+        if !printer.is_empty() {
+            dialog.hDevNames = dev_names(&printer).map_err(|e| e.message())?;
+            if let Some(paper) = paper {
+                match seeded_dev_mode(&printer, paper, copies) {
+                    Ok(handle) => dialog.hDevMode = handle,
+                    Err(e) => eprintln!("[Print] Không đặt sẵn được khổ giấy cho hộp thoại in: {}", e.message()),
+                }
+            }
         }
         let shown = PrintDlgExW(&mut dialog);
         let picked = match shown {
             Ok(()) if dialog.dwResultAction == PD_RESULT_PRINT => {
-                read_device_name(dialog.hDevNames).map(|name| (name, dialog.nCopies.max(1)))
+                read_picks(dialog.hDevNames, dialog.hDevMode, dialog.nCopies, dialog.Flags.contains(PD_COLLATE))
             }
             _ => None,
         };
@@ -681,6 +834,91 @@ unsafe fn read_device_name(handle: HGLOBAL) -> Option<String> {
     }
 }
 
+/// `printer`'s default DEVMODE set to `paper` in portrait and in colour, which the driver vets (it drops what it cannot
+/// print), then to `copies`, which the Copies box shows whatever the driver can print itself.
+///
+/// # Safety
+/// The returned handle belongs to the caller, who frees it with GlobalFree.
+unsafe fn seeded_dev_mode(printer: &str, paper: &str, copies: u32) -> windows::core::Result<HGLOBAL> {
+    let name = HSTRING::from(printer);
+    let mut handle = PRINTER_HANDLE::default();
+    // SAFETY: the DEVMODE is written inside a block of the size the driver asked for (at least a whole DEVMODEW), and
+    // the block is freed on failure and the printer closed on every path.
+    unsafe {
+        OpenPrinterW(&name, &mut handle, None)?;
+        let size = DocumentPropertiesW(None, handle, &name, None, None, 0);
+        let block = match usize::try_from(size) {
+            Ok(size) if size >= std::mem::size_of::<DEVMODEW>() => GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size),
+            _ => Err(windows::core::Error::from_thread()),
+        };
+        let seeded = block.and_then(|block| {
+            let dm = GlobalLock(block).cast::<DEVMODEW>();
+            let filled =
+                !dm.is_null() && DocumentPropertiesW(None, handle, &name, Some(dm), None, DM_OUT_BUFFER.0) >= 0;
+            let vetted = filled && {
+                (*dm).dmFields =
+                    ((*dm).dmFields | DM_PAPERSIZE | DM_ORIENTATION | DM_COLOR) & !(DM_PAPERWIDTH | DM_PAPERLENGTH);
+                let p = &mut (*dm).Anonymous1.Anonymous1;
+                p.dmPaperSize = if paper == "A4" { DMPAPER_A4 } else { DMPAPER_A5 } as i16;
+                p.dmOrientation = DMORIENT_PORTRAIT as i16;
+                (*dm).dmColor = DMCOLOR_COLOR;
+                DocumentPropertiesW(None, handle, &name, Some(dm), Some(dm), (DM_IN_BUFFER | DM_OUT_BUFFER).0) >= 0
+            };
+            if vetted {
+                (*dm).dmFields |= DM_COPIES;
+                (*dm).Anonymous1.Anonymous1.dmCopies = copies.min(i16::MAX as u32) as i16;
+                let _ = GlobalUnlock(block);
+                Ok(block)
+            } else {
+                let error = windows::core::Error::from_thread();
+                let _ = GlobalUnlock(block);
+                let _ = GlobalFree(Some(block));
+                Err(error)
+            }
+        });
+        let _ = ClosePrinter(handle);
+        seeded
+    }
+}
+
+/// The picks in the blocks PrintDlgExW returned; `None` without a printer name.
+///
+/// # Safety
+/// The handles are invalid or the DEVNAMES and DEVMODE blocks PrintDlgExW returned.
+unsafe fn read_picks(dev_names: HGLOBAL, dev_mode: HGLOBAL, copies: u32, collate: bool) -> Option<DialogPicks> {
+    // SAFETY: per the function contract; only the public part of the DEVMODE (`dmSize` bytes at most) is copied.
+    unsafe {
+        let printer = read_device_name(dev_names)?;
+        let mut dm = DEVMODEW::default();
+        let block = if dev_mode.is_invalid() { std::ptr::null_mut() } else { GlobalLock(dev_mode).cast::<DEVMODEW>() };
+        if !block.is_null() {
+            let size = usize::from((*block).dmSize).min(std::mem::size_of::<DEVMODEW>());
+            std::ptr::copy_nonoverlapping(block.cast::<u8>(), (&mut dm as *mut DEVMODEW).cast::<u8>(), size);
+            let _ = GlobalUnlock(dev_mode);
+        }
+        Some(DialogPicks::read(printer.clone(), copies, collate, &dm, |code| driver_paper_mm(&printer, code)))
+    }
+}
+
+/// The width and length in mm (as in portrait) that `printer`'s driver gives paper `code`.
+fn driver_paper_mm(printer: &str, code: i16) -> Option<(f64, f64)> {
+    let name = HSTRING::from(printer);
+    // SAFETY: the first call reports the count; the next two fill buffers of that many WORDs and POINTs.
+    unsafe {
+        let count = DeviceCapabilitiesW(&name, PCWSTR::null(), DC_PAPERS, None, None);
+        let len = usize::try_from(count).ok().filter(|&len| len > 0)?;
+        let (mut codes, mut sizes) = (vec![0u16; len], vec![POINT::default(); len]);
+        let papers = DeviceCapabilitiesW(&name, PCWSTR::null(), DC_PAPERS, Some(PWSTR(codes.as_mut_ptr())), None);
+        let lengths =
+            DeviceCapabilitiesW(&name, PCWSTR::null(), DC_PAPERSIZE, Some(PWSTR(sizes.as_mut_ptr().cast())), None);
+        if papers != count || lengths != count {
+            return None;
+        }
+        let size = sizes[codes.iter().position(|&c| c as i16 == code)?];
+        Some((f64::from(size.x) / 10.0, f64::from(size.y) / 10.0))
+    }
+}
+
 /// main.js's save dialog: title "Lưu chứng từ PDF", Downloads/<filename || "ChungTu.pdf">, PDF filter.
 async fn ask_save_path<R: Runtime>(
     app: &AppHandle<R>,
@@ -724,6 +962,7 @@ fn save_dialog(owner: isize, folder: &Path, name: &str) -> windows::core::Result
 #[cfg(test)]
 mod tests {
     use super::*;
+    use windows::Win32::Graphics::Gdi::{DEVMODEW_0_0, DEVMODE_FIELD_FLAGS};
 
     #[test]
     fn errors_keep_known_codes_and_trim_messages() {
@@ -756,6 +995,175 @@ mod tests {
             let handle = dev_names("Máy in A5").expect("alloc");
             assert_eq!(read_device_name(handle).as_deref(), Some("Máy in A5"));
             let _ = GlobalFree(Some(handle));
+        }
+    }
+
+    const A4_MM: (f64, f64) = (210.0, 297.0);
+    const A5_MM: (f64, f64) = (148.0, 210.0);
+
+    fn inches((width, length): (f64, f64)) -> Option<(f64, f64)> {
+        Some((width / 25.4, length / 25.4))
+    }
+
+    /// A driver that lists A4 and A5 only.
+    fn driver(code: i16) -> Option<(f64, f64)> {
+        match code as u32 {
+            DMPAPER_A4 => Some(A4_MM),
+            DMPAPER_A5 => Some(A5_MM),
+            _ => None,
+        }
+    }
+
+    fn dev_mode(fields: DEVMODE_FIELD_FLAGS, printer: DEVMODEW_0_0) -> DEVMODEW {
+        let mut dm = DEVMODEW { dmFields: fields, ..Default::default() };
+        dm.Anonymous1.Anonymous1 = printer;
+        dm
+    }
+
+    #[test]
+    fn direct_printing_keeps_the_voucher_paper_in_portrait_and_colour() {
+        let direct = DialogPicks { printer: "Máy in A5".into(), copies: 2, ..Default::default() };
+        assert_eq!(
+            print_values(&direct, Some(A5_MM)),
+            PrintValues {
+                printer: "Máy in A5".into(),
+                copies: 2,
+                collation: COREWEBVIEW2_PRINT_COLLATION_DEFAULT,
+                color: COREWEBVIEW2_PRINT_COLOR_MODE_COLOR,
+                duplex: COREWEBVIEW2_PRINT_DUPLEX_DEFAULT,
+                orientation: COREWEBVIEW2_PRINT_ORIENTATION_PORTRAIT,
+                page_in: inches(A5_MM),
+            }
+        );
+    }
+
+    #[test]
+    fn a_dialog_left_alone_prints_what_direct_printing_does() {
+        // The DEVMODE ask_printer seeds, as the dialog returns it when the user only presses Print.
+        let mut seeded = dev_mode(
+            DM_PAPERSIZE | DM_ORIENTATION | DM_COLOR | DM_COPIES,
+            DEVMODEW_0_0 {
+                dmPaperSize: DMPAPER_A5 as i16,
+                dmOrientation: DMORIENT_PORTRAIT as i16,
+                dmCopies: 1,
+                ..Default::default()
+            },
+        );
+        seeded.dmColor = DMCOLOR_COLOR;
+        let picks = DialogPicks::read("Máy in A5".into(), 2, true, &seeded, driver);
+        let direct = DialogPicks { printer: "Máy in A5".into(), copies: 2, ..Default::default() };
+        assert_eq!(
+            print_values(&picks, Some(A5_MM)),
+            PrintValues { collation: COREWEBVIEW2_PRINT_COLLATION_COLLATED, ..print_values(&direct, Some(A5_MM)) }
+        );
+    }
+
+    #[test]
+    fn dialog_picks_reach_the_print_settings() {
+        let mut dm = dev_mode(
+            DM_PAPERSIZE | DM_ORIENTATION | DM_DUPLEX | DM_COLOR,
+            DEVMODEW_0_0 {
+                dmPaperSize: DMPAPER_A4 as i16,
+                dmOrientation: DMORIENT_LANDSCAPE as i16,
+                ..Default::default()
+            },
+        );
+        dm.dmDuplex = DMDUP_VERTICAL;
+        dm.dmColor = DMCOLOR_MONOCHROME;
+        let picks = DialogPicks::read("HP".into(), 3, false, &dm, driver);
+        assert_eq!(
+            print_values(&picks, Some(A5_MM)),
+            PrintValues {
+                printer: "HP".into(),
+                copies: 3,
+                collation: COREWEBVIEW2_PRINT_COLLATION_UNCOLLATED,
+                color: COREWEBVIEW2_PRINT_COLOR_MODE_GRAYSCALE,
+                duplex: COREWEBVIEW2_PRINT_DUPLEX_TWO_SIDED_LONG_EDGE,
+                orientation: COREWEBVIEW2_PRINT_ORIENTATION_LANDSCAPE,
+                page_in: inches(A4_MM),
+            }
+        );
+    }
+
+    #[test]
+    fn duplex_binding_follows_the_long_edge_rule() {
+        for (dm_duplex, expected) in [
+            (DMDUP_SIMPLEX, COREWEBVIEW2_PRINT_DUPLEX_ONE_SIDED),
+            (DMDUP_VERTICAL, COREWEBVIEW2_PRINT_DUPLEX_TWO_SIDED_LONG_EDGE),
+            (DMDUP_HORIZONTAL, COREWEBVIEW2_PRINT_DUPLEX_TWO_SIDED_SHORT_EDGE),
+        ] {
+            let mut dm = dev_mode(DM_DUPLEX, DEVMODEW_0_0::default());
+            dm.dmDuplex = dm_duplex;
+            assert_eq!(print_values(&DialogPicks::read("HP".into(), 1, false, &dm, driver), None).duplex, expected);
+        }
+    }
+
+    #[test]
+    fn paper_width_and_length_override_the_paper_code() {
+        let read = |fields, printer| DialogPicks::read("POS".into(), 1, false, &dev_mode(fields, printer), driver);
+        let custom = DEVMODEW_0_0 { dmPaperSize: 256, dmPaperWidth: 800, dmPaperLength: 2000, ..Default::default() };
+        assert_eq!(read(DM_PAPERSIZE | DM_PAPERWIDTH | DM_PAPERLENGTH, custom).paper_mm, Some((80.0, 200.0)));
+        let shorter = DEVMODEW_0_0 { dmPaperSize: DMPAPER_A4 as i16, dmPaperLength: 1485, ..Default::default() };
+        assert_eq!(read(DM_PAPERSIZE | DM_PAPERLENGTH, shorter).paper_mm, Some((210.0, 148.5)));
+        let unknown = DEVMODEW_0_0 { dmPaperSize: 256, ..Default::default() };
+        assert_eq!(read(DM_PAPERSIZE, unknown).paper_mm, None);
+    }
+
+    #[test]
+    fn fields_the_dialog_did_not_mark_keep_the_job_values() {
+        let mut dm = dev_mode(
+            DEVMODE_FIELD_FLAGS(0),
+            DEVMODEW_0_0 {
+                dmPaperSize: DMPAPER_A4 as i16,
+                dmOrientation: DMORIENT_LANDSCAPE as i16,
+                dmCopies: 5,
+                ..Default::default()
+            },
+        );
+        dm.dmDuplex = DMDUP_VERTICAL;
+        dm.dmColor = DMCOLOR_MONOCHROME;
+        dm.dmCollate = DMCOLLATE_TRUE;
+        let picks = DialogPicks::read("HP".into(), 1, false, &dm, driver);
+        assert_eq!(picks, DialogPicks { printer: "HP".into(), copies: 1, collate: Some(false), ..Default::default() });
+        assert_eq!(print_values(&picks, Some(A5_MM)).page_in, inches(A5_MM));
+        // A report has no paper of its own, so it goes on the printer's default paper.
+        assert_eq!(print_values(&picks, None).page_in, None);
+    }
+
+    #[test]
+    fn copies_and_collation_come_from_the_dialog_or_its_devmode() {
+        let mut dm = dev_mode(DM_COPIES | DM_COLLATE, DEVMODEW_0_0 { dmCopies: 4, ..Default::default() });
+        dm.dmCollate = DMCOLLATE_TRUE;
+        let kept_by_driver = DialogPicks::read("HP".into(), 1, false, &dm, driver);
+        assert_eq!((kept_by_driver.copies, kept_by_driver.collate), (4, Some(true)));
+        let left_to_app = DialogPicks::read("HP".into(), 2, true, &DEVMODEW::default(), driver);
+        assert_eq!((left_to_app.copies, left_to_app.collate), (2, Some(true)));
+    }
+
+    /// Seeds a real driver's DEVMODE and reads it back the way ask_printer reads the dialog's answer.
+    #[test]
+    #[ignore = "needs the Microsoft Print to PDF printer"]
+    fn seeded_dev_mode_reads_back_as_the_voucher_paper() {
+        const PRINTER: &str = "Microsoft Print to PDF";
+        // SAFETY: both handles come from the helpers under test and are freed here.
+        unsafe {
+            let names = dev_names(PRINTER).expect("DEVNAMES");
+            let mode = seeded_dev_mode(PRINTER, "A5", 2).expect("DEVMODE");
+            let seeded = read_picks(names, mode, 1, true).expect("picks");
+            assert_eq!(
+                (seeded.printer.as_str(), seeded.copies, seeded.paper_mm, seeded.landscape, seeded.grayscale),
+                (PRINTER, 2, Some(A5_MM), false, false)
+            );
+            // The user picks A4 landscape in the dialog.
+            let dm = GlobalLock(mode).cast::<DEVMODEW>();
+            (*dm).Anonymous1.Anonymous1.dmPaperSize = DMPAPER_A4 as i16;
+            (*dm).Anonymous1.Anonymous1.dmOrientation = DMORIENT_LANDSCAPE as i16;
+            let _ = GlobalUnlock(mode);
+            let picked = read_picks(names, mode, 1, true).expect("picks");
+            assert_eq!((picked.paper_mm, picked.landscape), (Some(A4_MM), true));
+            for handle in [names, mode] {
+                let _ = GlobalFree(Some(handle));
+            }
         }
     }
 }
