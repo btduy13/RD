@@ -92,22 +92,29 @@
     else canonical._updatedAt = Date.now();
   }
 
-  function reassignVoucherProductIds(stateObj, fromIds, toId, touchUpdatedAt) {
-    const fromKeys = new Set((fromIds || []).map((id) => productIdKey(id)).filter(Boolean));
-    const targetId = normalizeProductId(toId);
-    if (fromKeys.size === 0 || !targetId) return 0;
+  // Dòng hàng ghi mã không có trong danh mục nhưng chỉ khác hoa/thường với một mã trong danh mục được sửa về đúng mã đó
+  // (mã vừa gộp/đổi tên, hoặc dòng từ máy khác còn ghi mã cũ). Dòng có mã đúng từng ký tự giữ nguyên. Trả về số dòng đã sửa.
+  function relinkVoucherProductIds(stateObj, touchUpdatedAt) {
+    const exact = new Set();
+    const idByKey = new Map();
+    (stateObj.products || []).forEach((p) => {
+      if (!p) return;
+      exact.add(String(p.id));
+      const key = productIdKey(p.id);
+      if (key && !idByKey.has(key)) idByKey.set(key, String(p.id));
+    });
 
     let changed = 0;
     (stateObj.vouchers || []).forEach((v) => {
       if (!v || !Array.isArray(v.items)) return;
       let voucherTouched = false;
       v.items.forEach((item) => {
-        if (!item || !fromKeys.has(productIdKey(item.productId))) return;
-        if (String(item.productId) !== targetId) {
-          item.productId = targetId;
-          changed++;
-          voucherTouched = true;
-        }
+        if (!item || item.productId === undefined || item.productId === null || exact.has(String(item.productId))) return;
+        const id = idByKey.get(productIdKey(item.productId));
+        if (!id) return;
+        item.productId = id;
+        changed++;
+        voucherTouched = true;
       });
       if (voucherTouched) {
         if (typeof touchUpdatedAt === "function") touchUpdatedAt(v);
@@ -125,9 +132,11 @@
     // voucher on every machine.
     if (!Array.isArray(stateObj.deletedCloudKeys)) stateObj.deletedCloudKeys = [];
     const existing = new Set(stateObj.deletedCloudKeys.map((key) => String(key)));
+    // Dấu xóa cho một mã còn trong danh mục làm đồng bộ xóa luôn sản phẩm đó.
+    const live = new Set((stateObj.products || []).map((p) => p && String(p.id)));
     removedIds.forEach((id) => {
       const s = String(id);
-      if (!s) return;
+      if (!s || live.has(s)) return;
       const typedKey = "p_" + s;
       if (!existing.has(typedKey)) {
         stateObj.deletedCloudKeys.push(typedKey);
@@ -155,9 +164,10 @@
     });
 
     const objectsToRemove = new Set();
+    // Mã cũ không còn trong danh mục (mã bị gộp và mã cũ của mã được đổi tên): dòng cloud của chúng cần dấu xóa,
+    // không thì lần kéo sau đưa chúng trở lại.
     const removedIds = [];
     let mergedGroupCount = 0;
-    let voucherItemUpdates = 0;
     let idNormalizeCount = 0;
     const mergedSamples = [];
 
@@ -166,8 +176,10 @@
         const only = group[0];
         const norm = normalizeProductId(only.id);
         if (String(only.id) !== norm) {
-          voucherItemUpdates += reassignVoucherProductIds(stateObj, [only.id], norm, touchUpdatedAt);
+          removedIds.push(String(only.id));
           only.id = norm;
+          if (typeof touchUpdatedAt === "function") touchUpdatedAt(only);
+          else only._updatedAt = Date.now();
           idNormalizeCount++;
         }
         return;
@@ -176,8 +188,8 @@
       mergedGroupCount++;
       const canonical = pickCanonicalProduct(group, stateObj.vouchers);
       const others = group.filter((p) => p !== canonical);
+      removedIds.push(String(canonical.id));
       mergeProductRecordFields(canonical, others, touchUpdatedAt);
-      voucherItemUpdates += reassignVoucherProductIds(stateObj, group.map((p) => p.id), canonical.id, touchUpdatedAt);
       others.forEach((p) => {
         objectsToRemove.add(p);
         removedIds.push(String(p.id));
@@ -193,8 +205,9 @@
 
     if (objectsToRemove.size > 0) {
       stateObj.products = products.filter((p) => !objectsToRemove.has(p));
-      trackRemovedProductIds(stateObj, removedIds);
     }
+    trackRemovedProductIds(stateObj, removedIds);
+    const voucherItemUpdates = relinkVoucherProductIds(stateObj, touchUpdatedAt);
 
     const afterCount = stateObj.products.length;
     const removedCount = beforeCount - afterCount;
@@ -238,7 +251,7 @@
     const referencedIds = new Set();
     (stateObj.vouchers || []).forEach((v) => {
       (v.items || []).forEach((item) => {
-        if (item && item.productId) referencedIds.add(String(item.productId));
+        if (item && item.productId) referencedIds.add(productIdKey(item.productId));
       });
     });
 
@@ -248,7 +261,7 @@
     stateObj.products = stateObj.products.filter((p) => {
       const id = String(p.id || "").trim();
       if (!isGarbageProductId(id)) return true;
-      if (referencedIds.has(id)) return true;
+      if (referencedIds.has(productIdKey(id))) return true;
       const hasStock = (Number(p.stock) || 0) !== 0;
       const hasValue = (Number(p.totalValue) || 0) !== 0;
       if (hasStock || hasValue) return true;
@@ -276,6 +289,7 @@
     findProductIndexById,
     findProductById,
     dedupeProductCatalogOnState,
-    cleanGarbageProducts
+    cleanGarbageProducts,
+    relinkVoucherProductIds
   };
 });
