@@ -132,7 +132,9 @@ function payrollLinesPaidBetween(st, from, to) {
   return st.payrolls.filter(p => p.payDate >= from && p.payDate <= to).flatMap(p => p.lines || []);
 }
 
-const findPayrollEmployee = (st, id) => st.employees.find(e => e.id === id) || {};
+function findPayrollEmployee(st, id) {
+  return st.employees.find(e => e.id === id) || {};
+}
 
 // 05/KK-TNCN: tổng hợp theo NGÀY CHI TRẢ trong quý.
 function payrollQuarterSummaryAoa(st, year, q) {

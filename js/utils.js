@@ -358,13 +358,35 @@ function stripQtyDecimalsForCaiRow(target) {
   }
 }
 
+// Bảng tra đối tác của `state` toàn cục, dựng lại khi state.partners đổi tham chiếu hoặc độ dài.
+// Sửa đối tác tại chỗ (cùng độ dài) thì gọi invalidatePartnerCache().
+let statePartnerLookup = null;
+let statePartnerLookupRef = null;
+let statePartnerLookupLength = 0;
+
+function invalidatePartnerCache() {
+  statePartnerLookup = null;
+  statePartnerLookupRef = null;
+  statePartnerLookupLength = 0;
+}
+
+function currentStatePartnerLookup() {
+  if (state.partners !== statePartnerLookupRef || (state.partners && state.partners.length !== statePartnerLookupLength)) {
+    statePartnerLookup = null;
+    statePartnerLookupRef = state.partners;
+    statePartnerLookupLength = state.partners ? state.partners.length : 0;
+  }
+  if (!statePartnerLookup) statePartnerLookup = buildPartnerLookup(state.partners);
+  return statePartnerLookup;
+}
+
 // Tên cũ: tra đối tác trên `state` toàn cục (logic ở js/core/utils-core.js).
 function getPartnerForVoucher(v, options = {}) {
-  return findPartnerForVoucher(state, v, options);
+  return v ? findPartnerForVoucher(state, v, options, currentStatePartnerLookup()) : null;
 }
 
 function getPartnerNameForVoucher(v) {
-  return partnerNameForVoucher(state, v);
+  return partnerNameForVoucher(state, v, v ? currentStatePartnerLookup() : undefined);
 }
 
 // Gộp mã hàng trùng khác hoa/thường trên `state` toàn cục (logic ở js/core/product-case-dedupe.js), rồi tính lại sổ hoặc lưu.

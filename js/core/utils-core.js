@@ -55,7 +55,9 @@ function escapeHtmlText(value) {
 
 // localeCompare(..., { numeric }) dựng collator mới mỗi lần so sánh; dùng chung một cái khi sắp xếp ~20k chứng từ.
 const naturalCollator = new Intl.Collator("vi", { numeric: true, sensitivity: "base" });
-const naturalCompare = (a, b) => naturalCollator.compare(String(a ?? ""), String(b ?? ""));
+function naturalCompare(a, b) {
+  return naturalCollator.compare(String(a ?? ""), String(b ?? ""));
+}
 
 // Mã đối tác chuẩn: bỏ khoảng trắng hai đầu, CHỮ HOA (kể cả chữ có dấu: "Mùi" → "MÙI").
 function normalizePartnerCode(id) {
@@ -156,50 +158,35 @@ function escapeHtmlAttr(str) {
     .replace(/>/g, "&gt;");
 }
 
-let partnerCacheById = null;
-let partnerCacheByName = null;
-let cachedPartnersRef = null;
-let cachedPartnersLength = 0;
-
-function invalidatePartnerCache() {
-  partnerCacheById = null;
-  partnerCacheByName = null;
-  cachedPartnersRef = null;
-  cachedPartnersLength = 0;
+// Bảng tra đối tác theo mã (cả dạng chữ hoa) và theo tên chữ thường; mỗi khóa giữ đối tác đầu tiên.
+function buildPartnerLookup(partners) {
+  const byId = {};
+  const byName = {};
+  if (Array.isArray(partners)) {
+    partners.forEach(x => {
+      const idKey = x.id !== undefined && x.id !== null ? String(x.id).trim() : "";
+      const nameKey = x.name !== undefined && x.name !== null ? String(x.name).trim().toLowerCase() : "";
+      if (idKey && !byId[idKey]) {
+        byId[idKey] = x;
+      }
+      // Mã đối tác là chữ hoa: chứng từ cũ còn ghi mã chữ thường vẫn tìm được đối tác
+      const upperKey = idKey.toUpperCase();
+      if (upperKey && !byId[upperKey]) {
+        byId[upperKey] = x;
+      }
+      if (nameKey && !byName[nameKey]) {
+        byName[nameKey] = x;
+      }
+    });
+  }
+  return { byId, byName };
 }
 
-// Tìm đối tác an toàn từ chứng từ để lấy thông tin liên hệ sđt, địa chỉ
-function findPartnerForVoucher(st, v, options = {}) {
+// Tìm đối tác an toàn từ chứng từ để lấy thông tin liên hệ sđt, địa chỉ.
+// `lookup` là buildPartnerLookup(st.partners) dựng sẵn; thiếu thì dựng ngay từ st.partners.
+function findPartnerForVoucher(st, v, options = {}, lookup) {
   if (!v) return null;
-
-  if (st.partners !== cachedPartnersRef || (st.partners && st.partners.length !== cachedPartnersLength)) {
-    partnerCacheById = null;
-    partnerCacheByName = null;
-    cachedPartnersRef = st.partners;
-    cachedPartnersLength = st.partners ? st.partners.length : 0;
-  }
-
-  if (!partnerCacheById || !partnerCacheByName) {
-    partnerCacheById = {};
-    partnerCacheByName = {};
-    if (Array.isArray(st.partners)) {
-      st.partners.forEach(x => {
-        const idKey = x.id !== undefined && x.id !== null ? String(x.id).trim() : "";
-        const nameKey = x.name !== undefined && x.name !== null ? String(x.name).trim().toLowerCase() : "";
-        if (idKey && !partnerCacheById[idKey]) {
-          partnerCacheById[idKey] = x;
-        }
-        // Mã đối tác là chữ hoa: chứng từ cũ còn ghi mã chữ thường vẫn tìm được đối tác
-        const upperKey = idKey.toUpperCase();
-        if (upperKey && !partnerCacheById[upperKey]) {
-          partnerCacheById[upperKey] = x;
-        }
-        if (nameKey && !partnerCacheByName[nameKey]) {
-          partnerCacheByName[nameKey] = x;
-        }
-      });
-    }
-  }
+  const { byId: partnerCacheById, byName: partnerCacheByName } = lookup || buildPartnerLookup(st.partners);
 
   const partnerIdStr = v.partnerId !== undefined && v.partnerId !== null ? String(v.partnerId).trim() : "";
   const partnerNameStr = v.partnerName !== undefined && v.partnerName !== null ? String(v.partnerName).trim() : "";
@@ -272,8 +259,8 @@ function findPartnerForVoucher(st, v, options = {}) {
 }
 
 // Lấy tên đối tác mới nhất một cách động dựa trên partnerId để liên kết CSDL
-function partnerNameForVoucher(st, v) {
-  const p = findPartnerForVoucher(st, v);
+function partnerNameForVoucher(st, v, lookup) {
+  const p = findPartnerForVoucher(st, v, {}, lookup);
   if (p) {
     if (p.type === 'project' && p.parentId) {
       const parent = st.partners.find(item => item.id === p.parentId);
@@ -494,7 +481,6 @@ if (typeof window !== "undefined") {
   window.getVoucherLineDiscountPercent = getVoucherLineDiscountPercent;
   window.getVoucherLineDiscountAmount = getVoucherLineDiscountAmount;
   window.getVoucherLineNetAmount = getVoucherLineNetAmount;
-  window.invalidatePartnerCache = invalidatePartnerCache;
   window.matchStr = matchStr;
   window.ensureRemainingDebt = ensureRemainingDebt;
   window.escapeHtmlAttr = escapeHtmlAttr;
@@ -503,7 +489,7 @@ if (typeof window !== "undefined") {
 const UTILS_CORE_API = {
   safeParseFloat, escapeHtmlText, naturalCompare, normalizePartnerCode, extractIdFromParentheses, getLocalDateString,
   formatDateDisplay, getVoucherLineGrossAmount, getVoucherLineDiscountPercent, getVoucherLineDiscountAmount,
-  getVoucherLineNetAmount, escapeHtmlAttr, invalidatePartnerCache, findPartnerForVoucher, partnerNameForVoucher,
+  getVoucherLineNetAmount, escapeHtmlAttr, buildPartnerLookup, findPartnerForVoucher, partnerNameForVoucher,
   removeAccents, matchStr, ensureRemainingDebt, matchAdvancedQuery, formatVND, formatVNDNoSymbol,
   numberToVietnameseWords
 };
