@@ -1679,7 +1679,8 @@ async function checkForUpdates(manual = false) {
     statusContainer.style.background = "rgba(239, 68, 68, 0.1)";
     statusContainer.style.color = "var(--color-danger)";
     statusContainer.innerText = "Lỗi kiểm tra cập nhật: " + (err && err.message ? err.message : err);
-    console.error("Check update error:", err);
+    // Không có mạng hoặc chưa có bản phát hành (latest.json) là chuyện thường, không phải lỗi ứng dụng.
+    console.warn("Check update error:", err);
   }
 }
 
