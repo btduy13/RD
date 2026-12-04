@@ -67,6 +67,9 @@ const webviewData = path.join(work, 'webview2');
 const openLog = path.join(work, 'opened.txt');
 [userData, downloads, webviewData].forEach(dir => fs.mkdirSync(dir, { recursive: true }));
 ['', '-wal', '-shm'].forEach(s => { if (fs.existsSync(dbSource + s)) fs.copyFileSync(dbSource + s, db + s); });
+// Electron's localStorage export lives beside the DB; the build imports it into the fresh WebView2 profile.
+const snapshot = path.join(path.dirname(dbSource), 'browser-storage.json');
+if (fs.existsSync(snapshot)) fs.copyFileSync(snapshot, path.join(work, 'browser-storage.json'));
 
 const freePort = () => new Promise((resolve, reject) => {
   const srv = net.createServer();

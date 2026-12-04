@@ -1470,10 +1470,11 @@ window.changeInventoryPage = changeInventoryPage;
 
 // --- PHÂN HỆ KIỂM TRA & TỰ ĐỘNG CẬP NHẬT PHẦN MỀM ---
 let appLocalVersion = "2.8.0";
-let remoteVersionGlobal = "";
+// The UpdateOffer (js/core/update-offer.js) found by the last check.
+let pendingUpdateOffer = null;
 
 // Hiển thị hộp thoại cập nhật: mời tải bộ cài mới
-function showAutoUpdateOverlay(version, downloadUrl) {
+function showAutoUpdateOverlay(version) {
   let overlay = document.getElementById("auto-update-overlay");
   if (!overlay) {
     overlay = document.createElement("div");
@@ -1544,11 +1545,8 @@ async function initLocalVersionDisplay() {
   }
 }
 
-function normalizeReleaseVersion(tagName) {
-  return String(tagName || "").replace(/^v/i, "").trim();
-}
-
-async function fetchLatestReleaseVersion() {
+async function fetchLatestRelease() {
+  const versionFromTag = window.RDUpdateOffer.versionFromTag;
   const releaseUrls = [
     `https://api.github.com/repos/btduy13/RD/releases/latest?t=${Date.now()}`,
     `https://api.github.com/repos/btduy13/RD/releases?per_page=20&t=${Date.now()}`
@@ -1564,16 +1562,15 @@ async function fetchLatestReleaseVersion() {
         const published = data.filter((release) => !release.draft && !release.prerelease);
         if (!published.length) continue;
 
-        let latest = normalizeReleaseVersion(published[0].tag_name);
+        let latest = published[0];
         for (const release of published.slice(1)) {
-          const candidate = normalizeReleaseVersion(release.tag_name);
-          if (compareVersions(candidate, latest) > 0) latest = candidate;
+          if (compareVersions(versionFromTag(release.tag_name), versionFromTag(latest.tag_name)) > 0) latest = release;
         }
         return latest;
       }
 
       if (data && data.tag_name) {
-        return normalizeReleaseVersion(data.tag_name);
+        return data;
       }
     } catch (err) {
       console.warn(`Thất bại khi lấy release từ ${url}:`, err.message);
@@ -1652,27 +1649,9 @@ async function checkForUpdates(manual = false) {
   }
 
   try {
-    // Ưu tiên GitHub Releases (bản phát hành thực tế), fallback package.json trên main
-    let remoteVersion = await fetchLatestReleaseVersion();
-
-    if (!remoteVersion) {
-      const pkgInfo = await fetchPackageJsonVersion();
-      if (pkgInfo.isPrivateRepo) {
-        statusContainer.style.background = "rgba(16, 185, 129, 0.1)";
-        statusContainer.style.color = "var(--color-success)";
-        statusContainer.innerText = `Hệ thống bảo mật (Private Repo). Phiên bản hiện tại v${appLocalVersion} là mới nhất.`;
-        if (manual) {
-          showToast(`Bản cài đặt bảo mật v${appLocalVersion} đã tối ưu!`, "success");
-        }
-        return;
-      }
-      remoteVersion = pkgInfo.version;
-    }
-
-    if (!remoteVersion) {
-      throw new Error("Không thể kết nối máy chủ cập nhật (Mạng chập chờn hoặc bị chặn bởi ISP).");
-    }
-    remoteVersionGlobal = remoteVersion;
+    pendingUpdateOffer = await findUpdateOffer();
+    // null: nothing newer (the Tauri updater compares versions itself) or nothing readable.
+    const remoteVersion = pendingUpdateOffer ? pendingUpdateOffer.version : appLocalVersion;
 
     // Hàm so sánh phiên bản (semver đơn giản)
     const isNewer = compareVersions(remoteVersion, appLocalVersion) > 0;
@@ -1699,9 +1678,26 @@ async function checkForUpdates(manual = false) {
   } catch (err) {
     statusContainer.style.background = "rgba(239, 68, 68, 0.1)";
     statusContainer.style.color = "var(--color-danger)";
-    statusContainer.innerText = "Lỗi kiểm tra cập nhật: " + err.message;
+    statusContainer.innerText = "Lỗi kiểm tra cập nhật: " + (err && err.message ? err.message : err);
     console.error("Check update error:", err);
   }
+}
+
+// Tauri: the updater plugin reads the signed latest.json (js/core/platform.js).
+// Electron: GitHub Releases, else package.json on main for the version alone.
+async function findUpdateOffer() {
+  if (typeof window.electronAPI.checkForUpdate === "function") {
+    return window.electronAPI.checkForUpdate();
+  }
+  const release = await fetchLatestRelease();
+  if (release) return window.RDUpdateOffer.offerFromRelease(release);
+
+  const pkgInfo = await fetchPackageJsonVersion();
+  if (pkgInfo.isPrivateRepo) return null;
+  if (!pkgInfo.version) {
+    throw new Error("Không thể kết nối máy chủ cập nhật (Mạng chập chờn hoặc bị chặn bởi ISP).");
+  }
+  return window.RDUpdateOffer.offerForVersion(pkgInfo.version);
 }
 
 // So sánh 2 phiên bản dạng x.y.z
@@ -1715,30 +1711,6 @@ function compareVersions(v1, v2) {
     if (a < b) return -1;
   }
   return 0;
-}
-
-// Kích hoạt tiến trình cập nhật: mở trang tải bộ cài mới
-// Helper lấy URL tải file .exe từ danh sách Release assets
-async function getReleaseAssetUrl(version) {
-  try {
-    // Sử dụng timeout 10 giây để tránh bị treo vô hạn nếu kết nối đến GitHub API bị chặn/bóp băng thông
-    const response = await fetch(`https://api.github.com/repos/btduy13/RD/releases`, { signal: AbortSignal.timeout(10000) });
-    if (response.ok) {
-      const releases = await response.json();
-      // Tìm release có tag_name khớp với v1.4.0 hoặc tương đương
-      const release = releases.find(r => r.tag_name === `v${version}` || r.tag_name === version || r.tag_name?.includes(version));
-      if (release && release.assets && release.assets.length > 0) {
-        const exeAsset = release.assets.find(a => a.name.endsWith('.exe'));
-        if (exeAsset) {
-          return exeAsset.browser_download_url;
-        }
-      }
-    }
-  } catch (err) {
-    console.error("Lỗi lấy assets qua Releases API:", err);
-  }
-  // URL mặc định dự phòng nếu API GitHub quá giới hạn
-  return `https://github.com/btduy13/RD/releases/download/v${version}/rd-accounting-setup-${version}.exe`;
 }
 
 // Giao diện hiển thị Tiến trình tải về (Progress bar) trực quan
@@ -1828,28 +1800,18 @@ function showDownloadProgressOverlay(version, downloadUrl) {
 
 // Kích hoạt tiến trình cập nhật: tải trực tiếp hoặc mở trang tải
 async function triggerUpdateFlow(auto = false) {
-  const statusContainer = document.getElementById("update-status-container");
+  const offer = pendingUpdateOffer;
+  const version = offer ? offer.version : "mới";
 
   if (auto) {
     // Tự động kiểm tra lúc mở app -> chỉ hiện popup mời tải
-    showAutoUpdateOverlay(remoteVersionGlobal || "mới");
+    showAutoUpdateOverlay(version);
     return;
   }
 
-  // Nếu chạy trên Electron Desktop App và hỗ trợ tải trực tiếp
-  if (window.electronAPI && typeof window.electronAPI.downloadAndInstallUpdate === "function") {
-    try {
-      if (statusContainer) {
-        statusContainer.style.background = "rgba(245, 158, 11, 0.1)";
-        statusContainer.style.color = "var(--color-warning)";
-        statusContainer.innerText = "Đang liên kết với kho lưu trữ để tải bản cài mới...";
-      }
-
-      const assetUrl = await getReleaseAssetUrl(remoteVersionGlobal);
-      showDownloadProgressOverlay(remoteVersionGlobal, assetUrl);
-    } catch (err) {
-      showToast("Lỗi chuẩn bị tiến trình tải: " + err.message, "danger");
-    }
+  // Desktop App: Electron tải bộ cài (bộ cài Tauri nếu bản phát hành có), Tauri dùng updater plugin
+  if (offer && window.electronAPI && typeof window.electronAPI.downloadAndInstallUpdate === "function") {
+    showDownloadProgressOverlay(offer.version, offer.url);
     return;
   }
 
@@ -1861,7 +1823,7 @@ async function triggerUpdateFlow(auto = false) {
     } else {
       window.open(fallbackUrl, '_blank');
     }
-    showToast(`Đã mở trang tải bộ cài phiên bản mới v${remoteVersionGlobal}`, "success");
+    showToast(`Đã mở trang tải bộ cài phiên bản mới v${version}`, "success");
   } catch (err) {
     showToast("Mở trình duyệt thất bại: " + err, "danger");
   }

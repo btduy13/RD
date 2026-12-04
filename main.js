@@ -15,6 +15,7 @@ const {
   sanitizePrinterList
 } = require('./js/core/printer-job');
 const { writeJsonBackup } = require('./js/core/backup-store');
+const browserStorageCarry = require('./js/core/browser-storage-carry');
 const { resolvePackagedExcelFile } = require('./js/core/platform-paths');
 const {
   archiveLegacyStateFile,
@@ -40,6 +41,8 @@ const hasSingleInstanceLock = app.requestSingleInstanceLock();
 if (!hasSingleInstanceLock) {
   app.quit();
 } else {
+  // Also refuses when the Tauri shell has this data folder open; exits before the store is touched.
+  require('./js/core/instance-lock').holdOrExit(path.join(app.getPath('userData'), 'data'), dialog);
   app.on('second-instance', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
@@ -172,6 +175,7 @@ function createWindow() {
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
   });
+  mainWindow.webContents.once('did-finish-load', () => writeBrowserStorageSnapshot(mainWindow.webContents));
 
   // 5. Tự động sao lưu và đẩy Cloud trước khi đóng (ngăn tắt tức thì, chờ xong rồi destroy)
   let _isClosing = false;
@@ -242,6 +246,7 @@ function createWindow() {
     } catch (err) {
       console.error('[AutoBackup] Lỗi ghi backup trước khi đóng:', err);
     } finally {
+      if (closingWindow && !closingWindow.isDestroyed()) await writeBrowserStorageSnapshot(closingWindow.webContents);
       clearTimeout(forceCloseTimer);
       if (closingWindow && !closingWindow.isDestroyed()) closingWindow.destroy();
     }
@@ -908,6 +913,21 @@ ipcMain.handle('print-html', async (event, voucherHtml, printFontScale, printPap
 const STATE_DIR_PATH = path.join(app.getPath('userData'), 'data');
 const STATE_DB_PATH = path.join(STATE_DIR_PATH, 'rd_local.db');
 const STATE_FILE_PATH = path.join(STATE_DIR_PATH, 'rd_state.json');
+
+// Preferences, login, cloud-sync bookkeeping and drafts live in localStorage, which the Tauri shell cannot read; it
+// imports this file instead (js/core/browser-storage-carry.js).
+async function writeBrowserStorageSnapshot(webContents) {
+  try {
+    const keys = await webContents.executeJavaScript(browserStorageCarry.pickCarriedExpression('localStorage'));
+    const file = path.join(STATE_DIR_PATH, browserStorageCarry.SNAPSHOT_FILE);
+    fs.mkdirSync(STATE_DIR_PATH, { recursive: true });
+    fs.writeFileSync(file + '.tmp', JSON.stringify(browserStorageCarry.buildSnapshot(keys, Date.now())));
+    fs.renameSync(file + '.tmp', file);
+  } catch (err) {
+    console.error('[BrowserStorage] Không thể ghi bản sao localStorage:', err);
+  }
+}
+
 const SCHEMA_VERSION = 4;
 
 const Database = require('better-sqlite3');
