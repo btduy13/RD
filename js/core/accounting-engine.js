@@ -67,16 +67,20 @@ function buildVoucherPartnerResolver(partners, findStrict) {
   };
 }
 
-// Strict lookup falls back to getPartnerForVoucher, i.e. the global state.partners (callers pass that same list).
+// Resolver over a partner list, with the strict lookup on that same list (callers pass state.partners).
 function createVoucherPartnerResolver(partners) {
-  return buildVoucherPartnerResolver(partners, raw => (typeof getPartnerForVoucher === "function"
-    ? getPartnerForVoucher({ partnerId: raw }, { strict: true }) : null));
+  return createStateVoucherPartnerResolver({ partners });
 }
 
-// Same resolver over st.partners, with the strict lookup on st too: no global state.
+// Resolver over st.partners, with the strict lookup on st too: no global state.
+// The lookup table is built on the first strict lookup and reused by the rest.
 function createStateVoucherPartnerResolver(st) {
-  return buildVoucherPartnerResolver(st && st.partners, raw => (st && typeof findPartnerForVoucher === "function"
-    ? findPartnerForVoucher(st, { partnerId: raw }, { strict: true }) : null));
+  let lookup;
+  return buildVoucherPartnerResolver(st && st.partners, raw => {
+    if (!st || typeof findPartnerForVoucher !== "function") return null;
+    if (!lookup && typeof buildPartnerLookup === "function") lookup = buildPartnerLookup(st.partners);
+    return findPartnerForVoucher(st, { partnerId: raw }, { strict: true }, lookup);
+  });
 }
 
 // +1 nhập kho, −1 xuất kho, 0 không đổi tồn.

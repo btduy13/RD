@@ -12,8 +12,10 @@ const TR_VAT_RATES = ["KCT", "0", "5", "8", "10", "KKKNT"];
 const trPad = n => String(n).padStart(2, "0");
 const trRound = n => Math.round(Number(n) || 0);
 const trDate = v => String((v && v.date) || "").slice(0, 10);
-const trMoney = value => value === null || value === undefined ? ""
-  : (typeof formatVNDNoSymbol === "function" ? formatVNDNoSymbol(trRound(value)) : trRound(value).toLocaleString("vi-VN"));
+function trMoney(value) {
+  return value === null || value === undefined ? ""
+    : (typeof formatVNDNoSymbol === "function" ? formatVNDNoSymbol(trRound(value)) : trRound(value).toLocaleString("vi-VN"));
+}
 
 // ---- Kỳ báo cáo ----
 function taxReportPeriod(kind, year, n) {

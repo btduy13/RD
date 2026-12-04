@@ -176,12 +176,18 @@ function testFindPartnerForVoucher() {
   assert.strictEqual(core.partnerNameForVoucher(st, { partnerId: "ZZ", partnerName: "Anh Tư" }), "Anh Tư");
   assert.strictEqual(core.partnerNameForVoucher(st, { partnerId: "ZZ" }), "Khách hàng vãng lai");
 
-  // The lookup cache follows whichever state is passed: two states never see each other's partners.
+  // Without a lookup table the search follows whichever state is passed: two states never see each other's partners.
   const other = { partners: [{ id: "KH01", name: "Khác" }] };
   assert.strictEqual(core.findPartnerForVoucher(other, { partnerId: "KH01" }).name, "Khác");
   assert.strictEqual(find({ partnerId: "KH01" }).name, "Công ty An Phát");
+  const lookup = core.buildPartnerLookup(st.partners);
   st.partners.push({ id: "NEW1", name: "Mới" });
-  assert.strictEqual(find({ partnerId: "NEW1" }).name, "Mới", "a grown list rebuilds the cache");
+  assert.strictEqual(find({ partnerId: "NEW1" }).name, "Mới", "a grown list is searched in full");
+
+  // A caller-held table answers from the partners it was built on, until the caller rebuilds it.
+  assert.strictEqual(core.findPartnerForVoucher(st, { partnerId: "kh01" }, {}, lookup).id, "KH01");
+  assert.strictEqual(core.findPartnerForVoucher(st, { partnerId: "NEW1" }, { strict: true }, lookup), null);
+  assert.strictEqual(core.partnerNameForVoucher(st, { partnerId: "CT01" }, lookup), "Công trình Hồ Tây (Công ty An Phát)");
 }
 
 function testStateVoucherPartnerResolver() {

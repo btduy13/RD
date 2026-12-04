@@ -57,8 +57,12 @@ function isCashOverVatThreshold(v, totalAmount) {
 // - Tự động tạo bút toán Nhật ký kép đồng bộ
 // NĐ 181 Đ26.3: nhiều hóa đơn của cùng người bán trong cùng ngày, tổng từ ngưỡng → xét ngưỡng theo tổng.
 // NCC vãng lai gộp nhiều người bán thật khác nhau → không cộng dồn, mỗi hóa đơn xét riêng.
-const isWalkInSupplier = v => String(v.partnerId ?? "").trim() === "DT_VANGLAI" || /vãng lai/i.test(String(v.partnerName || ""));
-const cashPurchaseDayKey = v => `${(!isWalkInSupplier(v) && String(v.partnerId ?? "").trim()) || "#" + v.id}|${v.date}`;
+function isWalkInSupplier(v) {
+  return String(v.partnerId ?? "").trim() === "DT_VANGLAI" || /vãng lai/i.test(String(v.partnerName || ""));
+}
+function cashPurchaseDayKey(v) {
+  return `${(!isWalkInSupplier(v) && String(v.partnerId ?? "").trim()) || "#" + v.id}|${v.date}`;
+}
 
 const NEGATIVE_STOCK_DESC = "Điều chỉnh giá vốn xuất kho âm";
 // Lần nhập bù hết tồn âm: chênh lệch giá trị kho trước/sau khi đặt lại đơn giá ghi vào giá vốn (B2).
