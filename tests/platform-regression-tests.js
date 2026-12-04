@@ -148,10 +148,100 @@ async function testInstallerDigest() {
   }
 }
 
+function testUpdateOffer() {
+  const { offerFromRelease, offerForVersion, offerFromTauriUpdate } = require('../js/core/update-offer');
+  const hex = 'cd'.repeat(32);
+  const download = (name) => `https://github.com/btduy13/RD/releases/download/v3.9.0/${name}`;
+  const asset = (name, digest = null) => ({ name, digest, browser_download_url: download(name) });
+  const electronOnly = {
+    tag_name: 'v3.9.0',
+    assets: [asset('rd-accounting-setup-3.9.0.exe.blockmap'), asset('rd-accounting-setup-3.9.0.exe', `sha256:${hex}`)]
+  };
+  assert.deepEqual(offerFromRelease(electronOnly),
+    { version: '3.9.0', shell: 'electron', url: download('rd-accounting-setup-3.9.0.exe'), sha256: hex });
+
+  // The bridge: Electron moves to Tauri whenever the release carries the Tauri installer, whatever the asset order.
+  const withTauri = {
+    tag_name: 'v3.9.0',
+    assets: [...electronOnly.assets, asset('rd-accounting-tauri-setup-3.9.0.exe.sha256'), asset('rd-accounting-tauri-setup-3.9.0.exe')]
+  };
+  assert.deepEqual(offerFromRelease(withTauri),
+    { version: '3.9.0', shell: 'tauri', url: download('rd-accounting-tauri-setup-3.9.0.exe'), sha256: null });
+
+  // A Tauri installer of another version is neither the bridge nor an Electron installer.
+  const staleTauri = { tag_name: 'v3.9.1', assets: [asset('rd-accounting-tauri-setup-3.9.0.exe')] };
+  assert.equal(offerFromRelease(staleTauri).url, 'https://github.com/btduy13/RD/releases/download/v3.9.1/rd-accounting-setup-3.9.1.exe');
+  assert.deepEqual(offerFromRelease({ tag_name: 'v3.8.4' }), offerForVersion('3.8.4'));
+  assert.equal(offerFromRelease({ assets: [] }), null);
+
+  const latestJson = {
+    version: '3.9.1',
+    platforms: { 'windows-x86_64': { url: 'https://example.test/rd-accounting-tauri-setup-3.9.1.exe', signature: 'c2ln' } }
+  };
+  assert.deepEqual(offerFromTauriUpdate({ version: '3.9.1', rawJson: latestJson }),
+    { version: '3.9.1', shell: 'tauri', url: 'https://example.test/rd-accounting-tauri-setup-3.9.1.exe', signature: 'c2ln' });
+
+  const root = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert(html.indexOf('js/core/update-offer.js') > 0 && html.indexOf('js/core/update-offer.js') < html.indexOf('js/modules/inventory.js'),
+    'index.html must load update-offer.js before the update UI');
+  const capability = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri', 'capabilities', 'default.json'), 'utf8'));
+  assert(capability.permissions.includes('updater:default'), 'the page must be allowed to call the updater plugin');
+}
+
+// scripts/release/tauri-release-assets.js on a bundle signed the way `tauri build` signs it (minisign, BLAKE2b prehash),
+// with a key made here: it writes the assets, and refuses a bundle signed by another key.
+function testTauriReleaseAssets() {
+  const { execFileSync } = require('child_process');
+  const crypto = require('crypto');
+  const script = path.join(__dirname, '..', 'scripts', 'release', 'tauri-release-assets.js');
+  const minisignText = (comment, ...lines) => Buffer.from(`untrusted comment: ${comment}\n${lines.join('\n')}\n`).toString('base64');
+  const makeKey = () => {
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+    const keyId = crypto.randomBytes(8);
+    const raw = publicKey.export({ format: 'der', type: 'spki' }).subarray(12);
+    return { privateKey, keyId, pubkey: minisignText('test key', Buffer.concat([Buffer.from('Ed'), keyId, raw]).toString('base64')) };
+  };
+  const sign = (key, data) => {
+    const sig = crypto.sign(null, crypto.createHash('blake2b512').update(data).digest(), key.privateKey);
+    return minisignText('test sig', Buffer.concat([Buffer.from('ED'), key.keyId, sig]).toString('base64'), 'trusted comment: test', '');
+  };
+  const run = (dir) => execFileSync(process.execPath, [script,
+    '--config', path.join(dir, 'tauri.conf.json'), '--bundle-dir', path.join(dir, 'nsis'), '--out', path.join(dir, 'out'),
+    '--download-url', 'http://127.0.0.1:9/v3.9.0'], { stdio: 'pipe' });
+
+  withTempDir(dir => {
+    const key = makeKey();
+    const installer = Buffer.from('MZ fake installer');
+    fs.mkdirSync(path.join(dir, 'nsis'));
+    fs.writeFileSync(path.join(dir, 'nsis', 'Kế toán Rạng Đông_3.9.0_x64-setup.exe'), installer);
+    fs.writeFileSync(path.join(dir, 'nsis', 'Kế toán Rạng Đông_3.9.0_x64-setup.exe.sig'), sign(key, installer));
+    const writeConfig = (pubkey) => fs.writeFileSync(path.join(dir, 'tauri.conf.json'),
+      JSON.stringify({ version: '3.9.0', plugins: { updater: { pubkey } } }));
+
+    writeConfig(key.pubkey);
+    run(dir);
+    const out = path.join(dir, 'out');
+    const name = 'rd-accounting-tauri-setup-3.9.0.exe';
+    assert.deepEqual(fs.readFileSync(path.join(out, name)), installer);
+    assert.equal(fs.readFileSync(path.join(out, `${name}.sha256`), 'utf8'),
+      `${crypto.createHash('sha256').update(installer).digest('hex')}  ${name}\n`);
+    const latest = JSON.parse(fs.readFileSync(path.join(out, 'latest.json'), 'utf8'));
+    assert.equal(latest.version, '3.9.0');
+    assert.deepEqual(latest.platforms['windows-x86_64'],
+      { signature: sign(key, installer).trim(), url: `http://127.0.0.1:9/v3.9.0/${name}` });
+
+    writeConfig(makeKey().pubkey);
+    assert.throws(() => run(dir), /does not verify against plugins.updater.pubkey/);
+  });
+}
+
 testBackupStore();
 testPackagedExcelPaths();
 testSqliteMigrationGuard();
 testPlatformWiring();
+testUpdateOffer();
+testTauriReleaseAssets();
 testInstallerDigest().then(() => console.log('platform regression tests passed'), err => {
   console.error(err);
   process.exit(1);
