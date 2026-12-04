@@ -3772,9 +3772,9 @@ function setCloudSyncActionBusy(action) {
   refreshCloudSyncControls();
 }
 
-function confirmCloudSyncAction(message) {
+async function confirmCloudSyncAction(message) {
   try {
-    return typeof window.confirm === "function" && window.confirm(message) === true;
+    return (await showConfirmModal({ title: "Xác nhận đồng bộ", message, confirmText: "Đồng ý", cancelText: "Hủy bỏ", type: "warning" })) === true;
   } catch (err) {
     console.error("[CloudSync] Confirmation failed:", err);
     return false;
@@ -4045,7 +4045,7 @@ async function cloudSyncStartSupabaseClientAttempt() {
 
 async function forcePushToCloud() {
   if (!canStartManualCloudSync()) return false;
-  if (!confirmCloudSyncAction("Bạn có chắc muốn ĐẨY dữ liệu cục bộ hiện tại lên đám mây? Thao tác này có thể cập nhật dữ liệu đang được các máy khác sử dụng.")) {
+  if (!(await confirmCloudSyncAction("Bạn có chắc muốn ĐẨY dữ liệu cục bộ hiện tại lên đám mây? Thao tác này có thể cập nhật dữ liệu đang được các máy khác sử dụng."))) {
     return false;
   }
 
@@ -4069,7 +4069,7 @@ async function forcePushToCloud() {
 
 async function forcePullFromCloud() {
   if (!canStartManualCloudSync()) return false;
-  if (!confirmCloudSyncAction("Bạn có chắc muốn TẢI TOÀN BỘ dữ liệu từ đám mây và hợp nhất vào máy này? Dữ liệu cục bộ cũ hơn có thể được thay thế.")) {
+  if (!(await confirmCloudSyncAction("Bạn có chắc muốn TẢI TOÀN BỘ dữ liệu từ đám mây và hợp nhất vào máy này? Dữ liệu cục bộ cũ hơn có thể được thay thế."))) {
     return false;
   }
 

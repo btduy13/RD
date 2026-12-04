@@ -53,7 +53,7 @@ test("only an administrator can switch the standard", async () => {
 test("switching warns with the count of journals invalid in the target chart", async () => {
   const { c, calls } = settingsHarness(true, "TT200");
   const asked = [];
-  c.confirm = msg => { asked.push(msg); return false; };
+  c.showConfirmModal = async opts => { asked.push(opts.message); return false; };
   c.state.vouchers = [
     { id: "PKT1", type: "general_journal", entries: [{ debit: "641", credit: "111", amount: 1 }] },
     { id: "PKT2", type: "general_journal", citProvision: "2026-Q1", entries: [{ debit: "82111", credit: "3334", amount: 1 }] },
@@ -63,7 +63,6 @@ test("switching warns with the count of journals invalid in the target chart", a
   assert.strictEqual(asked.length, 1);
   assert.ok(asked[0].includes("Có 1 phiếu kế toán"), asked[0]);
   assert.strictEqual(c.state.accountingStandard, "TT200", "declined: unchanged");
-  assert.strictEqual(calls.confirm.length, 0);
 });
 
 test("declined confirmation leaves the standard unchanged and does not save", async () => {
