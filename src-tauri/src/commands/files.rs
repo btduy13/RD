@@ -1,5 +1,6 @@
 //! File commands: Excel templates and exports, backups and the sync log. Each answers like its main.js
-//! ipcMain handler, `{ ok: true, ... }` or `{ ok: false, error }`, with the same paths and messages.
+//! ipcMain handler, `{ ok: true, ... }` or `{ ok: false, error }`, with the same paths and messages. They run as
+//! `command(async)` on Tauri's async runtime: a plain command runs on the window's thread and freezes it.
 
 #[path = "../../../rust/backup-store-rs/src/port.rs"]
 #[rustfmt::skip]
@@ -85,7 +86,7 @@ fn read_packaged_excel<R: Runtime>(app: &AppHandle<R>, filename: &Value) -> Resu
 }
 
 /// main.js `read-excel-file`.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn read_excel_file<R: Runtime>(app: AppHandle<R>, filename: Option<Value>) -> Value {
     match read_packaged_excel(&app, &filename.unwrap_or_else(undefined)) {
         Ok(bytes) => {
@@ -96,7 +97,7 @@ pub fn read_excel_file<R: Runtime>(app: AppHandle<R>, filename: Option<Value>) -
 }
 
 /// main.js `save-backup-on-exit`: writes the page's JSON with the backup-store port, then rotates old backups.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn save_backup_on_exit<R: Runtime>(app: AppHandle<R>, json_data: Option<Value>) -> Value {
     let saved = backup_dir(&app).and_then(|dir| {
         let path = backup_store::write_json_backup(
@@ -114,7 +115,7 @@ pub fn save_backup_on_exit<R: Runtime>(app: AppHandle<R>, json_data: Option<Valu
 }
 
 /// main.js `open-backup-folder`.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn open_backup_folder<R: Runtime>(app: AppHandle<R>) -> Value {
     match backup_dir(&app).and_then(|dir| open(&dir.display().to_string())) {
         Ok(()) => json!({ "ok": true }),
@@ -142,7 +143,7 @@ fn downloads_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
 }
 
 /// main.js `save-excel-and-open`: saves the export to Downloads and opens it with the default app.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn save_excel_and_open<R: Runtime>(
     app: AppHandle<R>,
     filename: Option<String>,
@@ -174,7 +175,7 @@ pub fn save_excel_and_open<R: Runtime>(
 }
 
 /// main.js `write-log`: appends a timestamped line to userData/sync_debug.log, keeping one older generation.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn write_log<R: Runtime>(app: AppHandle<R>, content: String) -> Value {
     let written = user_data_dir(&app).and_then(|dir| {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;

@@ -21,7 +21,8 @@ pub fn open(target: &str) -> Result<(), String> {
 }
 
 /// main.js `open-external-url`: only http and https links without credentials, decided by the url-security port.
-#[tauri::command]
+/// Async so that ShellExecute runs off the window's thread.
+#[tauri::command(async)]
 pub fn open_external_url(url: Option<Value>) -> Value {
     let url = url.unwrap_or_else(|| json!({ "$undefined": true }));
     let opened = match (url_security::is_allowed_external_url(url.clone()), url.as_str()) {
