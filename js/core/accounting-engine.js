@@ -68,6 +68,29 @@ function createVoucherPartnerResolver(partners) {
   };
 }
 
+// Sản phẩm của một dòng hàng, chỉ để tính và hiển thị (không ghi lại chứng từ). Mã trùng chính xác thắng; không có thì
+// lấy mã chỉ khác hoa/thường (dòng cũ hoặc dòng từ máy khác còn ghi mã trước khi chuẩn hóa). Không có trong danh mục: null.
+function createProductResolver(products) {
+  const byId = new Map(), byKey = new Map();
+  (Array.isArray(products) ? products : []).forEach(p => {
+    if (!p || p.id === undefined || p.id === null) return;
+    const id = String(p.id), key = id.trim().toLowerCase();
+    if (!byId.has(id)) byId.set(id, p);
+    if (!byKey.has(key)) byKey.set(key, p);
+  });
+  return function productOf(productId) {
+    if (productId === undefined || productId === null) return null;
+    const id = String(productId);
+    return byId.get(id) || byKey.get(id.trim().toLowerCase()) || null;
+  };
+}
+
+// Mã danh mục của dòng hàng ("" khi không có trong danh mục): khóa của các bảng tồn kho theo mã.
+function lineProductId(productOf, item) {
+  const p = item && productOf(item.productId);
+  return p ? String(p.id) : "";
+}
+
 // +1 nhập kho, −1 xuất kho, 0 không đổi tồn.
 function stockDirection(type, item) {
   if (type === "purchase" || type === "sales_return") return 1;
@@ -88,12 +111,13 @@ function stockOpening(p, purchasePrice) {
   return { stock, avgCost, totalValue: stock * avgCost, lastPurchasePrice: fallback };
 }
 
-// Đơn giá lần mua cuối cùng của từng mã hàng theo thứ tự hạch toán (item.price, như applyStockItem ghi): Map productId -> giá.
-function lastPurchasePrices(vouchers) {
+// Đơn giá lần mua cuối cùng của từng mã hàng theo thứ tự hạch toán (item.price, như applyStockItem ghi): Map mã danh mục -> giá.
+function lastPurchasePrices(vouchers, productOf) {
   const out = new Map();
   [...(Array.isArray(vouchers) ? vouchers : [])].filter(v => v && v.type === "purchase" && Array.isArray(v.items))
     .sort(compareVouchersForAccounting).forEach(v => v.items.forEach(item => {
-      if (item && item.productId !== undefined && item.productId !== null) out.set(String(item.productId), item.price);
+      const id = lineProductId(productOf, item);
+      if (id) out.set(id, item.price);
     }));
   return out;
 }
@@ -141,7 +165,8 @@ function applyStockItem(b, type, item) {
 // tại vị trí chứng từ hoặc bất kỳ lúc nào sau đó. st.allowNegativeStock = true tắt kiểm tra.
 function findNegativeStockProducts(st, voucher) {
   if (!st || st.allowNegativeStock === true || !voucher || !Array.isArray(voucher.items)) return [];
-  const ids = new Set(voucher.items.filter(i => i && stockDirection(voucher.type, i) < 0).map(i => String(i.productId)));
+  const productOf = createProductResolver(st.products);
+  const ids = new Set(voucher.items.filter(i => i && stockDirection(voucher.type, i) < 0).map(i => lineProductId(productOf, i)).filter(Boolean));
   if (!ids.size) return [];
   const others = (st.vouchers || []).filter(v => v && v.id !== voucher.id);
   // Sửa chứng từ: so với bản đã lưu (thay thế nó), không so với "không có chứng từ" — lưu lại bản cũ không đổi không bị chặn.
@@ -151,7 +176,7 @@ function findNegativeStockProducts(st, voucher) {
     const stock = new Map(), low = new Map();
     (st.products || []).forEach(p => { if (p && ids.has(String(p.id))) stock.set(String(p.id), stockOpening(p).stock); });
     const apply = v => (v.items || []).forEach(item => {
-      const id = item && String(item.productId);
+      const id = lineProductId(productOf, item);
       if (stock.has(id)) stock.set(id, Number((stock.get(id) + stockDirection(v.type, item) * (Number(item.qty) || 0)).toFixed(3)));
     });
     const mark = () => stock.forEach((s, id) => low.set(id, Math.min(low.has(id) ? low.get(id) : s, s)));
@@ -171,10 +196,11 @@ function findNegativeStockProducts(st, voucher) {
 // Mã hàng tồn âm cuối ngày `date` (không cho kết chuyển/khóa kỳ khi còn tồn âm).
 function negativeStockProductsAt(st, date) {
   const stock = new Map(((st && st.products) || []).filter(Boolean).map(p => [String(p.id), stockOpening(p).stock]));
+  const productOf = createProductResolver(st && st.products);
   ((st && st.vouchers) || []).forEach(v => {
     if (!v || (date && String(v.date || "") > date)) return;
     (v.items || []).forEach(item => {
-      const id = item && String(item.productId);
+      const id = lineProductId(productOf, item);
       if (stock.has(id)) stock.set(id, stock.get(id) + stockDirection(v.type, item) * (Number(item.qty) || 0));
     });
   });
@@ -183,14 +209,15 @@ function negativeStockProductsAt(st, date) {
 
 function calculateInventoryValueAt(products, vouchers, toDate) {
   const balances = new Map();
-  const purchasePrices = lastPurchasePrices(vouchers);
+  const productOf = createProductResolver(products);
+  const purchasePrices = lastPurchasePrices(vouchers, productOf);
   (Array.isArray(products) ? products : []).forEach(product => {
     if (product && product.id !== undefined && product.id !== null) balances.set(String(product.id), stockOpening(product, purchasePrices.get(String(product.id))));
   });
   [...(Array.isArray(vouchers) ? vouchers : [])].sort(compareVouchersForAccounting).forEach(voucher => {
     if (!voucher || (toDate && String(voucher.date || "") > toDate) || !Array.isArray(voucher.items)) return;
     voucher.items.forEach(item => {
-      const balance = item && balances.get(String(item.productId));
+      const balance = balances.get(lineProductId(productOf, item));
       if (balance) applyStockItem(balance, voucher.type, item);
     });
   });
@@ -410,13 +437,14 @@ function classifyLegacyInventoryAdjusts(st) {
     && (v.entries || []).every(e => e && legacyPairs.includes(`${String(e.debit ?? "").trim()}/${String(e.credit ?? "").trim()}`)));
   const out = { fixes: [], excluded: [] };
   if (!legacy.length) return out;
+  const productOf = createProductResolver(st.products);
   const ids = new Set();
-  legacy.forEach(v => v.items.forEach(i => { if (i) ids.add(String(i.productId)); }));
+  legacy.forEach(v => v.items.forEach(i => { const id = lineProductId(productOf, i); if (id) ids.add(id); }));
   const stock = new Map();
   (st.products || []).forEach(p => { if (p && ids.has(String(p.id))) stock.set(String(p.id), stockOpening(p).stock); });
   const negative = new Set();
   st.vouchers.filter(v => v && Array.isArray(v.items)).sort(compareVouchersForAccounting).forEach(v => v.items.forEach(item => {
-    const id = item && String(item.productId);
+    const id = lineProductId(productOf, item);
     if (!stock.has(id)) return;
     const before = stock.get(id);
     const after = Number((before + stockDirection(v.type, item) * (Number(item.qty) || 0)).toFixed(3));
@@ -757,6 +785,7 @@ window.classifyRetailDoubleCash = classifyRetailDoubleCash;
 window.classifyLegacyInventoryAdjusts = classifyLegacyInventoryAdjusts;
 window.isBankLikePartner = isBankLikePartner;
 window.createVoucherPartnerResolver = createVoucherPartnerResolver;
+window.createProductResolver = createProductResolver;
 window.compareVouchersForAccounting = compareVouchersForAccounting;
 window.calculateInventoryValueAt = calculateInventoryValueAt;
 window.findNegativeStockProducts = findNegativeStockProducts;

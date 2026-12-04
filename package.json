@@ -56,7 +56,7 @@
     "test:print-layout": "node tests/print-layout-tests.js",
     "test:print-template": "node tests/voucher-template-editor-tests.js",
     "test:voucher-forms": "node tests/voucher-form-table-tests.js",
-    "test:products": "node tests/product-identity-tests.js",
+    "test:products": "node tests/product-identity-tests.js && node tests/orphaned-product-refs-tests.js && node tests/product-deletion-tests.js",
     "test:inventory": "node tests/inventory-regression-tests.js",
     "test:shell": "node tests/app-shell-smoke-tests.js",
     "test:instance-lock": "node tests/instance-lock-tests.js",

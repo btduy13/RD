@@ -2,17 +2,25 @@
 
 // Khung phiếu bên cạnh danh sách (js/modules/voucher-detail-pane.js): phần dựng dữ liệu phiếu.
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
 const { buildVoucherDetailModel, columnRoles } = require('../js/modules/voucher-detail-pane.js');
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log(`ok - ${name}`); };
 
-const products = new Map([
-  ['P1', { id: 'P1', name: 'Ống lạnh BM Ø 90x2,6mm', unit: 'Mét' }],
-  ['P2', { id: 'P2', name: 'Co BM Ø 34 dày', unit: 'Cái' }]
-]);
+const engine = {};
+engine.window = engine;
+vm.createContext(engine);
+['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js'].forEach(f =>
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), engine, { filename: f }));
+const products = [
+  { id: 'P1', name: 'Ống lạnh BM Ø 90x2,6mm', unit: 'Mét' },
+  { id: 'P2', name: 'Co BM Ø 34 dày', unit: 'Cái' }
+];
 const names = { 156: 'Hàng hóa', 111: 'Tiền mặt', 331: 'Phải trả cho người bán', 632: 'Giá vốn hàng bán' };
-const ctx = { productsById: products, partnerName: 'Công ty TNHH Điện Tri Cương', accountName: c => names[c] || '' };
+const ctx = { productOf: engine.createProductResolver(products), partnerName: 'Công ty TNHH Điện Tri Cương', accountName: c => names[c] || '' };
 
 test('hóa đơn mua hàng: dòng hàng lấy tên/ĐVT từ danh mục, tổng và bút toán khớp chứng từ', () => {
   const v = {

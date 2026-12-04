@@ -54,13 +54,13 @@
   const num = x => Number(x) || 0;
   const dmy = iso => (iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : "");
 
-  // v: chứng từ; ctx: { productsById: Map, partnerName, accountName(code) }.
+  // v: chứng từ; ctx: { productOf(productId) → sản phẩm | null (createProductResolver), partnerName, accountName(code) }.
   function buildVoucherDetailModel(v, ctx) {
     const c = ctx || {};
-    const products = c.productsById || new Map();
+    const productOf = typeof c.productOf === "function" ? c.productOf : () => null;
     const accountName = typeof c.accountName === "function" ? c.accountName : () => "";
     const lines = (Array.isArray(v.items) ? v.items : []).filter(Boolean).map(it => {
-      const p = products.get(String(it.productId));
+      const p = productOf(it.productId);
       const qty = num(it.qty), price = num(it.price), discount = num(it.discount);
       const amount = it.amount != null && it.amount !== "" ? num(it.amount) : Math.round(qty * price * (1 - discount / 100));
       return {
@@ -124,12 +124,12 @@
   const money = n => (typeof formatVNDNoSymbol === "function" ? formatVNDNoSymbol(n) : Math.round(n).toLocaleString("vi-VN"));
   const qtyText = n => Number(n).toLocaleString("vi-VN", { maximumFractionDigits: 3 });
 
-  function productIndex(st) {
+  function productResolver(st) {
     const list = st.products || [];
-    if (productIndex.cache && productIndex.cache.list === list && productIndex.cache.len === list.length) return productIndex.cache.map;
-    const map = new Map(list.map(p => [String(p.id), p]));
-    productIndex.cache = { list, len: list.length, map };
-    return map;
+    if (productResolver.cache && productResolver.cache.list === list && productResolver.cache.len === list.length) return productResolver.cache.productOf;
+    const productOf = createProductResolver(list);
+    productResolver.cache = { list, len: list.length, productOf };
+    return productOf;
   }
 
   function modelFor(id) {
@@ -138,7 +138,7 @@
     const v = (st.vouchers || []).find(x => x && x.id === id);
     if (!v) return null;
     return buildVoucherDetailModel(v, {
-      productsById: productIndex(st),
+      productOf: productResolver(st),
       partnerName: typeof getPartnerNameForVoucher === "function" ? getPartnerNameForVoucher(v) : (v.partnerName || ""),
       accountName: code => (typeof getAccountName === "function" ? getAccountName(code, st.accountingStandard) : "")
     });
