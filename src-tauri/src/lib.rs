@@ -89,9 +89,9 @@ fn get_database_health(db: State<'_, Db>) -> Value {
 
 fn with_store<R: Runtime>(builder: Builder<R>) -> Builder<R> {
     builder
+        .plugin(instance_lock::plugin(db_path))
         .setup(|app| {
             let path = db_path(app.handle())?;
-            instance_lock::hold_or_exit(app, &path);
             // main.js requireDatabase: every command reports the same message while the store is not open.
             let conn = store::open(&path).map_err(|e| format!("Cơ sở dữ liệu cục bộ chưa sẵn sàng ({e})"));
             app.manage(Db { path, conn: Mutex::new(conn) });

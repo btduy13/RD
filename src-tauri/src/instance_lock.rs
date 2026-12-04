@@ -5,8 +5,9 @@
 
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io;
-use std::path::Path;
-use tauri::{App, Manager, Runtime};
+use std::path::{Path, PathBuf};
+use tauri::plugin::TauriPlugin;
+use tauri::{AppHandle, Manager, Runtime};
 
 pub const LOCK_FILE: &str = "rd-instance.lock";
 pub const HELD_MESSAGE: &str =
@@ -43,27 +44,26 @@ struct Held {
     _file: File,
 }
 
-/// Locks the folder that holds `db_path`, or tells the user why not and exits before the store is opened.
-pub fn hold_or_exit<R: Runtime>(app: &App<R>, db_path: &Path) {
-    let dir = db_path.parent().unwrap_or(Path::new(""));
-    let (message, code) = match acquire(dir) {
-        Lock::Acquired(file) => {
-            app.manage(Held { _file: file });
-            return;
-        }
-        Lock::HeldByOther => (HELD_MESSAGE.to_string(), 0),
-        Lock::Error(e) => {
-            (format!("Không khoá được thư mục dữ liệu ({e}). Đóng các cửa sổ phần mềm khác rồi mở lại."), 1)
-        }
-    };
-    // Tauri builds the config's windows before this hook. Destroying them from the main thread is synchronous, so no
-    // page runs against a store this process does not own. The message box gets its own thread so the event loop
-    // stays parked until the user has read it.
-    for window in app.webview_windows().into_values() {
-        let _ = window.destroy();
-    }
-    let _ = std::thread::spawn(move || show_error(&message)).join();
-    std::process::exit(code);
+/// Locks the folder that holds the store, or tells the user why not and exits. A plugin because Tauri sets plugins up
+/// inside `Builder::build`, before it creates the config's windows: a refused start never shows the app or runs the page.
+pub fn plugin<R: Runtime>(db_path: fn(&AppHandle<R>) -> Result<PathBuf, String>) -> TauriPlugin<R> {
+    tauri::plugin::Builder::new("instance-lock")
+        .setup(move |app, _api| {
+            let path = db_path(app)?;
+            let (message, code) = match acquire(path.parent().unwrap_or(Path::new(""))) {
+                Lock::Acquired(file) => {
+                    app.manage(Held { _file: file });
+                    return Ok(());
+                }
+                Lock::HeldByOther => (HELD_MESSAGE.to_string(), 0),
+                Lock::Error(e) => {
+                    (format!("Không khoá được thư mục dữ liệu ({e}). Đóng các cửa sổ phần mềm khác rồi mở lại."), 1)
+                }
+            };
+            show_error(&message);
+            std::process::exit(code);
+        })
+        .build()
 }
 
 #[cfg(windows)]
