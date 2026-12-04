@@ -119,6 +119,7 @@ fn with_store<R: Runtime>(builder: Builder<R>) -> Builder<R> {
 pub fn run() {
     let closing = AtomicBool::new(false);
     with_store(Builder::default())
+        .plugin(commands::browser_storage::BrowserStorage::default())
         .on_window_event(move |window, event| close::on_window_event(window, event, &closing))
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
