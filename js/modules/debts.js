@@ -405,15 +405,20 @@ function calculatePartnerDebtLedger(matchingPartners, fromDate = "", toDate = ""
     };
 }
 
+// Số dư theo chiều thường của vai trò sổ (phải thu: Nợ, phải trả: Có) in số trơn; chỉ khi số dư
+// sang chiều ngược lại mới ghi kèm (Có)/(Nợ). v dương = đúng chiều thường của vai trò.
+function formatRoleBalance(v, role, fmt = formatVND) {
+    const n = Number(v) || 0;
+    if (n >= 0) return fmt(n);
+    return `${fmt(-n)} (${role === "supplier" ? "Nợ" : "Có"})`;
+}
+
 // Chữ "Số dư cuối kỳ" của sổ chi tiết: hai bên khi đối tác vừa còn phải thu 131 vừa còn phải trả 331.
 function formatLedgerClosingText(ledger) {
     if (ledger.closingBothSides) {
         return `${formatVND(ledger.closingBothSides.debit)} (Nợ 131) / ${formatVND(ledger.closingBothSides.credit)} (Có 331)`;
     }
-    const v = ledger.closingVal;
-    return ledger.role === "supplier"
-        ? (v >= 0 ? `${formatVND(v)} (Có)` : `${formatVND(-v)} (Nợ)`)
-        : (v >= 0 ? `${formatVND(v)} (Nợ)` : `${formatVND(-v)} (Có)`);
+    return formatRoleBalance(ledger.closingVal, ledger.role);
 }
 
 // Cột "Số dư" luỹ kế và dòng cộng phát sinh cho sổ chi tiết (mẫu S31/S13: đầu kỳ ± từng dòng).
@@ -421,8 +426,7 @@ function formatLedgerClosingText(ledger) {
 function appendLedgerBalanceColumn(tbody, entries, openingVal, role) {
     if (!tbody || !Array.isArray(entries)) return;
     const isSupplier = role === "supplier";
-    const side = v => isSupplier ? (v >= 0 ? "Có" : "Nợ") : (v >= 0 ? "Nợ" : "Có");
-    const fmt = v => `${formatVND(Math.abs(v)).replace("đ", "")} (${side(v)})`;
+    const fmt = v => formatRoleBalance(v, role);
     const dataRows = Array.from(tbody.children || []).filter(tr => (tr.children ? tr.children.length : 0) >= 6);
     let running = Number(openingVal) || 0;
     let debitSum = 0, creditSum = 0;
@@ -852,9 +856,7 @@ function viewUnmatchedPartnerLedger() {
 
   const openingVal = (bucket.openingDebit || 0) - (bucket.openingCredit || 0);
   const closingVal = openingVal + debitSum - creditSum;
-  const closingText = closingVal >= 0
-    ? `${formatVND(closingVal)} (Nợ)`
-    : `${formatVND(-closingVal)} (Có)`;
+  const closingText = formatRoleBalance(closingVal, "customer");
   appendLedgerBalanceColumn(tbody, ledgerEntries, openingVal, "customer");
   document.getElementById("partner-ledger-closing").innerText = `${formatVND(bucket.closingDebit)} (Nợ) / ${formatVND(bucket.closingCredit)} (Có)`;
 
@@ -1415,9 +1417,7 @@ function viewGroupedPartnerLedger(partnerName, childIds) {
   // Tính tổng số dư đầu kỳ gộp tại fromDate
   const ledger = calculatePartnerDebtLedger(matchingPartners, fromDate, toDate, primaryType);
   const { openingVal, debitSum, creditSum, ledgerEntries, closingVal } = ledger;
-  const openingText = ledger.role === "supplier"
-    ? (openingVal >= 0 ? `${formatVND(openingVal)} (Có)` : `${formatVND(-openingVal)} (Nợ)`)
-    : (openingVal >= 0 ? `${formatVND(openingVal)} (Nợ)` : `${formatVND(-openingVal)} (Có)`);
+  const openingText = formatRoleBalance(openingVal, ledger.role);
 
   // Cập nhật tiêu đề modal
   const idList = matchingPartners.map(p => p.id).join(', ');
@@ -1503,9 +1503,7 @@ function viewLedgerByIds(partnerIds, groupName) {
   // Tính tổng số dư đầu kỳ
   const ledger = calculatePartnerDebtLedger(matchingPartners, fromDate, toDate, primaryType);
   const { openingVal, debitSum, creditSum, ledgerEntries, closingVal } = ledger;
-  const openingText = ledger.role === 'customer'
-    ? (openingVal >= 0 ? `${formatVND(openingVal)} (Nợ)` : `${formatVND(-openingVal)} (Có)`)
-    : (openingVal >= 0 ? `${formatVND(openingVal)} (Có)` : `${formatVND(-openingVal)} (Nợ)`);
+  const openingText = formatRoleBalance(openingVal, ledger.role === 'customer' ? 'customer' : 'supplier');
 
   const idList = matchingPartners.map(p => p.id).join(', ');
   let subtitle = `Công ty: ${groupName} | ${matchingPartners.length} mã: ${idList.length > 100 ? idList.slice(0, 100) + '...' : idList}`;
@@ -1679,12 +1677,7 @@ function renderLedgerForTarget(targetId, isCombined) {
   const ledger = calculatePartnerDebtLedger(matchingPartners, fromDate, toDate, primaryType);
 
   let openingVal = ledger.openingVal;
-  let openingText = "";
-  if (ledger.role === "supplier") {
-    openingText = openingVal >= 0 ? `${formatVND(openingVal)} (Có)` : `${formatVND(-openingVal)} (Nợ)`;
-  } else {
-    openingText = openingVal >= 0 ? `${formatVND(openingVal)} (Nợ)` : `${formatVND(-openingVal)} (Có)`;
-  }
+  let openingText = formatRoleBalance(openingVal, ledger.role);
 
   let subtitle = isCombined
     ? `Doanh nghiệp: ${p.name} [Tổng hợp ${matchingPartners.length} công trình]`
@@ -2166,8 +2159,7 @@ function previewPartnerDebtNotice(partnerId) {
   }
 
   // Số dư in kèm Nợ/Có theo đúng quy tắc của sổ chi tiết (formatLedgerClosingText / appendLedgerBalanceColumn).
-  const balanceSide = v => (ledger.role === "supplier" ? (v >= 0 ? "Có" : "Nợ") : (v >= 0 ? "Nợ" : "Có"));
-  const formatDebtBalance = v => (Math.abs(Number(v) || 0) < 0.5 ? "0" : `${formatDebtAmount(Math.abs(v))} (${balanceSide(v)})`);
+  const formatDebtBalance = v => (Math.abs(Number(v) || 0) < 0.5 ? "0" : formatRoleBalance(v, ledger.role, formatDebtAmount));
   const closingText = ledger.closingBothSides
     ? `${formatDebtAmount(ledger.closingBothSides.debit)} đ (Nợ 131) / ${formatDebtAmount(ledger.closingBothSides.credit)} đ (Có 331)`
     : `${formatDebtBalance(closingVal)} đ`;

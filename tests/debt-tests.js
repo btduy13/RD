@@ -624,7 +624,7 @@ function testDualRoleLedgerShowsBothSidesLikeTheList() {
   assert.equal(ctx.formatLedgerClosingText(ledger), "100 (Nợ 131) / 300 (Có 331)");
   const splitLedger = ctx.calculatePartnerDebtLedger(split, "", "", "customer");
   assert.equal(splitLedger.closingBothSides, null, "split customer codes still net to one balance");
-  assert.equal(ctx.formatLedgerClosingText(splitLedger), "0 (Nợ)");
+  assert.equal(ctx.formatLedgerClosingText(splitLedger), "0");
 }
 
 function testCompanyTabGroupsAndFilters() {
@@ -695,14 +695,14 @@ function testLedgerRunningBalanceColumn() {
   const row = () => { const tr = ctx.document.createElement("tr"); for (let i = 0; i < 6; i++) tr.appendChild(ctx.document.createElement("td")); return tr; };
   tbody.appendChild(row()); tbody.appendChild(row());
   ctx.appendLedgerBalanceColumn(tbody, [{ debit: 100, credit: 0 }, { debit: 0, credit: 250 }], 50, "customer");
-  assert.equal(tbody.children[0].children[6].textContent, "150 (Nợ)");
+  assert.equal(tbody.children[0].children[6].textContent, "150");
   assert.equal(tbody.children[1].children[6].textContent, "100 (Có)", "running balance crosses to the credit side");
   assert.ok(tbody.children[2].innerHTML.includes("Cộng phát sinh"), "totals row appended");
   assert.ok(tbody.children[2].innerHTML.includes(">100<") && tbody.children[2].innerHTML.includes(">250<"));
   const sup = ctx.document.getElementById("ledger-test-2");
   sup.appendChild(row());
   ctx.appendLedgerBalanceColumn(sup, [{ debit: 0, credit: 300 }], 0, "supplier");
-  assert.equal(sup.children[0].children[6].textContent, "300 (Có)", "supplier ledger runs on the credit side");
+  assert.equal(sup.children[0].children[6].textContent, "300", "supplier ledger runs on the credit side without a side label");
 }
 
 function testFifoReceiptAllocatesSales() {
