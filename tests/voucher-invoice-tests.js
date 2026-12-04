@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const FILES = ["js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/accounting.js",
+const FILES = ["js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/core/accounting-recalc.js", "js/accounting.js",
   "js/core/voucher-form-ui.js", "js/modules/cash.js"];
 
 function fakeElement(props = {}) {

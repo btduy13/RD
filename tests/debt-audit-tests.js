@@ -81,6 +81,7 @@ function loadAccountingFifo() {
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "chart-of-accounts.js"), "utf8"), sandbox, { filename: "chart-of-accounts.js" });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-engine.js"), "utf8"), sandbox, { filename: "accounting-engine.js" });
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-recalc.js"), "utf8"), sandbox, { filename: "accounting-recalc.js" });
   vm.runInContext(accountingSource, sandbox, { filename: "accounting.js" });
   return sandbox;
 }
@@ -590,6 +591,7 @@ function loadDebtWithLedger() {
   ctx.state.accountingStandard = "TT200";
   ctx.state.products = [];
   ctx.state.initialBalances = {};
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-recalc.js"), "utf8"), ctx, { filename: "accounting-recalc.js" });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "accounting.js"), "utf8"), ctx, { filename: "accounting.js" });
   const elements = new Map();
   ctx.document.getElementById = id => {

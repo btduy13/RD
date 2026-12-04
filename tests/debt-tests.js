@@ -80,6 +80,7 @@ function loadAccountingFifo() {
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "chart-of-accounts.js"), "utf8"), sandbox, { filename: "chart-of-accounts.js" });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-engine.js"), "utf8"), sandbox, { filename: "accounting-engine.js" });
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-recalc.js"), "utf8"), sandbox, { filename: "accounting-recalc.js" });
   vm.runInContext(accountingSource, sandbox, { filename: "accounting.js" });
   return sandbox;
 }
