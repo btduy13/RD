@@ -105,4 +105,21 @@ test('phiếu trả hàng ghi trước hóa đơn gốc trả tiền mặt từ 
   assert.strictEqual(snapshot(c), first, 'lượt 2 khác lượt 1');
 });
 
+// Tồn đầu kỳ chốt từ actualStock trừ lịch sử máy đang có: mỗi máy chốt một số khác. Phải có dấu mới để sync đẩy lần
+// chốt đầu tiên lên cloud; lượt tính sau không chốt lại nên giữ nguyên dấu (không đẩy lại).
+test('chốt tồn đầu kỳ ghi dấu _updatedAt mới một lần để sync đẩy lên', () => {
+  const c = context(
+    [{ id: 'P2', name: 'Van bi', actualStock: 7, _updatedAt: 5 }, { id: 'P3', name: 'Co ren', initialStock: 2, initialCost: 10, _updatedAt: 5 }],
+    [{ id: 'NK9', type: 'purchase', date: '2026-01-10', partnerId: 'NCC', paymentMethod: '331', items: [item('P2', 3, 100)], isImported: true }]
+  );
+  c.recalculateAccounting(false);
+  const p2 = c.state.products.find(p => p.id === 'P2');
+  assert.strictEqual(p2.initialStock, 4, 'tồn đầu = actualStock − nhập của phiếu nạp Excel');
+  assert.ok(p2._updatedAt > 5, 'sản phẩm vừa chốt có dấu mới');
+  assert.strictEqual(c.state.products.find(p => p.id === 'P3')._updatedAt, 5, 'sản phẩm đã chốt giữ dấu cũ');
+  const stamped = p2._updatedAt;
+  c.recalculateAccounting(false);
+  assert.strictEqual(p2._updatedAt, stamped, 'lượt sau không chốt lại');
+});
+
 console.log(`recalc idempotence tests passed (${n})`);

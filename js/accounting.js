@@ -127,6 +127,9 @@ function recalculateAccounting(shouldSave = true) {
   // Số dư đầu kỳ chốt một lần trên chính sản phẩm (initialStock/initialCost); sản phẩm chưa chốt lấy stock/avgCost hiện có.
   const purchasePrices = lastPurchasePrices(state.vouchers, productOf);
   state.products.forEach(p => {
+    // The plug depends on the vouchers this machine holds right now, so two machines plug different numbers. A new
+    // stamp makes sync push the first plug; every other machine then pulls it instead of plugging its own.
+    const plugged = p.initialStock === undefined || p.initialCost === undefined;
     if (p.initialStock === undefined) {
       // Sản phẩm nhập từ Excel có actualStock: tính ngược tồn đầu kỳ để tồn cuối kỳ chính là actualStock
       const changes = voucherChanges[p.id] || { purchases: 0, sales: 0 };
@@ -135,6 +138,7 @@ function recalculateAccounting(shouldSave = true) {
         : Number((p.stock || 0).toFixed(3));
     }
     if (p.initialCost === undefined) p.initialCost = p.avgCost || 0;
+    if (plugged) p._updatedAt = Math.max(Date.now(), (Number(p._updatedAt) || 0) + 1);
     if (p.lastPurchasePrice === undefined && p.excelRow && p.excelRow[20] !== undefined) p.lastPurchasePrice = safeParseFloat(p.excelRow[20]);
     productBalanceMap[p.id] = stockOpening(p, purchasePrices.get(String(p.id)));
   });
