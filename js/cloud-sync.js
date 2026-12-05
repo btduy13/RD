@@ -40,6 +40,12 @@ let manualCloudSyncAction = "";
 let cloudWorkspaceId = "00000000-0000-4000-8000-000000000001";
 let cloudSyncVersion = 0;
 let cloudUsesVersionedRpc = false;
+// Set when a pull merged rows the local cache refused to take, cleared by the
+// next cache write that lands. While it is set NO durable checkpoint write is
+// allowed, from the pull or from a push acknowledging its own version: a
+// Local Storage checkpoint that outlives the rows it stands for is what makes
+// the next boot skip them (js/state.js reads it before the cached state).
+let cloudSyncDurableCacheBehind = false;
 let cloudSyncWriteQueue = Promise.resolve();
 let cloudStartupConnectPromise = null;
 let cloudStartupReconnectTimer = null;
@@ -80,13 +86,19 @@ const CLOUD_SYNC_PAGE_SIZE = 1000;
 const CLOUD_SYNC_FULL_MAX_PAGES = 100;
 const CLOUD_SYNC_DELTA_MAX_PAGES = 40;
 const CLOUD_SYNC_BATCH_SIZE = 300;
-// Independent read chunks for rd_find_ids, which the SQL does not cap.
-const CLOUD_SYNC_FIND_IDS_CHUNK_SIZE = 1000;
+// Independent read chunks for rd_find_ids. The SQL caps nothing, but
+// PostgREST's max-rows does, and a truncated answer here reads as "absent from
+// the cloud", so this stays well under the usual 1000. The legacy branch puts
+// the ids in a GET query string instead, where the URL length is the limit.
+const CLOUD_SYNC_FIND_IDS_CHUNK_SIZE = 500;
+const CLOUD_SYNC_FIND_IDS_LEGACY_CHUNK_SIZE = 100;
 const CLOUD_SYNC_FIND_IDS_CONCURRENCY = 6;
-// Write transactions stay serial: each takes `for update` on the workspace row
-// and the next one's expected version is the previous one's result. Round
-// trips only come down by putting more rows in each.
-const CLOUD_SYNC_TRANSACTION_BATCH_SIZE = 250;
+// Write transactions are serial: each takes `for update` on the workspace row
+// and the next one's expected version is the previous one's result, so round
+// trips only come down by putting more rows in each. 100 was chosen in the
+// v3.4.6 durability fix and bounds lock time, statement time and how much work
+// a lost acknowledgement puts in doubt. Raising it needs a live stress run.
+const CLOUD_SYNC_TRANSACTION_BATCH_SIZE = 100;
 const CLOUD_SYNC_DELETE_BATCH_SIZE = 100;
 // Poll quickly until Realtime proves that it can deliver a database event in
 // this deployment. Afterwards the RPC becomes a low-frequency safety net.
@@ -342,7 +354,11 @@ function cloudSyncEntityNeedsPush(previous, current, stateKey) {
    ========================================================================== */
 const CLOUD_SYNC_DERIVED_FIELDS = {
   vouchers: ["entries", "vatBreakdown", "remainingDebt", "cogsAmount"],
-  products: ["stock", "avgCost", "totalValue", "lastPurchasePrice", "actualStock"],
+  // actualStock is NOT here: js/modules/inventory.js writes it from the
+  // opening-stock form and the Excel import seeds it, so it is typed input
+  // that js/accounting.js only backfills. Treating it as derived would hide
+  // exactly the opening-stock disagreements this is meant to surface.
+  products: ["stock", "avgCost", "totalValue", "lastPurchasePrice"],
   partners: []
 };
 // Recalc-owned columns inside a row's line arrays, so that a recomputed cost
@@ -527,7 +543,8 @@ function persistLastPulledCloudTs(ts, options = {}) {
   if (typeof state !== "undefined" && state) {
     state._lastPulledCloudTs = safeTs;
   }
-  if (options.durable === false) return;
+  // safeTs === 0 only ever clears the key, which can never strand a station.
+  if (options.durable === false || (cloudSyncDurableCacheBehind && safeTs > 0)) return;
   try {
     if (safeTs > 0) {
       localStorage.setItem(CLOUD_SYNC_CHECKPOINT_KEY, String(safeTs));
@@ -1390,6 +1407,7 @@ async function cloudSyncAuthenticateAndBootstrap() {
 async function cloudSyncFetchAllRows() {
   const rows = [];
   let lastSeenId = "";
+  let reachedEnd = false;
 
   for (let page = 0; page < CLOUD_SYNC_FULL_MAX_PAGES; page++) {
     if (typeof updateCloudSyncBadge === "function") {
@@ -1427,14 +1445,17 @@ async function cloudSyncFetchAllRows() {
       cloudSyncStartupMetrics.snapshotRows += Array.isArray(data) ? data.length : 0;
     }
     cloudSyncRecordIncoming("snapshot", data || [], Array.isArray(data) ? data.length : 0);
-    if (!data || data.length === 0) break;
+    // Only an EMPTY page ends a keyset walk. A short one does not mean the end:
+    // PostgREST's max-rows setting sits in front of the function and can return
+    // fewer rows than p_limit asked for, and reading that as "done" would make
+    // a new machine accept a truncated snapshot as the whole dataset.
+    if (!data || data.length === 0) { reachedEnd = true; break; }
 
     rows.push(...data);
-    if (data.length < CLOUD_SYNC_PAGE_SIZE) break;
     lastSeenId = data[data.length - 1].id;
   }
 
-  if (rows.length >= CLOUD_SYNC_FULL_MAX_PAGES * CLOUD_SYNC_PAGE_SIZE) {
+  if (!reachedEnd) {
     throw new Error("Cloud full pull reached safety limit; refusing partial startup data.");
   }
 
@@ -1454,6 +1475,7 @@ async function cloudSyncFetchRowsSince(sinceTs) {
   const rows = [];
   let lastSeenId = "";
   let lastSeenVersion = Number(sinceTs) || 0;
+  let reachedEnd = false;
 
   for (let page = 0; page < CLOUD_SYNC_DELTA_MAX_PAGES; page++) {
     if (typeof updateCloudSyncBadge === "function") {
@@ -1498,16 +1520,16 @@ async function cloudSyncFetchRowsSince(sinceTs) {
       cloudSyncStartupMetrics.deltaRows += Array.isArray(data) ? data.length : 0;
     }
     cloudSyncRecordIncoming("delta", data || [], Array.isArray(data) ? data.length : 0);
-    if (!data || data.length === 0) break;
+    // As in the snapshot walk: only an empty page proves the end.
+    if (!data || data.length === 0) { reachedEnd = true; break; }
 
     rows.push(...data);
-    if (data.length < CLOUD_SYNC_PAGE_SIZE) break;
     const lastRow = data[data.length - 1];
     lastSeenId = lastRow.id;
     lastSeenVersion = Number(cloudUsesVersionedRpc ? lastRow.sync_version : lastRow.last_modified) || lastSeenVersion;
   }
 
-  if (rows.length >= CLOUD_SYNC_DELTA_MAX_PAGES * CLOUD_SYNC_PAGE_SIZE) {
+  if (!reachedEnd) {
     const limitError = new Error("Cloud incremental pull reached safety limit; retry full sync.");
     limitError.code = "CLOUD_DELTA_LIMIT";
     throw limitError;
@@ -2875,12 +2897,13 @@ async function pullAndMergeFromCloud(options = {}) {
       cloudSyncLog("Pull khong lam thay doi du lieu; bo qua recalc/refreshUI/persist.");
     }
     // Only now are the merged rows durable, so the checkpoint may become
-    // durable too. If the cache write failed, the old checkpoint stays and the
-    // next startup fetches these rows again instead of skipping them.
-    if (pullPersisted) {
+    // durable too. If the cache write failed the old checkpoint stays, here and
+    // in every later push ack, until a cache write lands.
+    if (hasChanges) cloudSyncDurableCacheBehind = !pullPersisted;
+    if (!cloudSyncDurableCacheBehind) {
       persistLastPulledCloudTs(watermark);
     } else {
-      cloudSyncLog(`Local cache write failed; durable pull checkpoint not advanced to ${watermark} so the next startup refetches these rows.`);
+      cloudSyncLog(`Local cache behind memory; durable pull checkpoint not advanced to ${watermark} so the next startup refetches these rows.`);
     }
     if (renumberedVouchers.length > 0 && pullPersisted) cloudSyncFinishVoucherRenumber(renumberedVouchers);
     cloudSyncPruneNewVoucherLedger(renumberedVouchers.length > 0 && !pullPersisted
@@ -4538,15 +4561,18 @@ async function ensureCloudSafeVoucherIdForSave(options = {}) {
 // id-existence probe for the rescue path. The chunks are independent reads
 // unioned into one Set, so they neither order nor depend on each other: a
 // first push of ~21k rows used to pay 209 sequential round trips here, which
-// cost more latency than the transactions it was preparing. rd_find_ids puts
-// no cap on p_ids (supabase_online_v3_migration.sql), so chunks match the
-// 1000-row cap the paged RPCs use, and a bounded number run at a time.
+// cost more latency than the transactions it was preparing. They now run a
+// bounded number at a time, and the versioned branch carries more ids per
+// chunk than the legacy one can fit in a URL.
 async function fetchExistingCloudIdsByKeysFromClient(client, keys) {
   const existing = new Set();
   const uniqueKeys = Array.from(new Set((keys || []).filter(Boolean)));
+  const chunkSize = cloudUsesVersionedRpc
+    ? CLOUD_SYNC_FIND_IDS_CHUNK_SIZE
+    : CLOUD_SYNC_FIND_IDS_LEGACY_CHUNK_SIZE;
   const chunks = [];
-  for (let i = 0; i < uniqueKeys.length; i += CLOUD_SYNC_FIND_IDS_CHUNK_SIZE) {
-    chunks.push(uniqueKeys.slice(i, i + CLOUD_SYNC_FIND_IDS_CHUNK_SIZE));
+  for (let i = 0; i < uniqueKeys.length; i += chunkSize) {
+    chunks.push(uniqueKeys.slice(i, i + chunkSize));
   }
 
   for (let wave = 0; wave < chunks.length; wave += CLOUD_SYNC_FIND_IDS_CONCURRENCY) {

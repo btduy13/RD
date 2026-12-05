@@ -1514,7 +1514,9 @@ async function testLegacyDeltaSecondPageQuotesSpecialCursor() {
       or(filter) { capture.or = filter; return this; },
       then(resolve, reject) {
         requests.push(capture);
-        const data = requests.length === 1 ? firstPage : secondPage;
+        // Only an empty page ends a keyset walk, so the reader asks once more
+        // after the short page: a short page can also be a max-rows truncation.
+        const data = requests.length === 1 ? firstPage : requests.length === 2 ? secondPage : [];
         return Promise.resolve({ data, error: null }).then(resolve, reject);
       }
     };
@@ -1534,7 +1536,7 @@ async function testLegacyDeltaSecondPageQuotesSpecialCursor() {
 
   assert.equal(rows.length, pageSize + 2, 'delta pagination must include both pages');
   assert.equal(new Set(rows.map(row => row.id)).size, pageSize + 2, 'delta pagination must not duplicate rows');
-  assert.equal(requests.length, 2, 'a full first page must request the next cursor page');
+  assert.equal(requests.length, 3, 'paging continues until a page comes back empty');
   assert.deepEqual(requests[0].not, [['id', 'like', 'lock_%']], 'delta reads must exclude voucher reservation locks');
   assert.equal(
     requests[1].or,

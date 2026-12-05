@@ -51,7 +51,7 @@ async function seeded() {
 // _lastPulledCloudTs in it. After its first cloud pull the checkpoint lives
 // only in localStorage, so a cache write that never lands leaves the two
 // stores disagreeing, and localStorage wins on the next boot (js/state.js:73).
-test("first cloud pull that fails to reach the durable cache must not strand the station", async () => {
+async function strandedFirstPull() {
   const server = new FakeServer();
   const A = helpers.makeStation("A", server, { companyName: "Cong ty RD", _lastModified: Date.now() - 50000 });
   await A.startup();
@@ -73,6 +73,11 @@ test("first cloud pull that fails to reach the durable cache must not strand the
 
   breakDurableCache(B);
   await B.startup();
+  return { server, A, B };
+}
+
+test("first cloud pull that fails to reach the durable cache must not strand the station", async () => {
+  const { server, B } = await strandedFirstPull();
   assert.deepStrictEqual(vIds(B), ["LOCAL1", "PT1", "PT2"], "precondition: the pull merged in memory");
 
   // Crash before anything reached the cache, then boot again.
@@ -83,6 +88,24 @@ test("first cloud pull that fails to reach the durable cache must not strand the
     vIds(B2), ["LOCAL1", "PT1", "PT2"],
     "the cloud vouchers must arrive again after the crash, not be skipped by an orphaned checkpoint"
   );
+});
+
+// The pull is not the only durable writer of the checkpoint: a committed push
+// acknowledges its own version too. That must not hand back the checkpoint the
+// failed pull withheld.
+test("a push after a pull whose cache write failed must not advance the checkpoint either", async () => {
+  const { server, B } = await strandedFirstPull();
+  assert.deepStrictEqual(vIds(B), ["LOCAL1", "PT1", "PT2"], "precondition: merged in memory only");
+
+  // B now does ordinary work and pushes it. The push commits and acks.
+  B.state.vouchers.push({ id: "PC9", type: "payment", amount: 3, _updatedAt: B.run("Date.now()"), _sessionId: "session-B" });
+  B.state._lastModified = B.run("Date.now()");
+  assert.strictEqual(await B.push(), true);
+  assert.ok(server.rows.has("v_PC9"), "precondition: the push reached the cloud");
+
+  const B2 = restartFromCache("B2", server, B);
+  await B2.restartStartup();
+  assert.ok(vIds(B2).includes("PT2"), "PT2 must still come back after the restart");
 });
 
 /* ------------------------------------------------------------------------
@@ -173,8 +196,9 @@ test("an identical row reports no divergence even after recalc rewrote its deriv
   await A.push();
   const B = helpers.makeStation("B", server);
   await B.startup();
-  // Only recalc-owned fields move on B.
-  Object.assign(B.state.products.find(p => p.id === "A"), { stock: 77, avgCost: 9, totalValue: 693, actualStock: 77 });
+  // Only recalc-owned fields move on B. actualStock is deliberately not one of
+  // them: the opening-stock form and the Excel import write it.
+  Object.assign(B.state.products.find(p => p.id === "A"), { stock: 77, avgCost: 9, totalValue: 693 });
   const voucher = B.state.vouchers.find(v => v.id === "BH1");
   voucher.entries = [{ debit: "131", amount: 100 }, { credit: "511", amount: 100 }];
   voucher.items[0].cogsUnit = 6;
@@ -186,6 +210,15 @@ test("an identical row reports no divergence even after recalc rewrote its deriv
     return cloudSyncFindEqualStampDivergence(cloudSyncStateFromRows(rows).state, state);
   })()`);
   assert.strictEqual(result.total, 0, "recalc noise must not be reported as divergence: " + JSON.stringify(result.byField));
+
+  // actualStock is typed input, so moving it must be reported.
+  B.state.products.find(p => p.id === "A").actualStock = 1411.5;
+  const after = await B.run(`(async () => {
+    const rows = await cloudSyncFetchAllRows();
+    return cloudSyncFindEqualStampDivergence(cloudSyncStateFromRows(rows).state, state);
+  })()`);
+  assert.strictEqual(after.total, 1, "an opening-stock change at an equal stamp must be reported");
+  assert.strictEqual(after.byField["products.actualStock"], 1);
 });
 
 test("equal-stamp convergence is off by default and pushes the user field when switched on", async () => {
