@@ -368,6 +368,11 @@ const CLOUD_SYNC_DERIVED_LINE_FIELDS = {
   products: {},
   partners: {}
 };
+// Derived only on some kinds of voucher. js/accounting.js re-prices every line of an inventory adjustment at the
+// running average cost and sums it into the header, so its money is recalc-owned; quantity and direction stay typed.
+const CLOUD_SYNC_DERIVED_BY_VOUCHER_TYPE = {
+  inventory_adjust: { fields: ["amount", "totalAmount"], lines: { items: ["price", "amount"] } }
+};
 // Import bookkeeping: present locally, never written to the cloud.
 const CLOUD_SYNC_LOCAL_ONLY_FIELDS = ["excelRow"];
 
@@ -398,29 +403,39 @@ function cloudSyncLineWithoutDerived(line, derivedColumns) {
 function cloudSyncUserFieldDiff(stateKey, a, b) {
   const left = a || {};
   const right = b || {};
-  const lineSpec = CLOUD_SYNC_DERIVED_LINE_FIELDS[stateKey] || {};
+  const byType = stateKey === "vouchers" && left.type === right.type ? CLOUD_SYNC_DERIVED_BY_VOUCHER_TYPE[left.type] : null;
+  const derivedFields = byType ? byType.fields : [];
+  const lineSpec = Object.assign({}, CLOUD_SYNC_DERIVED_LINE_FIELDS[stateKey]);
+  if (byType) {
+    Object.keys(byType.lines).forEach(field => {
+      lineSpec[field] = (lineSpec[field] || []).concat(byType.lines[field]);
+    });
+  }
   const diff = [];
   const seen = new Set();
   Object.keys(left).concat(Object.keys(right)).forEach(field => {
     if (seen.has(field)) return;
     seen.add(field);
-    if (!cloudSyncIsUserOwnedField(stateKey, field)) return;
+    if (!cloudSyncIsUserOwnedField(stateKey, field) || derivedFields.indexOf(field) !== -1) return;
     const derivedColumns = lineSpec[field];
     if (derivedColumns && Array.isArray(left[field]) && Array.isArray(right[field])) {
       const strip = lines => lines.map(line => cloudSyncLineWithoutDerived(line, derivedColumns));
       if (cloudSyncStableStringify(strip(left[field])) !== cloudSyncStableStringify(strip(right[field]))) diff.push(field);
       return;
     }
-    const normalize = value => cloudSyncNormalizeAliasValue(stateKey, field, value);
-    if (cloudSyncStableStringify(normalize(left[field])) !== cloudSyncStableStringify(normalize(right[field]))) diff.push(field);
+    const normalize = row => cloudSyncNormalizeAliasValue(stateKey, field, row[field], row);
+    if (cloudSyncStableStringify(normalize(left)) !== cloudSyncStableStringify(normalize(right))) diff.push(field);
   });
   return diff.sort();
 }
 
-// Values that mean the same thing. js/state.js rewrites partner type "customer" to "retail" on every load without a
-// stamp, so a cloud row still saying "customer" is the same partner, not a disagreement.
-function cloudSyncNormalizeAliasValue(stateKey, field, value) {
+// Values that mean the same thing, because a load-time repair writes them without a stamp:
+// - js/state.js rewrites partner type "customer" to "retail", so a cloud row still saying "customer" is the same partner.
+// - js/state.js and js/accounting.js fill a missing actualStock with the row's initialStock, so a cloud row without
+//   actualStock holds the same opening stock as a local one whose actualStock equals its initialStock.
+function cloudSyncNormalizeAliasValue(stateKey, field, value, row) {
   if (stateKey === "partners" && field === "type" && value === "customer") return "retail";
+  if (stateKey === "products" && field === "actualStock" && value === undefined && row) return row.initialStock;
   return value;
 }
 

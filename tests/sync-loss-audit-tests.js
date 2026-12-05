@@ -239,6 +239,44 @@ test("the partner type alias customer = retail is not reported as divergence", a
   assert.strictEqual(result.total, 0, "alias reported as divergence: " + JSON.stringify(result.byField));
 });
 
+test("recalc-priced inventory adjustments and the actualStock backfill are not divergence; typed changes still are", async () => {
+  const server = new FakeServer();
+  const A = helpers.makeStation("A", server, { companyName: "Cong ty RD", _lastModified: Date.now() - 50000 });
+  await A.startup();
+  const stamp = Date.now();
+  A.state.products.push({ id: "P", name: "San pham P", initialStock: 11, initialCost: 5, _updatedAt: stamp });
+  A.state.vouchers.push({
+    id: "DK1", type: "inventory_adjust", amount: 6480, totalAmount: 6480,
+    items: [{ productId: "P", qty: 2, adjustDir: "out", price: 3240, amount: 6480 }], _updatedAt: stamp
+  });
+  A.state.vouchers.push({
+    id: "BH1", type: "sales", amount: 100, totalAmount: 100,
+    items: [{ productId: "P", qty: 1, price: 100, amount: 100 }], _updatedAt: stamp
+  });
+  await A.push();
+  const B = helpers.makeStation("B", server);
+  await B.startup();
+  // B's recalc priced the adjustment at a different running average; its load filled actualStock from initialStock.
+  const dk = B.state.vouchers.find(v => v.id === "DK1");
+  Object.assign(dk, { amount: 0, totalAmount: 0 });
+  Object.assign(dk.items[0], { price: 0, amount: 0 });
+  const product = B.state.products.find(p => p.id === "P");
+  product.actualStock = 11;
+  const divergence = () => B.run(`(async () => {
+    const rows = await cloudSyncFetchAllRows();
+    return cloudSyncFindEqualStampDivergence(cloudSyncStateFromRows(rows).state, state);
+  })()`);
+  assert.strictEqual((await divergence()).total, 0, "recalc noise reported: " + JSON.stringify((await divergence()).byField));
+
+  // A typed quantity on the adjustment, a typed sales price, and an actualStock that is not the backfill are data.
+  dk.items[0].qty = 3;
+  B.state.vouchers.find(v => v.id === "BH1").items[0].price = 90;
+  product.actualStock = 12;
+  const after = await divergence();
+  assert.deepStrictEqual(Object.keys(after.byField).sort(), ["products.actualStock", "vouchers.items"]);
+  assert.strictEqual(after.byField["vouchers.items"], 2);
+});
+
 test("equal-stamp convergence is off by default and pushes the user field when switched on", async () => {
   const { server, B } = await divergedStation();
   B.state._lastModified = B.run("Date.now()");
