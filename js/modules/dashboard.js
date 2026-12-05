@@ -644,7 +644,14 @@ function renderRecentActivities() {
   let recents = [...state.vouchers];
   if (fromDate) recents = recents.filter(v => v.date >= fromDate);
   if (toDate) recents = recents.filter(v => v.date <= toDate);
-  recents = recents.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 6);
+  // Khóa sắp xếp tính trước một lần cho mỗi chứng từ. So sánh cũ dựng hai đối tượng Date mỗi lần gọi, tức
+  // ~130k Date cho 10k chứng từ chỉ để lấy 6 dòng. Giá trị so sánh không đổi (kể cả NaN khi ngày hỏng),
+  // nên thứ tự ra giống hệt.
+  recents = recents
+    .map(v => ({ v, at: new Date(v.date).getTime() }))
+    .sort((a, b) => b.at - a.at)
+    .slice(0, 6)
+    .map(row => row.v);
 
   if (recents.length === 0) {
     container.innerHTML = `<p class="dash-chart-empty">Không có giao dịch gần đây trong khoảng thời gian này.</p>`;

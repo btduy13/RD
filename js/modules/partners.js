@@ -1425,6 +1425,9 @@ function autoExtractPhonesFromNamesAndClean() {
   });
 
   if (count > 0) {
+    // Tên đối tác vừa đổi tại chỗ: mảng vẫn là mảng cũ và vẫn đủ phần tử, nên bộ nhớ đệm tra theo tên
+    // không tự nhận ra là đã cũ. Phải xóa bằng tay, nếu không những lần tra sau vẫn trả tên trước khi tách.
+    if (typeof invalidatePartnerCache === "function") invalidatePartnerCache();
     saveState();
     if (typeof filterPartners === "function") filterPartners();
   }
