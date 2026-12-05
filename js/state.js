@@ -60,7 +60,17 @@ async function initApp() {
   // === [ƯU TIÊN 1] ĐỌC TỪ FILE JSON QUA ELECTRON IPC ===
   if (window.electronAPI && typeof window.electronAPI.readStateFile === 'function') {
     try {
-      const result = await window.electronAPI.readStateFile();
+      let result = await window.electronAPI.readStateFile();
+      // Nạp nhanh: tiến trình chính gửi CHUỖI JSON (IPC không phải nhân bản cây đối tượng 19 MiB), ở đây phân
+      // tích một lần. Một dòng JSON hỏng làm JSON.parse lỗi; khi đó hỏi lại nhánh cũ để nó bỏ qua đúng dòng hỏng.
+      if (result && result.ok && typeof result.data === 'string') {
+        try {
+          result = { ok: true, data: JSON.parse(result.data), isEmpty: result.isEmpty };
+        } catch (textErr) {
+          console.error('[StateFile] Chuỗi state không phân tích được, nạp lại từng dòng:', textErr);
+          result = await window.electronAPI.readStateFile({ validate: true });
+        }
+      }
       if (result && result.ok && result.data) {
         const parsed = (typeof result.data === 'string') ? JSON.parse(result.data) : result.data;
         if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.vouchers)) {
@@ -335,6 +345,9 @@ async function initApp() {
     if (typeof hideAppLoading === "function") {
       hideAppLoading();
     }
+    // Mốc "dùng được": lớp phủ tải đã tắt và tab đầu tiên đã vẽ. Đo khởi động bằng mốc này, vì readyState
+    // "complete" còn chờ cả phông chữ tải qua mạng.
+    try { performance.mark("rd-app-interactive"); } catch (e) { /* không đo được thì thôi */ }
     if (typeof updateThemeToggleIcon === "function") {
       updateThemeToggleIcon();
     }
@@ -373,10 +386,19 @@ function saveState() {
 function initializeLastSavedState(loadedState) {
   if (!loadedState) return;
   const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+  // Một lượt JSON cho cả mảng thay vì một lượt cho mỗi bản ghi: cùng kết quả (phần tử luôn là đối tượng, vì
+  // ngay dưới đây đã đọc .id của nó), nhưng ~21k lượt parse/stringify rút còn 3.
+  const cloneById = list => {
+    const rows = Array.isArray(list) ? list : [];
+    const copies = rows.length ? JSON.parse(JSON.stringify(rows)) : [];
+    const map = new Map();
+    for (let i = 0; i < rows.length; i++) map.set(rows[i].id, copies[i]);
+    return map;
+  };
   lastSavedState = {
-    vouchers: new Map((loadedState.vouchers || []).map(v => [v.id, clone(v)])),
-    products: new Map((loadedState.products || []).map(p => [p.id, clone(p)])),
-    partners: new Map((loadedState.partners || []).map(p => [p.id, clone(p)])),
+    vouchers: cloneById(loadedState.vouchers),
+    products: cloneById(loadedState.products),
+    partners: cloneById(loadedState.partners),
   };
   STATE_METADATA_KEYS.forEach(key => { lastSavedState[key] = clone(loadedState[key]); });
 }

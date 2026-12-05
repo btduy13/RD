@@ -33,7 +33,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Lưu state ra file JSON (không giới hạn kích thước, thay thế localStorage)
   writeStateFile: (jsonData) => ipcRenderer.invoke('write-state-file', jsonData),
   // Đọc state từ file JSON
-  readStateFile: () => ipcRenderer.invoke('read-state-file'),
+  readStateFile: (options) => ipcRenderer.invoke('read-state-file', options),
   getDatabaseHealth: () => ipcRenderer.invoke('get-database-health'),
   // Ghi phần chênh lệch (delta) ra SQLite
   writeStateDelta: (delta) => ipcRenderer.invoke('write-state-delta', delta),
