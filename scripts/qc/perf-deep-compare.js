@@ -6,9 +6,15 @@
 const fs = require('fs');
 const path = require('path');
 
+const clean = xs => xs.filter(v => typeof v === 'number' && !Number.isNaN(v)).sort((a, b) => a - b);
 const median = xs => {
-  const s = xs.filter(v => typeof v === 'number' && !Number.isNaN(v)).sort((a, b) => a - b);
+  const s = clean(xs);
   return s.length ? Math.round(s[Math.floor(s.length / 2)]) : null;
+};
+// Print the range next to every median: a gap smaller than the run-to-run spread is not a difference.
+const range = xs => {
+  const s = clean(xs);
+  return s.length ? `${Math.round(s[0])}..${Math.round(s[s.length - 1])}` : '-';
 };
 
 const load = dir => fs.readdirSync(dir)
@@ -41,11 +47,12 @@ const [dirA, dirB] = process.argv.slice(2);
 if (!dirA || !dirB) { console.error('usage: perf-deep-compare.js <dirA> <dirB>'); process.exit(2); }
 const A = load(dirA), B = load(dirB);
 console.log(`runs: before=${A.length} after=${B.length}\n`);
-console.log('| metric | before | after | change |');
+console.log('| metric | before (range) | after (range) | change |');
 console.log('| --- | ---: | ---: | ---: |');
 for (const [label, pick] of METRICS) {
-  const a = median(A.map(pick)), b = median(B.map(pick));
+  const av = A.map(pick), bv = B.map(pick);
+  const a = median(av), b = median(bv);
   if (a === null && b === null) continue;
   const delta = a && b ? `${b - a >= 0 ? '+' : ''}${b - a} (${Math.round(((b - a) / a) * 100)}%)` : '';
-  console.log(`| ${label} | ${a === null ? '-' : a} | ${b === null ? '-' : b} | ${delta} |`);
+  console.log(`| ${label} | ${a === null ? '-' : a} (${range(av)}) | ${b === null ? '-' : b} (${range(bv)}) | ${delta} |`);
 }
