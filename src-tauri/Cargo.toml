@@ -1,6 +1,6 @@
 [package]
 name = "rd-accounting"
-version = "3.8.6"
+version = "3.8.7"
 edition = "2021"
 publish = false
 
