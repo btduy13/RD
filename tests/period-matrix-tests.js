@@ -156,6 +156,15 @@ test('chi lương chưa trích: đếm theo tháng ghi chi phí, đã trích th�
   assert.strictEqual(rowOf(c.buildPeriodMatrix('payroll', c.state, 2025, '2026-12-05'), 'accrual').cells[11].count, 1, 'khoản năm trước đếm vào năm trước');
 });
 
+test('bảng lương đã ghi sổ: kỳ đọc từ mã BL-YYYY-MM, không theo ngày trả lương', () => {
+  // Lương tháng 12/2026 trả ngày 05/01/2027: phiếu nằm ở năm sau nhưng kỳ vẫn là 12/2026.
+  const c = context({ vouchers: [{ id: 'BL-2026-12', type: 'payroll', date: '2027-01-05', payrollId: '2026-12', entries: [] }] },
+    { computePayrollAccrualSuggestions: () => [] });
+  const accrual = rowOf(c.buildPeriodMatrix('payroll', c.state, 2026, '2027-06-01'), 'accrual');
+  assert.strictEqual(accrual.cells[11].status, 'done', 'tháng 12/2026 đã có bảng lương');
+  assert.strictEqual(accrual.cells[10].status, 'na');
+});
+
 test('bảng lương: có kỳ trong state.payrolls là xong', () => {
   const c = context({ payrolls: [{ id: '2026-05', period: '2026-05', lines: [{}, {}], locked: true }] });
   const sheet = rowOf(c.buildPeriodMatrix('payroll', c.state, 2026, '2026-12-05'), 'sheet');

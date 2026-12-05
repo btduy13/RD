@@ -113,19 +113,28 @@
     return PM_UI[tab];
   }
 
-  // Mở ở dòng đầu tiên còn việc cần làm, tại kỳ cần làm đầu tiên của dòng đó.
+  // Kỳ mở sẵn của một dòng: kỳ còn việc đầu tiên; không có việc thì kỳ chứa hôm nay, năm đã
+  // qua thì kỳ cuối. Không bao giờ rơi về tháng 1, vì kỳ này cũng là kỳ các nút ghi sổ sẽ dùng.
+  function pmPickIndex(row) {
+    const todo = row.cells.findIndex(c => c.status === "todo");
+    if (todo >= 0) return todo;
+    const today = pmToday();
+    const now = row.cells.findIndex(c => c.from <= today && today <= c.to);
+    if (now >= 0) return now;
+    return today > row.cells[row.cells.length - 1].to ? row.cells.length - 1 : 0;
+  }
+
+  // Mở ở dòng đầu tiên còn việc cần làm.
   function pmDefault(model) {
     const row = model.rows.find(r => r.cells.some(c => c.status === "todo")) || model.rows[0];
-    if (!row) return null;
-    const index = row.cells.findIndex(c => c.status === "todo");
-    return { rowKey: row.key, index: index < 0 ? 0 : index };
+    return row ? { rowKey: row.key, index: pmPickIndex(row) } : null;
   }
 
   function pmSettle(tab, model) {
     const ui = pmUi(tab);
     const row = model.rows.find(r => r.key === ui.rowKey);
     if (!row) Object.assign(ui, pmDefault(model) || { rowKey: "", index: 0 });
-    else if (!(ui.index >= 0 && ui.index < row.cells.length)) ui.index = 0; // grain đổi theo cài đặt thuế
+    else if (!(ui.index >= 0 && ui.index < row.cells.length)) ui.index = pmPickIndex(row); // grain đổi theo cài đặt thuế
     return model.rows.find(r => r.key === ui.rowKey) || null;
   }
 
@@ -168,20 +177,31 @@
     pmDraw(tab, model, pmSettle(tab, model));
   }
 
+  // Mở tài liệu của lựa chọn hiện tại rồi vẽ lại lưới. ui.index === -1: để pmSettle chọn kỳ.
+  function pmOpenSelected(tab) {
+    const ui = pmUi(tab);
+    const model = root.buildPeriodMatrix(tab, pmBooks(), ui.year, pmToday());
+    const row = pmSettle(tab, model);
+    pmApply(tab, model, row);
+    pmDraw(tab, model, row);
+  }
+
   function pmOnPick(tab, pick) {
     const ui = pmUi(tab);
     if (pick.type === "year") ui.year = pick.year;
     else if (pick.type === "cell") { ui.rowKey = pick.rowKey; ui.index = pick.index; }
-    else { ui.rowKey = pick.rowKey; ui.index = -1; } // bấm cả dòng: về kỳ cần làm đầu tiên
-    const model = root.buildPeriodMatrix(tab, pmBooks(), ui.year, pmToday());
-    const row = model.rows.find(r => r.key === ui.rowKey);
-    if (row && ui.index < 0) {
-      const todo = row.cells.findIndex(c => c.status === "todo");
-      ui.index = todo < 0 ? 0 : todo;
-    }
-    const settled = pmSettle(tab, model);
-    pmApply(tab, model, settled);
-    pmDraw(tab, model, settled);
+    else { ui.rowKey = pick.rowKey; ui.index = -1; } // bấm cả dòng: về kỳ mở sẵn của dòng
+    pmOpenSelected(tab);
+  }
+
+  // Vào thẳng một tài liệu từ nơi khác: hàng đợi Tổng quan, bước khóa sổ, tab con tài sản,
+  // ô chọn loại báo cáo. Không có lối này thì CSS vẫn ẩn đúng thẻ người dùng vừa mở.
+  function selectPeriodMatrixRow(tab, rowKey) {
+    const ui = PM_UI[tab];
+    if (pmBusy || !rowKey || !pmHost(tab) || !pmBooks()) return;
+    if (!ui || !ui.ready) { pmUi(tab).rowKey = rowKey; pmUi(tab).index = -1; return; } // lần mở đầu sẽ dùng dòng này
+    if (ui.rowKey !== rowKey) { ui.rowKey = rowKey; ui.index = -1; }
+    pmOpenSelected(tab);
   }
 
   function renderPeriodMatrixTab(tab) {
@@ -191,7 +211,10 @@
     const ui = pmUi(tab);
     const model = root.buildPeriodMatrix(tab, pmBooks(), ui.year, pmToday());
     const row = pmSettle(tab, model);
-    pmApply(tab, model, row);
+    // Chỉ mở tài liệu ở lần đầu vào tab. Các lượt vẽ sau (ghi sổ, refreshUI) không được đè lên
+    // loại báo cáo hay kỳ mà người dùng vừa chọn trên thanh công cụ của phân hệ.
+    if (!ui.ready) { ui.ready = true; pmApply(tab, model, row); }
+    else if (row && pmSection(tab)) pmSection(tab).setAttribute("data-pm-show", row.key);
     pmDraw(tab, model, row);
   }
 
@@ -213,28 +236,36 @@
       if (typeof root.handleReportTypeChange === "function") root.handleReportTypeChange();
     },
 
+    // "Kết chuyển cuối kỳ" không phải một báo cáo: mở Kết quả kinh doanh của kỳ đó, vì nút
+    // Kết chuyển trên thanh công cụ ghi sổ đúng kỳ đang chọn.
     tax(row, cell, model) {
       if (typeof taxUi === "undefined" || typeof root.renderTaxTab !== "function") return;
       const report = { close: "b02", vat: "vat01", cit: "cit", bctc: "b01" }[row.key];
-      const n = row.grain === "year" ? 1 : row.grain === "quarter" ? pmQuarter(cell) : Number(pmMonth(cell).slice(5, 7));
+      const before = `${taxUi.report}|${taxUi.kind}|${taxUi.n}|${taxUi.year}`;
       if (report) taxUi.report = report;
       taxUi.kind = row.grain;
-      taxUi.n = n;
+      taxUi.n = row.grain === "year" ? 1 : row.grain === "quarter" ? pmQuarter(cell) : Number(pmMonth(cell).slice(5, 7));
       taxUi.year = model.year;
-      root.renderTaxTab();
+      // Lập lại một báo cáo tài chính không rẻ: chỉ vẽ khi thực sự đổi kỳ hoặc đổi báo cáo.
+      if (`${taxUi.report}|${taxUi.kind}|${taxUi.n}|${taxUi.year}` !== before) root.renderTaxTab();
     },
 
     assets(row, cell, model) {
       if (typeof root.setAssetsView === "function") root.setAssetsView(row.key === "prov" ? "provisions" : "assets");
       if (row.key === "prov") {
+        // Dự phòng lập tại ngày cuối năm; năm chưa hết thì để nguyên ngày phân hệ đang dùng,
+        // vì ngày này là ngày của phiếu kế toán sẽ lập.
         const date = `${model.year}-12-31`;
-        if (typeof provisionUi === "undefined" || provisionUi.date === date) return;
+        if (typeof provisionUi === "undefined" || date > pmToday() || provisionUi.date === date) return;
         provisionUi.date = date;
         if (typeof root.renderProvisionsTab === "function") root.renderProvisionsTab();
         return;
       }
+      // "Chứng từ chờ vào sổ" liệt kê mọi năm nên không có kỳ để đặt. Chỉ dòng khấu hao đổi
+      // tháng, vì tháng này cũng là tháng nút "Trích khấu hao" sẽ ghi sổ.
+      if (row.key !== "dep" || !root.fixedAssetsUi) return;
       const month = pmMonth(cell);
-      if (!root.fixedAssetsUi || root.fixedAssetsUi.runMonth === month) return;
+      if (root.fixedAssetsUi.runMonth === month) return;
       root.fixedAssetsUi.runMonth = month;
       if (typeof root.renderFixedAssetsTab === "function") root.renderFixedAssetsTab();
     },
@@ -258,29 +289,55 @@
 
   // Các phân hệ vẽ lại ngay sau khi ghi sổ, không đi qua renderTabIfNeeded; bám vào đó
   // để ô trong lưới không còn nói số cũ.
-  const PM_HOOKS = {
+  const PM_REFRESH_HOOKS = {
     renderPayrollTab: "payroll", renderPayrollAccrualBlock: "payroll",
     renderFixedAssetsTab: "assets", renderProvisionsTab: "assets",
     renderOpeningBalancePlugBanner: "reports"
   };
 
+  // Lối vào thẳng một tài liệu, không đi qua lưới: hàng đợi Tổng quan (runDashboardAction),
+  // bước khóa sổ, thanh tab con tài sản, ô chọn loại báo cáo. Trả [tab, dòng], null thì giữ nguyên.
+  const PM_SELECT_HOOKS = {
+    openOpeningBalancePlug: () => ["reports", "opening"],
+    openPayrollAccrualFixes: () => ["payroll", "accrual"],
+    handleReportTypeChange() {
+      const select = typeof document !== "undefined" && document.getElementById("select-report-type");
+      const key = select && select.value;
+      return ["reports", ["journal", "ledger", "balance"].indexOf(key) >= 0 ? key : null];
+    },
+    setAssetsView() {
+      const view = typeof root.getAssetsView === "function" ? root.getAssetsView() : "assets";
+      if (view === "provisions") return ["assets", "prov"];
+      const ui = PM_UI.assets;
+      return ["assets", !ui || !ui.rowKey || ui.rowKey === "prov" ? "dep" : null];
+    }
+  };
+
+  function pmWrap(name, after) {
+    const original = root[name];
+    if (typeof original !== "function" || original.pmWrapped) return;
+    const wrapped = function () {
+      const out = original.apply(this, arguments);
+      try { after(); } catch (err) { console.error("[LịchKỳ] Không cập nhật được lưới:", err); }
+      return out;
+    };
+    wrapped.pmWrapped = true;
+    root[name] = wrapped;
+  }
+
   function pmInstallHooks() {
     if (pmHooked) return;
     pmHooked = true;
-    Object.keys(PM_HOOKS).forEach(name => {
-      const original = root[name];
-      if (typeof original !== "function" || original.pmWrapped) return;
-      const wrapped = function () {
-        const out = original.apply(this, arguments);
-        try { pmRefresh(PM_HOOKS[name]); } catch (err) { console.error("[LịchKỳ] Không cập nhật được lưới:", err); }
-        return out;
-      };
-      wrapped.pmWrapped = true;
-      root[name] = wrapped;
-    });
+    Object.keys(PM_REFRESH_HOOKS).forEach(name => pmWrap(name, () => pmRefresh(PM_REFRESH_HOOKS[name])));
+    Object.keys(PM_SELECT_HOOKS).forEach(name => pmWrap(name, () => {
+      if (pmBusy) return; // chính lưới vừa gọi hàm này
+      const [tab, rowKey] = PM_SELECT_HOOKS[name]() || [];
+      if (tab && rowKey) selectPeriodMatrixRow(tab, rowKey);
+    }));
   }
 
   root.renderPeriodMatrix = renderPeriodMatrix;
   root.renderPeriodMatrixTab = renderPeriodMatrixTab;
+  root.selectPeriodMatrixRow = selectPeriodMatrixRow;
   root.PERIOD_MATRIX_TITLES = PM_TITLES;
 })(typeof window !== "undefined" ? window : globalThis);

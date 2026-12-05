@@ -55,12 +55,16 @@
     const accrualPosted = new Set();
     vouchers.forEach(v => {
       if (!v) return;
+      // Bảng lương mang kỳ trong mã (BL-YYYY-MM) còn ngày chứng từ là ngày trả lương, có thể
+      // rơi sang tháng sau: kỳ phải đọc từ mã.
+      const sheet = /^BL-(\d{4}-\d{2})$/.exec(String(v.id || ""));
+      if (sheet && sheet[1].slice(0, 5) === prefix) accrualPosted.add(sheet[1]);
       const date = String(v.date || "").slice(0, 10);
       if (date.slice(0, 5) !== prefix) return;
       const month = monthOf(date);
       if (v.type === "period_close") closeDates.push(date);
       else if (Array.isArray(v.entries) && v.entries.length) journalCount[month] = (journalCount[month] || 0) + 1;
-      if (v.accrualFor || String(v.id || "") === `BL-${month}`) accrualPosted.add(month);
+      if (v.accrualFor) accrualPosted.add(month);
     });
     closeDates.sort();
 
