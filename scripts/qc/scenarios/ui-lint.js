@@ -53,14 +53,15 @@ const PAGE_LINT = `(root, extra) => {
   // 3. tương phản
   const parse = (c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(',').map(s => parseFloat(s)); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
-  const bgOf = (el) => { let acc = { r: 255, g: 255, b: 255 }; const stack = []; for (let p = el; p; p = p.parentElement) { const c = parse(getComputedStyle(p).backgroundColor); if (c && c.a > 0) { stack.push(c); if (c.a >= 1) break; } } const base = document.body.classList.contains('light-theme') ? { r: 255, g: 255, b: 255 } : { r: 15, g: 23, b: 42 }; acc = base; for (let i = stack.length - 1; i >= 0; i--) { const c = stack[i]; acc = { r: c.r * c.a + acc.r * (1 - c.a), g: c.g * c.a + acc.g * (1 - c.a), b: c.b * c.a + acc.b * (1 - c.a) }; } return acc; };
+  const bgOf = (el) => { let acc = { r: 255, g: 255, b: 255 }; const stack = []; for (let p = el; p; p = p.parentElement) { const ps = getComputedStyle(p); const c = parse(ps.backgroundColor); if (ps.backgroundImage !== 'none' && !(c && c.a >= 1)) return null; if (c && c.a > 0) { stack.push(c); if (c.a >= 1) break; } } const base = document.body.classList.contains('light-theme') ? { r: 255, g: 255, b: 255 } : { r: 15, g: 23, b: 42 }; acc = base; for (let i = stack.length - 1; i >= 0; i--) { const c = stack[i]; acc = { r: c.r * c.a + acc.r * (1 - c.a), g: c.g * c.a + acc.g * (1 - c.a), b: c.b * c.a + acc.b * (1 - c.a) }; } return acc; };
   const seenContrast = new Set();
   for (const el of all) {
     const t = own(el);
     if (!t || t.length < 2) continue;
     const cs = getComputedStyle(el);
     const fg = parse(cs.color); if (!fg) continue;
-    const bg = bgOf(el);
+    const bg = bgOf(el); // null: text over a gradient or image, which this check cannot read
+    if (!bg) continue;
     const a = fg.a === undefined ? 1 : fg.a;
     const mix = { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) };
     const l1 = lum(mix), l2 = lum(bg);

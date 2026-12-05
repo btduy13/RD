@@ -1386,6 +1386,10 @@ body.light-theme .data-table tbody tr:nth-child(even) {
 .badge-warning { background-color: var(--color-warning-bg); color: var(--color-warning); }
 .badge-danger { background-color: var(--color-danger-bg); color: var(--color-danger); }
 .badge-info { background-color: var(--color-info-bg); color: var(--color-info); }
+/* Chữ 11px trên nền nhạt cùng tông: đậm/nhạt thêm để đạt tương phản 4.5:1 */
+body.light-theme .badge-danger { color: color-mix(in srgb, var(--color-danger) 75%, #000); }
+body.light-theme .badge-success { color: color-mix(in srgb, var(--color-success) 80%, #000); }
+body:not(.light-theme) .badge-danger { color: color-mix(in srgb, var(--color-danger) 75%, #fff); }
 
 /* Bảng định khoản nhỏ (Compact Accounting Box) */
 .accounting-detail-box {
