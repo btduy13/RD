@@ -8260,11 +8260,13 @@ body.light-theme .acct-credit { color: #B83E0B; }
 }
 .pm-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pm-done { background: var(--color-success-bg); color: var(--color-success); }
-.pm-todo { background: var(--color-primary-subtle); color: var(--color-primary); border-color: var(--color-primary); }
+/* Cần làm luôn màu bình minh: ở theme sáng --color-primary là xanh đêm, ô cần làm sẽ lẫn với ô "không phát sinh". */
+.pm-todo { background: color-mix(in srgb, var(--dawn) 12%, transparent); color: var(--dawn); border-color: var(--dawn); }
+body:not(.light-theme) .pm-todo { color: var(--color-primary); border-color: var(--color-primary); }
 .pm-warn { background: var(--color-warning-bg); color: var(--color-warning); border-color: var(--color-warning); }
 .pm-na { background: var(--bg-tertiary); color: var(--text-muted); font-weight: 500; }
 .pm-future { background: none; border: 1px dashed var(--border-color); color: transparent; }
-.pm-cell.is-sel, .pm-row.is-sel { outline: 2px solid var(--dawn); outline-offset: 1px; }
+.pm-cell.is-sel, .pm-row.is-sel { outline: 2px solid var(--text-primary); outline-offset: 1px; }
 .pm-row.is-sel { background: var(--bg-tertiary); }
 .pm-cell:focus-visible, .pm-row:focus-visible, .pm-step:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .pm-legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0 0; padding: 0; list-style: none; font-size: var(--text-xs); color: var(--text-muted); }

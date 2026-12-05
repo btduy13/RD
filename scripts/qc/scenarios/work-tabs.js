@@ -17,11 +17,13 @@ module.exports = async (qc) => {
     return { overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth, cardsOverflowing: over,
       cards: [...document.querySelectorAll('.wk-card')].filter(c => c.offsetParent).map(c => (c.querySelector('.wk-title') || {}).textContent) };
   })()`);
+  // Lịch kỳ: mỗi tab chỉ hiện tài liệu của hàng đang chọn, nên chọn hàng trước khi cuộn hay chụp.
+  const pick = async (tab, row) => { await qc.js(`selectPeriodMatrixRow('${tab}', '${row}')`); await settle(); };
   const out = { steps: {} };
   const step = async (name, fn) => { try { out.steps[name] = { ...(await fn() || {}), ...(await info()) }; } catch (e) { out.steps[name] = { error: String(e && e.stack || e) }; } };
 
   // ---- Tài sản: trạng thái thật ----
-  await qc.js(`switchTab('assets')`); await settle();
+  await qc.js(`switchTab('assets')`); await settle(); await pick('assets', 'pending');
   await step('assets-real', async () => {
     const r = await qc.js(`({ view: getAssetsView(), faHidden: document.getElementById('fixed-assets-root').hidden, prHidden: document.getElementById('provisions-root').hidden,
       counts: [...document.querySelectorAll('[data-assets-view] .wk-count')].map(c => c.textContent), picks: document.querySelectorAll('.wk-pick').length })`);
@@ -50,7 +52,7 @@ module.exports = async (qc) => {
       await postFixedAssetDepreciation('2026-11', true); })()`);
     await settle();
     await qc.js(`document.querySelectorAll('.toast').forEach(t => t.remove())`);
-    await scrollTo('#fa-reg-title');
+    await pick('assets', 'dep'); await scrollTo('#fa-reg-title');
     const r = await qc.js(`({ assets: state.fixedAssets.length, rows: document.querySelectorAll('#fixed-assets-root tbody tr').length, warn: document.querySelectorAll('.wk-warn-list li').length,
       dep: state.vouchers.filter(faIsDepVoucher).length, months: document.querySelectorAll('.wk-month').length })`);
     r.shot = await qc.shot('04-assets-register'); await scrollTo('#fa-dep-title'); r.shot2 = await qc.shot('05-assets-dep'); return r;
@@ -59,7 +61,7 @@ module.exports = async (qc) => {
   // ---- Dự phòng ----
   await step('prov-top', async () => {
     await qc.js(`setAssetsView('provisions')`); await settle(); await qc.js(`window.scrollTo(0,0); document.querySelector('.main-content') && (document.querySelector('.main-content').scrollTop = 0)`);
-    await scrollTo('#view-assets .sub-tabs-bar');
+    await scrollTo('#pm-assets');
     const r = await qc.js(`({ rows: document.querySelectorAll('#prov-list tbody tr').length, count: document.getElementById('prov-filter-count').textContent, rungs: [...document.querySelectorAll('.wk-rung')].map(b => b.textContent.replace(/\\s+/g, ' ').trim()),
       more: (document.querySelector('.wk-more span') || {}).textContent, height: document.getElementById('view-assets').scrollHeight })`);
     r.shot = await qc.shot('06-prov-top'); await scrollTo('.wk-ladder'); r.shot2 = await qc.shot('07-prov-list'); return r;
@@ -105,13 +107,13 @@ module.exports = async (qc) => {
   });
 
   // ---- Tiền lương ----
-  await qc.js(`switchTab('payroll')`); await settle();
+  await qc.js(`switchTab('payroll')`); await settle(); await pick('payroll', 'accrual');
   await step('payroll-real', async () => {
     await scrollTo('#payroll-accrual-root');
     const r = await qc.js(`({ months: document.querySelectorAll('.wk-matrix tbody tr:not(.wk-group-row)').length, warn: document.querySelectorAll('.wk-cell-item.is-warn').length,
       items: document.querySelectorAll('.wk-cell-item').length, figs: [...document.querySelectorAll('#payroll-accrual-root .wk-fig dd:not(.wk-fig-note)')].map(d => d.textContent) })`);
-    r.shot = await qc.shot('09-payroll-accrual'); await scrollTo('.wk-matrix tbody tr:nth-child(12)'); r.shot2 = await qc.shot('10-payroll-matrix');
-    await scrollTo('#pr-sheet-title'); r.shot3 = await qc.shot('11-payroll-empty'); return r;
+    r.shot = await qc.shot('09-payroll-accrual'); await qc.js(`document.querySelector('#payroll-accrual-block details').open = true`); await scrollTo('.wk-matrix tbody tr:nth-child(12)'); r.shot2 = await qc.shot('10-payroll-matrix');
+    await pick('payroll', 'sheet'); await scrollTo('#pr-sheet-title'); r.shot3 = await qc.shot('11-payroll-empty'); return r;
   });
   await step('payroll-filled', async () => {
     await qc.js(`(async () => {
@@ -132,16 +134,16 @@ module.exports = async (qc) => {
 
   // ---- Theme tối, 1024px ----
   await step('dark', async () => {
-    await qc.js(`toggleTheme()`); await settle(); await scrollTo('#payroll-accrual-root');
+    await qc.js(`toggleTheme()`); await settle(); await pick('payroll', 'accrual'); await scrollTo('#payroll-accrual-root');
     const a = await qc.shot('15-dark-payroll');
-    await qc.js(`switchTab('assets')`); await settle(); await scrollTo('#view-assets .sub-tabs-bar'); const b = await qc.shot('16-dark-prov');
-    await qc.js(`setAssetsView('assets')`); await settle(); await scrollTo('#fa-reg-title'); const c = await qc.shot('17-dark-assets');
+    await qc.js(`switchTab('assets')`); await settle(); await scrollTo('#pm-assets'); const b = await qc.shot('16-dark-prov');
+    await qc.js(`setAssetsView('assets')`); await settle(); await pick('assets', 'dep'); await scrollTo('#fa-reg-title'); const c = await qc.shot('17-dark-assets');
     await qc.js(`toggleTheme()`); await settle(); return { shots: [a, b, c] };
   });
   await step('narrow', async () => {
-    qc.win.setContentSize(1024, 800); await qc.wait(400); await settle(); await scrollTo('#fa-reg-title');
+    qc.win.setContentSize(1024, 800); await qc.wait(400); await settle(); await pick('assets', 'dep'); await scrollTo('#fa-reg-title');
     const a = await qc.shot('18-narrow-assets');
-    await qc.js(`switchTab('payroll')`); await settle(); await scrollTo('#payroll-accrual-root'); const b = await qc.shot('19-narrow-payroll');
+    await qc.js(`switchTab('payroll')`); await settle(); await pick('payroll', 'accrual'); await scrollTo('#payroll-accrual-root'); const b = await qc.shot('19-narrow-payroll');
     await qc.js(`switchTab('assets'); setAssetsView('provisions')`); await settle(); await scrollTo('.wk-ladder'); const c = await qc.shot('20-narrow-prov');
     return { shots: [a, b, c] };
   });

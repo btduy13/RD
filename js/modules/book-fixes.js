@@ -451,7 +451,7 @@ function renderPayrollAccrualBlock() {
       <div class="wk-post-state">Cộng ${num(total)} ₫. Số phiếu TL-/TBH- theo số phiếu chi.</div>
       <div class="wk-post-actions"><button type="button" class="btn btn-primary" data-role-required="write"${ro} onclick="applyPayrollAccrualSuggestions()">Lập ${rows.length} phiếu trích</button></div>
     </div>
-    <details class="wk-details" open><summary>Theo tháng ghi chi phí (${keys.length} tháng)</summary>
+    <details class="wk-details"><summary>Theo tháng ghi chi phí (${keys.length} tháng)</summary>
       <div class="table-responsive"><table class="data-table wk-table wk-matrix">
         <thead><tr><th scope="col">Tháng</th>${COLS.map(c => `<th scope="col">${c.label} <span class="wk-meta">Có ${c.acc}</span></th>`).join("")}<th scope="col" class="text-right">Cộng</th></tr></thead>
         <tbody>${body}</tbody>
