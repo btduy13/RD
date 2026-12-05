@@ -16,6 +16,7 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "Công ty Cổ phần Rạng Đông",
     "targets": ["nsis"],
     "icon": ["icons/icon.ico"],
     "createUpdaterArtifacts": true

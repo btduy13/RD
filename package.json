@@ -73,7 +73,7 @@
     "rangdong",
     "desktop-app"
   ],
-  "author": "Antigravity",
+  "author": "Công ty Cổ phần Rạng Đông",
   "license": "MIT",
   "devDependencies": {
     "@electron/rebuild": "^4.0.4",
