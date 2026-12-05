@@ -7,7 +7,15 @@
 // its length, so every such writer has to call invalidatePartnerCache() itself. This scenario
 // mutates the catalogue the way the app's own writers do and, after each mutation, compares the
 // memoized answer with the answer the same code gives once the caches are dropped. They must be
-// equal. A "DIFFER" line means a writer of that shape would hand the user stale debt figures.
+// equal.
+//
+// Not everything in those tables can go stale, and the difference decides what is worth testing.
+// partnerCacheById and partnerCacheByExactId store references to the objects in state.partners, so
+// editing a field in place is visible through the cached reference. What goes stale is the derived
+// data: partnerCacheByName, keyed on the lowercased name, and the resolver's duplicate-name count.
+// After a rename with no invalidation the old name still resolves and the new name misses, so a
+// voucher that names its partner instead of giving an id binds to nobody. That is what "DIFFER" on
+// the byName field means.
 //
 // Read-only against the database: nothing here calls saveState, and every mutation is undone
 // before the next case runs.
