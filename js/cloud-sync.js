@@ -40,6 +40,12 @@ let manualCloudSyncAction = "";
 let cloudWorkspaceId = "00000000-0000-4000-8000-000000000001";
 let cloudSyncVersion = 0;
 let cloudUsesVersionedRpc = false;
+// Set when a pull merged rows the local cache refused to take, cleared by the
+// next cache write that lands. While it is set NO durable checkpoint write is
+// allowed, from the pull or from a push acknowledging its own version: a
+// Local Storage checkpoint that outlives the rows it stands for is what makes
+// the next boot skip them (js/state.js reads it before the cached state).
+let cloudSyncDurableCacheBehind = false;
 let cloudSyncWriteQueue = Promise.resolve();
 let cloudStartupConnectPromise = null;
 let cloudStartupReconnectTimer = null;
@@ -71,10 +77,27 @@ const CLOUD_SYNC_METADATA_ID = "metadata";
 // writes no longer need to rewrite the multi-megabyte metadata JSON just to
 // wake other stations.
 const CLOUD_SYNC_SIGNAL_ID = "sync_signal";
-const CLOUD_SYNC_PAGE_SIZE = 500;
-const CLOUD_SYNC_FULL_MAX_PAGES = 200;
-const CLOUD_SYNC_DELTA_MAX_PAGES = 80;
+// 1000 is the server's own ceiling for every paged RPC
+// (`least(greatest(p_limit, 1), 1000)` in supabase_online_v3_migration.sql and
+// v5), so asking for less only buys extra round trips. Keyset pagination is
+// serial by construction, and the row budgets below are halved to keep the
+// safety limits at the same row counts they guarded at 500 per page.
+const CLOUD_SYNC_PAGE_SIZE = 1000;
+const CLOUD_SYNC_FULL_MAX_PAGES = 100;
+const CLOUD_SYNC_DELTA_MAX_PAGES = 40;
 const CLOUD_SYNC_BATCH_SIZE = 300;
+// Independent read chunks for rd_find_ids. The SQL caps nothing, but
+// PostgREST's max-rows does, and a truncated answer here reads as "absent from
+// the cloud", so this stays well under the usual 1000. The legacy branch puts
+// the ids in a GET query string instead, where the URL length is the limit.
+const CLOUD_SYNC_FIND_IDS_CHUNK_SIZE = 500;
+const CLOUD_SYNC_FIND_IDS_LEGACY_CHUNK_SIZE = 100;
+const CLOUD_SYNC_FIND_IDS_CONCURRENCY = 6;
+// Write transactions are serial: each takes `for update` on the workspace row
+// and the next one's expected version is the previous one's result, so round
+// trips only come down by putting more rows in each. 100 was chosen in the
+// v3.4.6 durability fix and bounds lock time, statement time and how much work
+// a lost acknowledgement puts in doubt. Raising it needs a live stress run.
 const CLOUD_SYNC_TRANSACTION_BATCH_SIZE = 100;
 const CLOUD_SYNC_DELETE_BATCH_SIZE = 100;
 // Poll quickly until Realtime proves that it can deliver a database event in
@@ -290,7 +313,7 @@ function cloudSyncEntityContentEqual(a, b) {
   return cloudSyncEntityContentKey(a) === cloudSyncEntityContentKey(b);
 }
 
-function cloudSyncEntityNeedsPush(previous, current) {
+function cloudSyncEntityNeedsPush(previous, current, stateKey) {
   if (!previous) return true;
   if (!current) return false;
   const previousTs = Number(previous._updatedAt) || 0;
@@ -307,8 +330,142 @@ function cloudSyncEntityNeedsPush(previous, current) {
   // Recalculation/UI refresh may update derived fields without representing a
   // user edit. At an unchanged version those differences must never fan out as
   // thousands of cloud upserts.
+  //
+  // A USER-owned field that differs at an equal stamp is a different animal:
+  // no station will ever push it, so the two machines disagree forever and
+  // nothing reports it. cloudSyncFindEqualStampDivergence lists those; which
+  // side is correct is a business decision, so resolving them toward the local
+  // copy stays off unless an operator turns it on.
+  if (stateKey && cloudSyncShouldConvergeEqualStampUserFields()) {
+    return cloudSyncUserFieldDiff(stateKey, previous, current).length > 0;
+  }
   return false;
 }
+
+/* ==========================================================================
+   FIELD OWNERSHIP — which half of a synced row a disagreement belongs to
+   --------------------------------------------------------------------------
+   derived    recalc/posting owns it and recomputes it on every station from
+              user fields plus other rows. Two stations disagreeing here is
+              noise, and pushing it would fan out thousands of upserts.
+   local-only written for local traceability and never meant for the cloud.
+   user       everything else: what a person typed. A disagreement here at an
+              equal _updatedAt is data that lives on exactly one machine.
+   ========================================================================== */
+const CLOUD_SYNC_DERIVED_FIELDS = {
+  vouchers: ["entries", "vatBreakdown", "remainingDebt", "cogsAmount"],
+  // actualStock is NOT here: js/modules/inventory.js writes it from the
+  // opening-stock form and the Excel import seeds it, so it is typed input
+  // that js/accounting.js only backfills. Treating it as derived would hide
+  // exactly the opening-stock disagreements this is meant to surface.
+  products: ["stock", "avgCost", "totalValue", "lastPurchasePrice"],
+  partners: []
+};
+// Recalc-owned columns inside a row's line arrays, so that a recomputed cost
+// column does not mask a typed price in the same array.
+const CLOUD_SYNC_DERIVED_LINE_FIELDS = {
+  vouchers: { items: ["cogsUnit", "cogsAmount"] },
+  products: {},
+  partners: {}
+};
+// Import bookkeeping: present locally, never written to the cloud.
+const CLOUD_SYNC_LOCAL_ONLY_FIELDS = ["excelRow"];
+
+function cloudSyncShouldConvergeEqualStampUserFields() {
+  return !!(typeof cloudSyncSettings !== "undefined" && cloudSyncSettings &&
+    cloudSyncSettings.convergeEqualStampUserFields === true);
+}
+
+function cloudSyncIsUserOwnedField(stateKey, field) {
+  const name = String(field || "");
+  if (!name || name.charAt(0) === "_") return false;
+  if (CLOUD_SYNC_LOCAL_ONLY_FIELDS.indexOf(name) !== -1) return false;
+  const derived = CLOUD_SYNC_DERIVED_FIELDS[stateKey];
+  return !(derived && derived.indexOf(name) !== -1);
+}
+
+function cloudSyncLineWithoutDerived(line, derivedColumns) {
+  if (!line || typeof line !== "object") return line;
+  const kept = {};
+  Object.keys(line).forEach(key => {
+    if (key.charAt(0) === "_" || derivedColumns.indexOf(key) !== -1) return;
+    if (line[key] !== undefined) kept[key] = line[key];
+  });
+  return kept;
+}
+
+// Names of the user-owned fields on which two copies of the same row differ.
+function cloudSyncUserFieldDiff(stateKey, a, b) {
+  const left = a || {};
+  const right = b || {};
+  const lineSpec = CLOUD_SYNC_DERIVED_LINE_FIELDS[stateKey] || {};
+  const diff = [];
+  const seen = new Set();
+  Object.keys(left).concat(Object.keys(right)).forEach(field => {
+    if (seen.has(field)) return;
+    seen.add(field);
+    if (!cloudSyncIsUserOwnedField(stateKey, field)) return;
+    const derivedColumns = lineSpec[field];
+    if (derivedColumns && Array.isArray(left[field]) && Array.isArray(right[field])) {
+      const strip = lines => lines.map(line => cloudSyncLineWithoutDerived(line, derivedColumns));
+      if (cloudSyncStableStringify(strip(left[field])) !== cloudSyncStableStringify(strip(right[field]))) diff.push(field);
+      return;
+    }
+    if (cloudSyncStableStringify(left[field]) !== cloudSyncStableStringify(right[field])) diff.push(field);
+  });
+  return diff.sort();
+}
+
+// Rows where this station and the cloud hold different USER data at the same
+// _updatedAt. cloudSyncEntityNeedsPush is false at equal stamps and the merge
+// keeps the local copy, so these never converge and nothing else reports them.
+// Reporting only: the caller decides which side is right.
+function cloudSyncFindEqualStampDivergence(cloudState, localState, options = {}) {
+  const local = localState || (typeof state !== "undefined" ? state : null);
+  const sampleLimit = Number(options.sampleLimit) > 0 ? Number(options.sampleLimit) : 20;
+  const report = { total: 0, byEntity: {}, byField: {}, samples: [] };
+  if (!cloudState || !local) return report;
+
+  CLOUD_SYNC_ENTITY_DEFS.forEach(def => {
+    const stateKey = def.stateKey;
+    report.byEntity[stateKey] = 0;
+    const localById = new Map(
+      (Array.isArray(local[stateKey]) ? local[stateKey] : [])
+        .filter(item => item && item.id != null)
+        .map(item => [String(item.id), item])
+    );
+    (Array.isArray(cloudState[stateKey]) ? cloudState[stateKey] : []).forEach(cloudItem => {
+      if (!cloudItem || cloudItem.id == null) return;
+      const localItem = localById.get(String(cloudItem.id));
+      if (!localItem) return;
+      if ((Number(cloudItem._updatedAt) || 0) !== (Number(localItem._updatedAt) || 0)) return;
+      const fields = cloudSyncUserFieldDiff(stateKey, cloudItem, localItem);
+      if (fields.length === 0) return;
+      report.total += 1;
+      report.byEntity[stateKey] += 1;
+      fields.forEach(field => {
+        const bucket = `${stateKey}.${field}`;
+        report.byField[bucket] = (report.byField[bucket] || 0) + 1;
+      });
+      if (report.samples.length < sampleLimit) {
+        report.samples.push({
+          entity: stateKey,
+          id: String(cloudItem.id),
+          updatedAt: Number(cloudItem._updatedAt) || 0,
+          fields: fields.map(field => ({
+            field,
+            cloud: cloudSyncStableStringify(cloudItem[field]),
+            local: cloudSyncStableStringify(localItem[field])
+          }))
+        });
+      }
+    });
+  });
+  return report;
+}
+
+window.cloudSyncFindEqualStampDivergence = cloudSyncFindEqualStampDivergence;
+window.cloudSyncUserFieldDiff = cloudSyncUserFieldDiff;
 
 // Every anon-callable RPC takes p_workspace_secret once the v6 migration is
 // installed. Sent only when configured: pre-v6 servers reject unknown params.
@@ -372,7 +529,12 @@ function getStoredLastPulledCloudTs() {
   return 0;
 }
 
-function persistLastPulledCloudTs(ts) {
+// options.durable === false advances only the in-process watermark and the
+// state field, leaving the Local Storage copy where it was. Use it while the
+// merged rows are still only in memory: js/state.js reads the Local Storage
+// checkpoint in preference to the cached state's own _lastPulledCloudTs, so a
+// checkpoint that outlives the rows makes every later boot skip them for good.
+function persistLastPulledCloudTs(ts, options = {}) {
   const safeTs = Math.max(0, Number(ts) || 0);
   lastPulledCloudWatermark = safeTs;
   if (typeof lastSyncedCloudTs !== "undefined") {
@@ -381,6 +543,8 @@ function persistLastPulledCloudTs(ts) {
   if (typeof state !== "undefined" && state) {
     state._lastPulledCloudTs = safeTs;
   }
+  // safeTs === 0 only ever clears the key, which can never strand a station.
+  if (options.durable === false || (cloudSyncDurableCacheBehind && safeTs > 0)) return;
   try {
     if (safeTs > 0) {
       localStorage.setItem(CLOUD_SYNC_CHECKPOINT_KEY, String(safeTs));
@@ -1243,6 +1407,7 @@ async function cloudSyncAuthenticateAndBootstrap() {
 async function cloudSyncFetchAllRows() {
   const rows = [];
   let lastSeenId = "";
+  let reachedEnd = false;
 
   for (let page = 0; page < CLOUD_SYNC_FULL_MAX_PAGES; page++) {
     if (typeof updateCloudSyncBadge === "function") {
@@ -1280,14 +1445,17 @@ async function cloudSyncFetchAllRows() {
       cloudSyncStartupMetrics.snapshotRows += Array.isArray(data) ? data.length : 0;
     }
     cloudSyncRecordIncoming("snapshot", data || [], Array.isArray(data) ? data.length : 0);
-    if (!data || data.length === 0) break;
+    // Only an EMPTY page ends a keyset walk. A short one does not mean the end:
+    // PostgREST's max-rows setting sits in front of the function and can return
+    // fewer rows than p_limit asked for, and reading that as "done" would make
+    // a new machine accept a truncated snapshot as the whole dataset.
+    if (!data || data.length === 0) { reachedEnd = true; break; }
 
     rows.push(...data);
-    if (data.length < CLOUD_SYNC_PAGE_SIZE) break;
     lastSeenId = data[data.length - 1].id;
   }
 
-  if (rows.length >= CLOUD_SYNC_FULL_MAX_PAGES * CLOUD_SYNC_PAGE_SIZE) {
+  if (!reachedEnd) {
     throw new Error("Cloud full pull reached safety limit; refusing partial startup data.");
   }
 
@@ -1307,6 +1475,7 @@ async function cloudSyncFetchRowsSince(sinceTs) {
   const rows = [];
   let lastSeenId = "";
   let lastSeenVersion = Number(sinceTs) || 0;
+  let reachedEnd = false;
 
   for (let page = 0; page < CLOUD_SYNC_DELTA_MAX_PAGES; page++) {
     if (typeof updateCloudSyncBadge === "function") {
@@ -1351,16 +1520,16 @@ async function cloudSyncFetchRowsSince(sinceTs) {
       cloudSyncStartupMetrics.deltaRows += Array.isArray(data) ? data.length : 0;
     }
     cloudSyncRecordIncoming("delta", data || [], Array.isArray(data) ? data.length : 0);
-    if (!data || data.length === 0) break;
+    // As in the snapshot walk: only an empty page proves the end.
+    if (!data || data.length === 0) { reachedEnd = true; break; }
 
     rows.push(...data);
-    if (data.length < CLOUD_SYNC_PAGE_SIZE) break;
     const lastRow = data[data.length - 1];
     lastSeenId = lastRow.id;
     lastSeenVersion = Number(cloudUsesVersionedRpc ? lastRow.sync_version : lastRow.last_modified) || lastSeenVersion;
   }
 
-  if (rows.length >= CLOUD_SYNC_DELTA_MAX_PAGES * CLOUD_SYNC_PAGE_SIZE) {
+  if (!reachedEnd) {
     const limitError = new Error("Cloud incremental pull reached safety limit; retry full sync.");
     limitError.code = "CLOUD_DELTA_LIMIT";
     throw limitError;
@@ -2710,7 +2879,7 @@ async function pullAndMergeFromCloud(options = {}) {
         `${localRowsNeedingCloudRepair.slice(0, 5).join(", ")}${localRowsNeedingCloudRepair.length > 5 ? ", ..." : ""}.`
       );
     }
-    persistLastPulledCloudTs(watermark);
+    persistLastPulledCloudTs(watermark, { durable: false });
     cloudSyncPersistDatasetIdentity();
     cloudSyncLog(`Ket qua merge: vouchers truoc=${vouchersBefore}, sau=${state.vouchers.length}, thay doi=${hasChanges ? "co" : "khong"}, pruned=${prunedCount}`);
 
@@ -2726,6 +2895,15 @@ async function pullAndMergeFromCloud(options = {}) {
       cloudSyncRefreshUiAfterPull();
     } else {
       cloudSyncLog("Pull khong lam thay doi du lieu; bo qua recalc/refreshUI/persist.");
+    }
+    // Only now are the merged rows durable, so the checkpoint may become
+    // durable too. If the cache write failed the old checkpoint stays, here and
+    // in every later push ack, until a cache write lands.
+    if (hasChanges) cloudSyncDurableCacheBehind = !pullPersisted;
+    if (!cloudSyncDurableCacheBehind) {
+      persistLastPulledCloudTs(watermark);
+    } else {
+      cloudSyncLog(`Local cache behind memory; durable pull checkpoint not advanced to ${watermark} so the next startup refetches these rows.`);
     }
     if (renumberedVouchers.length > 0 && pullPersisted) cloudSyncFinishVoucherRenumber(renumberedVouchers);
     cloudSyncPruneNewVoucherLedger(renumberedVouchers.length > 0 && !pullPersisted
@@ -2891,7 +3069,7 @@ function computeDelta() {
       // renderer session before delta generation.
       cloudSyncPendingDeletionKeys.delete(`${def.rowPrefix}${item.id}`);
       const previous = previousMap.get(item.id);
-      if (cloudSyncEntityNeedsPush(previous, item)) {
+      if (cloudSyncEntityNeedsPush(previous, item, def.stateKey)) {
         item._updatedAt = Math.max(Number(item._updatedAt) || 0, (Number(previous && previous._updatedAt) || 0) + 1, now);
         if (def.stateKey === "vouchers") cloudSyncEnsureVoucherOrigin(item, previous);
         rowsToUpsert.push(makeRow(`${def.rowPrefix}${item.id}`, item));
@@ -2984,7 +3162,7 @@ function cloudSyncGetRescueCandidateKeys() {
     currentItems.forEach(item => {
       if (!item || !item.id) return;
       const previous = previousMap.get(item.id);
-      if (cloudSyncEntityNeedsPush(previous, item)) {
+      if (cloudSyncEntityNeedsPush(previous, item, def.stateKey)) {
         keys.push(`${def.rowPrefix}${item.id}`);
       }
     });
@@ -4380,20 +4558,38 @@ async function ensureCloudSafeVoucherIdForSave(options = {}) {
   return safeId;
 }
 
+// id-existence probe for the rescue path. The chunks are independent reads
+// unioned into one Set, so they neither order nor depend on each other: a
+// first push of ~21k rows used to pay 209 sequential round trips here, which
+// cost more latency than the transactions it was preparing. They now run a
+// bounded number at a time, and the versioned branch carries more ids per
+// chunk than the legacy one can fit in a URL.
 async function fetchExistingCloudIdsByKeysFromClient(client, keys) {
   const existing = new Set();
   const uniqueKeys = Array.from(new Set((keys || []).filter(Boolean)));
-  for (let i = 0; i < uniqueKeys.length; i += 100) {
-    const batch = uniqueKeys.slice(i, i + 100);
-    const { data, error } = await cloudSyncReadWithRetry(
-      () => cloudUsesVersionedRpc
-        ? cloudSyncRpc(client, "rd_find_ids", { p_workspace_id: cloudWorkspaceId, p_ids: batch })
-        : client.from(CLOUD_SYNC_TABLE).select("id").in("id", batch),
-      `existing cloud ids batch ${Math.floor(i / 100) + 1}`,
-      { attempts: 4, timeoutMs: 20000 }
+  const chunkSize = cloudUsesVersionedRpc
+    ? CLOUD_SYNC_FIND_IDS_CHUNK_SIZE
+    : CLOUD_SYNC_FIND_IDS_LEGACY_CHUNK_SIZE;
+  const chunks = [];
+  for (let i = 0; i < uniqueKeys.length; i += chunkSize) {
+    chunks.push(uniqueKeys.slice(i, i + chunkSize));
+  }
+
+  for (let wave = 0; wave < chunks.length; wave += CLOUD_SYNC_FIND_IDS_CONCURRENCY) {
+    const inFlight = chunks.slice(wave, wave + CLOUD_SYNC_FIND_IDS_CONCURRENCY).map((batch, offset) =>
+      cloudSyncReadWithRetry(
+        () => cloudUsesVersionedRpc
+          ? cloudSyncRpc(client, "rd_find_ids", { p_workspace_id: cloudWorkspaceId, p_ids: batch })
+          : client.from(CLOUD_SYNC_TABLE).select("id").in("id", batch),
+        `existing cloud ids batch ${wave + offset + 1}`,
+        { attempts: 4, timeoutMs: 20000 }
+      )
     );
-    if (error) throw error;
-    (data || []).forEach(row => row && row.id && existing.add(row.id));
+    const results = await Promise.all(inFlight);
+    results.forEach(({ data, error }) => {
+      if (error) throw error;
+      (data || []).forEach(row => row && row.id && existing.add(row.id));
+    });
   }
   return existing;
 }
@@ -4424,7 +4620,14 @@ window.__cloudSyncInternals__ = {
   resetCloudSyncEgressMetrics,
   getCloudSyncEgressMetrics,
   cloudSyncQuotePostgrestLogicValue,
+  CLOUD_SYNC_TRANSACTION_BATCH_SIZE,
+  CLOUD_SYNC_PAGE_SIZE,
+  CLOUD_SYNC_FULL_MAX_PAGES,
+  CLOUD_SYNC_DELTA_MAX_PAGES,
   cloudSyncEntityNeedsPush,
+  cloudSyncUserFieldDiff,
+  cloudSyncIsUserOwnedField,
+  cloudSyncFindEqualStampDivergence,
   mergeStates,
   cloudSyncMergeStatesCore,
   computeDelta,
