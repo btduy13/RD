@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 
 const FILES = ['data.js', 'js/core/chart-of-accounts.js', 'js/core/tax-rules.js', 'js/core/accounting-engine.js',
-  'js/accounting.js', 'js/modules/reports.js', 'js/modules/tax-reports.js', 'js/modules/dashboard.js',
+  'js/core/accounting-recalc.js', 'js/accounting.js', 'js/core/reports-core.js', 'js/modules/reports.js', 'js/core/tax-reports-core.js', 'js/modules/tax-reports.js', 'js/modules/dashboard.js',
   'js/modules/tax-calendar.js', 'js/core/month-close.js', 'js/core/period-matrix.js'];
 
 function context(extra = {}, stubs = {}) {

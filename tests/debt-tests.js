@@ -44,6 +44,7 @@ function loadDebtModule() {
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "chart-of-accounts.js"), "utf8"), sandbox, { filename: "chart-of-accounts.js" });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-engine.js"), "utf8"), sandbox, { filename: "accounting-engine.js" });
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "debts-core.js"), "utf8"), sandbox, { filename: "debts-core.js" });
   vm.runInContext(debtsSource, sandbox, { filename: "debts.js" });
   return sandbox;
 }
@@ -80,6 +81,7 @@ function loadAccountingFifo() {
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "chart-of-accounts.js"), "utf8"), sandbox, { filename: "chart-of-accounts.js" });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-engine.js"), "utf8"), sandbox, { filename: "accounting-engine.js" });
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-recalc.js"), "utf8"), sandbox, { filename: "accounting-recalc.js" });
   vm.runInContext(accountingSource, sandbox, { filename: "accounting.js" });
   return sandbox;
 }
@@ -114,6 +116,7 @@ function loadUtils(initialPartners) {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "utils-core.js"), "utf8"), sandbox, { filename: "utils-core.js" });
   vm.runInContext(source, sandbox, { filename: "utils.js" });
   return sandbox;
 }
@@ -135,6 +138,7 @@ function loadCloudSync() {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "sync-core.js"), "utf8"), sandbox, { filename: "sync-core.js" });
   vm.runInContext(source, sandbox, { filename: "cloud-sync.js" });
   return sandbox;
 }

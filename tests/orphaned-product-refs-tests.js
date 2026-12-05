@@ -35,7 +35,7 @@ function load(files, state, extra = {}) {
   return ctx;
 }
 
-const BOOKS = ['data.js', 'js/core/chart-of-accounts.js', 'js/core/tax-rules.js', 'js/core/accounting-engine.js', 'js/accounting.js'];
+const BOOKS = ['data.js', 'js/core/chart-of-accounts.js', 'js/core/tax-rules.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js'];
 const sale = (id, lines, date = '2026-03-01') => ({ id, type: 'sales', date, partnerId: 'KH1', paymentMethod: '131', isManual: true,
   items: lines.map(([productId, qty, price]) => ({ productId, qty, price, amount: qty * price, vatRate: 0 })) });
 const purchase = (id, lines, date = '2026-02-01') => ({ ...sale(id, lines, date), type: 'purchase', partnerId: 'NCC1', paymentMethod: '331' });
@@ -72,7 +72,7 @@ test('tồn kho: danh mục có hai mã chỉ khác hoa/thường thì mỗi dò
 });
 
 test('Bàn làm việc: dòng ghi mã khác hoa/thường không bị đếm là "không có trong danh mục"', () => {
-  const c = load([...BOOKS, 'js/modules/reports.js', 'js/modules/tax-reports.js', 'js/modules/dashboard.js'],
+  const c = load([...BOOKS, 'js/core/reports-core.js', 'js/modules/reports.js', 'js/core/tax-reports-core.js', 'js/modules/tax-reports.js', 'js/modules/dashboard.js'],
     books([{ id: 'OND25BM', initialStock: 10, initialCost: 1000 }], [sale('BH1', [['ONd25BM', 1, 2000], ['XOA', 1, 2000]])]));
   c.recalculateAccounting(false);
   const orphan = c.computeDashboardHealth(c.state, '2026-12-31').find(i => i.key === 'orphan-product-lines');
@@ -152,7 +152,7 @@ function repairBooks() {
     _deletedCloudKeyTs: { p_CUI27: 1, p_ZERO: 1, p_XOA: 1, v_OLD: 1 }
   });
 }
-const REPAIR_FILES = [...BOOKS, 'js/core/product-case-dedupe.js', 'js/cloud-sync.js', 'js/modules/book-fixes.js'];
+const REPAIR_FILES = [...BOOKS, 'js/core/product-case-dedupe.js', 'js/core/sync-core.js', 'js/cloud-sync.js', 'js/modules/book-fixes.js'];
 
 test('sửa mã thiếu: khôi phục mã đã xóa, bỏ dấu xóa, sửa mã khác hoa/thường, tính lại kho; mã chưa từng có giữ nguyên', async () => {
   const c = load(REPAIR_FILES, repairBooks());

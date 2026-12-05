@@ -81,6 +81,7 @@ function testPartnerMerge() {
 
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js/core/partner-identity.js'), 'utf8'), sandbox);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js/core/partner-merge.js'), 'utf8'), sandbox);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'js/modules/partner-audit.js'), 'utf8'), sandbox);
 
   const before = Date.now();
   const result = sandbox.mergePartnerRecords('KGX1', 'GH1', { recalculate: false });

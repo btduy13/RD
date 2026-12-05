@@ -5,8 +5,8 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const FILES = ["data.js", "js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/accounting.js",
-  "js/modules/debts.js", "js/modules/provisions.js"];
+const FILES = ["data.js", "js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/core/accounting-recalc.js", "js/accounting.js",
+  "js/core/debts-core.js", "js/modules/debts.js", "js/modules/provisions.js"];
 const M = 1000000;
 const item = amount => ({ productId: "P1", qty: 1, price: amount, amount, vatRate: "KCT" });
 const sale = (id, date, partnerId, amount) => ({ id, type: "sales", date, partnerId, paymentMethod: "131", taxRate: "KCT", items: [item(amount)], isManual: true });
