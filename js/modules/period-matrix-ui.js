@@ -207,7 +207,6 @@
   function renderPeriodMatrixTab(tab) {
     const host = pmHost(tab);
     if (!host || typeof root.buildPeriodMatrix !== "function" || !pmBooks()) return;
-    pmInstallHooks();
     const ui = pmUi(tab);
     const model = root.buildPeriodMatrix(tab, pmBooks(), ui.year, pmToday());
     const row = pmSettle(tab, model);
@@ -296,48 +295,64 @@
   };
 
   // Lối vào thẳng một tài liệu, không đi qua lưới: hàng đợi Tổng quan (runDashboardAction),
-  // bước khóa sổ, thanh tab con tài sản, ô chọn loại báo cáo. Trả [tab, dòng], null thì giữ nguyên.
+  // bước khóa sổ, thanh tab con tài sản, ô chọn loại báo cáo. row() trả [tab, dòng]; dòng null
+  // nghĩa là giữ nguyên lựa chọn. Hai hàm open* biết trước dòng nên chọn TRƯỚC khi chúng chạy,
+  // để switchTab vẽ đúng thẻ và bfScrollTo cuộn tới một thẻ đang hiện.
   const PM_SELECT_HOOKS = {
-    openOpeningBalancePlug: () => ["reports", "opening"],
-    openPayrollAccrualFixes: () => ["payroll", "accrual"],
-    handleReportTypeChange() {
-      const select = typeof document !== "undefined" && document.getElementById("select-report-type");
-      const key = select && select.value;
-      return ["reports", ["journal", "ledger", "balance"].indexOf(key) >= 0 ? key : null];
+    openOpeningBalancePlug: { before: true, row: () => ["reports", "opening"] },
+    openPayrollAccrualFixes: { before: true, row: () => ["payroll", "accrual"] },
+    handleReportTypeChange: {
+      row() {
+        const select = typeof document !== "undefined" && document.getElementById("select-report-type");
+        const key = select && select.value;
+        return ["reports", ["journal", "ledger", "balance"].indexOf(key) >= 0 ? key : null];
+      }
     },
-    setAssetsView() {
-      const view = typeof root.getAssetsView === "function" ? root.getAssetsView() : "assets";
-      if (view === "provisions") return ["assets", "prov"];
-      const ui = PM_UI.assets;
-      return ["assets", !ui || !ui.rowKey || ui.rowKey === "prov" ? "dep" : null];
+    setAssetsView: {
+      row() {
+        const view = typeof root.getAssetsView === "function" ? root.getAssetsView() : "assets";
+        if (view === "provisions") return ["assets", "prov"];
+        const ui = PM_UI.assets;
+        return ["assets", !ui || !ui.rowKey || ui.rowKey === "prov" ? "dep" : null];
+      }
     }
   };
 
-  function pmWrap(name, after) {
+  function pmWrap(name, side) {
     const original = root[name];
     if (typeof original !== "function" || original.pmWrapped) return;
+    const run = fn => { try { fn(); } catch (err) { console.error("[LịchKỳ] Không cập nhật được lưới:", err); } };
     const wrapped = function () {
+      if (side.before) run(side.before);
       const out = original.apply(this, arguments);
-      try { after(); } catch (err) { console.error("[LịchKỳ] Không cập nhật được lưới:", err); }
+      if (side.after) run(side.after);
       return out;
     };
     wrapped.pmWrapped = true;
     root[name] = wrapped;
   }
 
+  // Bọc ngay khi nạp xong: hàng đợi Tổng quan gọi window[tên]() và người dùng mở app ở
+  // tab Tổng quan, nên chờ đến lần vẽ lưới đầu tiên là muộn mất một lần bấm.
   function pmInstallHooks() {
     if (pmHooked) return;
     pmHooked = true;
-    Object.keys(PM_REFRESH_HOOKS).forEach(name => pmWrap(name, () => pmRefresh(PM_REFRESH_HOOKS[name])));
-    Object.keys(PM_SELECT_HOOKS).forEach(name => pmWrap(name, () => {
-      if (pmBusy) return; // chính lưới vừa gọi hàm này
-      const [tab, rowKey] = PM_SELECT_HOOKS[name]() || [];
-      if (tab && rowKey) selectPeriodMatrixRow(tab, rowKey);
-    }));
+    Object.keys(PM_REFRESH_HOOKS).forEach(name => pmWrap(name, { after: () => pmRefresh(PM_REFRESH_HOOKS[name]) }));
+    Object.keys(PM_SELECT_HOOKS).forEach(name => {
+      const hook = PM_SELECT_HOOKS[name];
+      const select = () => {
+        if (pmBusy) return; // chính lưới vừa gọi hàm này
+        const [tab, rowKey] = hook.row() || [];
+        if (tab && rowKey) selectPeriodMatrixRow(tab, rowKey);
+      };
+      pmWrap(name, hook.before ? { before: select } : { after: select });
+    });
   }
 
   root.renderPeriodMatrix = renderPeriodMatrix;
   root.renderPeriodMatrixTab = renderPeriodMatrixTab;
   root.selectPeriodMatrixRow = selectPeriodMatrixRow;
   root.PERIOD_MATRIX_TITLES = PM_TITLES;
+  // Mọi phân hệ được bọc đều nạp trước file này (xem thứ tự thẻ script trong index.html).
+  pmInstallHooks();
 })(typeof window !== "undefined" ? window : globalThis);
