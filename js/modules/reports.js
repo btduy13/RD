@@ -105,6 +105,14 @@ function getReportVouchersChronological() {
     String(a.date || "").localeCompare(String(b.date || "")) || String(a.id || "").localeCompare(String(b.id || "")));
 }
 
+// Sổ Nhật ký chung của một tháng ("YYYY-MM", chọn từ Lịch kỳ); rỗng = cả sổ.
+let reportJournalMonth = "";
+function setReportJournalMonth(month, regenerate = true) {
+  reportJournalMonth = /^\d{4}-\d{2}$/.test(month || "") ? month : "";
+  if (regenerate) generateReport();
+}
+window.setReportJournalMonth = setReportJournalMonth;
+
 // Tạo lập Báo cáo Động
 function generateReport() {
   const container = document.getElementById("printable-report-area");
@@ -115,12 +123,17 @@ function generateReport() {
 
   let html = "";
 
+  const allBtn = document.getElementById("report-journal-all");
+  if (allBtn) allBtn.hidden = !(type === "journal" && reportJournalMonth);
+
   // A. BÁO CÁO 1: SỔ NHẬT KÝ CHUNG
   if (type === "journal") {
+    const jm = reportJournalMonth;
+    const journalVouchers = getReportVouchersChronological().filter(v => !jm || String(v.date || "").startsWith(jm));
     html += `
       <div style="text-align:center; font-family:'Times New Roman', serif; color:#000; margin-bottom:20px;">
         <h2 style="font-size: 20px; font-weight: bold; text-transform: uppercase;">SỔ NHẬT KÝ CHUNG</h2>
-        <p style="font-style: italic; font-size:13px;">Niên độ kế toán năm ${new Date().getFullYear()}</p>
+        <p style="font-style: italic; font-size:13px;">${jm ? `Tháng ${Number(jm.slice(5, 7))}/${jm.slice(0, 4)}` : `Niên độ kế toán năm ${new Date().getFullYear()}`}</p>
         <p style="font-size:12px;">Áp dụng theo ${isTT99Family(std) ? 'Thông tư 99/2025/TT-BTC' : 'Thông tư 133/2016/TT-BTC'}</p>
       </div>
 
@@ -139,12 +152,12 @@ function generateReport() {
     `;
 
     let totalVal = 0;
-    if (state.vouchers.length === 0) {
-      html += `<tr><td colspan="6" style="text-align:center; padding:10px; border:1px solid #000;">Chưa có dữ liệu chứng từ.</td></tr>`;
+    if (journalVouchers.length === 0) {
+      html += `<tr><td colspan="6" style="text-align:center; padding:10px; border:1px solid #000;">${jm ? "Tháng này chưa có chứng từ." : "Chưa có dữ liệu chứng từ."}</td></tr>`;
     } else {
       let journalRows = 0;
       const rowsHtml = [];
-      getReportVouchersChronological().forEach(v => {
+      journalVouchers.forEach(v => {
         (v.entries || []).forEach((e, idx) => {
           totalVal += Number(e.amount) || 0;
           journalRows++;

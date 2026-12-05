@@ -138,8 +138,12 @@
           const health = ctx.health();
           if (!health) return mk("na", "–", "Chưa nạp phần kiểm tra sổ sách của Tổng quan.", p);
           const bad = health.find(i => i && i.key === "opening-unbalanced");
-          return bad
-            ? mk("warn", "Lệch", `${bad.title}. ${bad.detail || ""}`.trim(), p)
+          if (bad) return mk("warn", "Lệch", `${bad.title}. ${bad.detail || ""}`.trim(), p);
+          // Nợ = Có nhưng vẫn còn khoản trước ngày mở sổ cần ghi lại (banner Số dư đầu kỳ): không gọi là "Cân".
+          const plug = typeof root.computeOpeningBalancePlug === "function" ? root.computeOpeningBalancePlug() : null;
+          const lines = (plug && Array.isArray(plug.lines)) ? plug.lines.length : 0;
+          return lines
+            ? mk("warn", "Xem", `Nợ bằng Có, nhưng còn ${lines} khoản trước ngày mở sổ đề xuất ghi lại số dư đầu kỳ.`, p)
             : mk("done", "Cân", "Tổng dư Nợ đầu kỳ bằng tổng dư Có.", p);
         }
       },
@@ -168,7 +172,7 @@
       {
         // Kết chuyển tính dồn đến ngày chứng từ (accounting-engine.js), nên một phiếu
         // kết chuyển quý hoặc năm bao trùm luôn các tháng trước nó trong cùng năm.
-        key: "close", label: "Kết chuyển cuối kỳ", grain: "month",
+        key: "close", label: "Kết chuyển cuối kỳ", grain: "quarter", // kết chuyển cộng dồn; theo quý như TNDN tạm tính
         cell: (ctx, p) => {
           const covering = ctx.closeDates.find(d => d >= p.to);
           return covering

@@ -124,9 +124,12 @@
     return today > row.cells[row.cells.length - 1].to ? row.cells.length - 1 : 0;
   }
 
-  // Mở ở dòng đầu tiên còn việc cần làm.
+  // Mở ở dòng đầu tiên còn việc cần làm. Tab Thuế mở ở tờ khai GTGT: kết chuyển là việc cộng dồn,
+  // sổ chưa kết chuyển lần nào sẽ đỏ mọi quý và che mất việc chính của tab là kê khai.
+  const PM_DEFAULT_ROW = { tax: "vat" };
   function pmDefault(model) {
-    const row = model.rows.find(r => r.cells.some(c => c.status === "todo")) || model.rows[0];
+    const row = model.rows.find(r => r.key === PM_DEFAULT_ROW[model.tab])
+      || model.rows.find(r => r.cells.some(c => c.status === "todo")) || model.rows[0];
     return row ? { rowKey: row.key, index: pmPickIndex(row) } : null;
   }
 
@@ -223,14 +226,18 @@
   const pmQuarter = cell => Math.ceil(Number(String(cell.from).slice(5, 7)) / 3);
 
   const PM_OPEN = {
-    reports(row) {
+    reports(row, cell) {
       if (row.key === "opening") {
         if (typeof root.renderOpeningBalancePlugBanner === "function") root.renderOpeningBalancePlugBanner();
         return;
       }
       const select = typeof document !== "undefined" && document.getElementById("select-report-type");
-      // Sổ Cái và Bảng cân đối phát sinh chưa lọc theo kỳ, nên chỉ lập lại khi đổi loại báo cáo.
-      if (!select || select.value === row.key) return;
+      // Sổ NKC lọc đúng tháng của ô; Sổ Cái và Bảng cân đối phát sinh chưa lọc theo kỳ.
+      if (row.key === "journal" && typeof root.setReportJournalMonth === "function") root.setReportJournalMonth(pmMonth(cell), false);
+      if (!select || select.value === row.key) {
+        if (row.key === "journal" && typeof root.generateReport === "function") root.generateReport();
+        return;
+      }
       select.value = row.key;
       if (typeof root.handleReportTypeChange === "function") root.handleReportTypeChange();
     },

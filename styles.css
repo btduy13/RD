@@ -8261,7 +8261,7 @@ body.light-theme .acct-credit { color: #B83E0B; }
 .pm-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pm-done { background: var(--color-success-bg); color: var(--color-success); }
 /* Cần làm luôn màu bình minh: ở theme sáng --color-primary là xanh đêm, ô cần làm sẽ lẫn với ô "không phát sinh". */
-.pm-todo { background: color-mix(in srgb, var(--dawn) 12%, transparent); color: var(--dawn); border-color: var(--dawn); }
+.pm-todo { background: color-mix(in srgb, var(--dawn) 12%, transparent); color: color-mix(in srgb, var(--dawn) 72%, #000); border-color: var(--dawn); } /* chữ 11px cần tương phản 4.5:1 */
 body:not(.light-theme) .pm-todo { color: var(--color-primary); border-color: var(--color-primary); }
 .pm-warn { background: var(--color-warning-bg); color: var(--color-warning); border-color: var(--color-warning); }
 .pm-na { background: var(--bg-tertiary); color: var(--text-muted); font-weight: 500; }
@@ -8274,6 +8274,9 @@ body:not(.light-theme) .pm-todo { color: var(--color-primary); border-color: var
 .pm-chip { width: 14px; height: 14px; border-radius: 3px; }
 .pm-empty { margin: 16px 0 0; padding: 16px 18px; border: 1px dashed var(--border-color); border-radius: var(--radius-lg); color: var(--text-muted); font-size: var(--text-sm); line-height: 1.55; }
 @media print { .pm-host { display: none !important; } }
+/* Sổ NKC đang lọc một tháng: nút "Xem cả sổ" đứng sát nút In. */
+#report-journal-all[hidden] { display: none !important; }
+#report-journal-all:not([hidden]) + .btn { margin-left: 8px !important; }
 
 /* Chỉ hiện tài liệu của dòng đang chọn: ẩn các [data-pm] mang khóa khác. Không đụng tới
    display của thẻ đang hiện (thanh công cụ báo cáo là flex), và [hidden] vẫn có tác dụng.

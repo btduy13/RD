@@ -59,8 +59,8 @@ test('kỳ chưa kết thúc là "future"; dòng tự khai trạng thái kỳ đ
   const c = context();
   // 05/11/2026: tháng 11 và 12 chưa xong, quý 4 chưa xong, năm 2026 chưa xong.
   const tax = c.buildPeriodMatrix('tax', c.state, 2026, '2026-11-05');
-  assert.deepStrictEqual(rowOf(tax, 'close').cells.map(x => x.status).slice(9),
-    ['todo', 'future', 'future'], 'tháng 10 đã xong kỳ, tháng 11–12 chưa');
+  assert.deepStrictEqual(rowOf(tax, 'close').cells.map(x => x.status),
+    ['todo', 'todo', 'todo', 'future'], 'quý 1–3 đã hết kỳ, quý 4 chưa');
   assert.strictEqual(rowOf(tax, 'bctc').cells[0].status, 'future', 'BCTC năm 2026 khi năm chưa hết');
   const assets = c.buildPeriodMatrix('assets', c.state, 2026, '2026-11-05');
   assert.ok(assets.rows.every(r => r.cells.every(x => x.status !== 'future')), 'tài sản khai trạng thái cho cả kỳ đang mở');
@@ -106,16 +106,16 @@ test('miễn tạm nộp TNDN khi đã nhập doanh thu năm trước dưới ng
   assert.strictEqual(rowOf(taxed.buildPeriodMatrix('tax', taxed.state, 2026, '2026-05-01'), 'cit').cells[0].label, 'Hạn 04/05');
 });
 
-test('kết chuyển cuối kỳ: phiếu period_close bao trùm mọi tháng kết thúc trước ngày phiếu', () => {
+test('kết chuyển cuối kỳ: phiếu period_close bao trùm mọi quý kết thúc trước ngày phiếu', () => {
   const c = context();
   const row = () => rowOf(c.buildPeriodMatrix('tax', c.state, 2026, '2027-06-01'), 'close');
-  assert.deepStrictEqual(row().cells.map(x => x.status), Array(12).fill('todo'));
+  assert.deepStrictEqual(row().cells.map(x => x.status), Array(4).fill('todo'));
   c.state.vouchers.push({ id: 'KC1', type: 'period_close', date: '2026-06-30', periodFrom: '2026-04-01', periodTo: '2026-06-30', entries: [] });
-  assert.deepStrictEqual(row().cells.map(x => x.status), [...Array(6).fill('done'), ...Array(6).fill('todo')],
+  assert.deepStrictEqual(row().cells.map(x => x.status), ['done', 'done', 'todo', 'todo'],
     'kết chuyển quý 2 tính dồn nên bao luôn quý 1');
   c.state.vouchers.push({ id: 'KC2', type: 'period_close', date: '2026-12-31', periodFrom: '2026-10-01', periodTo: '2026-12-31', entries: [] });
-  assert.deepStrictEqual(row().cells.map(x => x.status), Array(12).fill('done'));
-  assert.ok(/31\/12\/2026/.test(row().cells[11].title));
+  assert.deepStrictEqual(row().cells.map(x => x.status), Array(4).fill('done'));
+  assert.ok(/31\/12\/2026/.test(row().cells[3].title));
   // Phiếu năm khác không tính sang năm này
   const other = context({ vouchers: [{ id: 'KC3', type: 'period_close', date: '2025-12-31', entries: [] }] });
   assert.strictEqual(rowOf(other.buildPeriodMatrix('tax', other.state, 2026, '2027-06-01'), 'close').cells[0].status, 'todo');
