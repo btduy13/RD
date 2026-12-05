@@ -97,7 +97,7 @@ Các ADR dưới đây theo mẫu của rust-anything (`whole-app.md` mục 1). 
 
 - ADR-001 là quyết định duy nhất `rust-anything analyze --whole-app core` tự đưa ra (công cụ gọi nó là "D1",
   không phải D1 của PLAN).
-- ADR-002 đến ADR-013 là Q1–Q12 của `rust/REVIEW.md` mục 4, theo câu trả lời đề xuất. Chủ dự án chưa trả lời.
+- ADR-002 đến ADR-013 là Q1–Q12 của `rust/REVIEW.md` mục 4, theo câu trả lời đề xuất, trừ ADR-003 (ghi rõ chỗ khác). Chủ dự án chưa trả lời.
 - ADR-014 đến ADR-016 là quyết định C2 phải chọn để chạy được luồng.
 
 Mọi ADR ở đây có trạng thái **đề xuất, chờ chủ dự án duyệt**. Không ADR nào làm việc khó đảo ngược: chưa có unit
@@ -120,13 +120,19 @@ Decision: chạy mọi lệnh rust-anything với gốc là `core/`.
 Consequences: phần của công cụ nằm ở `core/rust/` (xem ADR-014). Không sửa tay file `.js` trong `core/`: sửa
 `js/core` rồi sinh lại.
 
-## ADR-003 (Q2): Export bằng một dòng `module.exports` không điều kiện
+## ADR-003 (Q2): Export qua bản sao `core/`, không qua shim trong `index.html`
 
-Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
-Context: C1g giải bằng `core/`: mỗi file có `require` cho tên dùng từ file khác và một `module.exports` ở cuối.
-`js/core` vẫn nạp bằng thẻ `<script>` như cũ.
-Decision: giữ cách của C1g. Không thêm shim `module` vào `index.html`.
-Consequences: `core-cjs-tests.js` và `node scripts/core-cjs.js --check` canh `core/` khớp `js/core`.
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06). Khác câu trả lời đề xuất của Q2, nên chủ dự án phải chọn.
+Context:
+- Đề xuất của Q2 trong `rust/REVIEW.md`: thêm một shim `module` trong `index.html` trước các script core, rồi mỗi file
+  trong `js/core` có đúng một dòng `module.exports = { ... }` không điều kiện.
+- C1g làm cách khác: `node scripts/core-cjs.js` sinh `core/`, mỗi file có `require` cho tên dùng từ file khác và một
+  `module.exports` ở cuối. `js/core` và `index.html` không đổi.
+Decision: giữ cách của C1g, không thêm shim. Lý do: app không đổi gì, còn công cụ thấy đủ 237 export và 5 wave.
+Consequences:
+- `core-cjs-tests.js` và `node scripts/core-cjs.js --check` canh `core/` khớp `js/core`.
+- Generator là một chỗ có thể sai: ADR-016 là một lỗi như vậy.
+- Nếu chủ dự án chọn shim, `core/` bỏ đi và gốc whole-app chuyển về `js/core` (ADR-002 đổi theo).
 
 ## ADR-004 (Q3): Phạm vi port
 

@@ -28,7 +28,7 @@ Có hai thư mục `rust/` (ADR-014). Gốc whole-app là `core/` (ADR-002), nê
 |---|---|---|
 | ADR-001 | Library, cửa trước là API crate | đề xuất |
 | ADR-002 | Gốc là `core/` (Q1) | đề xuất |
-| ADR-003 | Export qua `core/` sinh bằng `core-cjs.js` (Q2) | đề xuất |
+| ADR-003 | Export qua `core/`, không shim (Q2, khác đề xuất) | đề xuất |
 | ADR-004 | Phạm vi: 17 file miền (Q3) | đề xuất |
 | ADR-005 | Khớp tuyệt đối (Q4, PLAN D2) | đề xuất |
 | ADR-006 | Locale `vi` (Q5) | đề xuất |
@@ -54,7 +54,7 @@ Wave theo `rust-anything analyze --whole-app core`. Mỗi unit một PR ở C3 (
 | 0 | chart-of-accounts.js | 379 | 5 | 0 | 63 ready | open |
 | 0 | product-case-dedupe.js | 268 | 8 | 1 | 58 ready | open |
 | 0 | state-diff.js | 225 | 6 | 0 | 78 ready | open |
-| 0 | month-close.js | 103 | 9 | 0 | 74 ready | open |
+| 0 | month-close.js | 104 | 9 | 0 | 74 ready | open |
 | 0 | utils-core.js | 382 | 22 | 2 | 20 caution | open |
 | 0 | sync-core.js | 1070 | 47 | 0 | 33 caution | open |
 | 1 | product-identity.js | 27 | 4 | 0 | 99 ready | open |
@@ -88,9 +88,10 @@ dưới).
 ## Câu hỏi mở (chủ dự án chốt trước C3)
 
 1. **ADR-001 đến ADR-016.** Tất cả đang ở trạng thái đề xuất.
-2. **napi hay wasm.** Build và `selftest` cần crate `napi` (cùng `napi-derive`, `napi-build`) mà máy chưa có trong
-   cache cargo; tải về là việc chủ dự án quyết. `wasm-bindgen` 0.2.130 đã có trong cache, target
-   `wasm32-unknown-unknown` đã cài. PLAN C3 viết `--kind napi`; `analyze` đề xuất wasm.
+2. **napi hay wasm.** Crate do `bridge --kind napi` tạo cần `napi = "3"`, `napi-derive = "3"` và (build)
+   `napi-build = "2"`. Cache cargo của máy không có crate `napi*` nào; phụ thuộc bắc cầu của chúng chưa đo. `selftest`
+   cũng dừng ở `napi`, và phần Python của nó cần `pyo3`. Tải về là việc chủ dự án quyết. `wasm-bindgen` 0.2.130 đã
+   có trong cache, target `wasm32-unknown-unknown` đã cài. PLAN C3 viết `--kind napi`; `analyze` đề xuất wasm.
 3. **9 export `bridge` giữ ở JS.** Lift library cần mọi export có bản Rust, nên mỗi export cần một hướng: đổi chữ ký
    (nhận dữ liệu thay vì hàm) bằng một bước refactor JS như C1, hoặc port tay ngoài `record`.
    - Nhận hàm làm tham số: `accounting-engine.js` `lineProductId`, `sumAccountMovements`; `debts-core.js`
@@ -107,14 +108,20 @@ dưới).
    `root.computeDashboardHealth`, `root.computePayrollAccrualSuggestions` của module UI. Trong `core/` các hook vắng
    nên case chỉ có nhánh "na"; trong app chúng có mặt. Đề xuất: truyền kết quả của hook vào làm tham số (refactor
    JS như C1) trước khi port unit này.
-6. **Tên có thể là thật trong dữ liệu test.** `core/rust/inputs/*.tests.jsonl` chép lời gọi từ `tests/`, không thêm
-   dữ liệu mới. Nhưng code và test đã có tên giống tên thật: nhóm "Green Home / Không Gian Xanh" viết cứng ở
-   `js/core/partner-identity.js:8`, mã đối tác dạng địa chỉ trong `tests/debt-tests.js:177`. Chủ dự án xác nhận
-   chúng không phải dữ liệu khách thật, hoặc chỉ ra chỗ cần ẩn danh.
+6. **Tên có thể là thật.** Mọi chuỗi trong `core/rust/inputs/*.tests.jsonl` đều có sẵn trong `tests/` hoặc `js/`,
+   hoặc suy ra từ chúng (viết thường, ghép chuỗi): đã kiểm 542 chuỗi khác nhau. Không có mã số thuế hay số điện thoại
+   nào khác rỗng. Chuỗi giống tên khách thật: nhóm "Green Home / Không Gian Xanh" viết cứng ở
+   `js/core/partner-identity.js:8`, cùng các biến thể "Không Gian Xanh (KH7974T02/2026)", "Green Home (KHT02/2023R)"
+   lấy từ test. Code cần chúng để chạy nhánh này. Chủ dự án xác nhận đây không phải dữ liệu khách, hoặc đổi tên trong
+   code và test trước C3.
 7. **`tests/tax-reports-core-tests.js` thử một nhánh chỉ có khi nạp lẻ.** Test này nạp `js/core` thiếu
    `debts-core.js`, nên `buildBalanceSheet` đi nhánh theo TK (`partnerBased: false`). Trong app và trong `core/`,
    nhánh đó không bao giờ chạy (`core/rust/RULES.md` luật 1). `node scripts/core-inputs.js` báo test này fail khi
    thay `js/core` bằng `core/`.
+
+8. **18 hằng số được export** (ví dụ `TAX_RULES`, `CLOUD_SYNC_DELETE_DEFS`, `PARTNER_IDENTITY_RULES`). Chúng nằm
+   ngoài 237 export hàm mà `analyze` và `front-door` đếm, và `record` không ghi được chúng. File khác trong lõi đọc
+   chúng, nên bản Rust phải có chúng, và C3 phải tự kiểm giá trị.
 
 ## Ngoài phạm vi
 
