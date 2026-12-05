@@ -71,11 +71,22 @@ const CLOUD_SYNC_METADATA_ID = "metadata";
 // writes no longer need to rewrite the multi-megabyte metadata JSON just to
 // wake other stations.
 const CLOUD_SYNC_SIGNAL_ID = "sync_signal";
-const CLOUD_SYNC_PAGE_SIZE = 500;
-const CLOUD_SYNC_FULL_MAX_PAGES = 200;
-const CLOUD_SYNC_DELTA_MAX_PAGES = 80;
+// 1000 is the server's own ceiling for every paged RPC
+// (`least(greatest(p_limit, 1), 1000)` in supabase_online_v3_migration.sql and
+// v5), so asking for less only buys extra round trips. Keyset pagination is
+// serial by construction, and the row budgets below are halved to keep the
+// safety limits at the same row counts they guarded at 500 per page.
+const CLOUD_SYNC_PAGE_SIZE = 1000;
+const CLOUD_SYNC_FULL_MAX_PAGES = 100;
+const CLOUD_SYNC_DELTA_MAX_PAGES = 40;
 const CLOUD_SYNC_BATCH_SIZE = 300;
-const CLOUD_SYNC_TRANSACTION_BATCH_SIZE = 100;
+// Independent read chunks for rd_find_ids, which the SQL does not cap.
+const CLOUD_SYNC_FIND_IDS_CHUNK_SIZE = 1000;
+const CLOUD_SYNC_FIND_IDS_CONCURRENCY = 6;
+// Write transactions stay serial: each takes `for update` on the workspace row
+// and the next one's expected version is the previous one's result. Round
+// trips only come down by putting more rows in each.
+const CLOUD_SYNC_TRANSACTION_BATCH_SIZE = 250;
 const CLOUD_SYNC_DELETE_BATCH_SIZE = 100;
 // Poll quickly until Realtime proves that it can deliver a database event in
 // this deployment. Afterwards the RPC becomes a low-frequency safety net.
@@ -4524,20 +4535,35 @@ async function ensureCloudSafeVoucherIdForSave(options = {}) {
   return safeId;
 }
 
+// id-existence probe for the rescue path. The chunks are independent reads
+// unioned into one Set, so they neither order nor depend on each other: a
+// first push of ~21k rows used to pay 209 sequential round trips here, which
+// cost more latency than the transactions it was preparing. rd_find_ids puts
+// no cap on p_ids (supabase_online_v3_migration.sql), so chunks match the
+// 1000-row cap the paged RPCs use, and a bounded number run at a time.
 async function fetchExistingCloudIdsByKeysFromClient(client, keys) {
   const existing = new Set();
   const uniqueKeys = Array.from(new Set((keys || []).filter(Boolean)));
-  for (let i = 0; i < uniqueKeys.length; i += 100) {
-    const batch = uniqueKeys.slice(i, i + 100);
-    const { data, error } = await cloudSyncReadWithRetry(
-      () => cloudUsesVersionedRpc
-        ? cloudSyncRpc(client, "rd_find_ids", { p_workspace_id: cloudWorkspaceId, p_ids: batch })
-        : client.from(CLOUD_SYNC_TABLE).select("id").in("id", batch),
-      `existing cloud ids batch ${Math.floor(i / 100) + 1}`,
-      { attempts: 4, timeoutMs: 20000 }
+  const chunks = [];
+  for (let i = 0; i < uniqueKeys.length; i += CLOUD_SYNC_FIND_IDS_CHUNK_SIZE) {
+    chunks.push(uniqueKeys.slice(i, i + CLOUD_SYNC_FIND_IDS_CHUNK_SIZE));
+  }
+
+  for (let wave = 0; wave < chunks.length; wave += CLOUD_SYNC_FIND_IDS_CONCURRENCY) {
+    const inFlight = chunks.slice(wave, wave + CLOUD_SYNC_FIND_IDS_CONCURRENCY).map((batch, offset) =>
+      cloudSyncReadWithRetry(
+        () => cloudUsesVersionedRpc
+          ? cloudSyncRpc(client, "rd_find_ids", { p_workspace_id: cloudWorkspaceId, p_ids: batch })
+          : client.from(CLOUD_SYNC_TABLE).select("id").in("id", batch),
+        `existing cloud ids batch ${wave + offset + 1}`,
+        { attempts: 4, timeoutMs: 20000 }
+      )
     );
-    if (error) throw error;
-    (data || []).forEach(row => row && row.id && existing.add(row.id));
+    const results = await Promise.all(inFlight);
+    results.forEach(({ data, error }) => {
+      if (error) throw error;
+      (data || []).forEach(row => row && row.id && existing.add(row.id));
+    });
   }
   return existing;
 }
@@ -4568,6 +4594,10 @@ window.__cloudSyncInternals__ = {
   resetCloudSyncEgressMetrics,
   getCloudSyncEgressMetrics,
   cloudSyncQuotePostgrestLogicValue,
+  CLOUD_SYNC_TRANSACTION_BATCH_SIZE,
+  CLOUD_SYNC_PAGE_SIZE,
+  CLOUD_SYNC_FULL_MAX_PAGES,
+  CLOUD_SYNC_DELTA_MAX_PAGES,
   cloudSyncEntityNeedsPush,
   cloudSyncUserFieldDiff,
   cloudSyncIsUserOwnedField,
