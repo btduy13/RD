@@ -52,6 +52,18 @@ const salesReturn = movement({
 }, 'P1');
 assert.equal(salesReturn.inQty, 2, 'sales returns must re-enter inventory');
 
+// The stock card counts a line written in another case for the catalog product, like recalculateAccounting does.
+const engine = { window: {}, console };
+vm.createContext(engine);
+['chart-of-accounts.js', 'accounting-engine.js'].forEach(file =>
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'core', file), 'utf8'), engine, { filename: file }));
+const sale = { type: 'sales', items: [{ productId: 'OLBMD34', qty: 4, price: 10, cogsUnit: 7 }] };
+const caseOnly = engine.createProductResolver([{ id: 'OLBMd34' }]);
+assert.equal(movement(sale, 'OLBMd34', caseOnly).outQty, 4, 'a line differing only in case belongs to the catalog product');
+const both = engine.createProductResolver([{ id: 'OLBMd34' }, { id: 'OLBMD34' }]);
+assert.equal(movement(sale, 'OLBMd34', both), null, 'an exact catalog match keeps the line');
+assert.equal(movement(sale, 'OLBMD34', both).outQty, 4);
+
 sandbox.state.vouchers = [{ id: 'PNK-Q1000' }, { id: 'PNK-Q1000-1' }];
 assert.equal(makeId('PNK-Q', 1000), 'PNK-Q1000-2', 'generated inventory voucher IDs must avoid collisions');
 

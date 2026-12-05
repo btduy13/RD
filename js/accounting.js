@@ -151,6 +151,9 @@ function recalculateAccounting(shouldSave = true) {
     const key = cashPurchaseDayKey(v);
     cashPurchaseDayTotals.set(key, (cashPurchaseDayTotals.get(key) || 0) + vat.subtotal + vat.tax);
   });
+  // Thuế GTGT của phiếu mua mất khấu trừ (trả tiền mặt từ ngưỡng, NĐ 181 Đ26): suy từ chính phiếu, không từ lượt tính trước.
+  const purchaseVatNonDeductible = (p, taxAmount = computeVatBreakdown(p.items, p.taxRate || 0).tax) =>
+    String(p.date || "") >= NEW_VAT_RULES_FROM && taxAmount > 0 && isCashOverVatThreshold(p, cashPurchaseDayTotals.get(cashPurchaseDayKey(p)) || 0);
   // Kết chuyển cuối kỳ sinh ngay tại vị trí của nó (sau mọi chứng từ cùng ngày) từ số dư lũy kế.
   const closeLedger = createCloseLedger(state);
 
@@ -176,7 +179,7 @@ function recalculateAccounting(shouldSave = true) {
       const taxAmount = vat.tax;
       const modern = String(v.date || "") >= NEW_VAT_RULES_FROM;
       // Thuế KHÔNG được khấu trừ (trả tiền mặt từ ngưỡng, NĐ 181 Đ26) tính vào giá 156 — quyết định trước vòng lặp để cộng vào giá trị kho.
-      const nonDeductible = modern && taxAmount > 0 && isCashOverVatThreshold(v, cashPurchaseDayTotals.get(cashPurchaseDayKey(v)) || 0);
+      const nonDeductible = purchaseVatNonDeductible(v, taxAmount);
       // Từ 2026 cả TT99 và TT133 đều tách thuế GTGT được khấu trừ vào 1331; chứng từ trước 2026 theo TT133 gộp thuế vào 156 như sổ cũ
       // — giá trị kho cũng gồm thuế đó để sổ 156 khớp kho (B4).
       const capitalizeVat = nonDeductible || (!modern && !isTT99Family(state.accountingStandard));
@@ -274,7 +277,7 @@ function recalculateAccounting(shouldSave = true) {
       // Trả lại theo hóa đơn gốc: theo đúng việc thuế của phiếu mua gốc có được khấu trừ hay không.
       const origNo = String(v.originalInvoiceNo ?? "").trim();
       const origPurchase = origNo ? state.vouchers.find(o => o.type === "purchase" && String(o.invoiceNo ?? "").trim() === origNo && (!v.partnerId || o.partnerId === v.partnerId)) : null;
-      const nonDeductiblePR = modernPR && taxAmountPR > 0 && (origPurchase ? !!origPurchase.vatNonDeductible : isCashOverVatThreshold(v, vatPR.subtotal + taxAmountPR));
+      const nonDeductiblePR = modernPR && taxAmountPR > 0 && (origPurchase ? purchaseVatNonDeductible(origPurchase) : isCashOverVatThreshold(v, vatPR.subtotal + taxAmountPR));
       const legacyTT133PR = !modernPR && !isTT99Family(state.accountingStandard);
       allocateVatInCost(v.items, nonDeductiblePR || legacyTT133PR ? taxAmountPR : 0, v.taxRate || 0);
       if (nonDeductiblePR) v.vatNonDeductible = true; else delete v.vatNonDeductible;

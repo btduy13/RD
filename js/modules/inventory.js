@@ -1,11 +1,12 @@
 let inventoryCurrentPage = 1;
 
 // 8. RENDER DỮ LIỆU PHÂN HỆ KHO HÀNG (INVENTORY)
-function getInventoryVoucherProductMovement(voucher, productId) {
+// productOf (createProductResolver): the line belongs to the product it resolves to, as in recalculateAccounting.
+function getInventoryVoucherProductMovement(voucher, productId, productOf) {
   if (!voucher || !Array.isArray(voucher.items)) return null;
 
   const matchingItems = voucher.items.filter(item =>
-    item && String(item.productId) === String(productId)
+    item && String(productOf ? (productOf(item.productId) || {}).id : item.productId) === String(productId)
   );
   if (matchingItems.length === 0) return null;
 
@@ -314,6 +315,7 @@ function renderStockLedger() {
   }
 
   const prodId = selectedLedgerProductId;
+  const productOf = createProductResolver(state.products);
   if (!prodId) {
     renderEmptyState(tbody, 5, 'Vui lòng khai báo sản phẩm trước để xem thẻ kho', 'Thêm sản phẩm trong danh mục kho hàng');
     return;
@@ -357,7 +359,7 @@ function renderStockLedger() {
   // 2. Lọc chứng từ phát sinh chứa sản phẩm này
   let filteredVouchers = state.vouchers.filter(v => {
     if (v.type !== "purchase" && v.type !== "sales" && v.type !== "purchase_return" && v.type !== "sales_return" && v.type !== "inventory_adjust") return false;
-    if (!getInventoryVoucherProductMovement(v, prodId)) return false;
+    if (!getInventoryVoucherProductMovement(v, prodId, productOf)) return false;
     if (fromDate && v.date < fromDate) return false;
     if (toDate && v.date > toDate) return false;
     return true;
@@ -369,7 +371,7 @@ function renderStockLedger() {
   let runningStock = initStock;
 
   filteredVouchers.forEach(v => {
-    const movement = getInventoryVoucherProductMovement(v, prodId);
+    const movement = getInventoryVoucherProductMovement(v, prodId, productOf);
     if (!movement) return;
     const item = {
       qty: movement.inQty > 0 ? movement.inQty : movement.outQty,
@@ -448,6 +450,7 @@ function exportStockLedgerToExcel() {
   }
   try {
     const prodId = selectedLedgerProductId;
+    const productOf = createProductResolver(state.products);
     if (!prodId) {
       showToast("Chưa chọn sản phẩm để xuất thẻ kho!", "warning");
       return;
@@ -529,7 +532,7 @@ function exportStockLedgerToExcel() {
     // DATA ROWS
     let filteredVouchers = state.vouchers.filter(v => {
       if (v.type !== "purchase" && v.type !== "sales" && v.type !== "purchase_return" && v.type !== "sales_return" && v.type !== "inventory_adjust") return false;
-      if (!getInventoryVoucherProductMovement(v, prodId)) return false;
+      if (!getInventoryVoucherProductMovement(v, prodId, productOf)) return false;
       if (fromDate && v.date < fromDate) return false;
       if (toDate && v.date > toDate) return false;
       return true;
@@ -541,7 +544,7 @@ function exportStockLedgerToExcel() {
     let totalImport = 0, totalExport = 0;
 
     filteredVouchers.forEach((v, idx) => {
-      const movement = getInventoryVoucherProductMovement(v, prodId);
+      const movement = getInventoryVoucherProductMovement(v, prodId, productOf);
       if (!movement) return;
       const item = {
         qty: movement.inQty > 0 ? movement.inQty : movement.outQty,

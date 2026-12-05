@@ -70,13 +70,15 @@ module.exports = async (qc) => qc.js(`(() => {
   const moves = new Map(); // productId -> {in, out}
   let itemsNoProduct = 0, itemsNoProductAmount = 0, itemsNoProductQty = 0;
   const noProductIds = {};
-  const known = new Set(prods.map(p => String(p.id)));
+  // Dòng ghi mã khác hoa/thường thuộc sản phẩm trong danh mục, như recalculateAccounting (createProductResolver).
+  const productOf = createProductResolver(prods);
   vouchers.forEach(v => (v.items || []).forEach(item => {
     if (!item) return;
     const dir = stockDirection(v.type, item);
     if (!dir) return;
-    const id = String(item.productId);
-    if (!known.has(id)) {
+    const hit = productOf(item.productId);
+    const id = hit ? String(hit.id) : String(item.productId);
+    if (!hit) {
       itemsNoProduct++; itemsNoProductQty += Number(item.qty) || 0; itemsNoProductAmount += Number(item.amount) || 0;
       const k = noProductIds[id] || (noProductIds[id] = { id, lines: 0, amount: 0 });
       k.lines++; k.amount += Number(item.amount) || 0;
@@ -124,13 +126,13 @@ module.exports = async (qc) => qc.js(`(() => {
     const LT = { purchase: 1, sales: 1, purchase_return: 1, sales_return: 1, inventory_adjust: 1 };
     const byProd = new Map();
     vouchers.forEach(v => { if (!LT[v.type] || !Array.isArray(v.items)) return;
-      v.items.forEach(i => { if (!i) return; const id = String(i.productId); if (!byProd.has(id)) byProd.set(id, new Set()); byProd.get(id).add(v); }); });
+      v.items.forEach(i => { if (!i) return; const id = String((productOf(i.productId) || { id: i.productId }).id); if (!byProd.has(id)) byProd.set(id, new Set()); byProd.get(id).add(v); }); });
     const bad = [];
     prods.forEach(p => {
       const vs = [...(byProd.get(String(p.id)) || [])].sort((a, b) => String(a.date).localeCompare(String(b.date)) || naturalCompare(a.id, b.id));
       let running = p.initialStock || 0;
       vs.forEach(v => {
-        const mv = getInventoryVoucherProductMovement(v, p.id);
+        const mv = getInventoryVoucherProductMovement(v, p.id, productOf);
         if (!mv) return;
         if (v.type === "purchase" || v.type === "sales_return") running += mv.inQty;
         else if (v.type === "sales" || v.type === "purchase_return") running -= mv.outQty;
