@@ -271,12 +271,7 @@ async function initApp() {
   // Cập nhật thông tin công ty lên giao diện
   updateCompanyUI();
 
-  // Chạy lại thuật toán tính toán kế toán & giá vốn để đồng bộ (chạy bất đồng bộ để tránh chặn UI lúc mở app)
-  if (window.requestIdleCallback) {
-    window.requestIdleCallback(() => recalculateAccounting(false), { timeout: 2000 });
-  } else {
-    setTimeout(() => recalculateAccounting(false), 50);
-  }
+  // Lần tính lại lúc mở app chạy ở cuối initApp, xem chỗ gọi bên dưới.
 
   // Phone/address cleanup remains available as an explicit maintenance action.
   // Running it on every station startup mutates partner data and creates a
@@ -335,6 +330,20 @@ async function initApp() {
   // Khởi tạo trạng thái Snapshot SQLite của dữ liệu
   if (typeof initializeLastSavedState === "function") {
     initializeLastSavedState(state);
+  }
+
+  // Tính lại kế toán & giá vốn. Trước đây việc này nằm trong requestIdleCallback(timeout 2000) ở giữa initApp,
+  // nhưng vì lần chụp snapshot ngay trên đây mới là mốc của phần chênh lệch khi lưu, nên nó vẫn luôn chạy SAU
+  // chỗ này: gọi thẳng ở đây giữ nguyên thứ tự thật, chỉ bỏ phần chờ rảnh.
+  // Vì sao đổi: mốc "đã tính lại" trước đây rơi vào lúc nào trình duyệt rảnh, nên màn hình đầu tiên có thể
+  // hiện số chưa tính lại rồi mới nhảy. Đo trên dữ liệu thật, lần tính lại tốn ~80 ms và chạy sau lớp phủ
+  // tải, tức người dùng nhìn thấy số đổi. Chạy ở đây thì số đúng ngay từ khung hình đầu.
+  // Bọc try/catch để giữ đúng tính cô lập của lời gọi trong idle callback cũ: lỗi tính toán không được làm
+  // hỏng phần còn lại của khởi động.
+  try {
+    recalculateAccounting(false);
+  } catch (recalcErr) {
+    console.error("[Startup] Tính lại kế toán lúc mở app thất bại:", recalcErr);
   }
 
   // Khởi tạo đăng nhập / phân quyền
