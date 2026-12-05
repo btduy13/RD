@@ -522,15 +522,43 @@ function escapeHtmlAttr(str) {
 
 let partnerCacheById = null;
 let partnerCacheByName = null;
+// Tra đối tác theo đúng giá trị id (===), cho các chỗ cần `partners.find(x => x.id === someId)`.
+// Giữ bản ĐẦU TIÊN của mỗi id, đúng như find.
+let partnerCacheByExactId = null;
+let exactIdCacheRef = null;
+let exactIdCacheLength = 0;
 let cachedPartnersRef = null;
 let cachedPartnersLength = 0;
 
 function invalidatePartnerCache() {
   partnerCacheById = null;
   partnerCacheByName = null;
+  partnerCacheByExactId = null;
+  exactIdCacheRef = null;
+  exactIdCacheLength = 0;
   cachedPartnersRef = null;
   cachedPartnersLength = 0;
 }
+
+// Thay cho state.partners.find(x => x.id === id): danh mục có 9.5k đối tác nên mỗi lần quét là O(n),
+// và nó nằm trong vòng lặp dựng bảng (một lần cho mỗi dòng).
+function getPartnerByExactId(id) {
+  // Khóa làm mới riêng: dùng chung cachedPartnersRef với getPartnerForVoucher sẽ làm nó tưởng bộ nhớ đệm của
+  // nó còn mới trong khi danh mục đã đổi.
+  if (partnerCacheByExactId === null || state.partners !== exactIdCacheRef
+      || (state.partners && state.partners.length !== exactIdCacheLength)) {
+    partnerCacheByExactId = new Map();
+    if (Array.isArray(state.partners)) {
+      for (const x of state.partners) {
+        if (x && !partnerCacheByExactId.has(x.id)) partnerCacheByExactId.set(x.id, x);
+      }
+    }
+    exactIdCacheRef = state.partners;
+    exactIdCacheLength = state.partners ? state.partners.length : 0;
+  }
+  return partnerCacheByExactId.get(id);
+}
+window.getPartnerByExactId = getPartnerByExactId;
 window.invalidatePartnerCache = invalidatePartnerCache;
 
 // Tìm đối tác an toàn từ chứng từ để lấy thông tin liên hệ sđt, địa chỉ
@@ -641,7 +669,7 @@ function getPartnerNameForVoucher(v) {
   const p = getPartnerForVoucher(v);
   if (p) {
     if (p.type === 'project' && p.parentId) {
-      const parent = state.partners.find(item => item.id === p.parentId);
+      const parent = getPartnerByExactId(p.parentId);
       if (parent) return `${p.name} (${parent.name})`;
     }
     return p.name;
