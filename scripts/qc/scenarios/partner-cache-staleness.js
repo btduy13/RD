@@ -20,8 +20,16 @@ const LOGIN = `(async () => {
   document.querySelectorAll('.toast').forEach(t => t.remove());
 })()`;
 
-// One fingerprint of everything the memoized tables feed: the resolved partner id of every voucher,
-// plus the detailed debt figures that are built on top of those ids.
+// What can actually go stale, and what cannot.
+//
+// partnerCacheById and partnerCacheByExactId hold REFERENCES to the objects in state.partners, so
+// editing a field of a partner in place is visible through the cached reference: no staleness is
+// possible there, whatever the cache keys say. Two derived things are copies, and those do go stale:
+// partnerCacheByName, keyed on the lowercased name, and the resolver's duplicate-name count. After a
+// rename with no invalidation the old name still resolves and the new name does not.
+//
+// So the fingerprint resolves each watched voucher by NAME as well as by id. byName is the part that
+// detects a stale rename; ids and debts cover a replaced element, which hands back the wrong object.
 const FINGERPRINT = `(() => {
   const resolve = createVoucherPartnerResolver(state.partners);
   const ids = (state.vouchers || []).map(v => resolve(v)).join('|');
@@ -29,16 +37,39 @@ const FINGERPRINT = `(() => {
   try {
     debts = JSON.stringify(typeof calculatePartnerDebts === 'function' ? calculatePartnerDebts() : null);
   } catch (e) { debts = 'ERR:' + e.message; }
-  const names = (state.vouchers || []).slice(0, 400)
-    .map(v => (typeof getPartnerNameForVoucher === 'function' ? getPartnerNameForVoucher(v) : '')).join('|');
-  return { ids, debts, names };
+  const watched = window.__qcWatchedVouchers || [];
+  const names = watched.map(v => (typeof getPartnerNameForVoucher === 'function' ? getPartnerNameForVoucher(v) : '')).join('|');
+  // Look the partner up by the name it carries RIGHT NOW, with no id to fall back on.
+  const live = state.partners[window.__qcTargetIdx];
+  const liveName = live ? String(live.name || '') : '';
+  const hit = getPartnerForVoucher({ partnerId: '', partnerName: liveName }, { strict: true });
+  const byName = liveName + ' => ' + (hit ? String(hit.id) : 'MISS');
+  return { ids, debts, names, byName, watchedCount: watched.length };
 })()`;
 
+// Pick a partner that vouchers actually point at, so a rename of it is visible in the fingerprint.
+// Without this the control case mutates a partner nothing reads and the whole scenario passes vacuously.
+const PICK_TARGET = `(() => {
+  const counts = new Map();
+  for (const v of (state.vouchers || [])) {
+    const pid = v && v.partnerId != null ? String(v.partnerId).trim() : '';
+    if (pid) counts.set(pid, (counts.get(pid) || 0) + 1);
+  }
+  let bestId = null, bestN = 0;
+  for (const [pid, n] of counts) if (n > bestN && state.partners.some(p => String(p.id) === pid)) { bestId = pid; bestN = n; }
+  const idx = state.partners.findIndex(p => String(p.id) === bestId);
+  window.__qcTargetIdx = idx;
+  window.__qcWatchedVouchers = (state.vouchers || []).filter(v => v && String(v.partnerId).trim() === bestId);
+  return { targetId: bestId, targetIdx: idx, vouchersPointingAtIt: bestN,
+    targetName: idx >= 0 ? state.partners[idx].name : null };
+})()`;
+
+// Every case mutates the one partner PICK_TARGET chose, so every case is visible to the fingerprint.
 const CASES = [
   {
     name: 'rename in place, with invalidatePartnerCache',
     mutate: `(() => {
-      const p = state.partners[0];
+      const p = state.partners[window.__qcTargetIdx];
       window.__qcUndo = { p, name: p.name };
       p.name = 'QC ĐỔI TÊN ' + p.name;
       invalidatePartnerCache();
@@ -48,7 +79,7 @@ const CASES = [
   {
     name: 'rename in place, no invalidate (the shape a writer must never have)',
     mutate: `(() => {
-      const p = state.partners[0];
+      const p = state.partners[window.__qcTargetIdx];
       window.__qcUndo = { p, name: p.name };
       p.name = 'QC ĐỔI TÊN ' + p.name;
     })()`,
@@ -58,25 +89,33 @@ const CASES = [
   {
     name: 'replace one element, same length, with invalidatePartnerCache',
     mutate: `(() => {
-      const old = state.partners[1];
-      window.__qcUndo = { old };
-      state.partners[1] = Object.assign({}, old, { name: 'QC THAY ' + old.name });
+      const i = window.__qcTargetIdx, old = state.partners[i];
+      window.__qcUndo = { i, old };
+      state.partners[i] = Object.assign({}, old, { name: 'QC THAY ' + old.name });
       invalidatePartnerCache();
     })()`,
-    undo: `(() => { state.partners[1] = window.__qcUndo.old; invalidatePartnerCache(); })()`
+    undo: `(() => { state.partners[window.__qcUndo.i] = window.__qcUndo.old; invalidatePartnerCache(); })()`
   },
   {
     name: 'append a partner (length changes, no invalidate)',
     mutate: `(() => {
+      const p = state.partners[window.__qcTargetIdx];
+      window.__qcUndo = { p, name: p.name };
+      p.name = 'QC THÊM ' + p.name;
       state.partners.push({ id: 'QCTEST001', name: 'QC Đối tác thử', type: 'customer', phone: '', email: '', address: '', taxCode: '', inactive: false });
     })()`,
-    undo: `(() => { state.partners = state.partners.filter(p => p.id !== 'QCTEST001'); invalidatePartnerCache(); })()`
+    undo: `(() => {
+      window.__qcUndo.p.name = window.__qcUndo.name;
+      state.partners = state.partners.filter(p => p.id !== 'QCTEST001');
+      invalidatePartnerCache();
+    })()`
   },
   {
     name: 'replace the whole array (reference changes, no invalidate)',
     mutate: `(() => {
+      const i = window.__qcTargetIdx;
       window.__qcUndo = { arr: state.partners };
-      state.partners = state.partners.map(p => (p === state.partners[2] ? Object.assign({}, p, { name: 'QC MẢNG MỚI ' + p.name }) : p));
+      state.partners = state.partners.map((p, n) => (n === i ? Object.assign({}, p, { name: 'QC MẢNG MỚI ' + p.name }) : p));
     })()`,
     undo: `(() => { state.partners = window.__qcUndo.arr; invalidatePartnerCache(); })()`
   }
@@ -85,20 +124,34 @@ const CASES = [
 module.exports = async (qc) => {
   await qc.js(LOGIN);
   await qc.js(`new Promise(r => setTimeout(r, 300))`);
+  const target = await qc.js(PICK_TARGET);
 
   const results = [];
   for (const c of CASES) {
-    await qc.js(c.mutate);
-    const memoized = await qc.js(FINGERPRINT);
-    await qc.js(`invalidatePartnerCache()`);
-    const fresh = await qc.js(FINGERPRINT);
-    await qc.js(c.undo);
-
-    const differs = ['ids', 'debts', 'names'].filter(k => memoized[k] !== fresh[k]);
+    // One evaluation per case, start to finish. Split across several, the live app gets to run in
+    // between: a render or an autosave calls invalidatePartnerCache() for its own reasons, the caches
+    // are rebuilt behind the scenario's back, and every case reports clean however broken it is.
+    const r = await qc.js(`(() => {
+      // Warm the tables BEFORE mutating, with the catalogue as it stands. invalidatePartnerCache()
+      // only nulls them, so a case that invalidates and then mutates gets tables built AFTER the
+      // mutation and can never be stale. The staleness being tested is a warm table left behind.
+      getPartnerForVoucher({ partnerId: '', partnerName: state.partners[window.__qcTargetIdx].name }, { strict: true });
+      createVoucherPartnerResolver(state.partners);
+      ${c.mutate};
+      const memoized = ${FINGERPRINT};
+      invalidatePartnerCache();
+      const fresh = ${FINGERPRINT};
+      ${c.undo};
+      const differs = ['ids', 'debts', 'names', 'byName'].filter(k => memoized[k] !== fresh[k]);
+      return { differs, memoizedByName: memoized.byName, freshByName: fresh.byName,
+        watchedCount: memoized.watchedCount };
+    })()`);
     results.push({
       case: c.name,
-      memoizedMatchesFresh: differs.length === 0,
-      differingFields: differs,
+      memoizedMatchesFresh: r.differs.length === 0,
+      differingFields: r.differs,
+      memoizedByName: r.memoizedByName,
+      freshByName: r.freshByName,
       expectStale: !!c.expectStale
     });
   }
@@ -108,6 +161,7 @@ module.exports = async (qc) => {
   const real = results.filter(r => !r.expectStale);
   return {
     summary: {
+      target,
       cases: results,
       controlDetectedStaleness: !!control && !control.memoizedMatchesFresh,
       allRealWritersClean: real.every(r => r.memoizedMatchesFresh),
