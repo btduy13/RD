@@ -890,7 +890,9 @@ async function testSupplierRematchClearsNeedsReview() {
   const ctx = loadImportSandbox(resolutionPartners().concat([{ id: "NCCTHEP", name: "Công ty Thép Miền Nam", type: "supplier" }]));
   ctx.state.vouchers.push(
     // Lần nạp trước: tên NCC không khớp → để trống mã, cần rà soát
-    { id: "NK_REV", type: "purchase", partnerId: "", partnerName: "Thép MN", amount: 1, needsReview: true },
+    { id: "NK_REV", type: "purchase", partnerId: "", partnerName: "Thép MN", amount: 1, needsReview: true, _updatedAt: 1000 },
+    // Đã đúng NCC từ trước: nạp lại không đổi gì nên giữ nguyên dấu thời gian (không đẩy lên cloud vô ích)
+    { id: "NK_SAME", type: "purchase", partnerId: "NCCTHEP", partnerName: "Công ty Thép Miền Nam", amount: 1, _updatedAt: 1000 },
     // Phiếu chi Nợ 1388: lý do rà soát là tài khoản, không phải đối tác → giữ cờ
     { id: "PC_1388", type: "payment", partnerId: "", partnerName: "Thép MN", amount: 1, needsReview: true,
       entries: [{ debit: "1388", credit: "111", amount: 1 }] }
@@ -899,10 +901,14 @@ async function testSupplierRematchClearsNeedsReview() {
     ["CHI TIẾT CÔNG NỢ PHẢI TRẢ THEO HÓA ĐƠN"], [""], [""],
     ["Tên nhà cung cấp : Công ty Thép Miền Nam (2 )"],
     ["", "", "2026-01-05", "NK_REV", "HD1", "Nhập thép", "", 5000],
-    ["", "", "2026-01-05", "PC_1388", "", "Chi", "", 1]
+    ["", "", "2026-01-05", "PC_1388", "", "Chi", "", 1],
+    ["", "", "2026-01-05", "NK_SAME", "HD2", "Nhập thép", "", 1]
   ], "purchase");
   const nk = ctx.state.vouchers.find(v => v.id === "NK_REV");
   assert.equal(nk.partnerId, "NCCTHEP");
+  // Sync đẩy một dòng chỉ khi _updatedAt mới hơn: gán lại tại chỗ mà giữ dấu cũ thì chỉ máy này thấy.
+  assert.ok(nk._updatedAt > 1000, "re-matched voucher gets a new stamp so sync pushes it");
+  assert.equal(ctx.state.vouchers.find(v => v.id === "NK_SAME")._updatedAt, 1000, "unchanged voucher keeps its stamp");
   assert.ok(!("needsReview" in nk), "supplier re-match clears needsReview once a partner is assigned");
   const pc = ctx.state.vouchers.find(v => v.id === "PC_1388");
   assert.equal(pc.partnerId, "NCCTHEP");

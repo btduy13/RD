@@ -1914,6 +1914,12 @@ function parseExcelFile(file, type) {
                                 if (skipLockedImport(null, state.vouchers[existingIdx])) continue;
                                 // Cập nhật nhà cung cấp cho chứng từ đã tồn tại
                                 const existingVoucher = state.vouchers[existingIdx];
+                                // An in-place change keeps the old _updatedAt, and sync pushes nothing at an unchanged
+                                // stamp: without a new stamp the reassignment would stay on this machine only.
+                                if (existingVoucher.partnerId !== pId || existingVoucher.partnerName !== pName) {
+                                    if (typeof touchEntityUpdatedAt === "function") touchEntityUpdatedAt(existingVoucher);
+                                    else existingVoucher._updatedAt = Date.now();
+                                }
                                 existingVoucher.partnerId = pId;
                                 existingVoucher.partnerName = pName;
                                 // Đã gán được NCC → bỏ cờ rà soát, trừ phiếu hạch toán Nợ 1388
