@@ -26,4 +26,11 @@ const st = {
 };
 assert.strictEqual(computeAccountBalance(st, '111', '2026-12-31'), 700);
 
+// month-close.js reads browser hooks through its IIFE's `root` inside function bodies; core/ must keep that binding.
+const closeState = { vouchers: [], lockedThrough: '2026-01-31' };
+const coreClose = require(path.join(repoRoot, 'core', 'month-close.js'));
+const jsClose = require(path.join(repoRoot, 'js', 'core', 'month-close.js'));
+assert.deepStrictEqual(coreClose.computeMonthCloseSteps(closeState, '2026-02'), jsClose.computeMonthCloseSteps(closeState, '2026-02'));
+assert.strictEqual(coreClose.computeMonthCloseSteps(closeState, '2026-02').length, 9);
+
 console.log('core-cjs tests passed');

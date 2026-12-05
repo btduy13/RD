@@ -210,12 +210,15 @@ function unwrap(src, kind, file) {
     strict = true;
     body = cut(body, bt[0].s, isP(bt[1], ';') ? bt[1].e : bt[0].e);
   }
-  return { prefix: src.slice(0, toks[0].s), body, params: kind === 'iife' ? params : [], strict, factory: kind === 'factory' };
+  // The IIFE's call argument, which its one parameter (`root`) is bound to: kept for uses of the parameter that
+  // stay in the body after the browser bridge is cut.
+  const arg = kind === 'iife' && params.length === 1 ? src.slice(toks[outerClose + 2].s, toks[callClose].s).trim() : '';
+  return { prefix: src.slice(0, toks[0].s), body, params: kind === 'iife' ? params : [], arg, strict, factory: kind === 'factory' };
 }
 
 function analyzeFile(file, src) {
-  let prefix = '', body = src, params = [], strict = false, factory = false;
-  if (WRAPPED[file]) ({ prefix, body, params, strict, factory } = unwrap(src, WRAPPED[file], file));
+  let prefix = '', body = src, params = [], arg = '', strict = false, factory = false;
+  if (WRAPPED[file]) ({ prefix, body, params, arg, strict, factory } = unwrap(src, WRAPPED[file], file));
   let toks = lex(body);
   let dep = depths(toks);
   let apiKeys = null;
@@ -256,6 +259,9 @@ function analyzeFile(file, src) {
   dep = depths(toks);
   lineStart = i => i === 0 || body.slice(toks[i - 1].e, toks[i].s).includes('\n');
   if (toks.some((t, k) => t.v === 'module' && isP(toks[k + 1], '.'))) throw new Error(`${file}: module.exports left after the cut`);
+  const paramsLeft = params.filter(p => toks.some((t, k) => t.t === 'id' && t.v === p && !isP(toks[k - 1], '.') && !isP(toks[k - 1], '?.')));
+  if (paramsLeft.length && !arg) throw new Error(`${file}: wrapper parameters ${paramsLeft.join(', ')} used in the body`);
+  const bindings = paramsLeft.map(p => `const ${p} = ${arg};`);
   const STATEMENT_WORDS = ['function', 'async', 'class', 'const', 'let', 'var', 'if', 'for', 'while', 'return'];
   const top = new Set();
   toks.forEach((tok, i) => {
@@ -282,7 +288,7 @@ function analyzeFile(file, src) {
     if (isP(p, '.') || isP(p, '?.')) return;
     used.add(tok.v);
   });
-  return { file, prefix, body, strict, top, used, apiKeys };
+  return { file, prefix, body, strict, top, used, apiKeys, bindings };
 }
 
 function wrapList(items, indent, width) {
@@ -329,6 +335,7 @@ function generate(repoRoot) {
       if (one.length <= 120) head.push(one);
       else head.push('const {', ...wrapList(list, '  ', 120), `} = require("./${from}");`);
     });
+    head.push(...u.bindings);
     const names = [...exported.get(u.file)];
     const tail = ['module.exports = {', ...wrapList(names, '  ', 120), '};'];
     const body = (u.prefix + u.body).replace(/\s+$/, '');
