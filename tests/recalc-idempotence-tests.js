@@ -86,4 +86,23 @@ test('giá trị kho tại một ngày (calculateInventoryValueAt) khớp kết 
   assert.strictEqual(Math.round(atEnd), Math.round(p.totalValue));
 });
 
+test('phiếu trả hàng ghi trước hóa đơn gốc trả tiền mặt từ ngưỡng: thuế ghi giảm 156 ngay từ lượt đầu', () => {
+  // Lỗi cũ: phiếu trả đọc vatNonDeductible của phiếu mua gốc, trường chỉ ghi khi lượt tính tới phiếu mua đó,
+  // nên lượt 1 ghi giảm 1331, lượt 2 ghi giảm 156.
+  const vat = (productId, qty, price) => ({ ...item(productId, qty, price), vatRate: 5 });
+  const c = context(
+    [{ id: 'P1', name: 'Bồn nước', initialStock: 100, initialCost: 100000 }],
+    [{ id: 'NK-01', type: 'purchase', date: '2026-12-10', partnerId: 'NCC', paymentMethod: '111', taxRate: 5, invoiceNo: '1006',
+       items: [vat('P1', 50, 400000)], isManual: true },
+     { id: 'MTL-02', type: 'purchase_return', date: '2026-02-01', partnerId: 'NCC', paymentMethod: '111', taxRate: 5,
+       originalInvoiceNo: '1006', items: [vat('P1', 4, 400000)], isManual: true }]
+  );
+  const vatEntry = () => c.state.vouchers.find(v => v.id === 'MTL-02').entries.filter(e => e.amount === 80000).map(e => `${e.debit}/${e.credit}`).join(',');
+  c.recalculateAccounting(false);
+  const first = snapshot(c);
+  assert.strictEqual(vatEntry(), '111/156', 'lượt 1');
+  c.recalculateAccounting(false);
+  assert.strictEqual(snapshot(c), first, 'lượt 2 khác lượt 1');
+});
+
 console.log(`recalc idempotence tests passed (${n})`);
