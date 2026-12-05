@@ -424,7 +424,7 @@ function renderFixedAssetsTab() {
   setAssetsViewCount("assets", cands.length ? `${cands.length} chờ vào sổ` : inUse.length ? String(inUse.length) : "");
 
   const pickCard = cands.length ? `
-  <section class="wk-card wk-card-todo" aria-labelledby="fa-cand-title">
+  <section class="wk-card wk-card-todo" data-pm="pending" aria-labelledby="fa-cand-title">
     <header class="wk-head"><div><h3 class="wk-title" id="fa-cand-title">Chứng từ mua tài sản chưa vào sổ</h3>
       <p class="wk-sub">${cands.length} chứng từ ghi Nợ 211/213/242, cộng ${faNum(candTotal)} ₫. Tài sản mua trả nhiều đợt: chọn tất cả các đợt rồi gộp thành một tài sản để có đúng nguyên giá.</p></div></header>
     <div class="wk-pick-list">${candRows}</div>
@@ -432,7 +432,7 @@ function renderFixedAssetsTab() {
   </section>` : "";
 
   const register = `
-  <section class="wk-card" aria-labelledby="fa-reg-title">
+  <section class="wk-card" data-pm="dep" aria-labelledby="fa-reg-title">
     <header class="wk-head"><div><h3 class="wk-title" id="fa-reg-title">Sổ tài sản cố định &amp; CCDC</h3>
       <p class="wk-sub">Khấu hao đường thẳng theo tháng từ tháng đưa vào sử dụng (TT45/2013), tháng cuối nhận phần dư. TSCĐ hữu hình ghi Có 2141, vô hình (213) Có 2143, CCDC Có 242.</p></div>
       <div class="wk-head-actions">${btn("Thêm tài sản", "editFixedAsset('')", editing !== null || cands.length ? "btn-secondary" : "btn-primary")}</div></header>
@@ -459,7 +459,7 @@ function renderFixedAssetsTab() {
     return `<div class="wk-post-line"><span class="wk-acc"><i>Nợ</i>${faEsc(d)}</span><span class="wk-acc"><i>Có</i>${faEsc(c)}</span><b class="font-numeric">${faNum(amt)}</b></div>`;
   }).join("");
   const depCard = `
-  <section class="wk-card" aria-labelledby="fa-dep-title">
+  <section class="wk-card" data-pm="dep" aria-labelledby="fa-dep-title">
     <header class="wk-head"><div><h3 class="wk-title" id="fa-dep-title">Trích khấu hao / phân bổ</h3>
       <p class="wk-sub">Mỗi tháng một phiếu kế toán. Chạy lại cùng tháng sẽ lập lại phiếu đó theo sổ tài sản hiện tại.</p></div>
       <div class="wk-head-actions"><label class="wk-inline-field">Tháng <input id="fa-run-month" type="month" class="form-control" value="${faEsc(runMonth)}" onchange="fixedAssetsUi.runMonth=this.value;renderFixedAssetsTab()"></label></div></header>

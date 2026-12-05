@@ -2778,7 +2778,8 @@
              7. TAB: BÁO CÁO KẾ TOÁN (REPORTS)
              ========================================================== -->
         <section id="view-reports" class="tab-view">
-          <div class="report-selector-bar">
+          <div class="pm-host" id="pm-reports"></div>
+          <div class="report-selector-bar" data-pm="journal ledger balance">
             <div class="form-group" style="min-width: 220px;">
               <label class="form-label" for="select-report-type">Chọn loại báo cáo</label>
               <select id="select-report-type" class="form-control" onchange="handleReportTypeChange()">
@@ -2793,6 +2794,7 @@
               <select id="select-report-account" class="form-control" onchange="generateReport()"></select>
             </div>
 
+            <button type="button" class="btn btn-secondary" id="report-journal-all" hidden onclick="setReportJournalMonth('')" style="margin-left: auto;">Xem cả sổ</button>
             <button type="button" class="btn btn-secondary" onclick="printReport()" style="margin-left: auto;">
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px;">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2803,15 +2805,17 @@
             </button>
           </div>
 
-          <div id="opening-plug-root" class="opening-plug-root"></div>
-          <div id="printable-report-area" aria-live="polite"></div>
+          <div id="opening-plug-root" class="opening-plug-root" data-pm="opening"></div>
+          <div id="printable-report-area" aria-live="polite" data-pm="journal ledger balance"></div>
         </section>
 
         <section id="view-tax" class="tab-view">
+          <div class="pm-host" id="pm-tax"></div>
           <div id="tax-reports-root"></div>
           <div id="tax-calendar-root"></div>
         </section>
         <section id="view-assets" class="tab-view">
+          <div class="pm-host" id="pm-assets"></div>
           <div class="sub-tabs-bar" role="tablist" aria-label="Tài sản và dự phòng">
             <button type="button" class="sub-tab-btn active" role="tab" aria-selected="true" aria-controls="fixed-assets-root"
               data-assets-view="assets" onclick="setAssetsView('assets')">Tài sản cố định &amp; CCDC <span class="wk-count" hidden></span></button>
@@ -2819,10 +2823,11 @@
               data-assets-view="provisions" onclick="setAssetsView('provisions')">Dự phòng nợ khó đòi <span class="wk-count" hidden></span></button>
           </div>
           <div id="fixed-assets-root" role="tabpanel"></div>
-          <div id="provisions-root" role="tabpanel" hidden></div>
+          <div id="provisions-root" role="tabpanel" data-pm="prov" hidden></div>
         </section>
         <section id="view-payroll" class="tab-view">
-          <div id="payroll-accrual-root"></div>
+          <div class="pm-host" id="pm-payroll"></div>
+          <div id="payroll-accrual-root" data-pm="accrual"></div>
           <div id="payroll-root"></div>
         </section>
 
@@ -5306,6 +5311,8 @@
   <script src="js/modules/provisions.js"></script>
   <script src="js/modules/book-fixes.js"></script>
   <script src="js/core/month-close.js"></script>
+  <script src="js/core/period-matrix.js"></script>
+  <script src="js/modules/period-matrix-ui.js"></script>
   <script src="js/modules/horizon.js"></script>
   <script src="js/modules/voucher-detail-pane.js"></script>
   <script src="js/modules/settings.js"></script>

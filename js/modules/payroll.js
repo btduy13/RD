@@ -375,13 +375,13 @@ function renderPayrollTab() {
   const annualTable = annual.length > 1 ? `<div class="table-responsive">${prTable(annual)}</div>` : `<p class="wk-empty">Năm ${prEsc(payrollUi.year)} chưa có bảng lương nào.</p>`;
 
   root.innerHTML = `<div class="wk">
-  <section class="wk-card" aria-labelledby="pr-sheet-title">
+  <section class="wk-card" data-pm="sheet" aria-labelledby="pr-sheet-title">
     <header class="wk-head"><div><h3 class="wk-title" id="pr-sheet-title">Bảng lương tháng ${prEsc(periodLabel)}</h3>
       <p class="wk-sub">Ghi sổ lập phiếu BL-${prEsc(payrollUi.period)} gồm chi phí lương, bảo hiểm và thuế TNCN khấu trừ.</p></div>
       <div class="wk-head-actions"><label class="wk-inline-field">Tháng <input id="pr-period" type="month" class="form-control" value="${escapeHtmlText(payrollUi.period)}" onchange="openPayrollPeriod()"></label></div></header>
     ${sheet}
   </section>
-  <section class="wk-card" aria-labelledby="pr-emp-title">
+  <section class="wk-card" data-pm="sheet" aria-labelledby="pr-emp-title">
     <header class="wk-head"><div><h3 class="wk-title" id="pr-emp-title">Nhân viên <span class="wk-meta">${activeCount} đang làm${emps.length > activeCount ? `, ${emps.length - activeCount} nghỉ việc` : ""}</span></h3></div>
       <div class="wk-head-actions">${btn("Thêm nhân viên", "editPayrollEmployee('')", emps.length ? "btn-secondary" : "btn-primary")}</div></header>
     ${editing !== null ? payrollEmployeeForm(emps.find(e => e.id === editing)) : ""}
@@ -391,7 +391,7 @@ function renderPayrollTab() {
       : `<p class="wk-empty">Chưa có nhân viên. Thêm nhân viên để lập bảng lương tháng, tờ khai 05/KK-TNCN và quyết toán 05/QTT-TNCN.</p>`}
   </section>
   <div class="wk-stackcards">
-    <section class="wk-card" aria-labelledby="pr-q-title">
+    <section class="wk-card" data-pm="pit" aria-labelledby="pr-q-title">
       <header class="wk-head"><div><h3 class="wk-title" id="pr-q-title">Tờ khai 05/KK-TNCN</h3>
         <p class="wk-sub">Khai theo quý từ kỳ tháng 4/2026 đến hết 28/02/2027 (NQ 66.16/2026). Thu nhập ghi nhận theo ngày chi trả.</p></div></header>
       <div class="wk-params">
@@ -401,7 +401,7 @@ function renderPayrollTab() {
       </div>
       ${qList}
     </section>
-    <section class="wk-card" aria-labelledby="pr-y-title">
+    <section class="wk-card" data-pm="pitYear" aria-labelledby="pr-y-title">
       <header class="wk-head"><div><h3 class="wk-title" id="pr-y-title">Quyết toán 05/QTT-TNCN</h3>
         <p class="wk-sub">Tính lại cả năm theo biểu năm (ngưỡng bậc × 12); giảm trừ bản thân 12 tháng, người phụ thuộc theo số tháng đã giảm trừ trên bảng lương. Mẫu cho năm 2026 chưa xác minh (TT 87/2026, TT 89/2026).</p></div></header>
       <div class="wk-params">

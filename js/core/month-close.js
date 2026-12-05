@@ -45,6 +45,23 @@
     return { key, label, status, detail: detail || "", action: action || "" };
   }
 
+  // Khấu hao TSCĐ/CCDC của một tháng: có phiếu KH-YYYY-MM → "done"; còn tài sản cần trích → "todo"; không phát sinh → "na".
+  // Dùng chung cho bước khóa sổ và dòng "Khấu hao / phân bổ" của Lịch kỳ (period-matrix.js).
+  function depreciationStatus(st, month) {
+    if (!st || !MONTH_RE.test(month || "")) return "na";
+    const posted = (st.vouchers || []).some(v => v && (v.id === `KH-${month}` || (v.type === "general_journal" && v.depMonth === month)));
+    if (posted) return "done";
+    if (!Array.isArray(st.fixedAssets) || !st.fixedAssets.length || typeof root.faDepEntries !== "function") return "na";
+    try { return root.faDepEntries(month).length > 0 ? "todo" : "na"; } catch (_) { return "na"; }
+  }
+
+  // Dự phòng nợ khó đòi của một năm: có phiếu provisionYear → "done", chưa có → "todo".
+  // Người gọi quyết định khi nào mới xét (khóa sổ chỉ xét tháng 12; Lịch kỳ chỉ xét năm đã kết thúc).
+  function provisionStatus(st, year) {
+    const y = Number(year);
+    return (st && st.vouchers || []).some(v => v && v.type === "general_journal" && v.provisionYear === y) ? "done" : "todo";
+  }
+
   // Trả về 9 bước { key, label, status: "done" | "todo" | "na", detail, action }.
   // action: mã của runDashboardAction (dashboard.js) hoặc mã tab cho switchTab.
   function computeMonthCloseSteps(st, month) {
@@ -86,14 +103,10 @@
     }
 
     // Khấu hao TSCĐ/CCDC: có phiếu KH-YYYY-MM, hoặc tháng không phát sinh khấu hao.
-    const depPosted = (st.vouchers || []).some(v => v && (v.id === `KH-${month}` || (v.type === "general_journal" && v.depMonth === month)));
-    let depNeeded = false;
-    if (!depPosted && Array.isArray(st.fixedAssets) && st.fixedAssets.length && typeof root.faDepEntries === "function") {
-      try { depNeeded = root.faDepEntries(month).length > 0; } catch (_) { depNeeded = false; }
-    }
-    steps.push(depPosted
+    const dep = depreciationStatus(st, month);
+    steps.push(dep === "done"
       ? step("depreciation", "Trích khấu hao TSCĐ, phân bổ CCDC", "done", `Đã có phiếu KH-${month}`, "")
-      : depNeeded
+      : dep === "todo"
         ? step("depreciation", "Trích khấu hao TSCĐ, phân bổ CCDC", "todo", `Chưa lập phiếu khấu hao tháng ${monthLabel(month)}`, "assets:assets")
         : step("depreciation", "Trích khấu hao TSCĐ, phân bổ CCDC", "na", "Tháng này không phát sinh khấu hao", ""));
 
@@ -101,8 +114,7 @@
     if (monthNo !== 12) {
       steps.push(step("provision", "Dự phòng nợ phải thu khó đòi", "na", "Chỉ lập vào cuối năm", ""));
     } else {
-      const done = (st.vouchers || []).some(v => v && v.type === "general_journal" && v.provisionYear === year);
-      steps.push(done
+      steps.push(provisionStatus(st, year) === "done"
         ? step("provision", "Dự phòng nợ phải thu khó đòi", "done", `Đã có phiếu dự phòng năm ${year}`, "")
         : step("provision", "Dự phòng nợ phải thu khó đòi", "todo", `Chưa lập dự phòng năm ${year}`, "assets:provisions"));
     }
@@ -120,7 +132,8 @@
     return { done, total: list.length, complete: list.length > 0 && done === list.length };
   }
 
-  const api = { pickCloseMonth, computeMonthCloseSteps, summarizeMonthClose, monthBounds, addMonths, monthLabel, isLockedThrough };
+  const api = { pickCloseMonth, computeMonthCloseSteps, summarizeMonthClose, monthBounds, addMonths, monthLabel, isLockedThrough,
+    depreciationStatus, provisionStatus };
   Object.keys(api).forEach(k => { root[k] = api[k]; });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
