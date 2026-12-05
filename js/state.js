@@ -184,6 +184,9 @@ async function initApp() {
     // Khởi tạo các thuộc tính ban đầu cho các mặt hàng cũ nếu bị thiếu
     if (state.products) {
       state.products.forEach(p => {
+        // Same reason as the opening-stock plug in recalculateAccounting: a value set here differs per machine, so
+        // stamp it and let sync carry the first one to the cloud.
+        if (p.initialStock === undefined || p.initialCost === undefined) p._updatedAt = Math.max(Date.now(), (Number(p._updatedAt) || 0) + 1);
         if (p.initialStock === undefined) {
           p.initialStock = p.stock !== undefined ? p.stock : 0;
         }

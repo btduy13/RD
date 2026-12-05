@@ -411,9 +411,17 @@ function cloudSyncUserFieldDiff(stateKey, a, b) {
       if (cloudSyncStableStringify(strip(left[field])) !== cloudSyncStableStringify(strip(right[field]))) diff.push(field);
       return;
     }
-    if (cloudSyncStableStringify(left[field]) !== cloudSyncStableStringify(right[field])) diff.push(field);
+    const normalize = value => cloudSyncNormalizeAliasValue(stateKey, field, value);
+    if (cloudSyncStableStringify(normalize(left[field])) !== cloudSyncStableStringify(normalize(right[field]))) diff.push(field);
   });
   return diff.sort();
+}
+
+// Values that mean the same thing. js/state.js rewrites partner type "customer" to "retail" on every load without a
+// stamp, so a cloud row still saying "customer" is the same partner, not a disagreement.
+function cloudSyncNormalizeAliasValue(stateKey, field, value) {
+  if (stateKey === "partners" && field === "type" && value === "customer") return "retail";
+  return value;
 }
 
 // Rows where this station and the cloud hold different USER data at the same

@@ -140,7 +140,8 @@ async function divergedStation() {
   await B.startup();
   // B's load-time normalisation and repairs rewrite user fields in place.
   mutateWithoutRestamping(B, "products", "A", { initialStock: 1411.5 });
-  mutateWithoutRestamping(B, "partners", "18/", { type: "retail" });
+  // "retail" would be the load-time alias of "customer", not a disagreement; "supplier" is a real one.
+  mutateWithoutRestamping(B, "partners", "18/", { type: "supplier" });
   mutateWithoutRestamping(B, "vouchers", "BH39527", { partnerId: "DT_1132" });
   return { server, A, B };
 }
@@ -221,6 +222,23 @@ test("an identical row reports no divergence even after recalc rewrote its deriv
   assert.strictEqual(after.byField["products.actualStock"], 1);
 });
 
+test("the partner type alias customer = retail is not reported as divergence", async () => {
+  const server = new FakeServer();
+  const A = helpers.makeStation("A", server, { companyName: "Cong ty RD", _lastModified: Date.now() - 50000 });
+  await A.startup();
+  A.state.partners.push({ id: "KH1", name: "Khach", type: "customer", _updatedAt: Date.now() });
+  await A.push();
+  const B = helpers.makeStation("B", server);
+  await B.startup();
+  // js/state.js rewrites customer to retail on every load, unstamped.
+  B.state.partners.find(p => p.id === "KH1").type = "retail";
+  const result = await B.run(`(async () => {
+    const rows = await cloudSyncFetchAllRows();
+    return cloudSyncFindEqualStampDivergence(cloudSyncStateFromRows(rows).state, state);
+  })()`);
+  assert.strictEqual(result.total, 0, "alias reported as divergence: " + JSON.stringify(result.byField));
+});
+
 test("equal-stamp convergence is off by default and pushes the user field when switched on", async () => {
   const { server, B } = await divergedStation();
   B.state._lastModified = B.run("Date.now()");
@@ -230,7 +248,7 @@ test("equal-stamp convergence is off by default and pushes the user field when s
   B.run("cloudSyncSettings.convergeEqualStampUserFields = true");
   B.state._lastModified = B.run("Date.now()");
   assert.strictEqual(await B.push(), true);
-  assert.strictEqual(server.rows.get("part_18/").data.type, "retail", "switched on: the local user value is pushed");
+  assert.strictEqual(server.rows.get("part_18/").data.type, "supplier", "switched on: the local user value is pushed");
   assert.strictEqual(server.rows.get("p_A").data.initialStock, 1411.5);
   assert.strictEqual(server.rows.get("v_BH39527").data.partnerId, "DT_1132");
 });
