@@ -290,7 +290,7 @@ function cloudSyncEntityContentEqual(a, b) {
   return cloudSyncEntityContentKey(a) === cloudSyncEntityContentKey(b);
 }
 
-function cloudSyncEntityNeedsPush(previous, current) {
+function cloudSyncEntityNeedsPush(previous, current, stateKey) {
   if (!previous) return true;
   if (!current) return false;
   const previousTs = Number(previous._updatedAt) || 0;
@@ -307,8 +307,138 @@ function cloudSyncEntityNeedsPush(previous, current) {
   // Recalculation/UI refresh may update derived fields without representing a
   // user edit. At an unchanged version those differences must never fan out as
   // thousands of cloud upserts.
+  //
+  // A USER-owned field that differs at an equal stamp is a different animal:
+  // no station will ever push it, so the two machines disagree forever and
+  // nothing reports it. cloudSyncFindEqualStampDivergence lists those; which
+  // side is correct is a business decision, so resolving them toward the local
+  // copy stays off unless an operator turns it on.
+  if (stateKey && cloudSyncShouldConvergeEqualStampUserFields()) {
+    return cloudSyncUserFieldDiff(stateKey, previous, current).length > 0;
+  }
   return false;
 }
+
+/* ==========================================================================
+   FIELD OWNERSHIP — which half of a synced row a disagreement belongs to
+   --------------------------------------------------------------------------
+   derived    recalc/posting owns it and recomputes it on every station from
+              user fields plus other rows. Two stations disagreeing here is
+              noise, and pushing it would fan out thousands of upserts.
+   local-only written for local traceability and never meant for the cloud.
+   user       everything else: what a person typed. A disagreement here at an
+              equal _updatedAt is data that lives on exactly one machine.
+   ========================================================================== */
+const CLOUD_SYNC_DERIVED_FIELDS = {
+  vouchers: ["entries", "vatBreakdown", "remainingDebt", "cogsAmount"],
+  products: ["stock", "avgCost", "totalValue", "lastPurchasePrice", "actualStock"],
+  partners: []
+};
+// Recalc-owned columns inside a row's line arrays, so that a recomputed cost
+// column does not mask a typed price in the same array.
+const CLOUD_SYNC_DERIVED_LINE_FIELDS = {
+  vouchers: { items: ["cogsUnit", "cogsAmount"] },
+  products: {},
+  partners: {}
+};
+// Import bookkeeping: present locally, never written to the cloud.
+const CLOUD_SYNC_LOCAL_ONLY_FIELDS = ["excelRow"];
+
+function cloudSyncShouldConvergeEqualStampUserFields() {
+  return !!(typeof cloudSyncSettings !== "undefined" && cloudSyncSettings &&
+    cloudSyncSettings.convergeEqualStampUserFields === true);
+}
+
+function cloudSyncIsUserOwnedField(stateKey, field) {
+  const name = String(field || "");
+  if (!name || name.charAt(0) === "_") return false;
+  if (CLOUD_SYNC_LOCAL_ONLY_FIELDS.indexOf(name) !== -1) return false;
+  const derived = CLOUD_SYNC_DERIVED_FIELDS[stateKey];
+  return !(derived && derived.indexOf(name) !== -1);
+}
+
+function cloudSyncLineWithoutDerived(line, derivedColumns) {
+  if (!line || typeof line !== "object") return line;
+  const kept = {};
+  Object.keys(line).forEach(key => {
+    if (key.charAt(0) === "_" || derivedColumns.indexOf(key) !== -1) return;
+    if (line[key] !== undefined) kept[key] = line[key];
+  });
+  return kept;
+}
+
+// Names of the user-owned fields on which two copies of the same row differ.
+function cloudSyncUserFieldDiff(stateKey, a, b) {
+  const left = a || {};
+  const right = b || {};
+  const lineSpec = CLOUD_SYNC_DERIVED_LINE_FIELDS[stateKey] || {};
+  const diff = [];
+  const seen = new Set();
+  Object.keys(left).concat(Object.keys(right)).forEach(field => {
+    if (seen.has(field)) return;
+    seen.add(field);
+    if (!cloudSyncIsUserOwnedField(stateKey, field)) return;
+    const derivedColumns = lineSpec[field];
+    if (derivedColumns && Array.isArray(left[field]) && Array.isArray(right[field])) {
+      const strip = lines => lines.map(line => cloudSyncLineWithoutDerived(line, derivedColumns));
+      if (cloudSyncStableStringify(strip(left[field])) !== cloudSyncStableStringify(strip(right[field]))) diff.push(field);
+      return;
+    }
+    if (cloudSyncStableStringify(left[field]) !== cloudSyncStableStringify(right[field])) diff.push(field);
+  });
+  return diff.sort();
+}
+
+// Rows where this station and the cloud hold different USER data at the same
+// _updatedAt. cloudSyncEntityNeedsPush is false at equal stamps and the merge
+// keeps the local copy, so these never converge and nothing else reports them.
+// Reporting only: the caller decides which side is right.
+function cloudSyncFindEqualStampDivergence(cloudState, localState, options = {}) {
+  const local = localState || (typeof state !== "undefined" ? state : null);
+  const sampleLimit = Number(options.sampleLimit) > 0 ? Number(options.sampleLimit) : 20;
+  const report = { total: 0, byEntity: {}, byField: {}, samples: [] };
+  if (!cloudState || !local) return report;
+
+  CLOUD_SYNC_ENTITY_DEFS.forEach(def => {
+    const stateKey = def.stateKey;
+    report.byEntity[stateKey] = 0;
+    const localById = new Map(
+      (Array.isArray(local[stateKey]) ? local[stateKey] : [])
+        .filter(item => item && item.id != null)
+        .map(item => [String(item.id), item])
+    );
+    (Array.isArray(cloudState[stateKey]) ? cloudState[stateKey] : []).forEach(cloudItem => {
+      if (!cloudItem || cloudItem.id == null) return;
+      const localItem = localById.get(String(cloudItem.id));
+      if (!localItem) return;
+      if ((Number(cloudItem._updatedAt) || 0) !== (Number(localItem._updatedAt) || 0)) return;
+      const fields = cloudSyncUserFieldDiff(stateKey, cloudItem, localItem);
+      if (fields.length === 0) return;
+      report.total += 1;
+      report.byEntity[stateKey] += 1;
+      fields.forEach(field => {
+        const bucket = `${stateKey}.${field}`;
+        report.byField[bucket] = (report.byField[bucket] || 0) + 1;
+      });
+      if (report.samples.length < sampleLimit) {
+        report.samples.push({
+          entity: stateKey,
+          id: String(cloudItem.id),
+          updatedAt: Number(cloudItem._updatedAt) || 0,
+          fields: fields.map(field => ({
+            field,
+            cloud: cloudSyncStableStringify(cloudItem[field]),
+            local: cloudSyncStableStringify(localItem[field])
+          }))
+        });
+      }
+    });
+  });
+  return report;
+}
+
+window.cloudSyncFindEqualStampDivergence = cloudSyncFindEqualStampDivergence;
+window.cloudSyncUserFieldDiff = cloudSyncUserFieldDiff;
 
 // Every anon-callable RPC takes p_workspace_secret once the v6 migration is
 // installed. Sent only when configured: pre-v6 servers reject unknown params.
@@ -372,7 +502,12 @@ function getStoredLastPulledCloudTs() {
   return 0;
 }
 
-function persistLastPulledCloudTs(ts) {
+// options.durable === false advances only the in-process watermark and the
+// state field, leaving the Local Storage copy where it was. Use it while the
+// merged rows are still only in memory: js/state.js reads the Local Storage
+// checkpoint in preference to the cached state's own _lastPulledCloudTs, so a
+// checkpoint that outlives the rows makes every later boot skip them for good.
+function persistLastPulledCloudTs(ts, options = {}) {
   const safeTs = Math.max(0, Number(ts) || 0);
   lastPulledCloudWatermark = safeTs;
   if (typeof lastSyncedCloudTs !== "undefined") {
@@ -381,6 +516,7 @@ function persistLastPulledCloudTs(ts) {
   if (typeof state !== "undefined" && state) {
     state._lastPulledCloudTs = safeTs;
   }
+  if (options.durable === false) return;
   try {
     if (safeTs > 0) {
       localStorage.setItem(CLOUD_SYNC_CHECKPOINT_KEY, String(safeTs));
@@ -2710,7 +2846,7 @@ async function pullAndMergeFromCloud(options = {}) {
         `${localRowsNeedingCloudRepair.slice(0, 5).join(", ")}${localRowsNeedingCloudRepair.length > 5 ? ", ..." : ""}.`
       );
     }
-    persistLastPulledCloudTs(watermark);
+    persistLastPulledCloudTs(watermark, { durable: false });
     cloudSyncPersistDatasetIdentity();
     cloudSyncLog(`Ket qua merge: vouchers truoc=${vouchersBefore}, sau=${state.vouchers.length}, thay doi=${hasChanges ? "co" : "khong"}, pruned=${prunedCount}`);
 
@@ -2726,6 +2862,14 @@ async function pullAndMergeFromCloud(options = {}) {
       cloudSyncRefreshUiAfterPull();
     } else {
       cloudSyncLog("Pull khong lam thay doi du lieu; bo qua recalc/refreshUI/persist.");
+    }
+    // Only now are the merged rows durable, so the checkpoint may become
+    // durable too. If the cache write failed, the old checkpoint stays and the
+    // next startup fetches these rows again instead of skipping them.
+    if (pullPersisted) {
+      persistLastPulledCloudTs(watermark);
+    } else {
+      cloudSyncLog(`Local cache write failed; durable pull checkpoint not advanced to ${watermark} so the next startup refetches these rows.`);
     }
     if (renumberedVouchers.length > 0 && pullPersisted) cloudSyncFinishVoucherRenumber(renumberedVouchers);
     cloudSyncPruneNewVoucherLedger(renumberedVouchers.length > 0 && !pullPersisted
@@ -2891,7 +3035,7 @@ function computeDelta() {
       // renderer session before delta generation.
       cloudSyncPendingDeletionKeys.delete(`${def.rowPrefix}${item.id}`);
       const previous = previousMap.get(item.id);
-      if (cloudSyncEntityNeedsPush(previous, item)) {
+      if (cloudSyncEntityNeedsPush(previous, item, def.stateKey)) {
         item._updatedAt = Math.max(Number(item._updatedAt) || 0, (Number(previous && previous._updatedAt) || 0) + 1, now);
         if (def.stateKey === "vouchers") cloudSyncEnsureVoucherOrigin(item, previous);
         rowsToUpsert.push(makeRow(`${def.rowPrefix}${item.id}`, item));
@@ -2984,7 +3128,7 @@ function cloudSyncGetRescueCandidateKeys() {
     currentItems.forEach(item => {
       if (!item || !item.id) return;
       const previous = previousMap.get(item.id);
-      if (cloudSyncEntityNeedsPush(previous, item)) {
+      if (cloudSyncEntityNeedsPush(previous, item, def.stateKey)) {
         keys.push(`${def.rowPrefix}${item.id}`);
       }
     });
@@ -4425,6 +4569,9 @@ window.__cloudSyncInternals__ = {
   getCloudSyncEgressMetrics,
   cloudSyncQuotePostgrestLogicValue,
   cloudSyncEntityNeedsPush,
+  cloudSyncUserFieldDiff,
+  cloudSyncIsUserOwnedField,
+  cloudSyncFindEqualStampDivergence,
   mergeStates,
   cloudSyncMergeStatesCore,
   computeDelta,
