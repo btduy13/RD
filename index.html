@@ -2778,6 +2778,7 @@
              7. TAB: BÁO CÁO KẾ TOÁN (REPORTS)
              ========================================================== -->
         <section id="view-reports" class="tab-view">
+          <div class="pm-host" id="pm-reports"></div>
           <div class="report-selector-bar">
             <div class="form-group" style="min-width: 220px;">
               <label class="form-label" for="select-report-type">Chọn loại báo cáo</label>
@@ -2808,10 +2809,12 @@
         </section>
 
         <section id="view-tax" class="tab-view">
+          <div class="pm-host" id="pm-tax"></div>
           <div id="tax-reports-root"></div>
           <div id="tax-calendar-root"></div>
         </section>
         <section id="view-assets" class="tab-view">
+          <div class="pm-host" id="pm-assets"></div>
           <div class="sub-tabs-bar" role="tablist" aria-label="Tài sản và dự phòng">
             <button type="button" class="sub-tab-btn active" role="tab" aria-selected="true" aria-controls="fixed-assets-root"
               data-assets-view="assets" onclick="setAssetsView('assets')">Tài sản cố định &amp; CCDC <span class="wk-count" hidden></span></button>
@@ -2822,6 +2825,7 @@
           <div id="provisions-root" role="tabpanel" hidden></div>
         </section>
         <section id="view-payroll" class="tab-view">
+          <div class="pm-host" id="pm-payroll"></div>
           <div id="payroll-accrual-root"></div>
           <div id="payroll-root"></div>
         </section>
@@ -5306,6 +5310,8 @@
   <script src="js/modules/provisions.js"></script>
   <script src="js/modules/book-fixes.js"></script>
   <script src="js/core/month-close.js"></script>
+  <script src="js/core/period-matrix.js"></script>
+  <script src="js/modules/period-matrix-ui.js"></script>
   <script src="js/modules/horizon.js"></script>
   <script src="js/modules/voucher-detail-pane.js"></script>
   <script src="js/modules/settings.js"></script>
