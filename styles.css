@@ -8273,6 +8273,35 @@ body.light-theme .acct-credit { color: #B83E0B; }
 .pm-empty { margin: 16px 0 0; padding: 16px 18px; border: 1px dashed var(--border-color); border-radius: var(--radius-lg); color: var(--text-muted); font-size: var(--text-sm); line-height: 1.55; }
 @media print { .pm-host { display: none !important; } }
 
+/* Chỉ hiện tài liệu của dòng đang chọn: ẩn mọi [data-pm] trong tab, rồi cho lại đúng khóa
+   đang chọn. data-pm nhận nhiều khóa cách nhau bằng khoảng trắng (toán tử ~=). */
+[data-pm-show] [data-pm] { display: none; }
+[data-pm-show="opening"] [data-pm~="opening"],
+[data-pm-show="journal"] [data-pm~="journal"],
+[data-pm-show="ledger"] [data-pm~="ledger"],
+[data-pm-show="balance"] [data-pm~="balance"],
+[data-pm-show="pending"] [data-pm~="pending"],
+[data-pm-show="dep"] [data-pm~="dep"],
+[data-pm-show="prov"] [data-pm~="prov"],
+[data-pm-show="accrual"] [data-pm~="accrual"],
+[data-pm-show="sheet"] [data-pm~="sheet"],
+[data-pm-show="pit"] [data-pm~="pit"],
+[data-pm-show="pitYear"] [data-pm~="pitYear"] { display: revert; }
+
+/* Lưới đã điều hướng giữa sổ tài sản và dự phòng; giữ thanh tab con trong DOM
+   (kiểm thử đọc [data-assets-view] .wk-count) nhưng không hiện hai lối đi song song. */
+#view-assets[data-pm-show] .sub-tabs-bar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ==========================================================================
    BÀN VIỆC: TÀI SẢN, DỰ PHÒNG, TIỀN LƯƠNG (.wk)
    Mỗi khối mở đầu bằng số chốt và "bút toán sẽ lập", danh sách dài đặt sau.

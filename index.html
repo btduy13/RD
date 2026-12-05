@@ -2779,7 +2779,7 @@
              ========================================================== -->
         <section id="view-reports" class="tab-view">
           <div class="pm-host" id="pm-reports"></div>
-          <div class="report-selector-bar">
+          <div class="report-selector-bar" data-pm="journal ledger balance">
             <div class="form-group" style="min-width: 220px;">
               <label class="form-label" for="select-report-type">Chọn loại báo cáo</label>
               <select id="select-report-type" class="form-control" onchange="handleReportTypeChange()">
@@ -2804,8 +2804,8 @@
             </button>
           </div>
 
-          <div id="opening-plug-root" class="opening-plug-root"></div>
-          <div id="printable-report-area" aria-live="polite"></div>
+          <div id="opening-plug-root" class="opening-plug-root" data-pm="opening"></div>
+          <div id="printable-report-area" aria-live="polite" data-pm="journal ledger balance"></div>
         </section>
 
         <section id="view-tax" class="tab-view">
@@ -2822,11 +2822,11 @@
               data-assets-view="provisions" onclick="setAssetsView('provisions')">Dự phòng nợ khó đòi <span class="wk-count" hidden></span></button>
           </div>
           <div id="fixed-assets-root" role="tabpanel"></div>
-          <div id="provisions-root" role="tabpanel" hidden></div>
+          <div id="provisions-root" role="tabpanel" data-pm="prov" hidden></div>
         </section>
         <section id="view-payroll" class="tab-view">
           <div class="pm-host" id="pm-payroll"></div>
-          <div id="payroll-accrual-root"></div>
+          <div id="payroll-accrual-root" data-pm="accrual"></div>
           <div id="payroll-root"></div>
         </section>
 

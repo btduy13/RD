@@ -98,6 +98,8 @@ function renderTabIfNeeded(tabId) {
         updateErrorLogsUI();
       }
     }
+    // Lịch kỳ mở đầu 4 tab (reports, tax, assets, payroll); các tab khác không có hộp .pm-host.
+    if (typeof renderPeriodMatrixTab === "function") renderPeriodMatrixTab(tabId);
     tabDirtyStates[tabId] = false;
   } catch (e) {
     console.error(`Lỗi render tab ${tabId}:`, e);
