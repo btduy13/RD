@@ -64,7 +64,7 @@
     "db:dedupe-products": "electron scripts/db-migrate-product-dedupe.js",
     "build-win": "electron-builder build --win --x64",
     "tauri:dist": "node scripts/tauri-dist.js",
-    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:rust": "node scripts/tauri-dist.js --offline && cargo test --manifest-path src-tauri/Cargo.toml",
     "qc:tauri-store": "node scripts/qc/tauri-store-xcheck.js --db data/rd_local.db",
     "test:catalog-search": "node tests/catalog-search-tests.js"
   },
