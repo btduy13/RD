@@ -1,0 +1,348 @@
+{
+  "schema": "rust-anything/front-door@1",
+  "name": "rd-core-js",
+  "commands": [],
+  "units": [],
+  "kind": "library",
+  "api": [
+    {
+      "unit": "accounting-engine.js",
+      "module": "accounting_engine",
+      "exports": [
+        "accountingTypeRank",
+        "compareVouchersForAccounting",
+        "createVoucherPartnerResolver",
+        "createStateVoucherPartnerResolver",
+        "invalidateVoucherPartnerResolverCache",
+        "createProductResolver",
+        "lineProductId",
+        "stockDirection",
+        "stockOpening",
+        "lastPurchasePrices",
+        "applyStockItem",
+        "findNegativeStockProducts",
+        "negativeStockProductsAt",
+        "calculateInventoryValueAt",
+        "foldAccountingText",
+        "isBankLikePartner",
+        "isWalkInBucketPartner",
+        "buildPartnerDebtVoucherStats",
+        "suggestCashAccountFix",
+        "isBankChannelDescription",
+        "suggestCashVoucherAccountFixes",
+        "suggestBankChannelFixes",
+        "classifyRetailDoubleCash",
+        "classifyLegacyInventoryAdjusts",
+        "isHiddenOpeningAlias",
+        "getOpeningBalanceForAccount",
+        "computePartnerOpeningTotals",
+        "applyPartnerOpeningTotals",
+        "partnerOpeningTotalsInputKey",
+        "vatRateKey",
+        "computeVatBreakdown",
+        "sumAccountMovements",
+        "getAccountTurnover",
+        "createCloseLedger",
+        "buildPeriodCloseEntries",
+        "isVoucherInLockedPeriod",
+        "getNonDeductibleCashSettlements"
+      ]
+    },
+    {
+      "unit": "accounting-recalc.js",
+      "module": "accounting_recalc",
+      "exports": [
+        "recalculateAccountingState",
+        "computeAccountBalance",
+        "salesReturnAccount",
+        "mapCashDepositEntries",
+        "allocateVatInCost",
+        "isCashOverVatThreshold",
+        "isWalkInSupplier",
+        "cashPurchaseDayKey",
+        "negativeStockEntry",
+        "inventoryAdjustEntry"
+      ]
+    },
+    {
+      "unit": "chart-of-accounts.js",
+      "module": "chart_of_accounts",
+      "exports": [
+        "normalizeAccountingStandard",
+        "isTT99Family",
+        "getChartOfAccounts",
+        "getAccountName",
+        "isValidAccount"
+      ]
+    },
+    {
+      "unit": "debts-core.js",
+      "module": "debts_core",
+      "exports": [
+        "isUnmatchedDebt",
+        "unmatchedPartnerLabel",
+        "isPartnerAuditVoucher",
+        "createEmptyDebtCounters",
+        "getDebtOpeningBasis",
+        "accumulateDebtEntryLines",
+        "hasGenuine331Activity",
+        "computeDebtSides",
+        "inferPartnerDebtRole",
+        "voucherDebtEntries",
+        "voucherLedgerAmounts",
+        "priorDebtCountersFor",
+        "partnerDebtLedger",
+        "debtDateRangeFor",
+        "partnerDebtBalances",
+        "partnerDebtBalancesGrouped",
+        "debtBalanceSize",
+        "sortDebtRowsByBalance",
+        "classifyPartnerCategory",
+        "isDebtKpiReceivableRow",
+        "getDebtKpiParts",
+        "getPreviousIsoDate",
+        "ledgerNetDebitBalance",
+        "isBankPartner",
+        "classifyCashWithoutDebt",
+        "partnerCashWithoutDebtLines",
+        "getDebtAuditDayNumber",
+        "possibleDoubleRefunds",
+        "debt131Reconciliation",
+        "cashVoucherFixRows",
+        "cashAccountFixSuggestions",
+        "bankChannelFixSuggestions",
+        "companyGroupedDebts",
+        "debtOverviewStats",
+        "debtBreakdownTotals"
+      ]
+    },
+    {
+      "unit": "inventory-core.js",
+      "module": "inventory_core",
+      "exports": [
+        "getInventoryVoucherProductMovement",
+        "generateUniqueInventoryVoucherIdIn",
+        "getInventoryOpeningDateLabel",
+        "buildStockLedger",
+        "sumProductOpeningValue",
+        "computeStockAdjustment"
+      ]
+    },
+    {
+      "unit": "month-close.js",
+      "module": "month_close",
+      "exports": [
+        "pickCloseMonth",
+        "computeMonthCloseSteps",
+        "summarizeMonthClose",
+        "monthBounds",
+        "addMonths",
+        "monthLabel",
+        "isLockedThrough",
+        "depreciationStatus",
+        "provisionStatus"
+      ]
+    },
+    {
+      "unit": "partner-identity.js",
+      "module": "partner_identity",
+      "exports": [
+        "normalizePartnerNameForIdentity",
+        "getPartnerIdentityRule",
+        "getPartnerIdentityKey",
+        "getPartnerIdentityDisplayName",
+        "stripPartnerSuffixForGroupKey",
+        "getPartnerGroupKey",
+        "getPartnerGroupDisplayName",
+        "findPartnerByIdentity"
+      ]
+    },
+    {
+      "unit": "partner-merge.js",
+      "module": "partner_merge",
+      "exports": [
+        "mergePartnerOpeningBalance",
+        "mergePartnerRecordsInState"
+      ]
+    },
+    {
+      "unit": "payroll-calc.js",
+      "module": "payroll_calc",
+      "exports": [
+        "computePit",
+        "computeInsurance",
+        "computePayslip",
+        "buildPayrollEntries",
+        "computeAnnualSettlement",
+        "computePayrollLine",
+        "payrollLinesPaidBetween",
+        "findPayrollEmployee",
+        "payrollQuarterSummaryAoa",
+        "payrollAnnualSettlementAoa",
+        "payrollSheetAoa"
+      ]
+    },
+    {
+      "unit": "product-case-dedupe.js",
+      "module": "product_case_dedupe",
+      "exports": [
+        "normalizeProductId",
+        "productIdKey",
+        "findProductIndexById",
+        "findProductById",
+        "dedupeProductCatalogOnState",
+        "cleanGarbageProducts",
+        "relinkVoucherProductIds",
+        "findMissingProductRefs"
+      ]
+    },
+    {
+      "unit": "product-identity.js",
+      "module": "product_identity",
+      "exports": [
+        "normalizeProductId",
+        "productIdKey",
+        "findProductIndexById",
+        "findProductById"
+      ]
+    },
+    {
+      "unit": "reports-core.js",
+      "module": "reports_core",
+      "exports": [
+        "getReportAccountCatalogName",
+        "getReportBaseAccountCodes",
+        "reportAccounts",
+        "reportOpeningBalance",
+        "reportVouchersChronological",
+        "journalReportRows",
+        "ledgerReportRows",
+        "trialBalanceRows"
+      ]
+    },
+    {
+      "unit": "state-diff.js",
+      "module": "state_diff",
+      "exports": [
+        "sameJsonValue",
+        "entityChanged",
+        "touchEntityUpdatedAt",
+        "pruneResolvedDeletionMarkers",
+        "buildStateDelta",
+        "applyDeltaToSnapshot"
+      ]
+    },
+    {
+      "unit": "sync-core.js",
+      "module": "sync_core",
+      "exports": [
+        "cloudSyncClone",
+        "cloudSyncStableStringify",
+        "cloudSyncEqual",
+        "cloudSyncEntityContentKey",
+        "cloudSyncEntityContentEqual",
+        "cloudSyncEntityNeedsPush",
+        "cloudSyncDefaultState",
+        "cloudSyncPrefixForEntity",
+        "cloudSyncGetRowDef",
+        "cloudSyncGetEntityIdFromRowId",
+        "cloudSyncNormalizeDeletedCloudKey",
+        "cloudSyncClearDeletionMarkerForActiveRow",
+        "cloudSyncGetDeletedIdsByState",
+        "cloudSyncGetCloudKeysFromCompleteSnapshot",
+        "trackDeletedIdsIn",
+        "rollbackTrackedDeletedIdsIn",
+        "cloudSyncKeepsLocalDeletion",
+        "cloudSyncSplitMetadata",
+        "cloudSyncMetadataForPush",
+        "cloudSyncTombstoneRow",
+        "cloudSyncSignalRow",
+        "cloudSyncRowsWatermark",
+        "cloudSyncDatasetIdentityFor",
+        "cloudSyncBuildStateFromRows",
+        "cloudSyncDeduplicateState",
+        "cloudSyncNewMergeStats",
+        "cloudSyncMergeEntityArrays",
+        "cloudSyncMetaComparable",
+        "cloudSyncMergeMetadata",
+        "cloudSyncMergeKeyed3Way",
+        "cloudSyncLocalItemMayOutrankTombstone",
+        "mergeSyncStates",
+        "cloudSyncSnapshotAfterPush",
+        "cloudSyncValidVoucherOrigin",
+        "cloudSyncHashContent",
+        "cloudSyncForeignVoucherCollisions",
+        "cloudSyncMetadataDiffers",
+        "pendingDeletionKeysForDelta",
+        "computeSyncDelta",
+        "rescueCandidateKeys",
+        "pushPayloadFromDelta",
+        "cloudSyncBuildTransactionBatches",
+        "cloudSyncIsUserOwnedField",
+        "cloudSyncLineWithoutDerived",
+        "cloudSyncUserFieldDiff",
+        "cloudSyncNormalizeAliasValue",
+        "cloudSyncFindEqualStampDivergence"
+      ]
+    },
+    {
+      "unit": "tax-reports-core.js",
+      "module": "tax_reports_core",
+      "exports": [
+        "taxReportPeriod",
+        "shiftTaxReportPeriod",
+        "buildVatInvoiceList",
+        "computeVat01",
+        "suggestVatCarryForward",
+        "buildVatReductionAppendix",
+        "computeProfitLoss",
+        "computeCitEstimate",
+        "buildCitProvisionVoucher",
+        "buildPeriodCloseVoucher",
+        "trClosingNets",
+        "buildBalanceSheet",
+        "buildIncomeStatement",
+        "buildCashFlowStatement",
+        "buildAccountBalanceTable",
+        "buildFinancialNotes",
+        "trMoney",
+        "trDmy"
+      ]
+    },
+    {
+      "unit": "tax-rules.js",
+      "module": "tax_rules",
+      "exports": [
+        "getTaxRule"
+      ]
+    },
+    {
+      "unit": "utils-core.js",
+      "module": "utils_core",
+      "exports": [
+        "safeParseFloat",
+        "escapeHtmlText",
+        "naturalCompare",
+        "normalizePartnerCode",
+        "extractIdFromParentheses",
+        "getLocalDateString",
+        "formatDateDisplay",
+        "getVoucherLineGrossAmount",
+        "getVoucherLineDiscountPercent",
+        "getVoucherLineDiscountAmount",
+        "getVoucherLineNetAmount",
+        "escapeHtmlAttr",
+        "buildPartnerLookup",
+        "findPartnerForVoucher",
+        "partnerNameForVoucher",
+        "removeAccents",
+        "matchStr",
+        "ensureRemainingDebt",
+        "matchAdvancedQuery",
+        "formatVND",
+        "formatVNDNoSymbol",
+        "numberToVietnameseWords"
+      ]
+    }
+  ]
+}

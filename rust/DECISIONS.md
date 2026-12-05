@@ -87,3 +87,145 @@ Hai bản thử đo theo hai định nghĩa khác nhau. Các ô "—" là chỉ 
 - **Cuộn bằng trackpad hoặc màn hình cảm ứng thật.**
 - **Bản cài và tự cập nhật.**
 - **Xuất Excel, in và sửa chứng từ.** Bản thử có vẽ các nút nhưng chưa nối chức năng.
+
+---
+
+# ADR của luồng whole-app (C2)
+
+Các ADR dưới đây theo mẫu của rust-anything (`whole-app.md` mục 1). Số ADR không bao giờ đánh lại; đổi quyết
+định thì thêm ADR mới thay cho ADR cũ.
+
+- ADR-001 là quyết định duy nhất `rust-anything analyze --whole-app core` tự đưa ra (công cụ gọi nó là "D1",
+  không phải D1 của PLAN).
+- ADR-002 đến ADR-013 là Q1–Q12 của `rust/REVIEW.md` mục 4, theo câu trả lời đề xuất. Chủ dự án chưa trả lời.
+- ADR-014 đến ADR-016 là quyết định C2 phải chọn để chạy được luồng.
+
+Mọi ADR ở đây có trạng thái **đề xuất, chờ chủ dự án duyệt**. Không ADR nào làm việc khó đảo ngược: chưa có unit
+nào được bridge, chưa có crate unit nào, chưa đổi file nào của app.
+
+## ADR-001: Lõi là một library, cửa trước là API công khai của crate Rust
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Context: `analyze --whole-app core` cho "shape: library", một entry point `rd-core-js` (`.`), không có
+dependency. 17 unit, 237 export công khai.
+Decision: port mọi export theo dạng library. API công khai của crate Rust là cửa trước.
+Consequences: không có `app record` (không có process để chạy lại). Bằng chứng là case `record` của từng unit.
+
+## ADR-002 (Q1): Thư mục gốc của whole-app là `core/`
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Context: rust-anything đặt `rust/` trong thư mục gốc được chọn. `core/` là bản CommonJS sinh từ `js/core` bằng
+`node scripts/core-cjs.js`, có `package.json` riêng, chỉ chứa 17 file miền.
+Decision: chạy mọi lệnh rust-anything với gốc là `core/`.
+Consequences: phần của công cụ nằm ở `core/rust/` (xem ADR-014). Không sửa tay file `.js` trong `core/`: sửa
+`js/core` rồi sinh lại.
+
+## ADR-003 (Q2): Export bằng một dòng `module.exports` không điều kiện
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Context: C1g giải bằng `core/`: mỗi file có `require` cho tên dùng từ file khác và một `module.exports` ở cuối.
+`js/core` vẫn nạp bằng thẻ `<script>` như cũ.
+Decision: giữ cách của C1g. Không thêm shim `module` vào `index.html`.
+Consequences: `core-cjs-tests.js` và `node scripts/core-cjs.js --check` canh `core/` khớp `js/core`.
+
+## ADR-004 (Q3): Phạm vi port
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: chỉ 17 file miền trong `core/`. File UI ở lại JS tới phase E. File vỏ đi theo A3/A4.
+Consequences: lift library cần mọi export có bản Rust. 9 export `bridge` giữ ở JS (xem `rust/MAP.md`) phải có
+hướng xử lý trước C4.
+
+## ADR-005 (Q4, PLAN D2): Mức "giống hệt"
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: khớp tuyệt đối. Không `--float-tolerance`, không `--ignore-key-order`. Lỗi so theo loại; hàm có thông
+báo hiện lên giao diện thêm `--messages`.
+Consequences: thứ tự key đi vào JSON đồng bộ và chuỗi băm, nên port dùng `indexmap`.
+
+## ADR-006 (Q5): Locale cho so sánh chuỗi
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: cố định `vi`. Có case tên tiếng Việt có dấu.
+Consequences: các `localeCompare` không truyền locale được ghi theo locale mặc định của node lúc `record`. Phải
+kiểm locale đó là `vi`, hoặc ghi lại với locale cố định, trước unit đầu tiên có `localeCompare`.
+
+## ADR-007 (Q6): Tương thích
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: giữ nguyên schema SQLite, định dạng row đồng bộ (tiền tố `v_`, `p_`, `part_`, `cash_`, `escrow_`,
+`emp_`, `fa_`, `pay_`), row `metadata`, `sync_signal`, tombstone, và chuỗi băm UTF-16 của `cloudSyncHashContent`.
+Consequences: máy JS và máy Rust chạy chung được suốt D3.
+
+## ADR-008 (Q7): Tiền tệ
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: `f64` và các hàm `js::` tới hết D3. Số nguyên đồng chỉ làm sau khi mọi máy chạy Rust.
+Consequences: đổi kiểu là một bước reshape riêng, có `known-diffs` riêng và cần chủ dự án duyệt.
+
+## ADR-009 (Q8, PLAN D3): Cách chuyển
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: một máy thử trước, luôn có đường quay lại. Không máy nào đổi định dạng đồng bộ khi còn máy JS.
+
+## ADR-010 (Q9, PLAN D5): Sửa code trong lúc chuyển
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: đóng băng một file miền trong lúc unit của nó ở C3. Mọi sửa khác chạy `rust-anything map core`, rồi
+`record` lại.
+
+## ADR-011 (Q10): Đích cuối từng unit
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: `--end-state scaffold`. Lift xoá phần bridge.
+
+## ADR-012 (Q11): Điểm dừng chờ duyệt
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: dừng sau mỗi wave. `analyze --whole-app core` cho 5 wave (0–4).
+
+## ADR-013 (Q12): Thư viện
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Decision: `rusqlite` (đã dùng ở A1), `indexmap`, `reqwest` cho D3. `fancy-regex` chỉ khi không viết lại được
+regex có lookaround. `icu_collator` cho `localeCompare`.
+Consequences: `analyze --whole-app core` không liệt kê dependency nào cho `core/`. Các crate trên chỉ vào khi
+unit cần.
+
+## ADR-014: Hai thư mục `rust/`
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Context: rust-anything đọc và ghi `<gốc>/rust/`, tức `core/rust/` (ADR-002). Kế hoạch và quyết định của dự án đã
+nằm ở `rust/` của repo.
+Decision:
+- `rust/` của repo giữ tài liệu cho người: `PLAN.md`, `REVIEW.md`, `DECISIONS.md`, `MAP.md`, `GLOSSARY.md`,
+  `research/`.
+- `core/rust/` giữ phần công cụ đọc: `RULES.md`, `app/` (cửa trước), `inputs/`, rồi các crate unit, `audit.jsonl`
+  và `PORT_MAP.md` ở C3.
+Consequences: `rust-anything rules core` đọc `core/rust/RULES.md`. `node scripts/core-cjs.js` chỉ đụng file `.js`
+ở gốc `core/`, nên không xoá `core/rust/`.
+
+## ADR-015: Case của C2 là file `--inputs`, không phải crate
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Context: `record` cần một crate do `bridge` tạo. Bridge bây giờ sẽ chốt kiểu bridge và đích cuối trước khi chủ dự
+án duyệt ADR-011 và chọn napi hay wasm (xem `rust/MAP.md`).
+Decision: C2 chỉ commit đầu vào cho `record --inputs`, trong `core/rust/inputs/`:
+- `<unit>.tests.jsonl`: các lời gọi bộ test thật làm vào hàm của `core/`, sinh bằng `node scripts/core-inputs.js`.
+- `<unit>.cases.jsonl`: case viết thêm cho phần test không chạm tới, sinh bằng `node scripts/core-cases.js`. Dữ
+  liệu bịa, theo hình dạng sổ thật.
+`node scripts/core-evidence.js` bridge và record mọi unit trong một bản sao tạm của `core/`, rồi ghi
+`rust/research/c2-evidence.md`.
+Consequences: C3 bridge từng unit, rồi `record --pin-clock --inputs` với hai file trên. Phải bỏ dòng của export mà
+`bridge` giữ ở JS, vì `record` từ chối chúng.
+
+## ADR-016: `core/month-close.js` giữ biến `root` của IIFE
+
+Status: đề xuất, chờ chủ dự án duyệt (2026-12-06)
+Context: `js/core/month-close.js` bọc trong `(function (root) { ... })(window hoặc globalThis)` và đọc
+`root.faDepEntries`, `root.computeDashboardHealth`, `root.computePayrollAccrualSuggestions` trong thân hàm.
+Generator cũ bỏ lớp bọc nhưng không khai báo `root`, nên `computeMonthCloseSteps` trên `core/` luôn ném
+`ReferenceError: root is not defined` với tháng hợp lệ, còn `js/core` trả 9 bước.
+Decision: `scripts/core-cjs.js` sinh `const root = <đối số của IIFE>;` khi thân hàm còn dùng tham số đó.
+`tests/core-cjs-tests.js` so `computeMonthCloseSteps` của `core/` với `js/core`.
+Consequences: trong node, `root` là `globalThis`, không có ba hook trên, nên `core/` đi nhánh "na". Trong app, ba
+hook là hàm của module UI. Hướng xử lý cho C3 nằm ở `rust/MAP.md`, mục câu hỏi mở.
