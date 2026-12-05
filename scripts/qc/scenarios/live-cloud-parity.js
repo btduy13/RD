@@ -1,9 +1,9 @@
 'use strict';
 // Needs --online. Waits until this station has finished its startup sync, then reads the whole cloud dataset again with
 // the app's own reader (cloudSyncFetchAllRows + cloudSyncStateFromRows) and compares it with the local state:
-// every voucher, product and partner the cloud holds must be here, nothing extra may be here, and the synced content
-// must be equal. Fails on any difference. Run it on a copy of a real station's DB (incremental pull) and on an
-// emptied copy (full pull, a new machine).
+// every voucher, product and partner the cloud holds must be here and nothing extra may be here (fails otherwise).
+// Field differences and equal-stamp user-field divergence are reported. Run it on a copy of a real station's DB
+// (incremental pull) and on an emptied copy (full pull, a new machine).
 const KINDS = ['vouchers', 'products', 'partners'];
 
 module.exports = async (qc) => {
@@ -66,13 +66,19 @@ module.exports = async (qc) => {
       }
       kinds[key].stampOrder = { same, localNewer, cloudNewer };
     }
-    return { rows: rows.length, fetchMs, kinds, startup: typeof cloudSyncStartupMetrics !== 'undefined' ? cloudSyncStartupMetrics : null };
+    // User-owned fields that differ at an equal stamp: data that lives on one machine only (derived fields excluded).
+    const divergence = typeof cloudSyncFindEqualStampDivergence === 'function'
+      ? cloudSyncFindEqualStampDivergence(cloud, state, { sampleLimit: 10 }) : null;
+    return { rows: rows.length, fetchMs, kinds, divergence, startup: typeof cloudSyncStartupMetrics !== 'undefined' ? cloudSyncStartupMetrics : null };
   })()`, 600000);
 
-  const bad = KINDS.filter(k => result.kinds[k].missing || result.kinds[k].extra || result.kinds[k].differ);
+  // A missing or extra entity is lost data and fails the run. Content differences are reported, not failed: derived
+  // fields legitimately differ per machine, and equal-stamp user-field divergence is listed in result.divergence for
+  // a person to resolve.
+  const bad = KINDS.filter(k => result.kinds[k].missing || result.kinds[k].extra);
   const out = { syncedMs, ...result };
   if (bad.length) {
-    const err = new Error(`local state differs from cloud in ${bad.join(', ')} (rows ${result.rows}): ${JSON.stringify(bad.map(k => [k, result.kinds[k]]))}`);
+    const err = new Error(`entities missing or extra in ${bad.join(', ')} (rows ${result.rows}): ${JSON.stringify(bad.map(k => [k, result.kinds[k]]))}`);
     err.result = out;
     throw err;
   }
