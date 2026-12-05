@@ -202,6 +202,96 @@ test("equal-stamp convergence is off by default and pushes the user field when s
   assert.strictEqual(server.rows.get("v_BH39527").data.partnerId, "DT_1132");
 });
 
+/* ------------------------------------------------------------------------
+   Crash and concurrency around the write path.
+   ------------------------------------------------------------------------ */
+
+test("a push that dies between transaction batches loses nothing on restart", async () => {
+  const server = new FakeServer();
+  const A = helpers.makeStation("A", server, { companyName: "Cong ty RD", _lastModified: Date.now() - 50000 });
+  await A.startup();
+  const stamp = Date.now();
+  for (let i = 0; i < 600; i++) {
+    A.state.vouchers.push({ id: `BH${String(i).padStart(4, "0")}`, type: "sales", totalAmount: i,
+      _updatedAt: stamp, _sessionId: "session-A" });
+  }
+  A.state._lastModified = A.run("Date.now()");
+  // SQLite already holds the local edits; only the cloud write is in flight.
+  A.store.set(CACHE_KEY, JSON.stringify(A.state));
+
+  let commits = 0;
+  server.hooks.rd_apply_sync_transaction = () => {
+    commits += 1;
+    if (commits === 2) throw new Error("NETWORK_DOWN");
+  };
+  await A.push().then(() => {}, () => {});
+  const committed = [...server.rows.keys()].filter(k => k.startsWith("v_BH")).length;
+  assert.ok(committed > 0 && committed < 600, `a partial push is expected, got ${committed} of 600`);
+
+  // The machine comes back. Everything must still reach the cloud.
+  delete server.hooks.rd_apply_sync_transaction;
+  const A2 = restartFromCache("A2", server, A, { sessionId: "session-A" });
+  await A2.restartStartup();
+  await A2.push();
+  assert.strictEqual(
+    [...server.rows.keys()].filter(k => k.startsWith("v_BH")).length, 600,
+    "every voucher of the interrupted push must be in the cloud after the restart"
+  );
+  assert.deepStrictEqual(vIds(A2).length, 600, "and the station still holds them all");
+});
+
+test("a row committed behind the snapshot cursor during a full pull arrives on the next poll", async () => {
+  const server = new FakeServer();
+  const A = helpers.makeStation("A", server, { companyName: "Cong ty RD", _lastModified: Date.now() - 50000 });
+  await A.startup();
+  const stamp = Date.now();
+  const pageSize = A.run("CLOUD_SYNC_PAGE_SIZE");
+  // Enough rows that the snapshot needs more than one page.
+  for (let i = 0; i < pageSize + 50; i++) {
+    A.state.vouchers.push({ id: `BH${String(i).padStart(5, "0")}`, type: "sales", totalAmount: i,
+      _updatedAt: stamp, _sessionId: "session-A" });
+  }
+  A.state._lastModified = A.run("Date.now()");
+  await A.push();
+
+  // While B pages through the snapshot two rows change, in this order:
+  //   1. v_AAAA-LATE, whose id sorts BEFORE the cursor, so no page can carry it;
+  //   2. the last voucher, which is still AHEAD of the cursor and so arrives on
+  //      page 2 carrying a HIGHER version than the row that was missed.
+  // Taking the watermark from the rows that did arrive would therefore park the
+  // checkpoint past the missed row and skip it for good.
+  const B = helpers.makeStation("B", server);
+  const lastVoucherKey = `v_BH${String(pageSize + 49).padStart(5, "0")}`;
+  let page = 0;
+  server.hooks.rd_sync_snapshot = () => {
+    page += 1;
+    if (page !== 2) return; // page 1 has been served; the cursor is past this id
+    server.version += 1;
+    server.rows.set("v_AAAA-LATE", {
+      id: "v_AAAA-LATE",
+      data: { id: "AAAA-LATE", type: "sales", totalAmount: 42, _updatedAt: stamp + 1, _sessionId: "session-C" },
+      last_modified: stamp + 1, sync_version: server.version, updated_by: "C|session-C"
+    });
+    server.version += 1;
+    const ahead = server.rows.get(lastVoucherKey);
+    ahead.data = Object.assign({}, ahead.data, { totalAmount: 777, _updatedAt: stamp + 2, _sessionId: "session-C" });
+    ahead.sync_version = server.version;
+  };
+  await B.startup();
+  delete server.hooks.rd_sync_snapshot;
+  assert.ok(!vIds(B).includes("AAAA-LATE"), "precondition: the snapshot could not contain the missed row");
+  assert.strictEqual(
+    B.state.vouchers.find(v => `v_${v.id}` === lastVoucherKey).totalAmount, 777,
+    "precondition: the later, higher-version change did arrive on page 2"
+  );
+
+  await B.pull({ reason: "poll", force: false });
+  assert.ok(
+    vIds(B).includes("AAAA-LATE"),
+    "the checkpoint must stay at the pre-pagination version so the next delta refetches the missed row"
+  );
+});
+
 (async () => {
   let failed = 0;
   for (const { name, fn } of tests) {
