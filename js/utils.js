@@ -538,6 +538,10 @@ function invalidatePartnerCache() {
   exactIdCacheLength = 0;
   cachedPartnersRef = null;
   cachedPartnersLength = 0;
+  // Bảng tra của createVoucherPartnerResolver cũng dựng từ id/tên đối tác, nên cùng chung một lần làm mới.
+  if (typeof window !== "undefined" && typeof window.invalidateVoucherPartnerResolverCache === "function") {
+    window.invalidateVoucherPartnerResolverCache();
+  }
 }
 
 // Thay cho state.partners.find(x => x.id === id): danh mục có 9.5k đối tác nên mỗi lần quét là O(n),
