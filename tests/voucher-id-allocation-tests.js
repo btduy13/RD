@@ -107,8 +107,23 @@ async function testAllocationSkipsNumbersAnotherStationReserved() {
   assert.ok(Number(String(id).slice(2)) > 51, `${id} must continue past the reserved number`);
 }
 
+// ĐMH and DMH are two spellings of one order book, so they share a number
+// line: js/modules/purchase.js passes both and formats the new id with the
+// first. A number the cloud holds under the other spelling is still taken.
+async function testAllocationCountsSiblingPrefixes() {
+  const server = new FakeServer();
+  const vouchers = buildBook(server, 'ĐMH', 50);
+  server.rows.set('v_DMH51', { id: 'v_DMH51', data: { id: 'DMH51' }, last_modified: 1000, sync_version: 1 });
+  const station = makeStation('S01', server, { vouchers });
+
+  const id = await station.run(`getCloudSafeVoucherId({ prefix: "ĐMH", prefixes: ["ĐMH", "DMH"], fallbackBase: 0 })`);
+
+  assert.equal(id, 'ĐMH52', `${id} reuses a number the sibling spelling already holds in the cloud`);
+}
+
 async function run() {
   await testAllocationDoesNotPageTheWholePrefixRange();
+  await testAllocationCountsSiblingPrefixes();
   await testConcurrentStationsNeverShareANumber();
   await testAllocationSkipsNumbersOnlyTheCloudKnows();
   await testAllocationSkipsNumbersAnotherStationReserved();
