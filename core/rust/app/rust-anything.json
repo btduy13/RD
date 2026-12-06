@@ -20,6 +20,19 @@
       "switch": "RUST_ANYTHING_UNIT_CHART_OF_ACCOUNTS",
       "unit": "chart-of-accounts.js",
       "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\chart-of-accounts-rs\\shadow\\chart-of-accounts.shadow.ts"
+    },
+    {
+      "name": "state-diff",
+      "crate": "state-diff-rs",
+      "path": "../state-diff-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_STATE_DIFF",
+      "unit": "state-diff.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\state-diff-rs\\shadow\\state-diff.shadow.ts",
+      "kept": [
+        "buildStateDelta",
+        "applyDeltaToSnapshot"
+      ]
     }
   ],
   "kind": "library",
