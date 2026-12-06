@@ -96,6 +96,15 @@
         "pendingDeletionKeysForDelta",
         "computeSyncDelta"
       ]
+    },
+    {
+      "name": "product-identity",
+      "crate": "product-identity-rs",
+      "path": "../product-identity-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_PRODUCT_IDENTITY",
+      "unit": "product-identity.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\product-identity-rs\\shadow\\product-identity.shadow.ts"
     }
   ],
   "kind": "library",
