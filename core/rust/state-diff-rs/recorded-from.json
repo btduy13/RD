@@ -1,0 +1,26 @@
+{
+  "unit": "state-diff.js",
+  "files": 1,
+  "fingerprint": "bcd43ed816bfe258",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false
+  },
+  "cases": 494,
+  "cases_hash": "877025f0595af07e",
+  "coverage": {
+    "lines": 244,
+    "reached": 113,
+    "files": [
+      {
+        "file": "state-diff.js",
+        "lines": 244,
+        "reached": 113,
+        "missed": "120-126, 128-130, 132-135, 137-150, 152-157, 159-162, 164-177, 179-184, 186-189, 191-204, 206-211, 213-219, 221-231, 233-255, 258-265"
+      }
+    ]
+  },
+  "generated": 494,
+  "dropped": 0,
+  "inapplicable": 0
+}

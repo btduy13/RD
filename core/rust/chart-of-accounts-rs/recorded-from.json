@@ -1,0 +1,26 @@
+{
+  "unit": "chart-of-accounts.js",
+  "files": 1,
+  "fingerprint": "e819e4b52ec31715",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false
+  },
+  "cases": 324,
+  "cases_hash": "72cec710ae713c05",
+  "coverage": {
+    "lines": 392,
+    "reached": 392,
+    "files": [
+      {
+        "file": "chart-of-accounts.js",
+        "lines": 392,
+        "reached": 392,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 324,
+  "dropped": 0,
+  "inapplicable": 0
+}

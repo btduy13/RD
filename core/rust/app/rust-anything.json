@@ -2,7 +2,227 @@
   "schema": "rust-anything/front-door@1",
   "name": "rd-core-js",
   "commands": [],
-  "units": [],
+  "units": [
+    {
+      "name": "tax-rules",
+      "crate": "tax-rules-rs",
+      "path": "../tax-rules-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_TAX_RULES",
+      "unit": "tax-rules.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\tax-rules-rs\\shadow\\tax-rules.shadow.ts"
+    },
+    {
+      "name": "chart-of-accounts",
+      "crate": "chart-of-accounts-rs",
+      "path": "../chart-of-accounts-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_CHART_OF_ACCOUNTS",
+      "unit": "chart-of-accounts.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\chart-of-accounts-rs\\shadow\\chart-of-accounts.shadow.ts"
+    },
+    {
+      "name": "state-diff",
+      "crate": "state-diff-rs",
+      "path": "../state-diff-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_STATE_DIFF",
+      "unit": "state-diff.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\state-diff-rs\\shadow\\state-diff.shadow.ts",
+      "kept": [
+        "buildStateDelta",
+        "applyDeltaToSnapshot"
+      ]
+    },
+    {
+      "name": "product-case-dedupe",
+      "crate": "product-case-dedupe-rs",
+      "path": "../product-case-dedupe-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_PRODUCT_CASE_DEDUPE",
+      "unit": "product-case-dedupe.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\product-case-dedupe-rs\\shadow\\product-case-dedupe.shadow.ts",
+      "kept": [
+        "relinkVoucherProductIds"
+      ]
+    },
+    {
+      "name": "month-close",
+      "crate": "month-close-rs",
+      "path": "../month-close-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_MONTH_CLOSE",
+      "unit": "month-close.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\month-close-rs\\shadow\\month-close.shadow.ts",
+      "kept": [
+        "computeMonthCloseSteps",
+        "depreciationStatus"
+      ]
+    },
+    {
+      "name": "utils-core",
+      "crate": "utils-core-rs",
+      "path": "../utils-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_UTILS_CORE",
+      "unit": "utils-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\utils-core-rs\\shadow\\utils-core.shadow.ts",
+      "kept": [
+        "naturalCompare",
+        "getLocalDateString",
+        "formatDateDisplay"
+      ]
+    },
+    {
+      "name": "sync-core",
+      "crate": "sync-core-rs",
+      "path": "../sync-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_SYNC_CORE",
+      "unit": "sync-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\sync-core-rs\\shadow\\sync-core.shadow.ts",
+      "kept": [
+        "cloudSyncClearDeletionMarkerForActiveRow",
+        "cloudSyncGetDeletedIdsByState",
+        "cloudSyncGetCloudKeysFromCompleteSnapshot",
+        "trackDeletedIdsIn",
+        "rollbackTrackedDeletedIdsIn",
+        "cloudSyncKeepsLocalDeletion",
+        "cloudSyncDeduplicateState",
+        "cloudSyncNewMergeStats",
+        "cloudSyncMergeEntityArrays",
+        "mergeSyncStates",
+        "cloudSyncForeignVoucherCollisions",
+        "pendingDeletionKeysForDelta",
+        "computeSyncDelta"
+      ]
+    },
+    {
+      "name": "product-identity",
+      "crate": "product-identity-rs",
+      "path": "../product-identity-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_PRODUCT_IDENTITY",
+      "unit": "product-identity.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\product-identity-rs\\shadow\\product-identity.shadow.ts"
+    },
+    {
+      "name": "partner-identity",
+      "crate": "partner-identity-rs",
+      "path": "../partner-identity-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_PARTNER_IDENTITY",
+      "unit": "partner-identity.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\partner-identity-rs\\shadow\\partner-identity.shadow.ts"
+    },
+    {
+      "name": "partner-merge",
+      "crate": "partner-merge-rs",
+      "path": "../partner-merge-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_PARTNER_MERGE",
+      "unit": "partner-merge.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\partner-merge-rs\\shadow\\partner-merge.shadow.ts"
+    },
+    {
+      "name": "payroll-calc",
+      "crate": "payroll-calc-rs",
+      "path": "../payroll-calc-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_PAYROLL_CALC",
+      "unit": "payroll-calc.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\payroll-calc-rs\\shadow\\payroll-calc.shadow.ts"
+    },
+    {
+      "name": "accounting-engine",
+      "crate": "accounting-engine-rs",
+      "path": "../accounting-engine-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_ACCOUNTING_ENGINE",
+      "unit": "accounting-engine.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\accounting-engine-rs\\shadow\\accounting-engine.shadow.ts",
+      "kept": [
+        "createVoucherPartnerResolver",
+        "createStateVoucherPartnerResolver",
+        "invalidateVoucherPartnerResolverCache",
+        "createProductResolver",
+        "lineProductId",
+        "lastPurchasePrices",
+        "classifyRetailDoubleCash",
+        "classifyLegacyInventoryAdjusts",
+        "sumAccountMovements",
+        "createCloseLedger"
+      ]
+    },
+    {
+      "name": "inventory-core",
+      "crate": "inventory-core-rs",
+      "path": "../inventory-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_INVENTORY_CORE",
+      "unit": "inventory-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\inventory-core-rs\\shadow\\inventory-core.shadow.ts",
+      "kept": [
+        "getInventoryVoucherProductMovement",
+        "buildStockLedger"
+      ]
+    },
+    {
+      "name": "reports-core",
+      "crate": "reports-core-rs",
+      "path": "../reports-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_REPORTS_CORE",
+      "unit": "reports-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\reports-core-rs\\shadow\\reports-core.shadow.ts",
+      "kept": [
+        "reportVouchersChronological",
+        "journalReportRows",
+        "ledgerReportRows"
+      ]
+    },
+    {
+      "name": "accounting-recalc",
+      "crate": "accounting-recalc-rs",
+      "path": "../accounting-recalc-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_ACCOUNTING_RECALC",
+      "unit": "accounting-recalc.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\accounting-recalc-rs\\shadow\\accounting-recalc.shadow.ts",
+      "kept": [
+        "allocateVatInCost"
+      ]
+    },
+    {
+      "name": "debts-core",
+      "crate": "debts-core-rs",
+      "path": "../debts-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_DEBTS_CORE",
+      "unit": "debts-core.js",
+      "kept": [
+        "partnerDebtLedger",
+        "partnerDebtBalancesGrouped",
+        "sortDebtRowsByBalance",
+        "partnerCashWithoutDebtLines",
+        "possibleDoubleRefunds",
+        "debt131Reconciliation",
+        "cashVoucherFixRows",
+        "cashAccountFixSuggestions",
+        "bankChannelFixSuggestions",
+        "companyGroupedDebts"
+      ]
+    },
+    {
+      "name": "tax-reports-core",
+      "crate": "tax-reports-core-rs",
+      "path": "../tax-reports-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_TAX_REPORTS_CORE",
+      "unit": "tax-reports-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\tax-reports-core-rs\\shadow\\tax-reports-core.shadow.ts"
+    }
+  ],
   "kind": "library",
   "api": [
     {
