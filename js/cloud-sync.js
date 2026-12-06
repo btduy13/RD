@@ -4344,18 +4344,54 @@ async function tryReserveCloudVoucherId(voucherId, options = {}) {
   throw error;
 }
 
+// Widest run of leading zeros this probe asks about. The scan it replaced read
+// the number off an id with `^<prefix>(\d+)$`, which accepts any number of
+// leading zeros, so one number covered infinitely many ids. An equality probe
+// needs a finite list, and the id field is free text (index.html #pur-id,
+// #pur-order-id), so no list is provably complete. Eight digits covers every
+// width the app writes: padLength is 5 at all three js/modules/purchase.js
+// callers, and renumber reuses the width of the id it collided with. A row
+// padded wider is the one case the old scan counted and this probe does not.
+const CLOUD_SYNC_ID_PROBE_MAX_DIGITS = 8;
+
+// Every way the old scan would have spelled one number under one prefix.
+function voucherSequenceIdSpellings(prefix, number, padLength) {
+  const raw = String(Math.max(0, Number(number) || 0));
+  const maxWidth = Math.max(raw.length, padLength, CLOUD_SYNC_ID_PROBE_MAX_DIGITS);
+  const ids = [];
+  for (let width = raw.length; width <= maxWidth; width++) ids.push(`${prefix}${raw.padStart(width, "0")}`);
+  return ids;
+}
+
 // Ask the cloud which numbers of one window already carry a row. One equality
-// lookup over indexed ids, instead of paging the whole prefix range. Only the
-// voucher rows are probed: a reservation lock expires, and rd_reserve_voucher_id
-// is the one place that knows which locks are still live.
+// lookup over indexed ids, instead of paging the whole prefix range.
+//
+// The old scan matched on the number, not on the id, so every spelling of a
+// number has to be asked for by name here or the station hands that number out
+// again: v_DMH51 and v_DMH00051 are both number 51, and so is the sibling
+// prefix's v_ĐMH00051.
+//
+// Reservation locks are asked for on the same keys, minus one: the lock this
+// station would take for the number itself. rd_reserve_voucher_id purges locks
+// at 30 minutes and then answers whether the insert won, so that one is both
+// checked and aged by taking it. rd_find_ids returns ids alone, so a lock
+// probed here cannot be aged, and probing the station's own spelling would let
+// an abandoned lock hold its number until another station's reservation swept
+// it. The other spellings have no such backstop: a lock another station took
+// on the same number is a live claim this one would otherwise walk past.
 async function fetchTakenVoucherSequenceNumbers(numbers, options) {
-  const { prefixes, padLength, rowPrefix, client } = options;
+  const { prefix, prefixes, padLength, rowPrefix, client } = options;
   const numberByKey = new Map();
   numbers.forEach(number => {
+    const ownLockKey = `lock_${rowPrefix}${formatVoucherSequenceId(prefix, number, padLength)}`;
     // Sibling prefixes (a legacy spelling of the same book) share one counter,
     // so a number any of them already uses counts as taken.
-    prefixes.forEach(prefix => {
-      numberByKey.set(`${rowPrefix}${formatVoucherSequenceId(prefix, number, padLength)}`, number);
+    prefixes.forEach(siblingPrefix => {
+      voucherSequenceIdSpellings(siblingPrefix, number, padLength).forEach(voucherId => {
+        numberByKey.set(`${rowPrefix}${voucherId}`, number);
+        const lockKey = `lock_${rowPrefix}${voucherId}`;
+        if (lockKey !== ownLockKey) numberByKey.set(lockKey, number);
+      });
     });
   });
   const existing = await fetchExistingCloudIdsByKeysFromClient(client, Array.from(numberByKey.keys()));
@@ -4401,7 +4437,7 @@ async function getCloudSafeVoucherId(options = {}) {
     const windowEnd = base + CLOUD_SYNC_ID_PROBE_WINDOW;
     const numbers = [];
     for (let number = base + 1; number <= windowEnd; number++) numbers.push(number);
-    const taken = await fetchTakenVoucherSequenceNumbers(numbers, { prefixes, padLength, rowPrefix, client });
+    const taken = await fetchTakenVoucherSequenceNumbers(numbers, { prefix, prefixes, padLength, rowPrefix, client });
 
     // Stay above every number the window reports as used, so a gap left by a
     // deleted voucher is never handed out a second time.
