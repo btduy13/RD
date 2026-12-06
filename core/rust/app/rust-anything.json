@@ -72,6 +72,30 @@
         "getLocalDateString",
         "formatDateDisplay"
       ]
+    },
+    {
+      "name": "sync-core",
+      "crate": "sync-core-rs",
+      "path": "../sync-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_SYNC_CORE",
+      "unit": "sync-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\sync-core-rs\\shadow\\sync-core.shadow.ts",
+      "kept": [
+        "cloudSyncClearDeletionMarkerForActiveRow",
+        "cloudSyncGetDeletedIdsByState",
+        "cloudSyncGetCloudKeysFromCompleteSnapshot",
+        "trackDeletedIdsIn",
+        "rollbackTrackedDeletedIdsIn",
+        "cloudSyncKeepsLocalDeletion",
+        "cloudSyncDeduplicateState",
+        "cloudSyncNewMergeStats",
+        "cloudSyncMergeEntityArrays",
+        "mergeSyncStates",
+        "cloudSyncForeignVoucherCollisions",
+        "pendingDeletionKeysForDelta",
+        "computeSyncDelta"
+      ]
     }
   ],
   "kind": "library",

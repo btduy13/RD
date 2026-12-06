@@ -311,6 +311,7 @@ dependencies = [
  "month-close-rs",
  "product-case-dedupe-rs",
  "state-diff-rs",
+ "sync-core-rs",
  "tax-rules-rs",
  "utils-core-rs",
 ]
@@ -397,6 +398,17 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "sync-core-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
