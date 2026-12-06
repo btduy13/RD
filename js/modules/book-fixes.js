@@ -352,12 +352,17 @@ const bfQty = v => (Number(v) || 0).toLocaleString("vi-VN", { maximumFractionDig
 
 // Khôi phục mã đã xóa có bản ghi trong file sao lưu đã chọn (bỏ dấu xóa để đồng bộ giữ bản khôi phục), sửa dòng ghi mã
 // khác hoa/thường về đúng mã trong danh mục, tính lại kho. Mã chưa có bản ghi và mã chưa từng có trong danh mục giữ nguyên.
-// Mã khôi phục hết tồn để Ngừng theo dõi.
-async function applyMissingProductRepair(sources = bfProductSources) {
+// Mã khôi phục hết tồn để Ngừng theo dõi. options.only = productIdKey của một mã: chỉ khôi phục mã đó (và sửa dòng ghi
+// mã đó khác hoa/thường), các mã khác giữ nguyên.
+async function applyMissingProductRepair(sources = bfProductSources, options = {}) {
   const none = { restored: [], relinked: 0 };
   if (bfReadOnly()) { showToast("Tài khoản chỉ xem không được sửa danh mục.", "error"); return none; }
   const plan = bfMissingProductPlan(sources);
-  const { restore, waiting, cased } = plan;
+  const only = options && options.only ? ProductCaseDedupe.productIdKey(options.only) : null;
+  const restore = only ? plan.restore.filter(r => r.key === only) : plan.restore;
+  const waiting = only ? [] : plan.waiting;
+  const cased = only ? [] : plan.cased;
+  if (only && !restore.length) { showToast(`Mã ${options.only} không còn chờ khôi phục hoặc chưa có trong file sao lưu đã chọn.`, "warning"); return none; }
   if (!restore.length && !waiting.length && !cased.length) { showToast("Không còn dòng hàng nào trỏ tới mã đã xóa.", "info"); return none; }
   if (!restore.length && !cased.length) {
     showToast(`Chưa có bản sao lưu cho ${waiting.length} mã đã xóa: chọn file sao lưu (.json) có các mã này rồi bấm lại.`, "warning");
@@ -366,7 +371,11 @@ async function applyMissingProductRepair(sources = bfProductSources) {
   const openingValue = restore.reduce((s, r) => s + (Number(r.record.initialStock) || 0) * (Number(r.record.initialCost) || 0), 0);
   const caseLines = cased.reduce((s, r) => s + r.refs, 0);
   const parts = [];
-  if (restore.length) {
+  if (only) {
+    const rec = restore[0].record;
+    parts.push(`Khôi phục mã ${restore[0].id} "${rec.name || rec.id}", ĐVT ${rec.unit || "(trống)"}, tồn đầu kỳ ${bfQty(rec.initialStock)}, lấy từ bản sao lưu`
+      + `${openingValue ? ` (giá trị tồn đầu kỳ ${bfMoney(openingValue)})` : ""}`);
+  } else if (restore.length) {
     parts.push(`Khôi phục ${restore.length} mã đã xóa, lấy tên, ĐVT, tài khoản, tồn đầu kỳ từ bản sao lưu`
       + `${openingValue ? ` (tổng giá trị tồn đầu kỳ ${bfMoney(openingValue)})` : ""}`);
   }
@@ -393,7 +402,8 @@ async function applyMissingProductRepair(sources = bfProductSources) {
     restored.push(p);
   });
   // Dòng sửa mã giữ nguyên khi lưu lỗi: cùng một mặt hàng, chỉ khác hoa/thường.
-  const relinked = ProductCaseDedupe.relinkVoucherProductIds(state, typeof touchEntityUpdatedAt === "function" ? touchEntityUpdatedAt : null);
+  const relinked = ProductCaseDedupe.relinkVoucherProductIds(state, typeof touchEntityUpdatedAt === "function" ? touchEntityUpdatedAt : null,
+    only ? new Set([only]) : undefined);
   if (typeof recalculateAccounting === "function") recalculateAccounting(false);
   restored.forEach(p => {
     p.inactive = Math.abs(Number(p.stock) || 0) < 0.0005;
@@ -558,6 +568,14 @@ function renderMissingProductsBlock() {
     return `Đã xóa: khôi phục "${bfEsc(rec.name || rec.id)}", ĐVT ${bfEsc(rec.unit || "(trống)")}, tồn đầu kỳ ${bfQty(rec.initialStock)}`
       + `, lấy từ ${bfEsc(bfBackupLabel(row.from))}`;
   };
+  // Nút khôi phục riêng mã này: chỉ ở dòng chính của mã có bản ghi trong file đã chọn.
+  const rowButton = r => {
+    if (r.source !== "tombstoned") return "";
+    const row = plan.byKey.get(ProductCaseDedupe.productIdKey(r.id));
+    if (!row || !row.record || row.id !== r.id) return "";
+    return `<button type="button" class="btn btn-secondary btn-sm" data-role-required="write"${bfReadOnly() ? " disabled" : ""} data-key="${bfEsc(row.key)}"`
+      + ` onclick="applyMissingProductRepair(undefined, { only: this.dataset.key })">Khôi phục mã này</button>`;
+  };
   const loaded = bfBackupList(bfProductSources);
   const lines = fixable.reduce((s, r) => s + r.refs, 0);
   // Thu gọn mặc định: thẻ mở sẵn chiếm hết chiều cao tab ở cửa sổ 1024x700 hoặc phóng 130%, bảng tồn kho bên dưới còn 2px, không cuộn được.
@@ -568,13 +586,15 @@ function renderMissingProductsBlock() {
       khi file sao lưu cũ (.json) đã chọn có mã đó (lấy lại tên, ĐVT, tài khoản, tồn đầu kỳ; bỏ dấu xóa để máy khác cũng nhận lại); mã chưa có trong file giữ nguyên,
       chọn thêm file khác sau. Mã ghi khác hoa/thường được sửa về đúng mã.</p>
     ${loaded.length ? `<p style="font-size:12px;">Đã chọn ${loaded.length} file (mã có trong nhiều file lấy bản mới nhất): ${loaded.map(s => bfEsc(bfBackupLabel(s))).join("; ")}.</p>` : ""}
-    <div style="overflow:auto;max-height:200px;"><table class="data-table" style="width:100%;font-size:12px;"><thead><tr><th>Mã trên chứng từ</th><th style="text-align:right;">Số dòng</th><th>Xử lý</th></tr></thead>
-      <tbody>${fixable.map(r => `<tr><td>${bfEsc(r.id)}</td><td style="text-align:right;">${r.refs}</td><td>${action(r)}</td></tr>`).join("")}</tbody></table></div>
+    <input type="search" class="form-control" placeholder="Tìm mã hoặc tên trong danh sách" aria-label="Tìm mã cần khôi phục" style="max-width:320px;margin:4px 0 6px;font-size:12px;"
+      oninput="const q = this.value.trim().toLowerCase(); this.parentElement.querySelectorAll('tbody tr').forEach(tr => { tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none'; })">
+    <div style="overflow:auto;max-height:200px;"><table class="data-table" style="width:100%;font-size:12px;"><thead><tr><th>Mã trên chứng từ</th><th style="text-align:right;">Số dòng</th><th>Xử lý</th><th></th></tr></thead>
+      <tbody>${fixable.map(r => `<tr><td>${bfEsc(r.id)}</td><td style="text-align:right;">${r.refs}</td><td>${action(r)}</td><td>${rowButton(r)}</td></tr>`).join("")}</tbody></table></div>
     ${never.length ? `<p style="font-size:12px;">Giữ nguyên ${never.length} mã chưa từng có trong danh mục (dòng ghi tay không chọn mã): ${never.slice(0, 8).map(r => `${bfEsc(r.id)} (${r.refs} dòng)`).join(", ")}${never.length > 8 ? "…" : ""}.</p>` : ""}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
       <label class="btn btn-secondary btn-sm" style="cursor:pointer;">Chọn file sao lưu (.json)
         <input type="file" accept=".json,.bak,application/json" style="display:none;" onchange="loadMissingProductSource(this.files[0])"></label>
-      <button type="button" class="btn btn-primary btn-sm" data-role-required="write"${ro} onclick="applyMissingProductRepair()">${work ? `Khôi phục và sửa ${work} mã` : "Chọn file sao lưu (.json) có mã đã xóa để khôi phục"}</button>
+      <button type="button" class="btn btn-primary btn-sm" data-role-required="write"${ro} onclick="applyMissingProductRepair()">${work ? `Khôi phục và sửa tất cả ${work} mã` : "Chọn file sao lưu (.json) có mã đã xóa để khôi phục"}</button>
     </div>
   </details>`;
 }
