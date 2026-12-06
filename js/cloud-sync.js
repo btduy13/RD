@@ -1924,6 +1924,32 @@ function cloudSyncLocalItemMayOutrankTombstone(def, rowId, entityId, localItem, 
   return manifest.rowIds.some(key => cloudSyncNormalizeDeletedCloudKey(key) === rowId);
 }
 
+// Which of the cloud-tombstoned product ids a live voucher line still needs.
+// Live voucher = in either input and not deleted by the merge. Ids match as in
+// createProductResolver (exact, else trimmed + case-insensitive). A line that
+// still resolves to a product surviving the merge (e.g. the case-normalized id
+// that replaced a dedupe-deleted variant) does not need the tombstoned one.
+// Pure: reads its inputs only.
+function cloudSyncFindProductsOnLiveVouchers(candidateIds, deletedProductIds, localState, cloudState, deletedVoucherIds) {
+  const keyOf = id => String(id).trim().toLowerCase();
+  const candidateKeys = new Set(candidateIds.map(keyOf));
+  const survivingKeys = new Set();
+  [localState.products, cloudState.products].forEach(list => (Array.isArray(list) ? list : []).forEach(p => {
+    if (!p || p.id === undefined || p.id === null || deletedProductIds.has(String(p.id))) return;
+    survivingKeys.add(keyOf(p.id));
+  }));
+  const neededKeys = new Set();
+  [localState.vouchers, cloudState.vouchers].forEach(list => (Array.isArray(list) ? list : []).forEach(v => {
+    if (!v || !v.id || deletedVoucherIds.has(v.id) || !Array.isArray(v.items)) return;
+    v.items.forEach(item => {
+      if (!item || item.productId === undefined || item.productId === null || item.productId === "") return;
+      const key = keyOf(item.productId);
+      if (candidateKeys.has(key) && !survivingKeys.has(key)) neededKeys.add(key);
+    });
+  }));
+  return candidateIds.filter(id => neededKeys.has(keyOf(id)));
+}
+
 // Core merge. Builds the merged state with Maps keyed by entity id; items are
 // carried by reference wherever safe and cloned only when they cross the
 // state/lastSyncState boundary (options.cloneWinners). Dedupe-by-id and the
@@ -1937,8 +1963,15 @@ function cloudSyncLocalItemMayOutrankTombstone(def, rowId, entityId, localItem, 
 //                   state so nested objects like actionLogs/initialBalances
 //                   never alias the cloud snapshot).
 //   collectStats  - track whether/which items changed vs localState.
+//   keepReferencedProducts - (default true) a cloud product tombstone does not
+//                   drop the local product while a live voucher line still
+//                   uses it. False only when merging two cloud snapshots: the
+//                   snapshot must mirror the cloud so the kept product is
+//                   pushed back.
 function cloudSyncMergeStatesCore(localState, cloudState, options = {}) {
   const stats = options.collectStats ? cloudSyncNewMergeStats() : null;
+  const keepReferencedProducts = options.keepReferencedProducts !== false;
+  const keptReferencedProducts = [];
   const baselineState = options.baselineState !== undefined
     ? options.baselineState
     : (typeof lastSyncState !== "undefined" && lastSyncState ? lastSyncState : null);
@@ -1990,9 +2023,29 @@ function cloudSyncMergeStatesCore(localState, cloudState, options = {}) {
       ) return;
       deleted.add(id);
     });
+    // Dấu xóa mã hàng từ cloud (vd. máy bản cũ chưa chặn xóa mã còn dùng) không được làm mất mã mà dòng hàng của
+    // chứng từ còn sống vẫn dùng: giữ bản local và bỏ dấu xóa; cloud thiếu mã nên pull xếp lịch push sửa lại.
+    // vouchers đứng trước products trong CLOUD_SYNC_DELETE_DEFS nên deletedByState.vouchers đã có.
+    if (def.stateKey === "products" && keepReferencedProducts) {
+      const candidates = Array.from(deleted).filter(id =>
+        localActive.has(id) &&
+        cloudDeletedByState.products.has(id) &&
+        !localDeletedByState.products.has(id)
+      );
+      if (candidates.length > 0) {
+        cloudSyncFindProductsOnLiveVouchers(candidates, deleted, localState, cloudState, deletedByState.vouchers || new Set())
+          .forEach(id => {
+            deleted.delete(id);
+            keptReferencedProducts.push(id);
+          });
+      }
+    }
     deletedByState[def.stateKey] = deleted;
     deleted.forEach(id => deletedCloudKeys.push(`${def.rowPrefix}${id}`));
   });
+  if (keptReferencedProducts.length > 0) {
+    cloudSyncLog(`mergeStates: kept ${keptReferencedProducts.length} product(s) still used by live voucher lines against cloud tombstones, sample=${JSON.stringify(keptReferencedProducts.slice(0, 5))}`);
+  }
 
   const deletedIds = Array.from(new Set(CLOUD_SYNC_DELETE_DEFS.flatMap(def => Array.from(deletedByState[def.stateKey]))));
   if (deletedIds.length > 0) {
@@ -2056,7 +2109,11 @@ function mergeStates(localState, cloudState) {
 function cloudSyncMergeCloudSnapshot(baseCloudState, partialCloudState) {
   if (!baseCloudState) return partialCloudState ? partialCloudState : cloudSyncDefaultState();
   if (!partialCloudState) return baseCloudState;
-  return cloudSyncMergeStatesCore(baseCloudState, partialCloudState, { cloneWinners: false, cloneMetadata: false }).state;
+  return cloudSyncMergeStatesCore(baseCloudState, partialCloudState, {
+    cloneWinners: false,
+    cloneMetadata: false,
+    keepReferencedProducts: false
+  }).state;
 }
 
 async function persistStateCacheAfterCloudPull(cacheState = state) {
