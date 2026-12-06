@@ -58,3 +58,51 @@ codegen-units = 1
 lto = true
 opt-level = "s"
 strip = true
+
+# The app stays at "s": it is mostly glue, and the installer is shipped to shops on slow connections.
+# The 17 ports are the compute, so they build at 3. Measured with core/rust/tools/port-bench.js.
+[profile.release.package.accounting-engine-rs]
+opt-level = 3
+[profile.release.package.accounting-recalc-rs]
+opt-level = 3
+[profile.release.package.chart-of-accounts-rs]
+opt-level = 3
+[profile.release.package.debts-core-rs]
+opt-level = 3
+[profile.release.package.inventory-core-rs]
+opt-level = 3
+[profile.release.package.month-close-rs]
+opt-level = 3
+[profile.release.package.partner-identity-rs]
+opt-level = 3
+[profile.release.package.partner-merge-rs]
+opt-level = 3
+[profile.release.package.payroll-calc-rs]
+opt-level = 3
+[profile.release.package.product-case-dedupe-rs]
+opt-level = 3
+[profile.release.package.product-identity-rs]
+opt-level = 3
+[profile.release.package.reports-core-rs]
+opt-level = 3
+[profile.release.package.state-diff-rs]
+opt-level = 3
+[profile.release.package.sync-core-rs]
+opt-level = 3
+[profile.release.package.tax-reports-core-rs]
+opt-level = 3
+[profile.release.package.tax-rules-rs]
+opt-level = 3
+[profile.release.package.utils-core-rs]
+opt-level = 3
+
+# serde_json and indexmap carry every port's JSON, and the ports call them across the crate line, where lto
+# is the only thing that can inline them. Raising the dependencies costs nothing the user downloads twice.
+[profile.release.package.serde_json]
+opt-level = 3
+[profile.release.package.indexmap]
+opt-level = 3
+
+# `cargo tauri dev` runs the ports unoptimized otherwise, which makes the D1 shadow look far slower than it ships.
+[profile.dev.package."*"]
+opt-level = 2
