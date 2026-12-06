@@ -192,3 +192,10 @@
 {"fn":"pruneResolvedDeletionMarkers","args":[{"_deletedCloudKeyTs":{"v_old":{"$bigint":"1"},"v_x":2},"deletedCloudKeys":["v_old","v_x"]},2000000000000]}
 {"fn":"pruneResolvedDeletionMarkers","args":[{"_deletedCloudKeyTs":{"v_old":1},"deletedCloudKeys":["v_old"]},"5"]}
 {"fn":"pruneResolvedDeletionMarkers","args":[{"vouchers":[{"id":{"$bigint":"5"}}],"deletedIds":["5"]},2000000000000]}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"-271821-04-20T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"-271821-04-21T00:00:00.000Z"}}]}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"-271821-04-21T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"-271821-04-20T00:00:00.000Z"}}]}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"-271821-04-20T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"-271821-04-20T00:00:00.000Z"}}]}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"+275760-09-13T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"2026-01-02T00:00:00.000Z"}}]}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"2026-01-02T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"2026-01-02T00:00:00.000Z"}}]}
+{"fn":"sameJsonValue","args":[{"$date":"-271821-04-20T00:00:00.000Z"},{"$date":"-271821-04-21T00:00:00.000Z"}]}
+{"fn":"sameJsonValue","args":[{"$date":"-271821-04-20T00:00:00.000Z"},-8640000000000000]}

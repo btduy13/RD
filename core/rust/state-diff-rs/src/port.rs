@@ -249,6 +249,12 @@ fn date_ms(s: &str) -> f64 {
     let Some((date, time)) = body.split_once('T') else {
         return f64::NAN;
     };
+    // `toISOString` writes a year outside 0000-9999 as `+YYYYYY` or `-YYYYYY`.
+    let (sign, date) = match date.as_bytes().first() {
+        Some(b'+') => (1, &date[1..]),
+        Some(b'-') => (-1, &date[1..]),
+        _ => (1, date),
+    };
     let dp: Vec<&str> = date.split('-').collect();
     let (tm, frac) = time.split_once('.').unwrap_or((time, "0"));
     let tp: Vec<&str> = tm.split(':').collect();
@@ -267,7 +273,7 @@ fn date_ms(s: &str) -> f64 {
     ) else {
         return f64::NAN;
     };
-    let days = days_from_civil(y, mo, d);
+    let days = days_from_civil(sign * y, mo, d);
     ((days * 86_400 + h * 3600 + mi * 60 + se) * 1000 + ms) as f64
 }
 

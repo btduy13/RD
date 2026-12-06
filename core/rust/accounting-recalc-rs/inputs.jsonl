@@ -253,3 +253,6 @@
 {"fn":"computeAccountBalance","args":[{"initialBalances":{"131":{"type":"credit","balance":10}}},"131"]}
 {"fn":"computeAccountBalance","args":[{"initialBalances":null,"vouchers":null},"131"]}
 {"fn":"computeAccountBalance","args":[null,"131"]}
+{"fn":"negativeStockEntry","args":[{"$date":"-271821-04-20T00:00:00.000Z"}]}
+{"fn":"negativeStockEntry","args":[{"$date":"-271821-04-21T00:00:00.000Z"}]}
+{"fn":"negativeStockEntry","args":[{"$date":"+275760-09-13T00:00:00.000Z"}]}

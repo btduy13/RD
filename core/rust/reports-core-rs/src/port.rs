@@ -829,3 +829,34 @@ pub fn trial_balance_rows(st: Value) -> Result<Value, String> {
     }
     Ok(Value::Array(rows))
 }
+
+// ================================================================= Asia/Saigon
+
+/// Asia/Saigon as node's ICU knows it: `(first UTC instant of the segment, offset east in ms)`.
+/// The zone is UTC+7 today but was not always, so `core/rust/RULES.md` rule 11 forbids a fixed
+/// offset wherever a result can depend on it. The first segment runs from the beginning of time;
+/// LMT and PLMT share one offset, +7:06:30.
+const SAIGON: [(f64, i64); 9] = [
+    (f64::NEG_INFINITY, 25_590_000),
+    (-1_851_577_590_000.0, 25_200_000),
+    (-852_105_600_000.0, 28_800_000),
+    (-782_643_600_000.0, 32_400_000),
+    (-767_869_200_000.0, 25_200_000),
+    (-718_095_600_000.0, 28_800_000),
+    (-457_772_400_000.0, 25_200_000),
+    (-315_648_000_000.0, 28_800_000),
+    (171_820_800_000.0, 25_200_000),
+];
+
+/// `LocalTZA(t, true)`: the offset in force at a UTC instant.
+fn saigon_offset_at(utc_ms: f64) -> i64 {
+    let mut offset = SAIGON[0].1;
+    for (start, value) in &SAIGON[1..] {
+        if utc_ms >= *start {
+            offset = *value;
+        } else {
+            break;
+        }
+    }
+    offset
+}

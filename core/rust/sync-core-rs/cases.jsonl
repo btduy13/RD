@@ -4088,3 +4088,34 @@
 {"fn":"cloudSyncSnapshotAfterPush","args":[{"deletedCloudKeys":["v_7"],"deletedIds":[7,"7"],"vouchers":[]},[{"id":"v_7","last_modified":7,"data":{"id":7,"total":1}}],9,null],"ok":{"deletedIds":[],"deletedCloudKeys":[],"_deletedCloudKeyTs":{},"_lastModified":9,"_cloudWatermark":9,"vouchers":[{"id":7,"total":1}],"products":[],"partners":[]},"post":true}
 {"fn":"cloudSyncSnapshotAfterPush","args":[{"deletedCloudKeys":"v_V1","deletedIds":"V1","vouchers":[]},[{"id":"v_V1","last_modified":7,"data":{"id":"V1","total":1}}],9,null],"ok":{"deletedIds":[],"deletedCloudKeys":[],"_deletedCloudKeyTs":{},"_lastModified":9,"_cloudWatermark":9,"vouchers":[{"id":"V1","total":1}],"products":[],"partners":[]},"post":true}
 {"fn":"cloudSyncBuildStateFromRows","args":[[{"id":"metadata","last_modified":1,"data":{"deletedCloudKeys":["v_😀"],"deletedIds":["😀"]}},{"id":"v_😀","last_modified":5,"data":{"id":"😀","total":2}}],{},{"usesVersionedRpc":false}],"ok":{"state":{"companyName":"","address":"","taxCode":"","accountingStandard":"TT200","initialBalances":{},"partnerOpeningBalances":{},"partnerOpeningBalanceTs":{},"vouchers":[{"id":"😀","total":2}],"products":[],"partners":[],"cashEntries":[],"escrowItems":[],"employees":[],"fixedAssets":[],"payrolls":[],"deletedIds":[],"deletedCloudKeys":[],"_lastModified":5,"_cloudWatermark":5},"watermark":5,"metadataRow":{"id":"metadata","last_modified":1,"data":{"deletedCloudKeys":["v_😀"],"deletedIds":["😀"]}}},"post":true}
+{"fn":"cloudSyncHashContent","args":[{"$date":"1970-01-01T00:00:00.000Z"}],"ok":"1e.gvwsud.1xv2pi7","post":true}
+{"fn":"cloudSyncHashContent","args":[{"$date":"1963-01-01T00:00:00.000Z"}],"ok":"1e.1n609i6.1wvbh3k","post":true}
+{"fn":"cloudSyncHashContent","args":[{"$date":"1945-03-20T00:00:00.000Z"}],"ok":"1e.1kil68m.1q9q1uk","post":true}
+{"fn":"cloudSyncHashContent","args":[{"$date":"1900-01-01T00:00:00.000Z"}],"ok":"1e.6albc6.9htzgi","post":true}
+{"fn":"cloudSyncHashContent","args":[{"$date":"-271821-04-20T00:00:00.000Z"}],"ok":"1h.suzdt.163gopi","post":true}
+{"fn":"cloudSyncHashContent","args":[{"$date":"+275760-09-13T00:00:00.000Z"}],"ok":"1g.1bsy8ze.wy2pkc","post":true}
+{"fn":"cloudSyncHashContent","args":[{"$date":"1900-01-01T16:57:00.000Z"}],"ok":"1e.1g00dsb.1cg0dhn","post":true}
+{"fn":"cloudSyncNormalizeDeletedCloudKey","args":[{"$date":"1970-01-01T00:00:00.000Z"}],"ok":"v_Thu Jan 01 1970 08:00:00 GMT+0800 (Indochina Time)","post":true}
+{"fn":"cloudSyncNormalizeDeletedCloudKey","args":[{"$date":"1963-01-01T00:00:00.000Z"}],"ok":"v_Tue Jan 01 1963 08:00:00 GMT+0800 (Indochina Time)","post":true}
+{"fn":"cloudSyncNormalizeDeletedCloudKey","args":[{"$date":"1945-03-20T00:00:00.000Z"}],"ok":"v_Tue Mar 20 1945 09:00:00 GMT+0900 (Indochina Time)","post":true}
+{"fn":"cloudSyncNormalizeDeletedCloudKey","args":[{"$date":"1900-01-01T00:00:00.000Z"}],"ok":"v_Mon Jan 01 1900 07:06:30 GMT+0706 (Indochina Time)","post":true}
+{"fn":"cloudSyncNormalizeDeletedCloudKey","args":[{"$date":"-271821-04-20T00:00:00.000Z"}],"ok":"v_Tue Apr 20 -271821 07:06:30 GMT+0706 (Indochina Time)","post":true}
+{"fn":"cloudSyncNormalizeDeletedCloudKey","args":[{"$date":"+275760-09-13T00:00:00.000Z"}],"ok":"v_Sat Sep 13 275760 07:00:00 GMT+0700 (Indochina Time)","post":true}
+{"fn":"cloudSyncNormalizeDeletedCloudKey","args":[{"$date":"1900-01-01T16:57:00.000Z"}],"ok":"v_Tue Jan 02 1900 00:03:30 GMT+0706 (Indochina Time)","post":true}
+{"fn":"cloudSyncDatasetIdentityFor","args":[{"$date":"1970-01-01T00:00:00.000Z"},"ws-1"],"ok":"thu jan 01 1970 08:00:00 gmt+0800 (indochina time)|ws-1","post":true}
+{"fn":"cloudSyncDatasetIdentityFor","args":[{"$date":"1963-01-01T00:00:00.000Z"},"ws-1"],"ok":"tue jan 01 1963 08:00:00 gmt+0800 (indochina time)|ws-1","post":true}
+{"fn":"cloudSyncDatasetIdentityFor","args":[{"$date":"1945-03-20T00:00:00.000Z"},"ws-1"],"ok":"tue mar 20 1945 09:00:00 gmt+0900 (indochina time)|ws-1","post":true}
+{"fn":"cloudSyncDatasetIdentityFor","args":[{"$date":"1900-01-01T00:00:00.000Z"},"ws-1"],"ok":"mon jan 01 1900 07:06:30 gmt+0706 (indochina time)|ws-1","post":true}
+{"fn":"cloudSyncDatasetIdentityFor","args":[{"$date":"-271821-04-20T00:00:00.000Z"},"ws-1"],"ok":"tue apr 20 -271821 07:06:30 gmt+0706 (indochina time)|ws-1","post":true}
+{"fn":"cloudSyncDatasetIdentityFor","args":[{"$date":"+275760-09-13T00:00:00.000Z"},"ws-1"],"ok":"sat sep 13 275760 07:00:00 gmt+0700 (indochina time)|ws-1","post":true}
+{"fn":"cloudSyncDatasetIdentityFor","args":[{"$date":"1900-01-01T16:57:00.000Z"},"ws-1"],"ok":"tue jan 02 1900 00:03:30 gmt+0706 (indochina time)|ws-1","post":true}
+{"fn":"cloudSyncStableStringify","args":[{"a":{"$date":"1970-01-01T00:00:00.000Z"},"b":[{"$date":"1970-01-01T00:00:00.000Z"}]}],"ok":"{\"a\":{},\"b\":[{}]}","post":true}
+{"fn":"cloudSyncStableStringify","args":[{"a":{"$date":"1963-01-01T00:00:00.000Z"},"b":[{"$date":"1963-01-01T00:00:00.000Z"}]}],"ok":"{\"a\":{},\"b\":[{}]}","post":true}
+{"fn":"cloudSyncStableStringify","args":[{"a":{"$date":"1945-03-20T00:00:00.000Z"},"b":[{"$date":"1945-03-20T00:00:00.000Z"}]}],"ok":"{\"a\":{},\"b\":[{}]}","post":true}
+{"fn":"cloudSyncStableStringify","args":[{"a":{"$date":"1900-01-01T00:00:00.000Z"},"b":[{"$date":"1900-01-01T00:00:00.000Z"}]}],"ok":"{\"a\":{},\"b\":[{}]}","post":true}
+{"fn":"cloudSyncStableStringify","args":[{"a":{"$date":"-271821-04-20T00:00:00.000Z"},"b":[{"$date":"-271821-04-20T00:00:00.000Z"}]}],"ok":"{\"a\":{},\"b\":[{}]}","post":true}
+{"fn":"cloudSyncStableStringify","args":[{"a":{"$date":"+275760-09-13T00:00:00.000Z"},"b":[{"$date":"+275760-09-13T00:00:00.000Z"}]}],"ok":"{\"a\":{},\"b\":[{}]}","post":true}
+{"fn":"cloudSyncStableStringify","args":[{"a":{"$date":"1900-01-01T16:57:00.000Z"},"b":[{"$date":"1900-01-01T16:57:00.000Z"}]}],"ok":"{\"a\":{},\"b\":[{}]}","post":true}
+{"fn":"cloudSyncRowsWatermark","args":[[{"id":"a","sync_version":4}],{"last_modified":3},{"usesVersionedRpc":true,"syncVersion":{"$date":"-271821-04-20T00:00:00.000Z"}}],"ok":4,"post":true}
+{"fn":"cloudSyncRowsWatermark","args":[[{"id":"a","sync_version":4}],{"last_modified":3},{"usesVersionedRpc":true,"syncVersion":{"$date":"-271821-04-21T00:00:00.000Z"}}],"ok":4,"post":true}
+{"fn":"cloudSyncRowsWatermark","args":[[{"id":"a","sync_version":4}],{"last_modified":3},{"usesVersionedRpc":true,"syncVersion":{"$date":"+275760-09-13T00:00:00.000Z"}}],"ok":8640000000000000,"post":true}

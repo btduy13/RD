@@ -994,7 +994,10 @@ fn date_to_string(iso: &str) -> String {
     let Some(ms) = parse_iso(iso) else {
         return "Invalid Date".to_string();
     };
-    let local = ms + 7 * 3_600_000;
+    // Asia/Saigon's offset has history (`core/rust/RULES.md` rule 11): +7:06:30 before 1911,
+    // then +7, +8, +9, +7, +8, +7, +8 and +7 again from 1975-06-13.
+    let offset = super::saigon_offset_at(ms as f64);
+    let local = ms + offset;
     let days = local.div_euclid(86_400_000);
     let rest = local.rem_euclid(86_400_000);
     let (y, m, d) = civil_from_days(days);
@@ -1003,20 +1006,40 @@ fn date_to_string(iso: &str) -> String {
     ];
     let weekdays = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
     let wd = weekdays[days.rem_euclid(7) as usize];
+    // V8 prints the offset as hours and minutes, dropping the LMT seconds.
+    let total_min = offset / 60_000;
+    let (sign, total_min) = if total_min < 0 {
+        ('-', -total_min)
+    } else {
+        ('+', total_min)
+    };
+    let year = if y < 0 {
+        format!("-{:04}", -y)
+    } else {
+        format!("{y:04}")
+    };
     format!(
-        "{wd} {} {d:02} {y} {:02}:{:02}:{:02} GMT+0700 (Indochina Time)",
+        "{wd} {} {d:02} {year} {:02}:{:02}:{:02} GMT{sign}{:02}{:02} (Indochina Time)",
         names[(m - 1) as usize],
         rest / 3_600_000,
         (rest / 60_000) % 60,
-        (rest / 1000) % 60
+        (rest / 1000) % 60,
+        total_min / 60,
+        total_min % 60
     )
 }
 
 fn parse_iso(s: &str) -> Option<i64> {
     let (date, time) = s.split_once('T')?;
     let time = time.strip_suffix('Z')?;
+    // `toISOString` writes a year outside 0000-9999 as `+YYYYYY` or `-YYYYYY`.
+    let (sign, date) = match date.as_bytes().first()? {
+        b'+' => (1, &date[1..]),
+        b'-' => (-1, &date[1..]),
+        _ => (1, date),
+    };
     let mut dp = date.splitn(3, '-');
-    let y: i64 = dp.next()?.parse().ok()?;
+    let y: i64 = sign * dp.next()?.parse::<i64>().ok()?;
     let mo: i64 = dp.next()?.parse().ok()?;
     let d: i64 = dp.next()?.parse().ok()?;
     let (hms, frac) = time.split_once('.').unwrap_or((time, "0"));

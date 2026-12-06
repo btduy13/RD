@@ -327,3 +327,20 @@
 {"fn":"debtDateRangeFor","args":["custom","","",5,null]}
 {"fn":"debtDateRangeFor","args":["other","2026-02","2026","a","b"]}
 {"fn":"debtDateRangeFor","args":["month","+2026-06","","",""]}
+{"fn":"debtBreakdownTotals","args":[{"individual":{"rec":{"$date":"1970-01-01T00:00:00.000Z"},"overpaid":0,"count":2},"project":{"rec":0,"overpaid":0,"count":0},"company":{"rec":900,"overpaid":0,"count":1},"unmatched":{"rec":60,"overpaid":0,"count":1}}]}
+{"fn":"debtBreakdownTotals","args":[{"individual":{"rec":{"$date":"1963-01-01T00:00:00.000Z"},"overpaid":0,"count":2},"project":{"rec":0,"overpaid":0,"count":0},"company":{"rec":900,"overpaid":0,"count":1},"unmatched":{"rec":60,"overpaid":0,"count":1}}]}
+{"fn":"debtBreakdownTotals","args":[{"individual":{"rec":{"$date":"1945-03-20T00:00:00.000Z"},"overpaid":0,"count":2},"project":{"rec":0,"overpaid":0,"count":0},"company":{"rec":900,"overpaid":0,"count":1},"unmatched":{"rec":60,"overpaid":0,"count":1}}]}
+{"fn":"debtBreakdownTotals","args":[{"individual":{"rec":{"$date":"1900-01-01T00:00:00.000Z"},"overpaid":0,"count":2},"project":{"rec":0,"overpaid":0,"count":0},"company":{"rec":900,"overpaid":0,"count":1},"unmatched":{"rec":60,"overpaid":0,"count":1}}]}
+{"fn":"debtBreakdownTotals","args":[{"individual":{"rec":{"$date":"-271821-04-20T00:00:00.000Z"},"overpaid":0,"count":2},"project":{"rec":0,"overpaid":0,"count":0},"company":{"rec":900,"overpaid":0,"count":1},"unmatched":{"rec":60,"overpaid":0,"count":1}}]}
+{"fn":"debtBreakdownTotals","args":[{"individual":{"rec":{"$date":"+275760-09-13T00:00:00.000Z"},"overpaid":0,"count":2},"project":{"rec":0,"overpaid":0,"count":0},"company":{"rec":900,"overpaid":0,"count":1},"unmatched":{"rec":60,"overpaid":0,"count":1}}]}
+{"fn":"debtBreakdownTotals","args":[{"individual":{"rec":{"$date":"1900-01-01T16:57:00.000Z"},"overpaid":0,"count":2},"project":{"rec":0,"overpaid":0,"count":0},"company":{"rec":900,"overpaid":0,"count":1},"unmatched":{"rec":60,"overpaid":0,"count":1}}]}
+{"fn":"voucherDebtEntries","args":[{"accountingStandard":"TT133","companyName":"Cong ty Thu Nghiem","products":[],"vouchers":[],"partners":[],"initialBalances":{},"partnerOpeningBalances":{},"deletedCloudKeys":[]},{"id":"BH1","type":"sales","partnerId":"KH1","totalAmount":{"$date":"-271821-04-20T00:00:00.000Z"},"paymentMethod":"131"}]}
+{"fn":"voucherDebtEntries","args":[{"accountingStandard":"TT133","companyName":"Cong ty Thu Nghiem","products":[],"vouchers":[],"partners":[],"initialBalances":{},"partnerOpeningBalances":{},"deletedCloudKeys":[]},{"id":"BH1","type":"sales","partnerId":"KH1","totalAmount":{"$date":"-271821-04-21T00:00:00.000Z"},"paymentMethod":"131"}]}
+{"fn":"voucherDebtEntries","args":[{"accountingStandard":"TT133","companyName":"Cong ty Thu Nghiem","products":[],"vouchers":[],"partners":[],"initialBalances":{},"partnerOpeningBalances":{},"deletedCloudKeys":[]},{"id":"BH1","type":"sales","partnerId":"KH1","totalAmount":{"$date":"+275760-09-13T00:00:00.000Z"},"paymentMethod":"131"}]}
+{"fn":"unmatchedPartnerLabel","args":[{"$date":"1970-01-01T00:00:00.000Z"}]}
+{"fn":"unmatchedPartnerLabel","args":[{"$date":"1963-01-01T00:00:00.000Z"}]}
+{"fn":"unmatchedPartnerLabel","args":[{"$date":"1945-03-20T00:00:00.000Z"}]}
+{"fn":"unmatchedPartnerLabel","args":[{"$date":"1900-01-01T00:00:00.000Z"}]}
+{"fn":"unmatchedPartnerLabel","args":[{"$date":"-271821-04-20T00:00:00.000Z"}]}
+{"fn":"unmatchedPartnerLabel","args":[{"$date":"+275760-09-13T00:00:00.000Z"}]}
+{"fn":"unmatchedPartnerLabel","args":[{"$date":"1900-01-01T16:57:00.000Z"}]}

@@ -926,3 +926,6 @@
 {"fn":"computeAccountBalance","args":[{"initialBalances":{"131":{"type":"credit","balance":10}}},"131"],"ok":10,"post":true}
 {"fn":"computeAccountBalance","args":[{"initialBalances":null,"vouchers":null},"131"],"ok":0,"post":true}
 {"fn":"computeAccountBalance","args":[null,"131"],"error":"Cannot read properties of null (reading 'initialBalances')","error_type":"TypeError","post":true}
+{"fn":"negativeStockEntry","args":[{"$date":"-271821-04-20T00:00:00.000Z"}],"ok":{"debit":"156","credit":"632","amount":8640000000000000,"desc":"Điều chỉnh giá vốn xuất kho âm"},"post":true}
+{"fn":"negativeStockEntry","args":[{"$date":"-271821-04-21T00:00:00.000Z"}],"ok":{"debit":"156","credit":"632","amount":8639999913600000,"desc":"Điều chỉnh giá vốn xuất kho âm"},"post":true}
+{"fn":"negativeStockEntry","args":[{"$date":"+275760-09-13T00:00:00.000Z"}],"ok":{"debit":"632","credit":"156","amount":{"$date":"+275760-09-13T00:00:00.000Z"},"desc":"Điều chỉnh giá vốn xuất kho âm"},"post":true}

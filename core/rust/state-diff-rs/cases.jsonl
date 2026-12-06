@@ -485,3 +485,10 @@
 {"fn":"pruneResolvedDeletionMarkers","args":[{"_deletedCloudKeyTs":{"v_old":{"$bigint":"1"},"v_x":2},"deletedCloudKeys":["v_old","v_x"]},2000000000000],"ok":{"_deletedCloudKeyTs":{},"deletedCloudKeys":[]},"post":true,"args_after":[{"_deletedCloudKeyTs":{},"deletedCloudKeys":[]},2000000000000]}
 {"fn":"pruneResolvedDeletionMarkers","args":[{"_deletedCloudKeyTs":{"v_old":1},"deletedCloudKeys":["v_old"]},"5"],"ok":{"_deletedCloudKeyTs":{"v_old":1},"deletedCloudKeys":["v_old"]},"post":true}
 {"fn":"pruneResolvedDeletionMarkers","args":[{"vouchers":[{"id":{"$bigint":"5"}}],"deletedIds":["5"]},2000000000000],"ok":{"vouchers":[{"id":{"$bigint":"5"}}],"deletedIds":[]},"post":true,"args_after":[{"vouchers":[{"id":{"$bigint":"5"}}],"deletedIds":[]},2000000000000]}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"-271821-04-20T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"-271821-04-21T00:00:00.000Z"}}],"ok":true,"post":true}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"-271821-04-21T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"-271821-04-20T00:00:00.000Z"}}],"ok":true,"post":true}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"-271821-04-20T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"-271821-04-20T00:00:00.000Z"}}],"ok":false,"post":true}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"+275760-09-13T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"2026-01-02T00:00:00.000Z"}}],"ok":true,"post":true}
+{"fn":"entityChanged","args":[{"id":"a","_updatedAt":{"$date":"2026-01-02T00:00:00.000Z"}},{"id":"a","_updatedAt":{"$date":"2026-01-02T00:00:00.000Z"}}],"ok":false,"post":true}
+{"fn":"sameJsonValue","args":[{"$date":"-271821-04-20T00:00:00.000Z"},{"$date":"-271821-04-21T00:00:00.000Z"}],"ok":true,"post":true}
+{"fn":"sameJsonValue","args":[{"$date":"-271821-04-20T00:00:00.000Z"},-8640000000000000],"ok":false,"post":true}

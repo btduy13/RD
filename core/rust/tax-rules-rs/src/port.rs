@@ -98,16 +98,16 @@ fn to_rule_date(date: &Value) -> Result<Vec<u16>, String> {
     Ok(all.into_iter().take(10).collect())
 }
 
-/// The app runs in Vietnam (UTC+7, no daylight saving), the zone the recording was made in.
-const LOCAL_OFFSET_MS: i64 = 7 * 3_600_000;
-
 fn date_local_ymd(iso: &Value) -> Result<Vec<u16>, String> {
     let iso = iso.as_str().unwrap_or("Invalid");
     if iso == "Invalid" {
         return Ok(units("NaN-NaN-NaN"));
     }
     let millis = parse_iso_millis(iso).ok_or_else(|| format!("TypeError: bad date {iso}"))?;
-    let (y, m, d) = civil_from_days((millis + LOCAL_OFFSET_MS).div_euclid(86_400_000));
+    // `getFullYear`/`getMonth`/`getDate` read in Asia/Saigon, whose offset has history
+    // (`core/rust/RULES.md` rule 11), so a pre-1976 date is not a fixed +7 away from UTC.
+    let offset = saigon_offset_at(millis as f64);
+    let (y, m, d) = civil_from_days((millis + offset).div_euclid(86_400_000));
     Ok(units(&format!("{y}-{m:02}-{d:02}")))
 }
 
@@ -176,4 +176,35 @@ pub fn get_tax_rule(key: Value, date: Value) -> Result<Value, String> {
             && bound(r, "to").is_none_or(|to| d <= to)
     });
     Ok(found.cloned().unwrap_or(Value::Null))
+}
+
+// ================================================================= Asia/Saigon
+
+/// Asia/Saigon as node's ICU knows it: `(first UTC instant of the segment, offset east in ms)`.
+/// The zone is UTC+7 today but was not always, so `core/rust/RULES.md` rule 11 forbids a fixed
+/// offset wherever a result can depend on it. The first segment runs from the beginning of time;
+/// LMT and PLMT share one offset, +7:06:30.
+const SAIGON: [(f64, i64); 9] = [
+    (f64::NEG_INFINITY, 25_590_000),
+    (-1_851_577_590_000.0, 25_200_000),
+    (-852_105_600_000.0, 28_800_000),
+    (-782_643_600_000.0, 32_400_000),
+    (-767_869_200_000.0, 25_200_000),
+    (-718_095_600_000.0, 28_800_000),
+    (-457_772_400_000.0, 25_200_000),
+    (-315_648_000_000.0, 28_800_000),
+    (171_820_800_000.0, 25_200_000),
+];
+
+/// `LocalTZA(t, true)`: the offset in force at a UTC instant.
+fn saigon_offset_at(utc_ms: f64) -> i64 {
+    let mut offset = SAIGON[0].1;
+    for (start, value) in &SAIGON[1..] {
+        if utc_ms >= *start {
+            offset = *value;
+        } else {
+            break;
+        }
+    }
+    offset
 }

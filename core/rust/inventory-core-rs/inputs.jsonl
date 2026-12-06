@@ -84,3 +84,9 @@
 {"fn": "computeStockAdjustment", "args": [{"stock": 1, "initialCost": 2.5}, 2]}
 {"fn": "computeStockAdjustment", "args": [{"stock": 123456789.0625, "avgCost": 1}, 123456789.9375]}
 {"fn": "computeStockAdjustment", "args": [{"stock": 3}, 3]}
+{"fn":"sumProductOpeningValue","args":[{"accountingStandard":"TT133","companyName":"Cong ty Thu Nghiem","products":[{"id":"P1","name":"Bong den","initialStock":{"$date":"-271821-04-20T00:00:00.000Z"},"initialCost":100}],"vouchers":[],"partners":[],"initialBalances":{},"partnerOpeningBalances":{},"deletedCloudKeys":[]}]}
+{"fn":"sumProductOpeningValue","args":[{"accountingStandard":"TT133","companyName":"Cong ty Thu Nghiem","products":[{"id":"P1","name":"Bong den","initialStock":{"$date":"-271821-04-21T00:00:00.000Z"},"initialCost":100}],"vouchers":[],"partners":[],"initialBalances":{},"partnerOpeningBalances":{},"deletedCloudKeys":[]}]}
+{"fn":"sumProductOpeningValue","args":[{"accountingStandard":"TT133","companyName":"Cong ty Thu Nghiem","products":[{"id":"P1","name":"Bong den","initialStock":{"$date":"+275760-09-13T00:00:00.000Z"},"initialCost":100}],"vouchers":[],"partners":[],"initialBalances":{},"partnerOpeningBalances":{},"deletedCloudKeys":[]}]}
+{"fn":"computeStockAdjustment","args":[{"id":"P1","stock":15,"avgCost":{"$date":"-271821-04-20T00:00:00.000Z"}},12]}
+{"fn":"computeStockAdjustment","args":[{"id":"P1","stock":15,"avgCost":{"$date":"-271821-04-21T00:00:00.000Z"}},12]}
+{"fn":"computeStockAdjustment","args":[{"id":"P1","stock":15,"avgCost":{"$date":"+275760-09-13T00:00:00.000Z"}},12]}

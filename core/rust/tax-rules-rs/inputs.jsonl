@@ -27,3 +27,8 @@
 {"fn":"getTaxRule","args":["vat.cashThreshold",{"$date":"2025-06-30T16:59:59.999Z"}]}
 {"fn":"getTaxRule","args":["holidays",{"$date":"2026-12-31T23:00:00.000Z"}]}
 {"fn":"getTaxRule","args":["holidays",{"$date":"Invalid"}]}
+{"fn":"getTaxRule","args":["vat.cashThreshold",{"$date":"0020-12-31T16:57:00.000Z"}]}
+{"fn":"getTaxRule","args":["vat.cashThreshold",{"$date":"1969-12-31T16:30:00.000Z"}]}
+{"fn":"getTaxRule","args":["vat.cashThreshold",{"$date":"1945-03-20T15:30:00.000Z"}]}
+{"fn":"getTaxRule","args":["vat.cashThreshold",{"$date":"1900-01-01T16:57:00.000Z"}]}
+{"fn":"getTaxRule","args":["vat.cashThreshold",{"$date":"2026-01-02T00:00:00.000Z"}]}

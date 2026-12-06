@@ -1017,8 +1017,13 @@ fn date_to_string(iso: &str) -> String {
     } else {
         ('+', total_min)
     };
+    let year = if y < 0 {
+        format!("-{:04}", -y)
+    } else {
+        format!("{y:04}")
+    };
     format!(
-        "{wd} {} {d:02} {y} {:02}:{:02}:{:02} GMT{sign}{:02}{:02} (Indochina Time)",
+        "{wd} {} {d:02} {year} {:02}:{:02}:{:02} GMT{sign}{:02}{:02} (Indochina Time)",
         names[(m - 1) as usize],
         rest / 3_600_000,
         (rest / 60_000) % 60,

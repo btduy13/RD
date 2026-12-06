@@ -446,18 +446,15 @@ const MONTHS: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-/// The app's zone, Asia/Saigon. It is UTC+7 today but was not always (UTC+8 in 1970, UTC+9 in
-/// 1945), and this port holds it fixed: a `Date` only ever reaches a comparison here, never a
-/// result, and the text starts with a weekday name whichever offset applies, which is all any of
-/// those comparisons read (`core/rust/RULES.md`).
-const LOCAL_OFFSET_MS: i64 = 7 * 3_600_000;
-
 /// `String(date)`, which is `Date.prototype.toString`.
 fn date_to_string(ms: f64) -> String {
     if ms.is_nan() {
         return "Invalid Date".into();
     }
-    let local = ms as i64 + LOCAL_OFFSET_MS;
+    // Asia/Saigon's offset has history (`core/rust/RULES.md` rule 11): +7:06:30 before 1911,
+    // then +7, +8, +9, +7, +8, +7, +8 and +7 again from 1975-06-13.
+    let offset = saigon_offset_at(ms);
+    let local = ms as i64 + offset;
     let (days, rest) = (local.div_euclid(DAY_MS), local.rem_euclid(DAY_MS));
     let (y, mo, d) = civil_from_days(days);
     // 1970-01-01 was a Thursday, which is index 4.
@@ -469,7 +466,17 @@ fn date_to_string(ms: f64) -> String {
     } else {
         format!("{y:04}")
     };
-    format!("{weekday} {month} {d:02} {year} {h:02}:{mi:02}:{s:02} GMT+0700 (Indochina Time)")
+    // V8 prints the offset as hours and minutes, dropping the LMT seconds.
+    let total_min = offset / 60_000;
+    let (osign, total_min) = if total_min < 0 {
+        ('-', -total_min)
+    } else {
+        ('+', total_min)
+    };
+    let (oh, om) = (total_min / 60, total_min % 60);
+    format!(
+        "{weekday} {month} {d:02} {year} {h:02}:{mi:02}:{s:02} GMT{osign}{oh:02}{om:02} (Indochina Time)"
+    )
 }
 
 /// The time value of an ISO string as `Date.prototype.toISOString` writes it.
@@ -552,7 +559,9 @@ fn to_rule_date(date: &Value) -> Units {
         if ms.is_nan() {
             return units("NaN-NaN-NaN");
         }
-        let (y, m, d) = civil_from_days((ms as i64 + LOCAL_OFFSET_MS).div_euclid(DAY_MS));
+        // `getFullYear`/`getMonth`/`getDate` read in Asia/Saigon, whose offset has history
+        // (`core/rust/RULES.md` rule 11), so a pre-1976 date is not a fixed +7 away from UTC.
+        let (y, m, d) = civil_from_days((ms as i64 + saigon_offset_at(ms)).div_euclid(DAY_MS));
         return units(&format!("{y}-{m:02}-{d:02}"));
     }
     let all = if date.is_null() || js::is_undefined(date) {
@@ -1386,4 +1395,35 @@ pub fn payroll_sheet_aoa(p: Value) -> Result<Value, String> {
         ]));
     }
     Ok(Value::Array(rows))
+}
+
+// ================================================================= Asia/Saigon
+
+/// Asia/Saigon as node's ICU knows it: `(first UTC instant of the segment, offset east in ms)`.
+/// The zone is UTC+7 today but was not always, so `core/rust/RULES.md` rule 11 forbids a fixed
+/// offset wherever a result can depend on it. The first segment runs from the beginning of time;
+/// LMT and PLMT share one offset, +7:06:30.
+const SAIGON: [(f64, i64); 9] = [
+    (f64::NEG_INFINITY, 25_590_000),
+    (-1_851_577_590_000.0, 25_200_000),
+    (-852_105_600_000.0, 28_800_000),
+    (-782_643_600_000.0, 32_400_000),
+    (-767_869_200_000.0, 25_200_000),
+    (-718_095_600_000.0, 28_800_000),
+    (-457_772_400_000.0, 25_200_000),
+    (-315_648_000_000.0, 28_800_000),
+    (171_820_800_000.0, 25_200_000),
+];
+
+/// `LocalTZA(t, true)`: the offset in force at a UTC instant.
+fn saigon_offset_at(utc_ms: f64) -> i64 {
+    let mut offset = SAIGON[0].1;
+    for (start, value) in &SAIGON[1..] {
+        if utc_ms >= *start {
+            offset = *value;
+        } else {
+            break;
+        }
+    }
+    offset
 }
