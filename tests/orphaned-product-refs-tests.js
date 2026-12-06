@@ -184,6 +184,54 @@ test('sửa mã thiếu: khôi phục mã đã xóa có trong file sao lưu, b�
   assert.deepStrictEqual(Array.from(left, r => [r.id, r.source]), [['SP_GENERIC', 'never'], ['XOA', 'tombstoned']]);
 });
 
+test('sửa mã thiếu: bản khôi phục kèm bản cập nhật được chọn sẵn, không cần chọn file; file có sổ mới hơn vẫn thắng', async () => {
+  const bundled = { name: 'Bản khôi phục kèm bản cập nhật', ts: 1000, products: [{ id: 'CUI27', name: 'Cùi cũ', unit: 'Cái', initialStock: 5, initialCost: 2000 }] };
+  const c = load(REPAIR_FILES, repairBooks(), { RD_BUNDLED_PRODUCT_RESTORE: bundled });
+  c.recalculateAccounting(false);
+  const row = c.computeMissingProductRefs().find(r => r.id === 'CUI27');
+  assert.strictEqual(row.candidate && row.candidate.name, 'Cùi cũ');
+  const newer = { name: 'RD_Backup_moi.json', ts: 2000, products: [{ id: 'CUI27', name: 'Cùi mới', unit: 'Cái', initialStock: 5, initialCost: 2000 }] };
+  assert.strictEqual(c.computeMissingProductRefs([bundled, newer]).find(r => r.id === 'CUI27').candidate.name, 'Cùi mới');
+  const result = await c.applyMissingProductRepair(undefined, { only: 'CUI27' });
+  assert.deepStrictEqual(Array.from(result.restored), ['CUI27']);
+  assert.strictEqual(c.state.products.find(p => p.id === 'CUI27').name, 'Cùi cũ');
+});
+
+test('bản khôi phục kèm bản cập nhật: 40 mã, có tên, ĐVT và mã không trùng', () => {
+  const ctx = { window: {} };
+  vm.createContext(ctx);
+  vm.runInContext(read('js/data/bundled-product-restore.js'), ctx);
+  const b = ctx.window.RD_BUNDLED_PRODUCT_RESTORE;
+  assert.strictEqual(b.products.length, 40);
+  assert.ok(Number(b.ts) > 0);
+  assert.ok(b.products.every(p => p.id && p.name && p.unit));
+  assert.strictEqual(new Set(b.products.map(p => String(p.id).toLowerCase())).size, 40);
+  assert.ok(!b.products.some(p => String(p.id).toLowerCase() === 'aa'), 'mã thử AA không kèm theo');
+});
+
+test('sửa mã thiếu: khôi phục từng mã chỉ khôi phục mã đã chọn và sửa dòng ghi mã đó khác hoa/thường; mã khác giữ nguyên', async () => {
+  const st = repairBooks();
+  st.vouchers.push(sale('BH4', [['cui27', 1, 5000]]));
+  const c = load(REPAIR_FILES, st);
+  c.recalculateAccounting(false);
+  const source = [
+    { id: 'CUI27', name: 'Cùi inox 27', unit: 'Cái', initialStock: 5, initialCost: 2000, nature: 'Vật tư hàng hóa' },
+    { id: 'ZERO', name: 'Hết tồn', unit: 'Cái', initialStock: 0, initialCost: 0, nature: 'Vật tư hàng hóa' }
+  ];
+  const result = await c.applyMissingProductRepair([source], { only: 'cui27' });
+  assert.deepStrictEqual([Array.from(result.restored), result.relinked], [['CUI27'], 1]);
+  assert.match(c.confirms[0].message, /^Khôi phục mã CUI27 "Cùi inox 27", ĐVT Cái, tồn đầu kỳ 5/);
+  assert.strictEqual(c.state.vouchers.find(v => v.id === 'BH4').items[0].productId, 'CUI27', 'dòng ghi khác hoa/thường của mã đã chọn được sửa');
+  assert.strictEqual(c.state.vouchers.find(v => v.id === 'BH2').items[0].productId, 'ONd25BM', 'dòng khác hoa/thường của mã khác giữ nguyên');
+  assert.ok(!c.state.products.some(p => p.id === 'ZERO'), 'mã đã xóa khác không được khôi phục');
+  assert.deepStrictEqual(Array.from(c.state.deletedCloudKeys), ['p_ZERO', 'p_XOA', 'v_OLD']);
+  assert.strictEqual(c.state.products.find(p => p.id === 'CUI27').stock, 2);
+
+  const again = await c.applyMissingProductRepair([source], { only: 'CUI27' });
+  assert.deepStrictEqual([again.restored.length, c.confirms.length], [0, 1], 'mã đã khôi phục thì bấm lại không đổi gì');
+  assert.ok(c.toasts.some(([type, msg]) => type === 'warning' && /CUI27 không còn chờ khôi phục/.test(msg)));
+});
+
 test('sửa mã thiếu: không chọn file thì chỉ sửa mã khác hoa/thường; mã đã xóa giữ nguyên, vẫn liệt kê; bấm lại không đổi gì', async () => {
   const c = load(REPAIR_FILES, repairBooks());
   c.recalculateAccounting(false);
@@ -232,7 +280,9 @@ test('sửa mã thiếu: file có OND25BM thì chỉ khôi phục OND25BM (gộp
 
   await c.loadMissingProductSource(backupFile('RD_Backup_20261110.json', [ond('OND25BM', 'Mét', 10)], { _lastModified: 1794278059625 }));
   assert.ok(/ĐVT Mét, tồn đầu kỳ 10, lấy từ RD_Backup_20261110\.json \(sổ lưu lúc \d\d\/11\/2026/.test(root.innerHTML), 'thẻ cho thấy ĐVT, tồn đầu kỳ và file nguồn');
-  assert.ok(/Khôi phục và sửa 1 mã<\/button>/.test(root.innerHTML) && !/<button[^>]*disabled/.test(root.innerHTML));
+  assert.ok(/Khôi phục và sửa tất cả 1 mã<\/button>/.test(root.innerHTML) && !/<button[^>]*disabled/.test(root.innerHTML));
+  assert.strictEqual((root.innerHTML.match(/data-key="ond25bm"[^>]*>Khôi phục mã này<\/button>/g) || []).length, 1,
+    'một nút khôi phục riêng cho OND25BM, không lặp ở dòng ONd25BM');
 
   const result = await c.applyMissingProductRepair();
   assert.deepStrictEqual(Array.from(result.restored), ['OND25BM']);

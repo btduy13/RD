@@ -94,7 +94,8 @@
 
   // Dòng hàng ghi mã không có trong danh mục nhưng chỉ khác hoa/thường với một mã trong danh mục được sửa về đúng mã đó
   // (mã vừa gộp/đổi tên, hoặc dòng từ máy khác còn ghi mã cũ). Dòng có mã đúng từng ký tự giữ nguyên. Trả về số dòng đã sửa.
-  function relinkVoucherProductIds(stateObj, touchUpdatedAt) {
+  // onlyKeys (Set mã productIdKey, tùy chọn): chỉ sửa dòng của các mã này.
+  function relinkVoucherProductIds(stateObj, touchUpdatedAt, onlyKeys) {
     const exact = new Set();
     const idByKey = new Map();
     (stateObj.products || []).forEach((p) => {
@@ -110,6 +111,7 @@
       let voucherTouched = false;
       v.items.forEach((item) => {
         if (!item || item.productId === undefined || item.productId === null || exact.has(String(item.productId))) return;
+        if (onlyKeys && !onlyKeys.has(productIdKey(item.productId))) return;
         const id = idByKey.get(productIdKey(item.productId));
         if (!id) return;
         item.productId = id;
