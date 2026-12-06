@@ -1,0 +1,10 @@
+{"fn":"normalizeAccountingStandard","args":["TT99"]}
+{"fn":"normalizeAccountingStandard","args":["TT133"]}
+{"fn":"isTT99Family","args":["TT99"]}
+{"fn":"isTT99Family","args":["TT133"]}
+{"fn":"getChartOfAccounts","args":["TT99"]}
+{"fn":"getChartOfAccounts","args":["TT133"]}
+{"fn":"getAccountName","args":["331","TT99"]}
+{"fn":"getAccountName","args":["331","TT133"]}
+{"fn":"isValidAccount","args":["331","TT99"]}
+{"fn":"isValidAccount","args":["331","TT133"]}
