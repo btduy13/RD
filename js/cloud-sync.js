@@ -4344,6 +4344,36 @@ async function tryReserveCloudVoucherId(voucherId, options = {}) {
   throw error;
 }
 
+// Ask the cloud which numbers of one window already carry a row. One equality
+// lookup over indexed ids, instead of paging the whole prefix range. Only the
+// voucher rows are probed: a reservation lock expires, and rd_reserve_voucher_id
+// is the one place that knows which locks are still live.
+async function fetchTakenVoucherSequenceNumbers(numbers, options) {
+  const { prefix, padLength, rowPrefix, client } = options;
+  const numberByKey = new Map();
+  numbers.forEach(number => {
+    numberByKey.set(`${rowPrefix}${formatVoucherSequenceId(prefix, number, padLength)}`, number);
+  });
+  const existing = await fetchExistingCloudIdsByKeysFromClient(client, Array.from(numberByKey.keys()));
+  const taken = new Set();
+  existing.forEach(key => {
+    if (numberByKey.has(key)) taken.add(numberByKey.get(key));
+  });
+  return taken;
+}
+
+const CLOUD_SYNC_ID_PROBE_WINDOW = 50;
+const CLOUD_SYNC_ID_PROBE_ROUNDS = 8;
+const CLOUD_SYNC_ID_RESERVE_ATTEMPTS = 25;
+
+// Every station runs this once per voucher save, and ten of them run it at the
+// same moment, so its cost is paid by one Postgres instance at once. Reading
+// the whole v_<prefix> range to find its maximum cost one round trip per 1000
+// vouchers and ran twice per save; on a 10k-voucher book that is what pushed
+// the server past its statement timeout. A window of candidate numbers just
+// above what this station already knows answers the same question in one
+// indexed lookup. The full scan stays as the cold path for a station whose book
+// is far behind the cloud, where the window would be entirely taken.
 async function getCloudSafeVoucherId(options = {}) {
   const prefix = options.prefix || "";
   if (!prefix) throw new Error("Missing voucher prefix");
@@ -4355,17 +4385,43 @@ async function getCloudSafeVoucherId(options = {}) {
 
   const localMax = Math.max(...prefixes.map(p => getMaxLocalVoucherSequence(p, editingId)), 0);
   const shouldUseCloud = cloudSyncActive && supabaseClient;
-  const cloudMax = shouldUseCloud ? await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix }) : 0;
-  const lockMax = shouldUseCloud ? await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix: `lock_${rowPrefix}` }) : 0;
-  let candidateNumber = Math.max(localMax, cloudMax, lockMax, fallbackBase) + 1;
-  let candidateId = formatVoucherSequenceId(prefix, candidateNumber, padLength);
+  let base = Math.max(localMax, fallbackBase);
 
-  if (!shouldUseCloud || options.reserveCloud === false) return candidateId;
+  if (!shouldUseCloud) return formatVoucherSequenceId(prefix, base + 1, padLength);
 
-  for (let attempt = 0; attempt < 25; attempt++) {
-    if (await tryReserveCloudVoucherId(candidateId, { rowPrefix })) return candidateId;
-    candidateNumber += 1;
-    candidateId = formatVoucherSequenceId(prefix, candidateNumber, padLength);
+  const client = supabaseClient;
+  let scannedWholeRange = false;
+  let reserveAttempts = 0;
+
+  for (let round = 0; round < CLOUD_SYNC_ID_PROBE_ROUNDS; round++) {
+    const windowEnd = base + CLOUD_SYNC_ID_PROBE_WINDOW;
+    const numbers = [];
+    for (let number = base + 1; number <= windowEnd; number++) numbers.push(number);
+    const taken = await fetchTakenVoucherSequenceNumbers(numbers, { prefix, padLength, rowPrefix, client });
+
+    // Stay above every number the window reports as used, so a gap left by a
+    // deleted voucher is never handed out a second time.
+    let firstFree = base + 1;
+    numbers.forEach(number => {
+      if (taken.has(number)) firstFree = number + 1;
+    });
+
+    for (let number = firstFree; number <= windowEnd; number++) {
+      const candidateId = formatVoucherSequenceId(prefix, number, padLength);
+      if (options.reserveCloud === false) return candidateId;
+      if (reserveAttempts >= CLOUD_SYNC_ID_RESERVE_ATTEMPTS) break;
+      reserveAttempts += 1;
+      if (await tryReserveCloudVoucherId(candidateId, { rowPrefix })) return candidateId;
+    }
+
+    if (taken.size >= CLOUD_SYNC_ID_PROBE_WINDOW && !scannedWholeRange) {
+      scannedWholeRange = true;
+      const cloudMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix });
+      const lockMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix: `lock_${rowPrefix}` });
+      base = Math.max(windowEnd, cloudMax, lockMax);
+    } else {
+      base = windowEnd;
+    }
   }
 
   throw new Error(`Cannot reserve voucher id for ${prefix}.`);
