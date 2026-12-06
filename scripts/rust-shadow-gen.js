@@ -14,7 +14,8 @@ const jsOut = path.join(root, 'js', 'rust-shadow-table.js');
 
 function block(text, name) {
   const m = text.match(new RegExp(`^const ${name} = \\{\\n([\\s\\S]*?)^\\}`, 'm'));
-  return m ? m[1] : '';
+  if (!m) throw new Error(`index.cjs has no "const ${name} = {" block`);
+  return m[1];
 }
 
 function entries(body) {
@@ -24,7 +25,8 @@ function entries(body) {
     const m = line.match(/^ {2}(\w+): \[\[([\d, ]*)\], (?:'(\w+)'|\[([\d, ]*)\]), (true|false)\],$/);
     if (!m) throw new Error(`unreadable spec line: ${line}`);
     const changed = m[4] === undefined ? null : m[4].split(',').map((s) => s.trim()).filter(Boolean).map(Number);
-    out.push({ name: m[1], result: m[3] || null, changed, isAsync: m[5] === 'true' });
+    const structured = m[2].split(',').map((s) => s.trim()).filter(Boolean);
+    out.push({ name: m[1], structured, result: m[3] || null, changed, isAsync: m[5] === 'true' });
   }
   return out;
 }
@@ -61,7 +63,10 @@ for (const dir of units) {
     if (!e.effects && e.result !== 'json') throw new Error(`${dir}: ${e.name} returns ${e.result}`);
     const b = napi.get(e.name);
     if (!b) throw new Error(`${dir}: no napi binding for ${e.name}`);
-    if (b.ret !== 'napi::Result<String>' || b.params.some((p) => !/: String$/.test(p))) {
+    if (b.params.length !== e.structured.length) {
+      throw new Error(`${dir}: ${e.name} takes ${e.structured.length} arguments in index.cjs, ${b.params.length} in lib.rs`);
+    }
+    if (b.ret !== 'napi::Result<String>' ||b.params.some((p) => !/: String$/.test(p))) {
       throw new Error(`${dir}: ${e.name} has signature (${b.params.join(', ')}) -> ${b.ret}`);
     }
     exportsByKey.set(`${unit}/${e.name}`, { unit, ns, name: e.name, crate: dir.replace(/-/g, '_'), rustName: b.rustName, arity: b.params.length, changed: e.changed });

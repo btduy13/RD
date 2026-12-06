@@ -14,6 +14,8 @@ use crate::core_shadow_table;
 
 /// Serializes shadow calls: the pinned ports read the clock from RUST_ANYTHING_NOW_MS, which is process-wide.
 static CLOCK: Mutex<()> = Mutex::new(());
+/// Serializes log appends and rotation, so concurrent records never interleave.
+static LOG: Mutex<()> = Mutex::new(());
 
 const LOG_LIMIT: u64 = 5 * 1024 * 1024;
 
@@ -44,6 +46,7 @@ pub fn core_shadow(unit: String, name: String, args: Vec<Value>, now: f64) -> Va
 /// Appends one mismatch record to userData/core_shadow.jsonl, keeping one older generation.
 #[tauri::command(async)]
 pub fn core_shadow_log<R: Runtime>(app: AppHandle<R>, entry: Value) -> Value {
+    let _log = LOG.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let written = user_data_dir(&app).and_then(|dir| {
         fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let log = dir.join("core_shadow.jsonl");
@@ -52,7 +55,7 @@ pub fn core_shadow_log<R: Runtime>(app: AppHandle<R>, entry: Value) -> Value {
         }
         let line = json!({ "at": chrono::Utc::now().to_rfc3339(), "entry": entry });
         let mut file = fs::OpenOptions::new().create(true).append(true).open(&log).map_err(|e| e.to_string())?;
-        writeln!(file, "{line}").map_err(|e| e.to_string())
+        file.write_all(format!("{line}\n").as_bytes()).map_err(|e| e.to_string())
     });
     match written {
         Ok(()) => json!({ "ok": true }),

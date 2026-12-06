@@ -70,13 +70,14 @@
   const nextAt = Object.create(null);
   let depth = 0;
 
-  function jsOutcome(ret, error, args, sent, changed) {
+  function jsOutcome(ret, threw, error, args, sent, changed) {
     const after = changed ? changed.map((i) => text(args[i])) : null;
-    return { ret: error ? null : text(ret), error: error ? String(error) : null, after, sent };
+    return { ret: threw ? null : text(ret), error: threw ? String(error) : null, after, sent };
   }
 
   function rustOutcome(reply, changed, sent) {
-    if (!reply.ok) return { ret: null, error: reply.error, after: changed ? changed.map((i) => sent[i]) : null };
+    // A napi Err carries no arguments back (effects report their writes inside an ok reply), so `after` is not compared.
+    if (!reply.ok) return { ret: null, error: reply.error, after: null };
     const value = JSON.parse(reply.text);
     if (!changed) return { ret: text(revive(value)), error: null, after: null };
     const after = changed.map((i) => (String(i) in value.after ? text(revive(value.after[i])) : sent[i]));
@@ -90,13 +91,13 @@
     return i;
   }
 
-  function report(key, unit, name, js, rust, micros) {
+  function report(key, unit, name, js, rust, micros, clockMoved) {
     // jsMs: the JS export's own run; rustMs: the port's run in Tauri, JSON parse of the arguments included.
     const row = (stats.byExport[key] ||= { same: 0, differ: 0, jsMs: 0, rustMs: 0 });
     row.jsMs += js.ms;
     row.rustMs += (micros || 0) / 1000;
     const parts = [["error", errorKind(js.error), errorKind(rust.error)], ["ret", js.ret, rust.ret]];
-    (js.after || []).forEach((a, i) => parts.push([`after[${i}]`, a, rust.after[i]]));
+    if (rust.after) js.after.forEach((a, i) => parts.push([`after[${i}]`, a, rust.after[i]]));
     const diff = parts.find(([, a, b]) => a !== b);
     if (!diff) {
       if (js.error !== rust.error) stats.messageOnly++;
@@ -112,7 +113,7 @@
     const cut = (s) => (s == null ? s : String(s).slice(from, from + LOG_CHARS));
     if (row.differ === 1) console.warn(`[rust-shadow] ${key} differs in ${part} at char ${at}`);
     invoke("core_shadow_log", {
-      entry: { unit, name, part, at, js: cut(part === "error" ? js.error : a), rust: cut(part === "error" ? rust.error : b), args: js.sent.map((s) => s.slice(0, LOG_CHARS)), micros },
+      entry: { unit, name, part, at, js: cut(part === "error" ? js.error : a), rust: cut(part === "error" ? rust.error : b), args: js.sent.map((s) => s.slice(0, LOG_CHARS)), micros, clockMoved },
     }).catch(() => {});
   }
 
@@ -123,7 +124,7 @@
       stats.notFound.push(key);
       return;
     }
-    holder[name] = function (...args) {
+    const shadowed = function (...args) {
       stats.calls++;
       if (depth > 0 || busy.has(key) || performance.now() < (nextAt[key] || 0)) return original.apply(this, args);
       const t0 = performance.now();
@@ -137,20 +138,24 @@
       const now = Date.now();
       const t1 = performance.now();
       let ret;
-      let error = null;
+      let error;
+      let threw = false;
       depth++;
       try {
         ret = original.apply(this, args);
       } catch (e) {
+        threw = true;
         error = e;
       } finally {
         depth--;
       }
+      // The port runs at `now`; if the clock ticked during the JS call, a timestamp written by it can differ by 1 ms.
+      const clockMoved = Date.now() !== now;
       const t2 = performance.now();
       const sent = sentValues.map((v) => JSON.stringify(v));
       let js = null;
       try {
-        js = jsOutcome(ret, error, args, sent, changed);
+        js = jsOutcome(ret, threw, error, args, sent, changed);
         js.ms = t2 - t1;
       } catch {
         nextAt[key] = Infinity;
@@ -164,7 +169,7 @@
         invoke("core_shadow", { unit, name, args: sentValues, now })
           .then((reply) => {
             if (reply.missing) throw new Error("no Rust port");
-            report(key, unit, name, js, rustOutcome(reply, changed, sent), reply.micros);
+            report(key, unit, name, js, rustOutcome(reply, changed, sent), reply.micros, clockMoved);
           })
           .catch((e) => {
             stats.failed++;
@@ -172,9 +177,12 @@
           })
           .finally(() => busy.delete(key));
       }
-      if (error) throw error;
+      if (threw) throw error;
       return ret;
     };
+    Object.defineProperty(shadowed, "name", { value: original.name });
+    Object.defineProperty(shadowed, "length", { value: original.length });
+    holder[name] = shadowed;
     stats.wrapped++;
   }
 
