@@ -1,0 +1,130 @@
+[package]
+name = "portbench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Times the 17 unit ports on their recorded inputs, through the bindings src-tauri calls."
+
+[workspace]
+
+[[bin]]
+name = "portbench"
+path = "src/main.rs"
+
+[dependencies]
+# Mirrors src-tauri: the same feature set, so the measured build is the one the app links.
+serde_json = { version = "1", features = ["raw_value"] }
+accounting-engine-rs = { path = "../../accounting-engine-rs" }
+accounting-recalc-rs = { path = "../../accounting-recalc-rs" }
+chart-of-accounts-rs = { path = "../../chart-of-accounts-rs" }
+debts-core-rs = { path = "../../debts-core-rs" }
+inventory-core-rs = { path = "../../inventory-core-rs" }
+month-close-rs = { path = "../../month-close-rs" }
+partner-identity-rs = { path = "../../partner-identity-rs" }
+partner-merge-rs = { path = "../../partner-merge-rs" }
+payroll-calc-rs = { path = "../../payroll-calc-rs" }
+product-case-dedupe-rs = { path = "../../product-case-dedupe-rs" }
+product-identity-rs = { path = "../../product-identity-rs" }
+reports-core-rs = { path = "../../reports-core-rs" }
+state-diff-rs = { path = "../../state-diff-rs" }
+sync-core-rs = { path = "../../sync-core-rs" }
+tax-reports-core-rs = { path = "../../tax-reports-core-rs" }
+tax-rules-rs = { path = "../../tax-rules-rs" }
+utils-core-rs = { path = "../../utils-core-rs" }
+
+# `release` is src-tauri's release profile as it stands: every unit crate builds at opt-level "s".
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+
+# `units3` adds the per-package override this branch proposes for src-tauri: the 17 ports at opt-level 3.
+[profile.units3]
+inherits = "release"
+
+[profile.units3.package.accounting-engine-rs]
+opt-level = 3
+[profile.units3.package.accounting-recalc-rs]
+opt-level = 3
+[profile.units3.package.chart-of-accounts-rs]
+opt-level = 3
+[profile.units3.package.debts-core-rs]
+opt-level = 3
+[profile.units3.package.inventory-core-rs]
+opt-level = 3
+[profile.units3.package.month-close-rs]
+opt-level = 3
+[profile.units3.package.partner-identity-rs]
+opt-level = 3
+[profile.units3.package.partner-merge-rs]
+opt-level = 3
+[profile.units3.package.payroll-calc-rs]
+opt-level = 3
+[profile.units3.package.product-case-dedupe-rs]
+opt-level = 3
+[profile.units3.package.product-identity-rs]
+opt-level = 3
+[profile.units3.package.reports-core-rs]
+opt-level = 3
+[profile.units3.package.state-diff-rs]
+opt-level = 3
+[profile.units3.package.sync-core-rs]
+opt-level = 3
+[profile.units3.package.tax-reports-core-rs]
+opt-level = 3
+[profile.units3.package.tax-rules-rs]
+opt-level = 3
+[profile.units3.package.utils-core-rs]
+opt-level = 3
+
+# `all3` raises every dependency, to show what the ports' own override leaves on the table.
+[profile.all3]
+inherits = "release"
+
+[profile.all3.package."*"]
+opt-level = 3
+
+# `shipped` is what src-tauri/Cargo.toml now asks for: the 17 ports plus the two crates they call
+# into for every value they read or write. Per-package overrides are not inherited, so they repeat.
+[profile.shipped]
+inherits = "release"
+
+[profile.shipped.package.accounting-engine-rs]
+opt-level = 3
+[profile.shipped.package.accounting-recalc-rs]
+opt-level = 3
+[profile.shipped.package.chart-of-accounts-rs]
+opt-level = 3
+[profile.shipped.package.debts-core-rs]
+opt-level = 3
+[profile.shipped.package.inventory-core-rs]
+opt-level = 3
+[profile.shipped.package.month-close-rs]
+opt-level = 3
+[profile.shipped.package.partner-identity-rs]
+opt-level = 3
+[profile.shipped.package.partner-merge-rs]
+opt-level = 3
+[profile.shipped.package.payroll-calc-rs]
+opt-level = 3
+[profile.shipped.package.product-case-dedupe-rs]
+opt-level = 3
+[profile.shipped.package.product-identity-rs]
+opt-level = 3
+[profile.shipped.package.reports-core-rs]
+opt-level = 3
+[profile.shipped.package.state-diff-rs]
+opt-level = 3
+[profile.shipped.package.sync-core-rs]
+opt-level = 3
+[profile.shipped.package.tax-reports-core-rs]
+opt-level = 3
+[profile.shipped.package.tax-rules-rs]
+opt-level = 3
+[profile.shipped.package.utils-core-rs]
+opt-level = 3
+[profile.shipped.package.serde_json]
+opt-level = 3
+[profile.shipped.package.indexmap]
+opt-level = 3
