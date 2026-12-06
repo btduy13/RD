@@ -112,7 +112,8 @@ const revive = (v) => Array.isArray(v) ? v.map(revive)
   console.log(`rust-shadow: ${calls} recorded calls, ${s.sampled} sampled, ${s.same} same, ${s.differ} differ, ${s.failed} failed, ${s.messageOnly} same error kind with other text`);
   if (process.env.SHADOW_DUMP) fs.writeFileSync(process.env.SHADOW_DUMP, JSON.stringify(diffs));
   for (const d of diffs.slice(0, 20)) console.log(`  DIFF ${d.unit}/${d.name} ${d.part} at ${d.at}\n    js:   ${String(d.js).slice(0, 160)}\n    rust: ${String(d.rust).slice(0, 160)}`);
-  if (s.sampled !== calls || s.differ || s.failed) process.exit(1);
+  // The page script keeps a 30 s summary timer, so exit explicitly either way.
+  process.exit(s.sampled !== calls || s.differ || s.failed ? 1 : 0);
 })().catch((e) => {
   console.error(e);
   process.exit(1);
