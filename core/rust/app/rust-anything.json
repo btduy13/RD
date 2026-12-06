@@ -180,6 +180,18 @@
         "journalReportRows",
         "ledgerReportRows"
       ]
+    },
+    {
+      "name": "accounting-recalc",
+      "crate": "accounting-recalc-rs",
+      "path": "../accounting-recalc-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_ACCOUNTING_RECALC",
+      "unit": "accounting-recalc.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\accounting-recalc-rs\\shadow\\accounting-recalc.shadow.ts",
+      "kept": [
+        "allocateVatInCost"
+      ]
     }
   ],
   "kind": "library",
