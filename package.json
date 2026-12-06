@@ -74,6 +74,7 @@
     "build-win": "electron-builder build --win --x64",
     "tauri:dist": "node scripts/tauri-dist.js",
     "test:rust": "node scripts/tauri-dist.js --offline && cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:rust-shadow": "node scripts/rust-shadow-gen.js --check && node tests/rust-shadow-tests.js",
     "qc:tauri-store": "node scripts/qc/tauri-store-xcheck.js --db data/rd_local.db",
     "test:catalog-search": "node tests/catalog-search-tests.js"
   },

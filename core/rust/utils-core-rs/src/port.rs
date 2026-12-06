@@ -144,20 +144,25 @@ fn to_number(value: &Value) -> f64 {
     }
 }
 
-/// JS `SameValueZero`, the equality `Map` keys use. Two objects are the same key only when they
-/// are the same object, and every object a call carries is a distinct one.
+/// What JS `SameValueZero` compares, as a key that hashes: two values are the same key exactly
+/// when this is equal for both. `None` is a key equal to nothing, its own copy included: an
+/// object is the same key only when it is the same object, and every object a call carries is a
+/// distinct one.
+fn svz_key(v: &Value) -> Option<(u8, u64, Units)> {
+    // Every NaN is one key and `-0` is the key `0`, which is what `x == y || both NaN` says.
+    let fold = |n: f64| if n.is_nan() { f64::NAN } else { n + 0.0 }.to_bits();
+    match (js::as_number(v), js::string_units(v), v) {
+        (Some(n), _, _) => Some((0, fold(n), Units::new())),
+        (_, Some(u), _) => Some((1, 0, u)),
+        (_, _, Value::Null) => Some((2, 0, Units::new())),
+        (_, _, Value::Bool(b)) => Some((3, u64::from(*b), Units::new())),
+        _ => js::is_undefined(v).then(|| (4, 0, Units::new())),
+    }
+}
+
+/// JS `SameValueZero`, the equality `Map` keys use.
 fn same_value_zero(a: &Value, b: &Value) -> bool {
-    if let (Some(x), Some(y)) = (js::as_number(a), js::as_number(b)) {
-        return x == y || (x.is_nan() && y.is_nan());
-    }
-    if let (Some(x), Some(y)) = (js::string_units(a), js::string_units(b)) {
-        return x == y;
-    }
-    match (a, b) {
-        (Value::Null, Value::Null) => true,
-        (Value::Bool(x), Value::Bool(y)) => x == y,
-        _ => js::is_undefined(a) && js::is_undefined(b),
-    }
+    matches!((svz_key(a), svz_key(b)), (Some(x), Some(y)) if x == y)
 }
 
 // ---- strings ----------------------------------------------------------------------------------
@@ -556,12 +561,16 @@ pub fn build_partner_lookup(partners: Value) -> Result<Value, String> {
     let mut by_id: Map<String, Value> = Map::new();
     let mut by_name: Map<String, Value> = Map::new();
     let mut by_exact_id: Vec<(Value, Value)> = Vec::new();
+    // `new Map()` keeps the first entry for a key and answers `has` in constant time. The set
+    // only answers that question; `by_exact_id` stays the list the result is written from, and a
+    // key no `Map` entry can hold (`None`) is kept out of it, so it collides with nothing.
+    let mut seen_exact = std::collections::HashSet::new();
 
     if let Value::Array(items) = &partners {
         for x in items {
             if truthy(x) {
                 let id = prop(x, "id");
-                if !by_exact_id.iter().any(|(k, _)| same_value_zero(k, &id)) {
+                if svz_key(&id).is_none_or(|k| seen_exact.insert(k)) {
                     by_exact_id.push((id, x.clone()));
                 }
             }

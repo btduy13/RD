@@ -3,6 +3,8 @@
 
 mod close;
 mod commands;
+mod core_shadow;
+mod core_shadow_table;
 mod instance_lock;
 pub mod store;
 
@@ -114,6 +116,9 @@ fn with_store<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::print::print_to_pdf,
             commands::print::print_html_to_pdf,
             commands::print::print_html,
+            core_shadow::core_shadow,
+            core_shadow::core_shadow_enabled,
+            core_shadow::core_shadow_log,
             close::close_window
         ])
 }

@@ -82,14 +82,11 @@ pub fn apply_stock_item(b: String, r#type: String, item: String) -> napi::Result
         let item = crate::js::from_json(&item)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::apply_stock_item(&mut b, r#type, item) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&b).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), b);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
@@ -295,14 +292,11 @@ pub fn apply_partner_opening_totals(target_state: String) -> napi::Result<String
         let mut target_state = crate::js::from_json(&target_state)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::apply_partner_opening_totals(&mut target_state) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&target_state).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), target_state);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )

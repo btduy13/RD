@@ -7,7 +7,9 @@
 
 #![allow(dead_code)]
 
+use std::borrow::Cow;
 use std::collections::HashMap;
+use std::sync::OnceLock;
 
 use serde_json::{Map, Value, json};
 
@@ -619,6 +621,32 @@ fn index_or_undefined(items: &[Value], key: &str) -> Value {
         .and_then(|i| items.get(i as usize))
         .cloned()
         .unwrap_or_else(undefined)
+}
+
+/// The one `undefined`, for a read that hands back a borrow.
+pub fn undefined_ref() -> &'static Value {
+    static UNDEFINED: OnceLock<Value> = OnceLock::new();
+    UNDEFINED.get_or_init(undefined)
+}
+
+/// `get`, lending the value where it is already one of `v`'s own rather than copying the subtree.
+/// A read that has to build its answer (a `length`, a string index, a marker) goes through `get`,
+/// so the two agree value for value.
+pub fn get_ref<'a>(v: &'a Value, key: &str) -> Result<Cow<'a, Value>, String> {
+    if is_nullish(v) {
+        return Err(read_of(v, key));
+    }
+    let found = match v {
+        Value::Array(items) if key != "length" => {
+            array_index(key).and_then(|i| items.get(i as usize))
+        }
+        Value::Object(_) => match plain_object(v) {
+            Some(o) => o.get(key),
+            None => return get(v, key).map(Cow::Owned),
+        },
+        _ => return get(v, key).map(Cow::Owned),
+    };
+    Ok(Cow::Borrowed(found.unwrap_or_else(|| undefined_ref())))
 }
 
 fn unit_get(u: &[u16], key: &str) -> Value {
