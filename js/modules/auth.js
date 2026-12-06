@@ -649,9 +649,12 @@ function autoTagRoleButtons() {
   const writeKeywords = ["lập", "thêm", "sửa", "xóa", "nhập excel", "lưu", "ghi sổ", "bỏ ghi", "trộn", "revert"];
   const adminKeywords = ["sao lưu", "khôi phục", "tính lại", "cấu hình", "thiết lập", "reset", "đồng bộ lại"];
 
-  document.querySelectorAll("button, a.btn, .btn, .icon-btn").forEach(btn => {
-    if (btn.hasAttribute("data-role-required")) return;
-
+  // Lọc "chưa gắn nhãn" đặt thẳng trong bộ chọn, thay cho câu lệnh thoát sớm ở đầu vòng lặp: cùng một tập
+  // phần tử, cùng thứ tự tài liệu, nhưng không dựng danh sách 1.069 nút rồi bỏ đi quá nửa mỗi lần DOM đổi.
+  // Quan sát viên này chạy ~113 lần trong lúc mở app, nên phần bỏ đi ấy là phần lớn chi phí của nó.
+  document.querySelectorAll(
+    "button:not([data-role-required]), a.btn:not([data-role-required]), .btn:not([data-role-required]), .icon-btn:not([data-role-required])"
+  ).forEach(btn => {
     const text = (btn.innerText || btn.textContent || "").toLowerCase().trim();
     const onclick = (btn.getAttribute("onclick") || "").toLowerCase();
 

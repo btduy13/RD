@@ -86,4 +86,40 @@ test('giá trị kho tại một ngày (calculateInventoryValueAt) khớp kết 
   assert.strictEqual(Math.round(atEnd), Math.round(p.totalValue));
 });
 
+test('phiếu trả hàng ghi trước hóa đơn gốc trả tiền mặt từ ngưỡng: thuế ghi giảm 156 ngay từ lượt đầu', () => {
+  // Lỗi cũ: phiếu trả đọc vatNonDeductible của phiếu mua gốc, trường chỉ ghi khi lượt tính tới phiếu mua đó,
+  // nên lượt 1 ghi giảm 1331, lượt 2 ghi giảm 156.
+  const vat = (productId, qty, price) => ({ ...item(productId, qty, price), vatRate: 5 });
+  const c = context(
+    [{ id: 'P1', name: 'Bồn nước', initialStock: 100, initialCost: 100000 }],
+    [{ id: 'NK-01', type: 'purchase', date: '2026-12-10', partnerId: 'NCC', paymentMethod: '111', taxRate: 5, invoiceNo: '1006',
+       items: [vat('P1', 50, 400000)], isManual: true },
+     { id: 'MTL-02', type: 'purchase_return', date: '2026-02-01', partnerId: 'NCC', paymentMethod: '111', taxRate: 5,
+       originalInvoiceNo: '1006', items: [vat('P1', 4, 400000)], isManual: true }]
+  );
+  const vatEntry = () => c.state.vouchers.find(v => v.id === 'MTL-02').entries.filter(e => e.amount === 80000).map(e => `${e.debit}/${e.credit}`).join(',');
+  c.recalculateAccounting(false);
+  const first = snapshot(c);
+  assert.strictEqual(vatEntry(), '111/156', 'lượt 1');
+  c.recalculateAccounting(false);
+  assert.strictEqual(snapshot(c), first, 'lượt 2 khác lượt 1');
+});
+
+// Tồn đầu kỳ chốt từ actualStock trừ lịch sử máy đang có: mỗi máy chốt một số khác. Phải có dấu mới để sync đẩy lần
+// chốt đầu tiên lên cloud; lượt tính sau không chốt lại nên giữ nguyên dấu (không đẩy lại).
+test('chốt tồn đầu kỳ ghi dấu _updatedAt mới một lần để sync đẩy lên', () => {
+  const c = context(
+    [{ id: 'P2', name: 'Van bi', actualStock: 7, _updatedAt: 5 }, { id: 'P3', name: 'Co ren', initialStock: 2, initialCost: 10, _updatedAt: 5 }],
+    [{ id: 'NK9', type: 'purchase', date: '2026-01-10', partnerId: 'NCC', paymentMethod: '331', items: [item('P2', 3, 100)], isImported: true }]
+  );
+  c.recalculateAccounting(false);
+  const p2 = c.state.products.find(p => p.id === 'P2');
+  assert.strictEqual(p2.initialStock, 4, 'tồn đầu = actualStock − nhập của phiếu nạp Excel');
+  assert.ok(p2._updatedAt > 5, 'sản phẩm vừa chốt có dấu mới');
+  assert.strictEqual(c.state.products.find(p => p.id === 'P3')._updatedAt, 5, 'sản phẩm đã chốt giữ dấu cũ');
+  const stamped = p2._updatedAt;
+  c.recalculateAccounting(false);
+  assert.strictEqual(p2._updatedAt, stamped, 'lượt sau không chốt lại');
+});
+
 console.log(`recalc idempotence tests passed (${n})`);

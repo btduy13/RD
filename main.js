@@ -1394,6 +1394,48 @@ function readStateFromSQLite() {
   return runSchemaMigrations(stateObj);
 }
 
+// Cùng dữ liệu như readStateFromSQLite, nhưng trả về CHUỖI JSON.
+// Cột `data` của từng dòng đã là JSON, nên chỉ nối chuỗi: tiến trình chính không phân tích 21k dòng và IPC chỉ
+// chuyển một chuỗi thay vì nhân bản (structured clone) cả cây đối tượng 19 MiB ở cả hai tiến trình.
+// Giao diện tự phân tích một lần; dòng hỏng làm JSON.parse lỗi, khi đó nó gọi lại nhánh cũ (validate) để bỏ qua
+// đúng dòng hỏng như trước.
+function readStateTextFromSQLite() {
+  requireDatabase();
+
+  const meta = {
+    companyName: "",
+    address: "",
+    taxCode: "",
+    accountingStandard: "TT200",
+    initialBalances: {},
+    partnerOpeningBalances: {},
+    deletedIds: [],
+    deletedCloudKeys: [],
+    _deletedCloudKeyTs: {}
+  };
+  const metadataRows = db.prepare('SELECT key, value FROM metadata').all();
+  for (const row of metadataRows) {
+    if (row.key !== '_lastModified' && !STATE_METADATA_KEYS.includes(row.key)) continue;
+    try {
+      const parsedVal = JSON.parse(row.value);
+      if (parsedVal !== null) meta[row.key] = parsedVal;
+    } catch (e) {
+      console.error(`[SQLiteStore] Lỗi parse metadata key ${row.key}:`, e);
+    }
+  }
+  // runSchemaMigrations chỉ đụng tới các khóa cấp cao (schemaVersion, partnerOpeningBalanceTs, deletedCloudKeys),
+  // không bao giờ đụng vouchers/products/partners, nên chạy trên phần metadata là tương đương.
+  runSchemaMigrations(meta);
+
+  // Thứ tự khóa products/partners/vouchers giống store.rs của Tauri, để hai vỏ sinh cùng một chuỗi.
+  const column = table => db.prepare(`SELECT data FROM ${table}`).all().map(row => row.data);
+  const products = column('products'), partners = column('partners'), vouchers = column('vouchers');
+  const head = JSON.stringify(meta);
+  const text = `${head.slice(0, -1)}${head.length > 2 ? ',' : ''}`
+    + `"products":[${products.join(',')}],"partners":[${partners.join(',')}],"vouchers":[${vouchers.join(',')}]}`;
+  return { text, isEmpty: vouchers.length === 0 && products.length === 0 };
+}
+
 // Đăng ký các IPC handlers
 ipcMain.handle('write-state-file', async (event, jsonData) => {
   try {
@@ -1416,8 +1458,14 @@ ipcMain.handle('write-state-delta', async (event, delta) => {
   }
 });
 
-ipcMain.handle('read-state-file', async (event) => {
+ipcMain.handle('read-state-file', async (event, options) => {
   try {
+    // Nhánh cũ (từng dòng một) chỉ chạy khi giao diện không phân tích được chuỗi: một dòng JSON hỏng được bỏ qua
+    // kèm log, thay vì làm hỏng cả lần nạp.
+    if (!(options && options.validate)) {
+      const { text, isEmpty } = readStateTextFromSQLite();
+      return { ok: true, data: text, isEmpty };
+    }
     const stateObj = readStateFromSQLite();
     if (!stateObj) {
       return { ok: true, data: getEmptyStateObject(), isEmpty: true };

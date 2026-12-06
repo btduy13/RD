@@ -127,6 +127,9 @@ function recalculateAccounting(shouldSave = true) {
   // Số dư đầu kỳ chốt một lần trên chính sản phẩm (initialStock/initialCost); sản phẩm chưa chốt lấy stock/avgCost hiện có.
   const purchasePrices = lastPurchasePrices(state.vouchers, productOf);
   state.products.forEach(p => {
+    // The plug depends on the vouchers this machine holds right now, so two machines plug different numbers. A new
+    // stamp makes sync push the first plug; every other machine then pulls it instead of plugging its own.
+    const plugged = p.initialStock === undefined || p.initialCost === undefined;
     if (p.initialStock === undefined) {
       // Sản phẩm nhập từ Excel có actualStock: tính ngược tồn đầu kỳ để tồn cuối kỳ chính là actualStock
       const changes = voucherChanges[p.id] || { purchases: 0, sales: 0 };
@@ -135,6 +138,7 @@ function recalculateAccounting(shouldSave = true) {
         : Number((p.stock || 0).toFixed(3));
     }
     if (p.initialCost === undefined) p.initialCost = p.avgCost || 0;
+    if (plugged) p._updatedAt = Math.max(Date.now(), (Number(p._updatedAt) || 0) + 1);
     if (p.lastPurchasePrice === undefined && p.excelRow && p.excelRow[20] !== undefined) p.lastPurchasePrice = safeParseFloat(p.excelRow[20]);
     productBalanceMap[p.id] = stockOpening(p, purchasePrices.get(String(p.id)));
   });
@@ -151,6 +155,9 @@ function recalculateAccounting(shouldSave = true) {
     const key = cashPurchaseDayKey(v);
     cashPurchaseDayTotals.set(key, (cashPurchaseDayTotals.get(key) || 0) + vat.subtotal + vat.tax);
   });
+  // Thuế GTGT của phiếu mua mất khấu trừ (trả tiền mặt từ ngưỡng, NĐ 181 Đ26): suy từ chính phiếu, không từ lượt tính trước.
+  const purchaseVatNonDeductible = (p, taxAmount = computeVatBreakdown(p.items, p.taxRate || 0).tax) =>
+    String(p.date || "") >= NEW_VAT_RULES_FROM && taxAmount > 0 && isCashOverVatThreshold(p, cashPurchaseDayTotals.get(cashPurchaseDayKey(p)) || 0);
   // Kết chuyển cuối kỳ sinh ngay tại vị trí của nó (sau mọi chứng từ cùng ngày) từ số dư lũy kế.
   const closeLedger = createCloseLedger(state);
 
@@ -176,7 +183,7 @@ function recalculateAccounting(shouldSave = true) {
       const taxAmount = vat.tax;
       const modern = String(v.date || "") >= NEW_VAT_RULES_FROM;
       // Thuế KHÔNG được khấu trừ (trả tiền mặt từ ngưỡng, NĐ 181 Đ26) tính vào giá 156 — quyết định trước vòng lặp để cộng vào giá trị kho.
-      const nonDeductible = modern && taxAmount > 0 && isCashOverVatThreshold(v, cashPurchaseDayTotals.get(cashPurchaseDayKey(v)) || 0);
+      const nonDeductible = purchaseVatNonDeductible(v, taxAmount);
       // Từ 2026 cả TT99 và TT133 đều tách thuế GTGT được khấu trừ vào 1331; chứng từ trước 2026 theo TT133 gộp thuế vào 156 như sổ cũ
       // — giá trị kho cũng gồm thuế đó để sổ 156 khớp kho (B4).
       const capitalizeVat = nonDeductible || (!modern && !isTT99Family(state.accountingStandard));
@@ -274,7 +281,7 @@ function recalculateAccounting(shouldSave = true) {
       // Trả lại theo hóa đơn gốc: theo đúng việc thuế của phiếu mua gốc có được khấu trừ hay không.
       const origNo = String(v.originalInvoiceNo ?? "").trim();
       const origPurchase = origNo ? state.vouchers.find(o => o.type === "purchase" && String(o.invoiceNo ?? "").trim() === origNo && (!v.partnerId || o.partnerId === v.partnerId)) : null;
-      const nonDeductiblePR = modernPR && taxAmountPR > 0 && (origPurchase ? !!origPurchase.vatNonDeductible : isCashOverVatThreshold(v, vatPR.subtotal + taxAmountPR));
+      const nonDeductiblePR = modernPR && taxAmountPR > 0 && (origPurchase ? purchaseVatNonDeductible(origPurchase) : isCashOverVatThreshold(v, vatPR.subtotal + taxAmountPR));
       const legacyTT133PR = !modernPR && !isTT99Family(state.accountingStandard);
       allocateVatInCost(v.items, nonDeductiblePR || legacyTT133PR ? taxAmountPR : 0, v.taxRate || 0);
       if (nonDeductiblePR) v.vatNonDeductible = true; else delete v.vatNonDeductible;

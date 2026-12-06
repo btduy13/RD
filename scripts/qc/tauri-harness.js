@@ -128,7 +128,8 @@ const where = (url, line) => `${path.basename(String(url || '').split('?')[0])}:
   const child = spawn(exe, [], { stdio: 'ignore', env: { ...process.env, RD_DB_PATH: db, RD_DATA_DIR: userData, RD_DOWNLOADS_DIR: downloads, RD_OPEN_LOG: openLog,
     ...(saveDir ? { RD_QC_SAVE_DIR: path.resolve(saveDir) } : {}),
     WEBVIEW2_USER_DATA_FOLDER: webviewData,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE localhost"` } });
+    // --online resolves host names, so a scenario can sync the DB copy with the real cloud (live-cloud-parity).
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}${process.argv.includes('--online') ? '' : ' --host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE localhost"'}` } });
   let exitedFlag = false;
   const exited = new Promise(r => child.once('exit', () => { exitedFlag = true; r(); }));
   let report;

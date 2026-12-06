@@ -1,13 +1,13 @@
 {
   "name": "rd-accounting",
-  "version": "3.8.7",
+  "version": "3.8.8",
   "description": "Phần mềm kế toán độc lập Công ty Cổ phần Rạng Đông",
   "main": "main.js",
   "scripts": {
     "postinstall": "electron-rebuild -f -w better-sqlite3",
     "rebuild:native": "electron-rebuild -f -w better-sqlite3",
     "start": "node ./node_modules/electron/cli.js .",
-    "test": "npm run test:cloud-sync && npm run test:online-sync && npm run test:multi-station && npm run test:workflow-sync && npm run test:core && npm run test:persistence && npm run test:platform && npm run test:partners && npm run test:debts && npm run test:reports && npm run test:cash && npm run test:prefs && npm run test:print && npm run test:printer && npm run test:print-layout && npm run test:print-template && npm run test:voucher-forms && npm run test:products && npm run test:catalog-search && npm run test:inventory && npm run test:shell && npm run test:cash-runtime && npm run test:sync-mismatch && npm run test:partner-id-sync && npm run test:accounting-order && npm run test:startup-sync && npm run test:accounting-standard && npm run test:debt-audit && npm run test:account-fix && npm run test:opening-sync && npm run test:tax-core && npm run test:tax-reports && npm run test:voucher-invoice && npm run test:payroll && npm run test:tax-calendar && npm run test:ui-hardening && npm run test:auth && npm run test:provisions && npm run test:fixed-assets && npm run test:period-lock && npm run test:dashboard && npm run test:book-fixes && npm run test:month-close && npm run test:period-matrix && npm run test:horizon && npm run test:voucher-pane && npm run test:recalc-idempotence && npm run test:inventory-posting && npm run test:instance-lock && npm run test:browser-storage",
+    "test": "npm run test:cloud-sync && npm run test:online-sync && npm run test:multi-station && npm run test:workflow-sync && npm run test:core && npm run test:persistence && npm run test:platform && npm run test:partners && npm run test:debts && npm run test:reports && npm run test:cash && npm run test:prefs && npm run test:print && npm run test:printer && npm run test:print-layout && npm run test:print-template && npm run test:voucher-forms && npm run test:products && npm run test:catalog-search && npm run test:inventory && npm run test:shell && npm run test:cash-runtime && npm run test:sync-mismatch && npm run test:sync-loss-audit && npm run test:partner-id-sync && npm run test:accounting-order && npm run test:startup-sync && npm run test:accounting-standard && npm run test:debt-audit && npm run test:account-fix && npm run test:opening-sync && npm run test:tax-core && npm run test:tax-reports && npm run test:voucher-invoice && npm run test:payroll && npm run test:tax-calendar && npm run test:ui-hardening && npm run test:auth && npm run test:provisions && npm run test:fixed-assets && npm run test:period-lock && npm run test:dashboard && npm run test:book-fixes && npm run test:month-close && npm run test:period-matrix && npm run test:horizon && npm run test:voucher-pane && npm run test:recalc-idempotence && npm run test:inventory-posting && npm run test:instance-lock && npm run test:browser-storage",
     "test:browser-storage": "node tests/browser-storage-carry-tests.js",
     "test:inventory-posting": "node tests/inventory-posting-tests.js",
     "test:recalc-idempotence": "node tests/recalc-idempotence-tests.js",
@@ -30,6 +30,7 @@
     "test:account-fix": "node tests/account-correction-tests.js",
     "test:opening-sync": "node tests/opening-total-sync-tests.js",
     "test:sync-mismatch": "node tests/cloud-sync-mismatch-tests.js",
+    "test:sync-loss-audit": "node tests/sync-loss-audit-tests.js",
     "test:partner-id-sync": "node tests/partner-id-change-sync-tests.js",
     "test:accounting-order": "node tests/accounting-order-tests.js",
     "test:startup-sync": "node tests/startup-migration-sync-tests.js",
@@ -73,7 +74,7 @@
     "rangdong",
     "desktop-app"
   ],
-  "author": "Antigravity",
+  "author": "Công ty Cổ phần Rạng Đông",
   "license": "MIT",
   "devDependencies": {
     "@electron/rebuild": "^4.0.4",

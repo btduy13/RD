@@ -11,11 +11,23 @@
   <meta name="color-scheme" content="dark light">
   <title>RD Accounting - Phần Mềm Kế Toán Rạng Đông</title>
 
-  <!-- Font giao diện: Public Sans (đủ dấu tiếng Việt, số tabular) -->
+  <!-- Font giao diện: Public Sans (đủ dấu tiếng Việt, số tabular). Nạp KHÔNG CHẶN.
+       Một thẻ link stylesheet trỏ ra mạng chặn mọi tệp mã phía dưới cho tới khi tải xong: đo trên máy thật với
+       bộ nhớ đệm HTTP rỗng, nó đẩy domInteractive từ ~0,27 s lên ~2,1 s và readyState complete lên ~3,8 s, nên
+       cả phần khởi động phải chờ một vòng mạng (ngoại tuyến thì chờ hết thời gian chờ).
+       preload rồi đổi rel khi tải xong giữ đúng phông chữ cũ, mà mã khởi động chạy ngay; display=swap lo phần
+       chữ hiện bằng phông hệ thống (styles.css đã khai báo đủ dự phòng) trong lúc chờ.
+       Lưu ý cho người sửa: đừng viết thẻ mã nguồn trong chú thích này — tests/voucher-template-editor-electron-runner.js
+       cắt index.html bằng biểu thức chính quy và sẽ cắt nhầm cả hai thẻ CSS bên dưới. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet">
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet">
+  </noscript>
 
   <!-- File CSS tùy biến -->
   <link rel="stylesheet" href="styles.css">

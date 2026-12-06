@@ -37,7 +37,21 @@ function compareVouchersForAccounting(a, b) {
 // Resolves a voucher's partner id for COMPUTATION / lookups only; never writes back to the voucher.
 // Exact (trimmed) id match wins; otherwise a strict name/id lookup, but a name shared by several
 // partners is not guessed (raw id is kept).
+// Bảng tra dựng lại cho 9,5k đối tác ở mỗi lời gọi, mà một lần vẽ gọi nhiều lần (riêng tab Công nợ gọi
+// vài lần). Nhớ lại theo chính mảng partners và độ dài của nó — đúng quy ước làm mới của bộ nhớ đệm đối tác
+// trong utils.js, mà chính hàm này đã dựa vào: resolver gọi getPartnerForVoucher. Sửa id/tên tại chỗ thì gọi
+// invalidatePartnerCache(), nó xóa luôn bộ nhớ này.
+let voucherPartnerResolverCache = null;
+function invalidateVoucherPartnerResolverCache() {
+  voucherPartnerResolverCache = null;
+}
+
 function createVoucherPartnerResolver(partners) {
+  const cached = voucherPartnerResolverCache;
+  if (cached && cached.partners === partners
+      && cached.length === (Array.isArray(partners) ? partners.length : 0)) {
+    return cached.resolver;
+  }
   const idSet = new Set();
   const idByUpper = new Map();
   const nameCount = Object.create(null);
@@ -51,7 +65,7 @@ function createVoucherPartnerResolver(partners) {
     const nk = p.name !== undefined && p.name !== null ? String(p.name).trim().toLowerCase() : "";
     if (nk) nameCount[nk] = (nameCount[nk] || 0) + 1;
   });
-  return function resolveVoucherPartnerId(v) {
+  const resolver = function resolveVoucherPartnerId(v) {
     if (!v) return "";
     const raw = v.partnerId !== undefined && v.partnerId !== null ? String(v.partnerId) : "";
     if (idSet.has(raw.trim())) return raw.trim();
@@ -66,6 +80,8 @@ function createVoucherPartnerResolver(partners) {
     if (nk && nameCount[nk] > 1) return raw;
     return String(p.id);
   };
+  voucherPartnerResolverCache = { partners, length: Array.isArray(partners) ? partners.length : 0, resolver };
+  return resolver;
 }
 
 // Sản phẩm của một dòng hàng, chỉ để tính và hiển thị (không ghi lại chứng từ). Mã trùng chính xác thắng; không có thì
@@ -785,6 +801,7 @@ window.classifyRetailDoubleCash = classifyRetailDoubleCash;
 window.classifyLegacyInventoryAdjusts = classifyLegacyInventoryAdjusts;
 window.isBankLikePartner = isBankLikePartner;
 window.createVoucherPartnerResolver = createVoucherPartnerResolver;
+window.invalidateVoucherPartnerResolverCache = invalidateVoucherPartnerResolverCache;
 window.createProductResolver = createProductResolver;
 window.compareVouchersForAccounting = compareVouchersForAccounting;
 window.calculateInventoryValueAt = calculateInventoryValueAt;
