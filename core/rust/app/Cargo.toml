@@ -17,5 +17,6 @@ month-close-rs = { path = "../month-close-rs" }
 utils-core-rs = { path = "../utils-core-rs" }
 sync-core-rs = { path = "../sync-core-rs" }
 product-identity-rs = { path = "../product-identity-rs" }
+partner-identity-rs = { path = "../partner-identity-rs" }
 
 [workspace]

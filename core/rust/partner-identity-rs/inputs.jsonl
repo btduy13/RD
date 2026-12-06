@@ -1,0 +1,660 @@
+{"fn":"findPartnerByIdentity","args":["Không gian xanh",[{"id":"GH1","name":"Green Home","type":"enterprise"},{"id":"KGX1","name":"Không Gian Xanh (KH7974T02/2026)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH9999)",[{"id":"GH1","name":"Green Home","type":"enterprise"},{"id":"KGX1","name":"Không Gian Xanh (KH7974T02/2026)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Nhà Xanh",[{"id":"GH1","name":"Green Home","type":"enterprise"},{"id":"KGX1","name":"Không Gian Xanh (KH7974T02/2026)","type":"project"}]]}
+{"fn":"getPartnerGroupDisplayName","args":["Anh Minh","Anh Minh"]}
+{"fn":"getPartnerGroupDisplayName","args":["Chị Lan","Chị Lan"]}
+{"fn":"getPartnerGroupDisplayName","args":["Nhà cung cấp Sao","Nhà cung cấp Sao"]}
+{"fn":"getPartnerGroupDisplayName","args":["Công ty Alpha","Công ty Alpha"]}
+{"fn":"getPartnerGroupDisplayName","args":["Công trình A","Công trình A"]}
+{"fn":"getPartnerGroupDisplayName","args":["Công ty TNHH ABC (KH12)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cty Không Gian Xanh (KH1/2026)"]}
+{"fn":"getPartnerGroupKey","args":["Anh Minh"]}
+{"fn":"getPartnerGroupKey","args":["Chị Lan"]}
+{"fn":"getPartnerGroupKey","args":["Nhà cung cấp Sao"]}
+{"fn":"getPartnerGroupKey","args":["Công ty Alpha"]}
+{"fn":"getPartnerGroupKey","args":["Công trình A"]}
+{"fn":"getPartnerGroupKey","args":["Công ty TNHH ABC (KH12)"]}
+{"fn":"getPartnerGroupKey","args":["Cty CP Xây Dựng Đông Á"]}
+{"fn":"getPartnerGroupKey","args":["Green Home (KHT02/2023R)"]}
+{"fn":"normalizePartnerNameForIdentity","args":["Green Home"]}
+{"fn":"getPartnerIdentityRule","args":["Green Home"]}
+{"fn":"getPartnerIdentityKey","args":["Green Home"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Green Home"]}
+{"fn":"getPartnerGroupKey","args":["Green Home"]}
+{"fn":"getPartnerGroupDisplayName","args":["Green Home"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Green Home"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Green Home","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Green Home",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["  GREENHOME  "]}
+{"fn":"getPartnerIdentityRule","args":["  GREENHOME  "]}
+{"fn":"getPartnerIdentityKey","args":["  GREENHOME  "]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["  GREENHOME  "]}
+{"fn":"getPartnerGroupKey","args":["  GREENHOME  "]}
+{"fn":"getPartnerGroupDisplayName","args":["  GREENHOME  "]}
+{"fn":"getPartnerIdentityDisplayName","args":["  GREENHOME  "]}
+{"fn":"getPartnerIdentityDisplayName","args":["  GREENHOME  ","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["  GREENHOME  ",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["green   home ltd"]}
+{"fn":"getPartnerIdentityRule","args":["green   home ltd"]}
+{"fn":"getPartnerIdentityKey","args":["green   home ltd"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["green   home ltd"]}
+{"fn":"getPartnerGroupKey","args":["green   home ltd"]}
+{"fn":"getPartnerGroupDisplayName","args":["green   home ltd"]}
+{"fn":"getPartnerIdentityDisplayName","args":["green   home ltd"]}
+{"fn":"getPartnerIdentityDisplayName","args":["green   home ltd","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["green   home ltd",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Xanh Greenhome2"]}
+{"fn":"getPartnerIdentityRule","args":["Xanh Greenhome2"]}
+{"fn":"getPartnerIdentityKey","args":["Xanh Greenhome2"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Xanh Greenhome2"]}
+{"fn":"getPartnerGroupKey","args":["Xanh Greenhome2"]}
+{"fn":"getPartnerGroupDisplayName","args":["Xanh Greenhome2"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Xanh Greenhome2"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Xanh Greenhome2","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Xanh Greenhome2",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["greenhomes"]}
+{"fn":"getPartnerIdentityRule","args":["greenhomes"]}
+{"fn":"getPartnerIdentityKey","args":["greenhomes"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["greenhomes"]}
+{"fn":"getPartnerGroupKey","args":["greenhomes"]}
+{"fn":"getPartnerGroupDisplayName","args":["greenhomes"]}
+{"fn":"getPartnerIdentityDisplayName","args":["greenhomes"]}
+{"fn":"getPartnerIdentityDisplayName","args":["greenhomes","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["greenhomes",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Không  Gian\tXanh"]}
+{"fn":"getPartnerIdentityRule","args":["Không  Gian\tXanh"]}
+{"fn":"getPartnerIdentityKey","args":["Không  Gian\tXanh"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Không  Gian\tXanh"]}
+{"fn":"getPartnerGroupKey","args":["Không  Gian\tXanh"]}
+{"fn":"getPartnerGroupDisplayName","args":["Không  Gian\tXanh"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Không  Gian\tXanh"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Không  Gian\tXanh","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Không  Gian\tXanh",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["KHONG GIAN XANH (KH1)"]}
+{"fn":"getPartnerIdentityRule","args":["KHONG GIAN XANH (KH1)"]}
+{"fn":"getPartnerIdentityKey","args":["KHONG GIAN XANH (KH1)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["KHONG GIAN XANH (KH1)"]}
+{"fn":"getPartnerGroupKey","args":["KHONG GIAN XANH (KH1)"]}
+{"fn":"getPartnerGroupDisplayName","args":["KHONG GIAN XANH (KH1)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["KHONG GIAN XANH (KH1)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["KHONG GIAN XANH (KH1)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["KHONG GIAN XANH (KH1)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Khong gianxanh"]}
+{"fn":"getPartnerIdentityRule","args":["Khong gianxanh"]}
+{"fn":"getPartnerIdentityKey","args":["Khong gianxanh"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Khong gianxanh"]}
+{"fn":"getPartnerGroupKey","args":["Khong gianxanh"]}
+{"fn":"getPartnerGroupDisplayName","args":["Khong gianxanh"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Khong gianxanh"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Khong gianxanh","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Khong gianxanh",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Đại Lý Khong Gian Xanh"]}
+{"fn":"getPartnerIdentityRule","args":["Đại Lý Khong Gian Xanh"]}
+{"fn":"getPartnerIdentityKey","args":["Đại Lý Khong Gian Xanh"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Đại Lý Khong Gian Xanh"]}
+{"fn":"getPartnerGroupKey","args":["Đại Lý Khong Gian Xanh"]}
+{"fn":"getPartnerGroupDisplayName","args":["Đại Lý Khong Gian Xanh"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Đại Lý Khong Gian Xanh"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Đại Lý Khong Gian Xanh","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Đại Lý Khong Gian Xanh",0]}
+{"fn":"normalizePartnerNameForIdentity","args":[""]}
+{"fn":"getPartnerIdentityRule","args":[""]}
+{"fn":"getPartnerIdentityKey","args":[""]}
+{"fn":"stripPartnerSuffixForGroupKey","args":[""]}
+{"fn":"getPartnerGroupKey","args":[""]}
+{"fn":"getPartnerGroupDisplayName","args":[""]}
+{"fn":"getPartnerIdentityDisplayName","args":[""]}
+{"fn":"getPartnerIdentityDisplayName","args":["","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["",0]}
+{"fn":"normalizePartnerNameForIdentity","args":[null]}
+{"fn":"getPartnerIdentityRule","args":[null]}
+{"fn":"getPartnerIdentityKey","args":[null]}
+{"fn":"stripPartnerSuffixForGroupKey","args":[null]}
+{"fn":"getPartnerGroupKey","args":[null]}
+{"fn":"getPartnerGroupDisplayName","args":[null]}
+{"fn":"getPartnerIdentityDisplayName","args":[null]}
+{"fn":"getPartnerIdentityDisplayName","args":[null,"fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":[null,0]}
+{"fn":"normalizePartnerNameForIdentity","args":[0]}
+{"fn":"getPartnerIdentityRule","args":[0]}
+{"fn":"getPartnerIdentityKey","args":[0]}
+{"fn":"stripPartnerSuffixForGroupKey","args":[0]}
+{"fn":"getPartnerGroupKey","args":[0]}
+{"fn":"getPartnerGroupDisplayName","args":[0]}
+{"fn":"getPartnerIdentityDisplayName","args":[0]}
+{"fn":"getPartnerIdentityDisplayName","args":[0,"fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":[0,0]}
+{"fn":"normalizePartnerNameForIdentity","args":[123]}
+{"fn":"getPartnerIdentityRule","args":[123]}
+{"fn":"getPartnerIdentityKey","args":[123]}
+{"fn":"stripPartnerSuffixForGroupKey","args":[123]}
+{"fn":"getPartnerGroupKey","args":[123]}
+{"fn":"getPartnerGroupDisplayName","args":[123]}
+{"fn":"getPartnerIdentityDisplayName","args":[123]}
+{"fn":"getPartnerIdentityDisplayName","args":[123,"fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":[123,0]}
+{"fn":"normalizePartnerNameForIdentity","args":[["a","b"]]}
+{"fn":"getPartnerIdentityRule","args":[["a","b"]]}
+{"fn":"getPartnerIdentityKey","args":[["a","b"]]}
+{"fn":"stripPartnerSuffixForGroupKey","args":[["a","b"]]}
+{"fn":"getPartnerGroupKey","args":[["a","b"]]}
+{"fn":"getPartnerGroupDisplayName","args":[["a","b"]]}
+{"fn":"getPartnerIdentityDisplayName","args":[["a","b"]]}
+{"fn":"getPartnerIdentityDisplayName","args":[["a","b"],"fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":[["a","b"],0]}
+{"fn":"normalizePartnerNameForIdentity","args":[{"x":1}]}
+{"fn":"getPartnerIdentityRule","args":[{"x":1}]}
+{"fn":"getPartnerIdentityKey","args":[{"x":1}]}
+{"fn":"stripPartnerSuffixForGroupKey","args":[{"x":1}]}
+{"fn":"getPartnerGroupKey","args":[{"x":1}]}
+{"fn":"getPartnerGroupDisplayName","args":[{"x":1}]}
+{"fn":"getPartnerIdentityDisplayName","args":[{"x":1}]}
+{"fn":"getPartnerIdentityDisplayName","args":[{"x":1},"fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":[{"x":1},0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Cty TNHH Mai Linh (NCC01)"]}
+{"fn":"getPartnerIdentityRule","args":["Cty TNHH Mai Linh (NCC01)"]}
+{"fn":"getPartnerIdentityKey","args":["Cty TNHH Mai Linh (NCC01)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Cty TNHH Mai Linh (NCC01)"]}
+{"fn":"getPartnerGroupKey","args":["Cty TNHH Mai Linh (NCC01)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cty TNHH Mai Linh (NCC01)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH Mai Linh (NCC01)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH Mai Linh (NCC01)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH Mai Linh (NCC01)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Công ty Cổ phần Sao Mai"]}
+{"fn":"getPartnerIdentityRule","args":["Công ty Cổ phần Sao Mai"]}
+{"fn":"getPartnerIdentityKey","args":["Công ty Cổ phần Sao Mai"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Công ty Cổ phần Sao Mai"]}
+{"fn":"getPartnerGroupKey","args":["Công ty Cổ phần Sao Mai"]}
+{"fn":"getPartnerGroupDisplayName","args":["Công ty Cổ phần Sao Mai"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Công ty Cổ phần Sao Mai"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Công ty Cổ phần Sao Mai","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Công ty Cổ phần Sao Mai",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Công ty CP Sao"]}
+{"fn":"getPartnerIdentityRule","args":["Công ty CP Sao"]}
+{"fn":"getPartnerIdentityKey","args":["Công ty CP Sao"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Công ty CP Sao"]}
+{"fn":"getPartnerGroupKey","args":["Công ty CP Sao"]}
+{"fn":"getPartnerGroupDisplayName","args":["Công ty CP Sao"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Công ty CP Sao"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Công ty CP Sao","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Công ty CP Sao",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Cty TNHH SX TM DV Bình An"]}
+{"fn":"getPartnerIdentityRule","args":["Cty TNHH SX TM DV Bình An"]}
+{"fn":"getPartnerIdentityKey","args":["Cty TNHH SX TM DV Bình An"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Cty TNHH SX TM DV Bình An"]}
+{"fn":"getPartnerGroupKey","args":["Cty TNHH SX TM DV Bình An"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cty TNHH SX TM DV Bình An"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH SX TM DV Bình An"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH SX TM DV Bình An","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH SX TM DV Bình An",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Cty TNHH SX TM Bình"]}
+{"fn":"getPartnerIdentityRule","args":["Cty TNHH SX TM Bình"]}
+{"fn":"getPartnerIdentityKey","args":["Cty TNHH SX TM Bình"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Cty TNHH SX TM Bình"]}
+{"fn":"getPartnerGroupKey","args":["Cty TNHH SX TM Bình"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cty TNHH SX TM Bình"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH SX TM Bình"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH SX TM Bình","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH SX TM Bình",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Cty TNHH TM DV Hoa"]}
+{"fn":"getPartnerIdentityRule","args":["Cty TNHH TM DV Hoa"]}
+{"fn":"getPartnerIdentityKey","args":["Cty TNHH TM DV Hoa"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Cty TNHH TM DV Hoa"]}
+{"fn":"getPartnerGroupKey","args":["Cty TNHH TM DV Hoa"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cty TNHH TM DV Hoa"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH TM DV Hoa"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH TM DV Hoa","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH TM DV Hoa",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Cty TNHH DV Lá"]}
+{"fn":"getPartnerIdentityRule","args":["Cty TNHH DV Lá"]}
+{"fn":"getPartnerIdentityKey","args":["Cty TNHH DV Lá"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Cty TNHH DV Lá"]}
+{"fn":"getPartnerGroupKey","args":["Cty TNHH DV Lá"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cty TNHH DV Lá"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH DV Lá"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH DV Lá","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty TNHH DV Lá",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Doanh nghiệp Tân Phát"]}
+{"fn":"getPartnerIdentityRule","args":["Doanh nghiệp Tân Phát"]}
+{"fn":"getPartnerIdentityKey","args":["Doanh nghiệp Tân Phát"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Doanh nghiệp Tân Phát"]}
+{"fn":"getPartnerGroupKey","args":["Doanh nghiệp Tân Phát"]}
+{"fn":"getPartnerGroupDisplayName","args":["Doanh nghiệp Tân Phát"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Doanh nghiệp Tân Phát"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Doanh nghiệp Tân Phát","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Doanh nghiệp Tân Phát",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["DN Tân Phát"]}
+{"fn":"getPartnerIdentityRule","args":["DN Tân Phát"]}
+{"fn":"getPartnerIdentityKey","args":["DN Tân Phát"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["DN Tân Phát"]}
+{"fn":"getPartnerGroupKey","args":["DN Tân Phát"]}
+{"fn":"getPartnerGroupDisplayName","args":["DN Tân Phát"]}
+{"fn":"getPartnerIdentityDisplayName","args":["DN Tân Phát"]}
+{"fn":"getPartnerIdentityDisplayName","args":["DN Tân Phát","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["DN Tân Phát",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["dn"]}
+{"fn":"getPartnerIdentityRule","args":["dn"]}
+{"fn":"getPartnerIdentityKey","args":["dn"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["dn"]}
+{"fn":"getPartnerGroupKey","args":["dn"]}
+{"fn":"getPartnerGroupDisplayName","args":["dn"]}
+{"fn":"getPartnerIdentityDisplayName","args":["dn"]}
+{"fn":"getPartnerIdentityDisplayName","args":["dn","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["dn",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["cty"]}
+{"fn":"getPartnerIdentityRule","args":["cty"]}
+{"fn":"getPartnerIdentityKey","args":["cty"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["cty"]}
+{"fn":"getPartnerGroupKey","args":["cty"]}
+{"fn":"getPartnerGroupDisplayName","args":["cty"]}
+{"fn":"getPartnerIdentityDisplayName","args":["cty"]}
+{"fn":"getPartnerIdentityDisplayName","args":["cty","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["cty",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Cty  (KH1)"]}
+{"fn":"getPartnerIdentityRule","args":["Cty  (KH1)"]}
+{"fn":"getPartnerIdentityKey","args":["Cty  (KH1)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Cty  (KH1)"]}
+{"fn":"getPartnerGroupKey","args":["Cty  (KH1)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cty  (KH1)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty  (KH1)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty  (KH1)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty  (KH1)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (T3)"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (T3)"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (T3)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (T3)"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (T3)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (T3)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (T3)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (T3)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (T3)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (12/05)"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (12/05)"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (12/05)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (12/05)"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (12/05)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (12/05)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (12/05)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (12/05)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (12/05)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (2026)"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (2026)"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (2026)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (2026)"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (2026)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (2026)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (2026)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (2026)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (2026)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (abc)"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (abc)"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (abc)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (abc)"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (abc)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (abc)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (abc)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (abc)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (abc)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (x) (KH2)"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (x) (KH2)"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (x) (KH2)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (x) (KH2)"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (x) (KH2)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (x) (KH2)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (x) (KH2)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (x) (KH2)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (x) (KH2)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (KH2) beta"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (KH2) beta"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (KH2) beta"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (KH2) beta"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (KH2) beta"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (KH2) beta"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (KH2) beta"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (KH2) beta","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (KH2) beta",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha  (dt)"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha  (dt)"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha  (dt)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha  (dt)"]}
+{"fn":"getPartnerGroupKey","args":["Alpha  (dt)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha  (dt)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha  (dt)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha  (dt)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha  (dt)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha ( (ncc )"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha ( (ncc )"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha ( (ncc )"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha ( (ncc )"]}
+{"fn":"getPartnerGroupKey","args":["Alpha ( (ncc )"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha ( (ncc )"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha ( (ncc )"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha ( (ncc )","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha ( (ncc )",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (a)(b)(KH9)"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (a)(b)(KH9)"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (a)(b)(KH9)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (a)(b)(KH9)"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (a)(b)(KH9)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (a)(b)(KH9)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (a)(b)(KH9)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (a)(b)(KH9)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (a)(b)(KH9)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (t)"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (t)"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (t)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (t)"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (t)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (t)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (t)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (t)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (t)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (1234"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (1234"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (1234"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (1234"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (1234"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (1234"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (1234"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (1234","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (1234",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Alpha (kh))"]}
+{"fn":"getPartnerIdentityRule","args":["Alpha (kh))"]}
+{"fn":"getPartnerIdentityKey","args":["Alpha (kh))"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Alpha (kh))"]}
+{"fn":"getPartnerGroupKey","args":["Alpha (kh))"]}
+{"fn":"getPartnerGroupDisplayName","args":["Alpha (kh))"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (kh))"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (kh))","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Alpha (kh))",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Công ty TNHH"]}
+{"fn":"getPartnerIdentityRule","args":["Công ty TNHH"]}
+{"fn":"getPartnerIdentityKey","args":["Công ty TNHH"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Công ty TNHH"]}
+{"fn":"getPartnerGroupKey","args":["Công ty TNHH"]}
+{"fn":"getPartnerGroupDisplayName","args":["Công ty TNHH"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Công ty TNHH"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Công ty TNHH","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Công ty TNHH",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Cong ty TNHH SX TM DV"]}
+{"fn":"getPartnerIdentityRule","args":["Cong ty TNHH SX TM DV"]}
+{"fn":"getPartnerIdentityKey","args":["Cong ty TNHH SX TM DV"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Cong ty TNHH SX TM DV"]}
+{"fn":"getPartnerGroupKey","args":["Cong ty TNHH SX TM DV"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cong ty TNHH SX TM DV"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cong ty TNHH SX TM DV"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cong ty TNHH SX TM DV","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cong ty TNHH SX TM DV",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Beta ((12/3)"]}
+{"fn":"getPartnerIdentityRule","args":["Beta ((12/3)"]}
+{"fn":"getPartnerIdentityKey","args":["Beta ((12/3)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Beta ((12/3)"]}
+{"fn":"getPartnerGroupKey","args":["Beta ((12/3)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Beta ((12/3)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Beta ((12/3)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Beta ((12/3)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Beta ((12/3)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Beta (12/345)"]}
+{"fn":"getPartnerIdentityRule","args":["Beta (12/345)"]}
+{"fn":"getPartnerIdentityKey","args":["Beta (12/345)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Beta (12/345)"]}
+{"fn":"getPartnerGroupKey","args":["Beta (12/345)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Beta (12/345)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Beta (12/345)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Beta (12/345)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Beta (12/345)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Beta (123)"]}
+{"fn":"getPartnerIdentityRule","args":["Beta (123)"]}
+{"fn":"getPartnerIdentityKey","args":["Beta (123)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Beta (123)"]}
+{"fn":"getPartnerGroupKey","args":["Beta (123)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Beta (123)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Beta (123)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Beta (123)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Beta (123)",0]}
+{"fn":"normalizePartnerNameForIdentity","args":[{"$utf16":[55296,32,108,111,110,101]}]}
+{"fn":"getPartnerIdentityRule","args":[{"$utf16":[55296,32,108,111,110,101]}]}
+{"fn":"getPartnerIdentityKey","args":[{"$utf16":[55296,32,108,111,110,101]}]}
+{"fn":"stripPartnerSuffixForGroupKey","args":[{"$utf16":[55296,32,108,111,110,101]}]}
+{"fn":"getPartnerGroupKey","args":[{"$utf16":[55296,32,108,111,110,101]}]}
+{"fn":"getPartnerGroupDisplayName","args":[{"$utf16":[55296,32,108,111,110,101]}]}
+{"fn":"getPartnerIdentityDisplayName","args":[{"$utf16":[55296,32,108,111,110,101]}]}
+{"fn":"getPartnerIdentityDisplayName","args":[{"$utf16":[55296,32,108,111,110,101]},"fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":[{"$utf16":[55296,32,108,111,110,101]},0]}
+{"fn":"normalizePartnerNameForIdentity","args":["Cty Sao　Mai (kh5)"]}
+{"fn":"getPartnerIdentityRule","args":["Cty Sao　Mai (kh5)"]}
+{"fn":"getPartnerIdentityKey","args":["Cty Sao　Mai (kh5)"]}
+{"fn":"stripPartnerSuffixForGroupKey","args":["Cty Sao　Mai (kh5)"]}
+{"fn":"getPartnerGroupKey","args":["Cty Sao　Mai (kh5)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cty Sao　Mai (kh5)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty Sao　Mai (kh5)"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty Sao　Mai (kh5)","fb"]}
+{"fn":"getPartnerIdentityDisplayName","args":["Cty Sao　Mai (kh5)",0]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",null]}
+{"fn":"findPartnerByIdentity","args":["Green Home",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[null]]}
+{"fn":"findPartnerByIdentity","args":["Green Home",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["Green Home","abc"]}
+{"fn":"findPartnerByIdentity","args":["Green Home",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["Green Home",5]}
+{"fn":"findPartnerByIdentity","args":["Green Home",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",null]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh","abc"]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",5]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",null]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)","abc"]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",5]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH7)",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",null]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)","abc"]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",5]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (  kh7)",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",null]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[null]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)","abc"]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",5]}
+{"fn":"findPartnerByIdentity","args":["Green Home (KH)",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",null]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)","abc"]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",5]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (abc)",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",null]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh","abc"]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",5]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (kh",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",null]}
+{"fn":"findPartnerByIdentity","args":["Zeta",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[null]]}
+{"fn":"findPartnerByIdentity","args":["Zeta",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["Zeta","abc"]}
+{"fn":"findPartnerByIdentity","args":["Zeta",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["Zeta",5]}
+{"fn":"findPartnerByIdentity","args":["Zeta",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["",[]]}
+{"fn":"findPartnerByIdentity","args":["",null]}
+{"fn":"findPartnerByIdentity","args":["",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["",[null]]}
+{"fn":"findPartnerByIdentity","args":["",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["","abc"]}
+{"fn":"findPartnerByIdentity","args":["",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["",5]}
+{"fn":"findPartnerByIdentity","args":["",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[]]}
+{"fn":"findPartnerByIdentity","args":[null,null]}
+{"fn":"findPartnerByIdentity","args":[null,{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":[null,[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":[null,[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":[null,[null]]}
+{"fn":"findPartnerByIdentity","args":[null,[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":[null,"abc"]}
+{"fn":"findPartnerByIdentity","args":[null,{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":[null,5]}
+{"fn":"findPartnerByIdentity","args":[null,["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",null]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)","abc"]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",5]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH1)",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":5,"name":"Alpha"},{"id":6},7,"s",{"id":8,"name":"Greenhome (khT2)"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"id":5,"name":"Alpha"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",null]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",{"$undefined":true}]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"id":4,"name":"Không Gian Xanh","type":"x"},{"id":2,"name":"Green Home / Không Gian Xanh","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":1,"name":"Green Home","type":"enterprise"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},{"id":4,"name":"Không Gian Xanh","type":"x"},"s"]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"name":"Khong gian xanh"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"id":1,"name":"Green Home","type":"enterprise"},{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[7,"s",{"id":4,"name":"Không Gian Xanh","type":"x"}]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[null]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",[{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"},null]]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh","abc"]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",{"filter":1}]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",5]}
+{"fn":"findPartnerByIdentity","args":["khong gian xanh",["s",{"id":3,"name":"Không Gian Xanh (KH1)","type":"project"}]]}
