@@ -296,14 +296,14 @@ async function applyOpeningBalancePlug() {
 // Lấy lại tên, ĐVT, nhóm, tài khoản, tồn đầu kỳ của mã đã xóa từ products của file.
 let bfProductSources = [];
 
-// Mới nhất trước: theo ts khi mọi file đều có ts, không thì file chọn sau được coi là mới hơn.
+// Mới nhất trước theo ts; file không có ts coi như cũ nhất. Cùng ts (hoặc cùng không có) thì file chọn sau đứng trước.
 // Nhận cả mảng products trần (gọi cũ, test).
 function bfBackupList(sources) {
   const list = (sources || []).map((s, order) => Array.isArray(s) ? { name: "", ts: null, order, products: s }
     : s && Array.isArray(s.products) ? { name: s.name || "", ts: Number(s.ts) || null, order, products: s.products } : null)
     .filter(Boolean);
-  const timed = list.every(s => s.ts);
-  return list.sort((a, b) => (timed && a.ts !== b.ts ? b.ts - a.ts : b.order - a.order));
+  const tsOf = s => s.ts || 0;
+  return list.sort((a, b) => (tsOf(a) !== tsOf(b) ? tsOf(b) - tsOf(a) : b.order - a.order));
 }
 
 // Bản ghi của mã trong file mới nhất có mã đó; trong một file ưu tiên đúng mã rồi mới đến khác hoa/thường.

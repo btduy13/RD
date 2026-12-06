@@ -279,6 +279,14 @@ test('sửa mã thiếu: hai file thì bản ghi của sổ mới hơn thắng (
   await d.loadMissingProductSource(backupFile('b.json', [ond('OND25BM', 'Mét', 7)]));
   await d.applyMissingProductRepair();
   assert.strictEqual(d.state.products.find(x => x.id === 'OND25BM').unit, 'Mét');
+
+  // Một file có thời điểm lưu, một file không: file không có thời điểm coi như cũ nhất, dù chọn sau.
+  const e = load(REPAIR_FILES, deletedOndBooks());
+  e.recalculateAccounting(false);
+  await e.loadMissingProductSource(backupFile('dated.json', [ond('OND25BM', 'Mét', 10)], { _lastModified: 2000 }));
+  await e.loadMissingProductSource(backupFile('undated.json', [ond('OND25BM', 'Cái', 6)]));
+  await e.applyMissingProductRepair();
+  assert.strictEqual(e.state.products.find(x => x.id === 'OND25BM').unit, 'Mét');
 });
 
 test('sửa mã thiếu: tài khoản chỉ xem không sửa được', async () => {
