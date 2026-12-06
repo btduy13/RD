@@ -25,15 +25,15 @@ pub fn core_shadow_enabled() -> bool {
     cfg!(debug_assertions) || std::env::var_os("RD_CORE_SHADOW").is_some()
 }
 
-/// Runs the Rust port of `name` from `unit` on `args` (marker-format values, as index.cjs encodes them). `now` is the
+/// Runs the Rust port of `name` from `unit` on `args`, each the JSON text of a marker-format value (as index.cjs encodes
+/// it), so the napi binding parses each argument once. `now` is the
 /// page's Date.now() taken before its own call, so a port that reads the clock sees the same time.
 #[tauri::command(async)]
-pub fn core_shadow(unit: String, name: String, args: Vec<Value>, now: f64) -> Value {
-    let texts: Vec<String> = args.iter().map(Value::to_string).collect();
+pub fn core_shadow(unit: String, name: String, args: Vec<String>, now: f64) -> Value {
     let _clock = CLOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     std::env::set_var("RUST_ANYTHING_NOW_MS", format!("{}", now as i64));
     let started = Instant::now();
-    let out = std::panic::catch_unwind(|| core_shadow_table::call(&unit, &name, &texts));
+    let out = std::panic::catch_unwind(|| core_shadow_table::call(&unit, &name, &args));
     let micros = started.elapsed().as_micros() as u64;
     match out {
         Ok(Some(Ok(text))) => json!({ "ok": true, "text": text, "micros": micros }),
@@ -69,7 +69,7 @@ mod tests {
 
     #[test]
     fn runs_a_port_and_reports_unknown_exports() {
-        let r = core_shadow("tax-rules".into(), "getTaxRule".into(), vec![json!("vatStandardRate")], 0.0);
+        let r = core_shadow("tax-rules".into(), "getTaxRule".into(), vec![json!("vatStandardRate").to_string()], 0.0);
         assert_eq!(r["ok"], json!(true), "{r}");
         let missing = core_shadow("tax-rules".into(), "noSuchExport".into(), vec![], 0.0);
         assert_eq!(missing["missing"], json!(true));
@@ -77,7 +77,7 @@ mod tests {
 
     #[test]
     fn passes_the_page_clock_to_pinned_ports() {
-        let r = core_shadow("state-diff".into(), "touchEntityUpdatedAt".into(), vec![json!({ "id": "a" })], 1_700_000_000_000.0);
+        let r = core_shadow("state-diff".into(), "touchEntityUpdatedAt".into(), vec![json!({ "id": "a" }).to_string()], 1_700_000_000_000.0);
         assert_eq!(r["ok"], json!(true), "{r}");
         let out: Value = serde_json::from_str(r["text"].as_str().unwrap()).unwrap();
         assert_eq!(out["after"]["0"]["_updatedAt"], json!(1_700_000_000_000_i64), "{out}");

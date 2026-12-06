@@ -166,7 +166,8 @@
         nextAt[key] = performance.now() + gap;
         busy.add(key);
         stats.sampled++;
-        invoke("core_shadow", { unit, name, args: sentValues, now })
+        // Each argument travels as its JSON text, which the napi binding parses once; no Value round trip in Tauri.
+        invoke("core_shadow", { unit, name, args: sent, now })
           .then((reply) => {
             if (reply.missing) throw new Error("no Rust port");
             report(key, unit, name, js, rustOutcome(reply, changed, sent), reply.micros, clockMoved);

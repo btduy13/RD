@@ -36,7 +36,7 @@ window.__TAURI__ = {
       const fn = natives[a.unit][a.name];
       let reply;
       try {
-        const texts = Array.from({ length: arity[`${a.unit}/${a.name}`] }, (_, i) => (i < a.args.length ? JSON.stringify(a.args[i]) : '{"$undefined":true}'));
+        const texts = Array.from({ length: arity[`${a.unit}/${a.name}`] }, (_, i) => (i < a.args.length ? a.args[i] : '{"$undefined":true}'));
         reply = { ok: true, text: fn(...texts), micros: 0 };
       } catch (e) {
         reply = { ok: false, error: e.message, micros: 0 };
