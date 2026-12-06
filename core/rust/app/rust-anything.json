@@ -58,6 +58,20 @@
         "computeMonthCloseSteps",
         "depreciationStatus"
       ]
+    },
+    {
+      "name": "utils-core",
+      "crate": "utils-core-rs",
+      "path": "../utils-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_UTILS_CORE",
+      "unit": "utils-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\utils-core-rs\\shadow\\utils-core.shadow.ts",
+      "kept": [
+        "naturalCompare",
+        "getLocalDateString",
+        "formatDateDisplay"
+      ]
     }
   ],
   "kind": "library",

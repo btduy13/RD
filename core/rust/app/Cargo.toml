@@ -14,5 +14,6 @@ chart-of-accounts-rs = { path = "../chart-of-accounts-rs" }
 state-diff-rs = { path = "../state-diff-rs" }
 product-case-dedupe-rs = { path = "../product-case-dedupe-rs" }
 month-close-rs = { path = "../month-close-rs" }
+utils-core-rs = { path = "../utils-core-rs" }
 
 [workspace]

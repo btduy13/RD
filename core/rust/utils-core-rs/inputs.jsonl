@@ -1,0 +1,907 @@
+{"fn":"buildPartnerLookup","args":[[{"id":"KH1","name":"Anh Minh","type":"customer"},{"id":"KH2","name":"Chị Lan","type":"customer"},{"id":"NCC1","name":"Nhà cung cấp Sao","type":"supplier"},{"id":"E1","name":"Công ty Alpha","type":"enterprise"},{"id":"P1","name":"Công trình A","type":"project","parentId":"E1"}]]}
+{"fn":"buildPartnerLookup","args":[[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]]}
+{"fn":"buildPartnerLookup","args":[[{"id":"KH1","name":"Khách 1","type":"customer"},{"id":"KH2","name":"Khách 2","type":"customer"},{"id":"NCC1","name":"NCC 1","type":"supplier"}]]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"131","totalAmount":500}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"331","amount":300}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"111","totalAmount":900}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"131","totalAmount":900,"remainingDebt":7}]}
+{"fn":"escapeHtmlAttr","args":["O'Brien \"x\" \\"]}
+{"fn":"escapeHtmlAttr","args":[0]}
+{"fn":"escapeHtmlAttr","args":[null]}
+{"fn":"escapeHtmlText","args":["a<b>\"'&"]}
+{"fn":"escapeHtmlText","args":["Công ty <b>1</b> (DN1)"]}
+{"fn":"escapeHtmlText","args":["<a href=\"x\">Tom & 'Jerry'</a>"]}
+{"fn":"escapeHtmlText","args":[null]}
+{"fn":"extractIdFromParentheses","args":["Chị Hoa (37NGUYENBINH(CH))"]}
+{"fn":"extractIdFromParentheses","args":["(X)"]}
+{"fn":"extractIdFromParentheses","args":["A (B) c"]}
+{"fn":"extractIdFromParentheses","args":[""]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"x","partnerName":"Ghi chú (bcde)"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Khác"}]},{"partnerId":"KH01"}]}
+{"fn":"formatVND","args":[1234567]}
+{"fn":"formatVND","args":[-1234567]}
+{"fn":"formatVND","args":[-1234.5]}
+{"fn":"formatVNDNoSymbol","args":[1234567.6]}
+{"fn":"formatVNDNoSymbol","args":[-5000]}
+{"fn":"formatVNDNoSymbol","args":[null]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":2,"price":500,"discount":150}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineGrossAmount","args":[null]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":2,"price":500,"discount":150}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":1,"price":999,"amount":"1234"}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":-2,"price":100}]}
+{"fn":"matchAdvancedQuery","args":["Bóng đèn LED","den led"]}
+{"fn":"matchAdvancedQuery","args":["Bóng đèn LED","led den"]}
+{"fn":"matchAdvancedQuery","args":["Bóng đèn","-bong"]}
+{"fn":"matchAdvancedQuery","args":["Bóng đèn","ống|đèn"]}
+{"fn":"matchAdvancedQuery","args":["KH01\tCông ty An Trung","an tr"]}
+{"fn":"matchAdvancedQuery","args":["x",">100k",150000]}
+{"fn":"matchAdvancedQuery","args":["x","<=1m",1000001]}
+{"fn":"matchAdvancedQuery","args":["x","100k-200k",250000]}
+{"fn":"matchAdvancedQuery","args":["x","100k-200k",200000]}
+{"fn":"matchStr","args":["An Trưng","an tr"]}
+{"fn":"matchStr","args":["Đông Á","dong a"]}
+{"fn":"matchStr","args":["Bắc","nam"]}
+{"fn":"matchStr","args":["","x"]}
+{"fn":"matchStr","args":["abc",""]}
+{"fn":"normalizePartnerCode","args":["001hoquyly(mùi)"]}
+{"fn":"normalizePartnerCode","args":["KH002"]}
+{"fn":"normalizePartnerCode","args":["CT1"]}
+{"fn":"normalizePartnerCode","args":["AB"]}
+{"fn":"normalizePartnerCode","args":[" mùi "]}
+{"fn":"normalizePartnerCode","args":[null]}
+{"fn":"numberToVietnameseWords","args":[0]}
+{"fn":"numberToVietnameseWords","args":[0.4]}
+{"fn":"numberToVietnameseWords","args":[15]}
+{"fn":"numberToVietnameseWords","args":[21]}
+{"fn":"numberToVietnameseWords","args":[25]}
+{"fn":"numberToVietnameseWords","args":[105]}
+{"fn":"numberToVietnameseWords","args":[1000001]}
+{"fn":"numberToVietnameseWords","args":[1000000000]}
+{"fn":"numberToVietnameseWords","args":[-1500000]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"CT01"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"KH01"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"ZZ","partnerName":"Anh Tư"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"ZZ"}]}
+{"fn":"removeAccents","args":["anh minh"]}
+{"fn":"removeAccents","args":["chị lan"]}
+{"fn":"removeAccents","args":["nhà cung cấp sao"]}
+{"fn":"removeAccents","args":["công ty alpha"]}
+{"fn":"removeAccents","args":["công trình a"]}
+{"fn":"removeAccents","args":["Đặng Văn Ước"]}
+{"fn":"removeAccents","args":["Công ty Cổ phần Rạng Đông"]}
+{"fn":"removeAccents","args":[null]}
+{"fn":"removeAccents","args":["công ty tnhh abc (kh12)"]}
+{"fn":"removeAccents","args":["cty cp xây dựng đông á"]}
+{"fn":"removeAccents","args":["green home (kht02/2023r)"]}
+{"fn":"removeAccents","args":["cty không gian xanh (kh1/2026)"]}
+{"fn":"removeAccents","args":["không gian xanh"]}
+{"fn":"removeAccents","args":["green home"]}
+{"fn":"removeAccents","args":["không gian xanh (kh7974t02/2026)"]}
+{"fn":"removeAccents","args":["không gian xanh (kh9999)"]}
+{"fn":"removeAccents","args":["nhà xanh"]}
+{"fn":"safeParseFloat","args":["1.234,56"]}
+{"fn":"safeParseFloat","args":["1,234.56"]}
+{"fn":"safeParseFloat","args":["1,000"]}
+{"fn":"safeParseFloat","args":["1,5"]}
+{"fn":"safeParseFloat","args":["1,2,3"]}
+{"fn":"safeParseFloat","args":["1.234.567"]}
+{"fn":"safeParseFloat","args":["-1.234.567"]}
+{"fn":"safeParseFloat","args":["  -12,5 "]}
+{"fn":"safeParseFloat","args":["12.5"]}
+{"fn":"safeParseFloat","args":["-0,75"]}
+{"fn":"safeParseFloat","args":[""]}
+{"fn":"safeParseFloat","args":[null]}
+{"fn":"safeParseFloat","args":["   "]}
+{"fn":"safeParseFloat","args":["abc"]}
+{"fn":"safeParseFloat","args":[7]}
+{"fn":"safeParseFloat","args":[-3.25]}
+{"fn":"removeAccents","args":["ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿĀāĂăĄąĆćĈĉĊċČčĎďĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĨĩĪīĬĭĮįİĴĵĶķĹĺĻļĽľŃńŅņŇňŌōŎŏŐő"]}
+{"fn":"removeAccents","args":["ŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžƠơƯưǍǎǏǐǑǒǓǔǕǖǗǘǙǚǛǜǞǟǠǡǢǣǦǧǨǩǪǫǬǭǮǯǰǴǵǸǹǺǻǼǽǾǿȀȁȂȃȄȅȆȇȈȉȊȋȌȍȎȏȐȑȒȓȔȕȖȗȘșȚțȞȟȦȧ"]}
+{"fn":"removeAccents","args":["ȨȩȪȫȬȭȮȯȰȱȲȳ̀́̓̈́ʹ;΅Ά·ΈΉΊΌΎΏΐΪΫάέήίΰϊϋόύώϓϔЀЁЃЇЌЍЎЙйѐёѓїќѝўѶѷӁӂӐӑӒӓӖӗӚӛӜӝӞӟӢӣӤӥӦӧӪӫӬӭӮӯӰӱӲӳӴӵӸӹآأؤإئۀۂۓऩऱऴक़ख़ग़ज़ड़ढ़फ़य़োৌড়ঢ়য়ਲ਼ਸ਼"]}
+{"fn":"removeAccents","args":["ਖ਼ਗ਼ਜ਼ਫ਼ୈୋୌଡ଼ଢ଼ஔொோௌైೀೇೈೊೋൊോൌේොෝෞགྷཌྷདྷབྷཛྷཀྵཱཱིུྲྀླཱྀྀྒྷྜྷྡྷྦྷྫྷྐྵဦᬆᬈᬊᬌᬎᬒᬻᬽᭀᭁᭃḀḁḂḃḄḅḆḇḈḉḊḋḌḍḎḏḐḑḒḓḔḕḖḗḘḙḚḛḜḝḞḟḠḡḢḣḤḥḦḧḨḩḪḫḬḭḮḯḰḱḲḳḴḵḶḷḸḹḺḻḼḽḾḿṀ"]}
+{"fn":"removeAccents","args":["ṁṂṃṄṅṆṇṈṉṊṋṌṍṎṏṐṑṒṓṔṕṖṗṘṙṚṛṜṝṞṟṠṡṢṣṤṥṦṧṨṩṪṫṬṭṮṯṰṱṲṳṴṵṶṷṸṹṺṻṼṽṾṿẀẁẂẃẄẅẆẇẈẉẊẋẌẍẎẏẐẑẒẓẔẕẖẗẘẙẛẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẸẹẺẻẼẽ"]}
+{"fn":"removeAccents","args":["ẾếỀềỂểỄễỆệỈỉỊịỌọỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỲỳỴỵỶỷỸỹἀἁἂἃἄἅἆἇἈἉἊἋἌἍἎἏἐἑἒἓἔἕἘἙἚἛἜἝἠἡἢἣἤἥἦἧἨἩἪἫἬἭἮἯἰἱἲἳἴἵἶἷἸἹἺἻἼἽἾἿ"]}
+{"fn":"removeAccents","args":["ὀὁὂὃὄὅὈὉὊὋὌὍὐὑὒὓὔὕὖὗὙὛὝὟὠὡὢὣὤὥὦὧὨὩὪὫὬὭὮὯὰάὲέὴήὶίὸόὺύὼώᾀᾁᾂᾃᾄᾅᾆᾇᾈᾉᾊᾋᾌᾍᾎᾏᾐᾑᾒᾓᾔᾕᾖᾗᾘᾙᾚᾛᾜᾝᾞᾟᾠᾡᾢᾣᾤᾥᾦᾧᾨᾩᾪᾫᾬᾭᾮᾯᾰᾱᾲᾳᾴᾶᾷᾸᾹᾺΆᾼι῁ῂῃῄῆ"]}
+{"fn":"removeAccents","args":["ῇῈΈῊΉῌ῍῎῏ῐῑῒΐῖῗῘῙῚΊ῝῞῟ῠῡῢΰῤῥῦῧῨῩῪΎῬ῭΅`ῲῳῴῶῷῸΌῺΏῼ´  ΩKÅ↚↛↮⇍⇎⇏∄∉∌∤∦≁≄≇≉≠≢≭≮≯≰≱≴≵≸≹⊀⊁⊄⊅⊈⊉⊬⊭⊮⊯⋠⋡⋢⋣⋪⋫⋬⋭〈〉⫝̸がぎぐげござじずぜぞだぢづでどばぱびぴ"]}
+{"fn":"removeAccents","args":["ぶぷべぺぼぽゔゞガギグゲゴザジズゼゾダヂヅデドバパビピブプベペボポヴヷヸヹヺヾ豈更車賈滑串句龜龜契金喇奈懶癩羅蘿螺裸邏樂洛烙珞落酪駱亂卵欄爛蘭鸞嵐濫藍襤拉臘蠟廊朗浪狼郎來冷勞擄櫓爐盧老蘆虜路露魯鷺碌祿綠菉錄鹿論壟弄籠聾牢磊賂雷壘屢樓淚漏累縷"]}
+{"fn":"removeAccents","args":["陋勒肋凜凌稜綾菱陵讀拏樂諾丹寧怒率異北磻便復不泌數索參塞省葉說殺辰沈拾若掠略亮兩凉梁糧良諒量勵呂女廬旅濾礪閭驪麗黎力曆歷轢年憐戀撚漣煉璉秊練聯輦蓮連鍊列劣咽烈裂說廉念捻殮簾獵令囹寧嶺怜玲瑩羚聆鈴零靈領例禮醴隸惡了僚寮尿料樂燎療蓼遼龍暈阮劉杻"]}
+{"fn":"removeAccents","args":["柳流溜琉留硫紐類六戮陸倫崙淪輪律慄栗率隆利吏履易李梨泥理痢罹裏裡里離匿溺吝燐璘藺隣鱗麟林淋臨立笠粒狀炙識什茶刺切度拓糖宅洞暴輻行降見廓兀嗀塚晴凞猪益礼神祥福靖精羽蘒諸逸都飯飼館鶴郞隷侮僧免勉勤卑喝嘆器塀墨層屮悔慨憎懲敏既暑梅海渚漢煮爫琢碑社"]}
+{"fn":"removeAccents","args":["祉祈祐祖祝禍禎穀突節練縉繁署者臭艹艹著褐視謁謹賓贈辶逸難響頻恵𤋮舘並况全侀充冀勇勺喝啕喙嗢塚墳奄奔婢嬨廒廙彩徭惘慎愈憎慠懲戴揄搜摒敖晴朗望杖歹殺流滛滋漢瀞煮瞧爵犯猪瑱甆画瘝瘟益盛直睊着磌窱節类絛練缾者荒華蝹襁覆視調諸請謁諾諭謹變贈輸遲醙鉶陼"]}
+{"fn":"removeAccents","args":["難靖韛響頋頻鬒龜𢡊𢡄𣏕㮝䀘䀹𥉉𥳐𧻓齃龎יִײַשׁשׂשּׁשּׂאַאָאּבּגּדּהּוּזּטּיּךּכּלּמּנּסּףּפּצּקּרּשּתּוֹבֿכֿפֿ𐗉𐗤𑂚𑂜𑂫𑄮𑄯𑍋𑍌𑎃𑎅𑎎𑎑𑏅𑏇𑏈𑒻𑒼𑒾𑖺𑖻𑤸𖄡𖄢𖄣𖄤𖄥𖄦𖄧𖄨𖵨𖵩𖵪𝅗𝅥𝅘𝅥𝅘𝅥𝅮𝅘𝅥𝅯𝅘𝅥𝅰𝅘𝅥𝅱𝅘𝅥𝅲𝆹𝅥𝆺𝅥𝆹𝅥𝅮𝆺𝅥𝅮𝆹𝅥𝅯𝆺𝅥𝅯丽丸乁𠄢你侮侻倂偺備僧像㒞𠘺免兔兤具𠔜㒹內"]}
+{"fn":"removeAccents","args":["再𠕋冗冤仌冬况𩇟凵刃㓟刻剆割剷㔕勇勉勤勺包匆北卉卑博即卽卿卿卿𠨬灰及叟𠭣叫叱吆咞吸呈周咢哶唐啓啣善善喙喫喳嗂圖嘆圗噑噴切壮城埴堍型堲報墬𡓤売壷夆多夢奢𡚨𡛪姬娛娧姘婦㛮㛼嬈嬾嬾𡧈寃寘寧寳𡬘寿将当尢㞁屠屮峀岍𡷤嵃𡷦嵮嵫嵼巡巢㠯巽帨帽幩㡢𢆃㡼庰庳"]}
+{"fn":"removeAccents","args":["庶廊𪎒廾𢌱𢌱舁弢弢㣇𣊸𦇚形彫㣣徚忍志忹悁㤺㤜悔𢛔惇慈慌慎慌慺憎憲憤憯懞懲懶成戛扝抱拔捐𢬌挽拼捨掃揤𢯱搢揅掩㨮摩摾撝摷㩬敏敬𣀊旣書晉㬙暑㬈㫤冒冕最暜肭䏙朗望朡杞杓𣏃㭉柺枅桒梅𣑭梎栟椔㮝楂榣槪檨𣚣櫛㰘次𣢧歔㱎歲殟殺殻𣪍𡴋𣫺汎𣲼沿泍汧洖派海流浩浸"]}
+{"fn":"removeAccents","args":["涅𣴞洴港湮㴳滋滇𣻑淹潮𣽞𣾎濆瀹瀞瀛㶖灊災灷炭𠔥煅𤉣熜𤎫爨爵牐𤘈犀犕𤜵𤠔獺王㺬玥㺸㺸瑇瑜瑱璅瓊㼛甤𤰶甾𤲒異𢆟瘐𤾡𤾸𥁄㿼䀈直𥃳𥃲𥄙𥄳眞真真睊䀹瞋䁆䂖𥐝硎碌磌䃣𥘦祖𥚚𥛅福秫䄯穀穊穏𥥼𥪧𥪧竮䈂𥮫篆築䈧𥲀糒䊠糨糣紀𥾆絣䌁緇縂繅䌴𦈨𦉇䍙𦋙罺𦌾羕翺者𦓚𦔣"]}
+{"fn":"removeAccents","args":["聠𦖨聰𣍟䏕育脃䐋脾媵𦞧𦞵𣎓𣎜舁舄辞䑫芑芋芝劳花芳芽苦𦬼若茝荣莭茣莽菧著荓菊菌菜𦰶𦵫𦳕䔫蓱蓳蔖𧏊蕤𦼬䕝䕡𦾱𧃒䕫虐虜虧虩蚩蚈蜎蛢蝹蜨蝫螆䗗蟡蠁䗹衠衣𧙧裗裞䘵裺㒻𧢮𧥦䚾䛇誠諭變豕𧲨貫賁贛起𧼯𠠄跋趼跰𠣞軔輸𨗒𨗭邔郱鄑𨜮鄛鈸鋗鋘鉼鏹鐕𨯺開䦕閷𨵷䧦雃嶲"]}
+{"fn":"removeAccents","args":["霣𩅅𩈚䩮䩶韠𩐊䪲𩒖頋頋頩𩖶飢䬳餩馧駂駾䯎𩬰鬒鱀鳽䳎䳭鵧𪃎䳸𪄅𪈎𪊑麻䵖黹黾鼅鼏鼖鼻𪘀"]}
+{"fn":"removeAccents","args":["à̴̵̶̷̸̡̢̧̨̛̖̗̘̙̜̝̞̟̠̣̤̥̦̩̪̫̬̭̮̯̰̱̲̳̹̺̻̼͇͈͉͍͎͓͔͕͖͙͚֑֖́̂̃̄̅̆̇̈̉̊̋̌̍̎̏̐̑̒̓̔̽̾̿͂͆͊͋͌͐͑͒͗͛ͣͤͥͦͧͨͩͪͫͬͭͮͯ҃҄҅҆҇֒֓֔֕֗֘̕̚͘͜͟͢͝͞͠͡ͅ"]}
+{"fn":"removeAccents","args":["aְֱֲֳִֵֶַָׇֹֺֻּֽֿׁׂًٌٍؘَؙُؚِّْٰܑ֛֢֣֤֥֦֧֪ׅٕٖٜٟۣ۪ۭܱܴܷܸܹܻܼܾ݂݄݆֚֭֮֙֜֝֞֟֠֡֨֩֫֬֯ׄؐؑؒؓؔؕؖؗٓٔٗ٘ٙٚٛٝٞۖۗۘۙۚۛۜ۟۠ۡۢۤۧۨ۫۬ܰܲܳܵܶܺܽܿ݀݁݃݅݇"]}
+{"fn":"removeAccents","args":["a़়਼઼଼఼಼्্੍્୍்్ࣰࣱࣲౕౖ݈߲߽࡙࡚࡛࢙࢚࢛࣏࣐࣑࣒࣓ࣣࣦࣩ࣭࣮࣯ࣶࣹࣺ॒݉݊߫߬߭߮߯߰߱߳ࠖࠗ࠘࠙ࠛࠜࠝࠞࠟࠠࠡࠢࠣࠥࠦࠧࠩࠪࠫࠬ࠭ࢗ࢘࢜࢝࢞࢟࣊࣋࣌࣍࣎ࣔࣕࣖࣗࣘࣙࣚࣛࣜࣝࣞࣟ࣠࣡ࣤࣥࣧࣨ࣪࣫࣬ࣳࣴࣵࣷࣸࣻࣼࣽࣾࣿ॑॓॔৾"]}
+{"fn":"removeAccents","args":["a᳔့᬴᯦᰷್഻഼്්ฺ຺྄္်᜔᜕᜴្᩠᭄᮪᮫᯲᯳ุู่้๊๋ຸູ່້໊໋ཱིེཻོཽྀུ༹༘༙༵༷࿆ႍ᤻ᨘ᩿᪵᪶᪷᪸᪹᪺᪽ᪿᫀ᫃᫄᫊᭬᳕᳖᳗᤹ᢩྂྃ྆྇፝፞፟៝᤺ᨗ᩵᩶᩷᩸᩹᩺᩻᩼᪰᪱᪲᪳᪴᪻᪼᫁᫂᫅᫆᫇᫈᫉᫋ᫌᫍᫎ᭫᭭᭮᭯᭰᭱᭲᭳᳐᳑᳒"]}
+{"fn":"removeAccents","args":["a᳢᳣᳤᳥᳦᳧᳨⃒⃓⃘⃙⃚⃥⃦⃪⃫⵿᷐᷎᷺᳘᳙᳜᳝᳞᳟᳭᷂᷊᷏᷹᷽᷿⃨⃬⃭⃮⃯᷷᷸᳚᳛᳠᳴᳸᳹᷀᷁᷃᷄᷅᷆᷇᷈᷉᷋᷌᷑᷒ᷓᷔᷕᷖᷗᷘᷙᷚᷛᷜᷝᷞᷟᷠᷡᷢᷣᷤᷥᷦᷧᷨᷩᷪᷫᷬᷭᷮᷯᷰᷱᷲᷳᷴ᷵᷻᷾⃐⃑⃔⃕⃖⃗⃛⃜⃡⃧⃩⃰⳯⳰⳱ⷠⷡⷢⷣⷤⷥ᷶᷼᷍"]}
+{"fn":"removeAccents","args":["a𐨹꦳゙゚꠆꠬꣄꥓꧀꫶꯭𐨿ﬞ〪꤫꤬꤭ꪴ︧︨︩︪︫︬︭𐇽𐋠𐨍𐨺𐫦〭〮〯〫ⷦⷧⷨⷩⷪⷫⷬⷭⷮⷯⷰⷱⷲⷳⷴⷵⷶⷷⷸⷹⷺⷻⷼⷽⷾⷿ꙯ꙴꙵꙶꙷꙸꙹꙺꙻ꙼꙽ꚞꚟ꛰꛱꣠꣡꣢꣣꣤꣥꣦꣧꣨꣩꣪꣫꣬꣭꣮꣯꣰꣱ꪰꪲꪳꪷꪸꪾ꪿꫁︠︡︢︣︤︥︦︮︯𐍶𐍷𐍸𐍹𐍺𐨏𐨸𐫥𐴤〬"]}
+{"fn":"removeAccents","args":["a𖫰𖫱𖫲𖫳𖫴𛲞𝅧𝅨𝅩𖿰𖿱𑂺𑅳𑇊𑈶𑋩𑌻𑌼𑑆𑓃𑗀𑚷𑠺𑥃𑵂𑁆𑁰𑁿𑂹𑄳𑄴𑇀𑈵𑋪𑍍𑏎𑏏𑏐𑑂𑓂𑖿𑘿𑚶𑜫𑠹𑤽𑤾𑧠𑨴𑩇𑪙𑰿𑵄𑵅𑶗𑽁𑽂𖄯𝅥𝅦𝅮𝅯𝅰𝅱𝅲𐻽𐻾𐻿𐽆𐽇𐽋𐽍𐽎𐽏𐽐𐾃𐾅𝅻𝅼𝅽𝅭𐴥𐴦𐴧𐵩𐵪𐵫𐵬𐵭𐺫𐺬𐽈𐽉𐽊𐽌𐾂𐾄𑄀𑄁𑄂𑍦𑍧𑍨𑍩𑍪𑍫𑍬𑍰𑍱𑍲𑍳𑍴𑑞𖬰𖬱𖬲𖬳𖬴𖬵𖬶"]}
+{"fn":"removeAccents","args":["a𞥊𝅾𝅿𝆀𝆁𝆂𝆊𝆋𞓮𞗯𞣐𞣑𞣒𞣓𞣔𞣕𞣖𝆅𝆆𝆇𝆈𝆉𝆪𝆫𝆬𝆭𝉂𝉃𝉄𞀀𞀁𞀂𞀃𞀄𞀅𞀆𞀈𞀉𞀊𞀋𞀌𞀍𞀎𞀏𞀐𞀑𞀒𞀓𞀔𞀕𞀖𞀗𞀘𞀛𞀜𞀝𞀞𞀟𞀠𞀡𞀣𞀤𞀦𞀧𞀨𞀩𞀪𞂏𞄰𞄱𞄲𞄳𞄴𞄵𞄶𞊮𞋬𞋭𞋮𞋯𞓯𞗮𞥄𞥅𞥆𞥇𞥈𞥉𞓬𞓭"]}
+{"fn":"removeAccents","args":["᷸A"]}
+{"fn":"removeAccents","args":["𞀜𝉄"]}
+{"fn":"removeAccents","args":["Đֳͣđ𞀃᩶"]}
+{"fn":"removeAccents","args":["࣌😀"]}
+{"fn":"removeAccents","args":["ꙹ𖬰"]}
+{"fn":"removeAccents","args":["ꪰᷬ"]}
+{"fn":"removeAccents","args":["A한đ각"]}
+{"fn":"removeAccents","args":["😀a𐨿đ߲一"]}
+{"fn":"removeAccents","args":["a่︪한"]}
+{"fn":"removeAccents","args":["각𐻿ᷜⷢ"]}
+{"fn":"removeAccents","args":["᮫⃭𞀦ᷚ"]}
+{"fn":"removeAccents","args":["𑅳Ḁ"]}
+{"fn":"removeAccents","args":["𐨹𞀒࠙᪰한각"]}
+{"fn":"removeAccents","args":["𞀜𞀦"]}
+{"fn":"removeAccents","args":["𑄳꤫A😀"]}
+{"fn":"removeAccents","args":["𑁆😀"]}
+{"fn":"removeAccents","args":["đࣿ"]}
+{"fn":"removeAccents","args":["ᢩ😀߲᷌a゙"]}
+{"fn":"removeAccents","args":["໋ཱ͆ܺ"]}
+{"fn":"removeAccents","args":["ࣱA꙯ࠞ〬一"]}
+{"fn":"removeAccents","args":["͈𞀪𑍬꣦한᷒"]}
+{"fn":"removeAccents","args":["ؙ᷺"]}
+{"fn":"removeAccents","args":["a֟A𝉂đ𞀠"]}
+{"fn":"removeAccents","args":["᪶한᳥࣠"]}
+{"fn":"removeAccents","args":["aĐ"]}
+{"fn":"removeAccents","args":["𝅮😀𑅳𝆀᪺ᷔ"]}
+{"fn":"removeAccents","args":["̨ࣹⷤᫍđ่"]}
+{"fn":"removeAccents","args":["߽각ֻ一̖a"]}
+{"fn":"removeAccents","args":["Đܼ"]}
+{"fn":"removeAccents","args":["ཱ͓۫𐴧"]}
+{"fn":"removeAccents","args":["࣎Đ"]}
+{"fn":"removeAccents","args":["ᷘa"]}
+{"fn":"removeAccents","args":["᷎ḀĐࣖ"]}
+{"fn":"removeAccents","args":["်a"]}
+{"fn":"removeAccents","args":["一࣐đ༷"]}
+{"fn":"removeAccents","args":["한ⷠa𞄰"]}
+{"fn":"removeAccents","args":["⃜一😀᫋한゙"]}
+{"fn":"removeAccents","args":["𞀘ۢ한đ한͊"]}
+{"fn":"removeAccents","args":["፝ĐA𖄯᷒각"]}
+{"fn":"removeAccents","args":["ⷺ𑍳A𞀌"]}
+{"fn":"removeAccents","args":["ً๊͓𞋬֓😀"]}
+{"fn":"removeAccents","args":["̐ađ𐽋"]}
+{"fn":"removeAccents","args":["꣤😀᳞⃐一̀"]}
+{"fn":"removeAccents","args":["a֡᳑͝"]}
+{"fn":"removeAccents","args":["᷌한࡙Ḁࣣᷖ"]}
+{"fn":"removeAccents","args":["ࣩ한😀̜"]}
+{"fn":"removeAccents","args":["𞄰각"]}
+{"fn":"removeAccents","args":["aĐ"]}
+{"fn":"removeAccents","args":["̦ⷴ한Ḁ"]}
+{"fn":"removeAccents","args":["᬴⃭𑍱𞓬͟😀"]}
+{"fn":"removeAccents","args":["݆֡Aa"]}
+{"fn":"removeAccents","args":["ٛḀ"]}
+{"fn":"removeAccents","args":["ࠜ한한𑑆ḀĐ"]}
+{"fn":"removeAccents","args":["a઼͕😀҄각"]}
+{"fn":"removeAccents","args":["Đⷦ֫̚"]}
+{"fn":"removeAccents","args":["꯭一"]}
+{"fn":"removeAccents","args":["𞀒각𞀁ࣽࠪ᳑"]}
+{"fn":"removeAccents","args":["ḀḀĐḀ"]}
+{"fn":"removeAccents","args":["한𑵅᫋̚a각"]}
+{"fn":"removeAccents","args":["😀𞥇"]}
+{"fn":"removeAccents","args":["⃭͊ࣔ𝆆一𞀠"]}
+{"fn":"removeAccents","args":["𑁿ׄ֫𞀌"]}
+{"fn":"removeAccents","args":["⃘͂"]}
+{"fn":"removeAccents","args":["Đ̜݄᷄"]}
+{"fn":"removeAccents","args":["ٗ݀각᳧ֱؙ"]}
+{"fn":"removeAccents","args":["đ𝅲͈Đ"]}
+{"fn":"removeAccents","args":["Ađ్້ᷖ᷌"]}
+{"fn":"removeAccents","args":["྄각̞̘"]}
+{"fn":"removeAccents","args":["😀〮"]}
+{"fn":"removeAccents","args":["᯲ᷮ𞀎𑍬"]}
+{"fn":"removeAccents","args":["ٗۘ߬ͥĐa"]}
+{"fn":"removeAccents","args":["۠한𑍪͆"]}
+{"fn":"removeAccents","args":["̤Ḁ"]}
+{"fn":"removeAccents","args":["각ࣩ𑍳ᷨ😀ᷘ"]}
+{"fn":"removeAccents","args":["᳭đ"]}
+{"fn":"removeAccents","args":["𞋮݀"]}
+{"fn":"removeAccents","args":["𖿱각𝆊一𑋪֣"]}
+{"fn":"removeAccents","args":["ꙷ一"]}
+{"fn":"removeAccents","args":["ֹً᪰𞥇֗߰"]}
+{"fn":"removeAccents","args":["한҆"]}
+{"fn":"removeAccents","args":["⃘᩠ࣣ᷶"]}
+{"fn":"removeAccents","args":["້𝆀"]}
+{"fn":"removeAccents","args":["각ᷰ한A่ⷤ"]}
+{"fn":"removeAccents","args":["̺ٗ"]}
+{"fn":"removeAccents","args":["्𞄶ྂٙ"]}
+{"fn":"removeAccents","args":["Ḁ֣ܾࣳa꫁"]}
+{"fn":"removeAccents","args":["각ַ"]}
+{"fn":"removeAccents","args":["𝅩𐨏Ḁđ"]}
+{"fn":"removeAccents","args":["一각ࣿⷪ"]}
+{"fn":"removeAccents","args":["𝅩࣯𝆀̊ࣖ̚"]}
+{"fn":"removeAccents","args":["𑌼ᷪ꣠𑍪"]}
+{"fn":"removeAccents","args":["॒ꚟ֓A"]}
+{"fn":"removeAccents","args":["֧࣠đ᩼a᩠"]}
+{"fn":"removeAccents","args":["̆̆"]}
+{"fn":"removeAccents","args":["𞣖각᷐𝅾۫ܲ"]}
+{"fn":"removeAccents","args":["᳥̸ࣖᷮ"]}
+{"fn":"removeAccents","args":["ؕׄ"]}
+{"fn":"removeAccents","args":["Đⷸ"]}
+{"fn":"removeAccents","args":["ࣣ一̶⃐"]}
+{"fn":"removeAccents","args":["᳘𑍬한한"]}
+{"fn":"removeAccents","args":["각᷎᷶각"]}
+{"fn":"removeAccents","args":["᪸A᳖᳚ٙđ"]}
+{"fn":"removeAccents","args":["ࠠaḀ࣒"]}
+{"fn":"removeAccents","args":["꠬ࣱ𐴥𞀒ĐĐ"]}
+{"fn":"removeAccents","args":["᷺̠ࣞḀཻ͆"]}
+{"fn":"removeAccents","args":["𖫳一각᷺᳞ۜ"]}
+{"fn":"removeAccents","args":["֝한ౖ𐵪Ḁⷤ"]}
+{"fn":"removeAccents","args":["︠각A𞣖ࠥ꙽"]}
+{"fn":"removeAccents","args":["ۘĐ"]}
+{"fn":"removeAccents","args":["ࣳĐ"]}
+{"fn":"removeAccents","args":["⃘𑌼꫁ĐḀⷼ"]}
+{"fn":"removeAccents","args":["一𞣔"]}
+{"fn":"removeAccents","args":["Ḁ𐽇A⃚"]}
+{"fn":"removeAccents","args":["ۤ𞀊᳑a"]}
+{"fn":"removeAccents","args":["𞀃ࣻ"]}
+{"fn":"removeAccents","args":["᳖߲᷸ᷦA̎"]}
+{"fn":"removeAccents","args":["⃜Đ̶਼"]}
+{"fn":"removeAccents","args":["্𞣒"]}
+{"fn":"removeAccents","args":["Ḁٕ̘ܺ"]}
+{"fn":"removeAccents","args":["݈😀"]}
+{"fn":"removeAccents","args":["ٕ𞋮"]}
+{"fn":"removeAccents","args":["ֽⷰ一༙ࣚ한"]}
+{"fn":"removeAccents","args":["𞀈𞓬"]}
+{"fn":"removeAccents","args":["͎𞀈͛一"]}
+{"fn":"removeAccents","args":["𑠹𝆈𐴧ⷠ"]}
+{"fn":"removeAccents","args":["ꙷ一⃚𐵪ⷠ😀"]}
+{"fn":"removeAccents","args":["𖿱໋ⷰᷬ"]}
+{"fn":"removeAccents","args":["𝅥😀𞀎֩"]}
+{"fn":"removeAccents","args":["a᮫ᪿⷼᫍ𞋮"]}
+{"fn":"removeAccents","args":["ĐA"]}
+{"fn":"removeAccents","args":["𑇊𝆪"]}
+{"fn":"removeAccents","args":["̬𞋬Ḁ𖄯𞣐ؑ"]}
+{"fn":"removeAccents","args":["⃒𞀅"]}
+{"fn":"removeAccents","args":["Đđ࢘a"]}
+{"fn":"removeAccents","args":["😀A"]}
+{"fn":"removeAccents","args":["ࣹ한"]}
+{"fn":"removeAccents","args":["ͧ😀a𑵅"]}
+{"fn":"removeAccents","args":["ֽͩ"]}
+{"fn":"removeAccents","args":["ᷨ한đḀ𝆀᭭"]}
+{"fn":"removeAccents","args":["ܰA"]}
+{"fn":"removeAccents","args":["ֳ𞄲"]}
+{"fn":"removeAccents","args":["᫉😀一᳔ⷦa"]}
+{"fn":"removeAccents","args":["一A"]}
+{"fn":"removeAccents","args":["۫ḀA𝆈"]}
+{"fn":"removeAccents","args":["்፟一͕𑍦Ḁ"]}
+{"fn":"removeAccents","args":["⃐Ḁ𐇽᷒ࣚ̆"]}
+{"fn":"removeAccents","args":["😀̚Ḁ͊"]}
+{"fn":"removeAccents","args":["ࣻĐֻ᷀"]}
+{"fn":"removeAccents","args":["각𞀣ⷾ한"]}
+{"fn":"removeAccents","args":["𐺫đ𑑆̄"]}
+{"fn":"removeAccents","args":["한국어 조선말"]}
+{"fn":"removeAccents","args":["가각갂갃간"]}
+{"fn":"removeAccents","args":["Đặng đình Đ đ"]}
+{"fn":"removeAccents","args":["ắằẳẵặấầẩẫậ"]}
+{"fn":"removeAccents","args":["ȩ́"]}
+{"fn":"removeAccents","args":["ȩ́"]}
+{"fn":"removeAccents","args":["á̴"]}
+{"fn":"removeAccents","args":["á̴"]}
+{"fn":"removeAccents","args":["😀 ăn"]}
+{"fn":"removeAccents","args":["ﬁ ß İ ı"]}
+{"fn":"removeAccents","args":["Ⅻ ½ ①"]}
+{"fn":"removeAccents","args":["ậ"]}
+{"fn":"removeAccents","args":["Å Å Å"]}
+{"fn":"removeAccents","args":[0]}
+{"fn":"removeAccents","args":[""]}
+{"fn":"removeAccents","args":[null]}
+{"fn":"removeAccents","args":[{"$undefined":true}]}
+{"fn":"removeAccents","args":[false]}
+{"fn":"removeAccents","args":[{"$num":"NaN"}]}
+{"fn":"removeAccents","args":[123]}
+{"fn":"removeAccents","args":[true]}
+{"fn":"removeAccents","args":[{}]}
+{"fn":"removeAccents","args":[[]]}
+{"fn":"removeAccents","args":[["a"]]}
+{"fn":"safeParseFloat","args":["1.234,56"]}
+{"fn":"safeParseFloat","args":["1,234.56"]}
+{"fn":"safeParseFloat","args":["1,000"]}
+{"fn":"safeParseFloat","args":["1,00"]}
+{"fn":"safeParseFloat","args":["1,0000"]}
+{"fn":"safeParseFloat","args":["1.000"]}
+{"fn":"safeParseFloat","args":["1.0"]}
+{"fn":"safeParseFloat","args":["1.2.3"]}
+{"fn":"safeParseFloat","args":["1.234.567"]}
+{"fn":"safeParseFloat","args":["12abc"]}
+{"fn":"safeParseFloat","args":["  7  "]}
+{"fn":"safeParseFloat","args":["abc"]}
+{"fn":"safeParseFloat","args":["-"]}
+{"fn":"safeParseFloat","args":["+5"]}
+{"fn":"safeParseFloat","args":["1e3"]}
+{"fn":"safeParseFloat","args":["1E3"]}
+{"fn":"safeParseFloat","args":["Infinity"]}
+{"fn":"safeParseFloat","args":["-Infinity"]}
+{"fn":"safeParseFloat","args":["infinity"]}
+{"fn":"safeParseFloat","args":[".5"]}
+{"fn":"safeParseFloat","args":["5."]}
+{"fn":"safeParseFloat","args":["0x10"]}
+{"fn":"safeParseFloat","args":["0b11"]}
+{"fn":"safeParseFloat","args":["- 5"]}
+{"fn":"safeParseFloat","args":["--5"]}
+{"fn":"safeParseFloat","args":["1,2,3"]}
+{"fn":"safeParseFloat","args":["1.2,3"]}
+{"fn":"safeParseFloat","args":["1,2.3"]}
+{"fn":"safeParseFloat","args":["12,345,678.9"]}
+{"fn":"safeParseFloat","args":["12.345.678,9"]}
+{"fn":"safeParseFloat","args":["1,23"]}
+{"fn":"safeParseFloat","args":[" 1 "]}
+{"fn":"safeParseFloat","args":["﻿2﻿"]}
+{"fn":"safeParseFloat","args":["3"]}
+{"fn":"safeParseFloat","args":["\t4\n"]}
+{"fn":"safeParseFloat","args":["１２３"]}
+{"fn":"safeParseFloat","args":[""]}
+{"fn":"safeParseFloat","args":[" "]}
+{"fn":"safeParseFloat","args":["2e-3"]}
+{"fn":"safeParseFloat","args":["5e"]}
+{"fn":"safeParseFloat","args":[".e3"]}
+{"fn":"safeParseFloat","args":["1,000.00"]}
+{"fn":"safeParseFloat","args":["1.000,00"]}
+{"fn":"safeParseFloat","args":["-1.234,56"]}
+{"fn":"safeParseFloat","args":["99999999999999999999"]}
+{"fn":"safeParseFloat","args":["1,abc"]}
+{"fn":"safeParseFloat","args":["NaN"]}
+{"fn":"safeParseFloat","args":["null"]}
+{"fn":"safeParseFloat","args":[null]}
+{"fn":"safeParseFloat","args":[{"$undefined":true}]}
+{"fn":"safeParseFloat","args":[0]}
+{"fn":"safeParseFloat","args":[{"$num":"-0"}]}
+{"fn":"safeParseFloat","args":[{"$num":"NaN"}]}
+{"fn":"safeParseFloat","args":[{"$num":"Infinity"}]}
+{"fn":"safeParseFloat","args":[{"$num":"-Infinity"}]}
+{"fn":"safeParseFloat","args":[true]}
+{"fn":"safeParseFloat","args":[false]}
+{"fn":"safeParseFloat","args":[12.5]}
+{"fn":"safeParseFloat","args":[-7]}
+{"fn":"safeParseFloat","args":[[]]}
+{"fn":"safeParseFloat","args":[["3"]]}
+{"fn":"safeParseFloat","args":[{}]}
+{"fn":"safeParseFloat","args":[[1,2]]}
+{"fn":"escapeHtmlText","args":["&<>\"'"]}
+{"fn":"escapeHtmlAttr","args":["&<>\"'"]}
+{"fn":"escapeHtmlText","args":["&amp;"]}
+{"fn":"escapeHtmlAttr","args":["&amp;"]}
+{"fn":"escapeHtmlText","args":["a\\b'c\"d<e>f&g"]}
+{"fn":"escapeHtmlAttr","args":["a\\b'c\"d<e>f&g"]}
+{"fn":"escapeHtmlText","args":[""]}
+{"fn":"escapeHtmlAttr","args":[""]}
+{"fn":"escapeHtmlText","args":[null]}
+{"fn":"escapeHtmlAttr","args":[null]}
+{"fn":"escapeHtmlText","args":[{"$undefined":true}]}
+{"fn":"escapeHtmlAttr","args":[{"$undefined":true}]}
+{"fn":"escapeHtmlText","args":[0]}
+{"fn":"escapeHtmlAttr","args":[0]}
+{"fn":"escapeHtmlText","args":[{"$num":"-0"}]}
+{"fn":"escapeHtmlAttr","args":[{"$num":"-0"}]}
+{"fn":"escapeHtmlText","args":[false]}
+{"fn":"escapeHtmlAttr","args":[false]}
+{"fn":"escapeHtmlText","args":[true]}
+{"fn":"escapeHtmlAttr","args":[true]}
+{"fn":"escapeHtmlText","args":[12.5]}
+{"fn":"escapeHtmlAttr","args":[12.5]}
+{"fn":"escapeHtmlText","args":["😀<b>"]}
+{"fn":"escapeHtmlAttr","args":["😀<b>"]}
+{"fn":"escapeHtmlText","args":[" &"]}
+{"fn":"escapeHtmlAttr","args":[" &"]}
+{"fn":"escapeHtmlText","args":[["a","b"]]}
+{"fn":"escapeHtmlAttr","args":[["a","b"]]}
+{"fn":"escapeHtmlText","args":[[1]]}
+{"fn":"escapeHtmlAttr","args":[[1]]}
+{"fn":"escapeHtmlText","args":[{}]}
+{"fn":"escapeHtmlAttr","args":[{}]}
+{"fn":"escapeHtmlText","args":[{"$num":"NaN"}]}
+{"fn":"escapeHtmlAttr","args":[{"$num":"NaN"}]}
+{"fn":"escapeHtmlText","args":[{"$num":"Infinity"}]}
+{"fn":"escapeHtmlAttr","args":[{"$num":"Infinity"}]}
+{"fn":"normalizePartnerCode","args":[" mùi "]}
+{"fn":"normalizePartnerCode","args":["﻿ a ﻿"]}
+{"fn":"normalizePartnerCode","args":["x"]}
+{"fn":"normalizePartnerCode","args":[" y "]}
+{"fn":"normalizePartnerCode","args":["ß"]}
+{"fn":"normalizePartnerCode","args":["ﬁ"]}
+{"fn":"normalizePartnerCode","args":["ı"]}
+{"fn":"normalizePartnerCode","args":["i̇"]}
+{"fn":"normalizePartnerCode","args":["straße"]}
+{"fn":"normalizePartnerCode","args":["đông"]}
+{"fn":"normalizePartnerCode","args":["001hoquyly(mùi)"]}
+{"fn":"normalizePartnerCode","args":["  "]}
+{"fn":"normalizePartnerCode","args":[""]}
+{"fn":"normalizePartnerCode","args":[null]}
+{"fn":"normalizePartnerCode","args":[{"$undefined":true}]}
+{"fn":"normalizePartnerCode","args":[0]}
+{"fn":"normalizePartnerCode","args":[false]}
+{"fn":"normalizePartnerCode","args":[12]}
+{"fn":"normalizePartnerCode","args":["😀kh"]}
+{"fn":"normalizePartnerCode","args":["ǳ"]}
+{"fn":"normalizePartnerCode","args":["ǅ"]}
+{"fn":"extractIdFromParentheses","args":["(a(b))"]}
+{"fn":"extractIdFromParentheses","args":[")"]}
+{"fn":"extractIdFromParentheses","args":["()"]}
+{"fn":"extractIdFromParentheses","args":["  (x)  "]}
+{"fn":"extractIdFromParentheses","args":["a)"]}
+{"fn":"extractIdFromParentheses","args":["((x)"]}
+{"fn":"extractIdFromParentheses","args":["(()"]}
+{"fn":"extractIdFromParentheses","args":["abc"]}
+{"fn":"extractIdFromParentheses","args":["(  spaced  )"]}
+{"fn":"extractIdFromParentheses","args":["(😀)"]}
+{"fn":"extractIdFromParentheses","args":["Chị Hoa (37NGUYENBINH(CH))"]}
+{"fn":"extractIdFromParentheses","args":["x ((a)(b))"]}
+{"fn":"extractIdFromParentheses","args":[""]}
+{"fn":"extractIdFromParentheses","args":[0]}
+{"fn":"extractIdFromParentheses","args":[false]}
+{"fn":"extractIdFromParentheses","args":[null]}
+{"fn":"extractIdFromParentheses","args":[{"$undefined":true}]}
+{"fn":"extractIdFromParentheses","args":[true]}
+{"fn":"extractIdFromParentheses","args":[12]}
+{"fn":"extractIdFromParentheses","args":[["(q)"]]}
+{"fn":"extractIdFromParentheses","args":["( )"]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":2,"price":500}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":2,"price":500}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":2,"price":500}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":2,"price":500}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":"3","price":"1000"}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":"3","price":"1000"}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":"3","price":"1000"}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":"3","price":"1000"}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":1,"price":100,"discount":150}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":1,"price":100,"discount":150}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":1,"price":100,"discount":150}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":1,"price":100,"discount":150}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":0,"price":100,"discount":150}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":0,"price":100,"discount":150}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":0,"price":100,"discount":150}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":0,"price":100,"discount":150}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":1,"price":100,"discount":-5}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":1,"price":100,"discount":-5}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":1,"price":100,"discount":-5}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":1,"price":100,"discount":-5}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":1,"price":100,"discount":0}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":1,"price":100,"discount":0}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":1,"price":100,"discount":0}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":1,"price":100,"discount":0}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":2,"price":1.5,"amount":7}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":2,"price":1.5,"amount":7}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":2,"price":1.5,"amount":7}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":2,"price":1.5,"amount":7}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":2,"price":1.5,"amount":""}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":2,"price":1.5,"amount":""}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":2,"price":1.5,"amount":""}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":2,"price":1.5,"amount":""}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":2,"price":1.5,"amount":null}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":2,"price":1.5,"amount":null}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":2,"price":1.5,"amount":null}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":2,"price":1.5,"amount":null}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":2,"price":1.5,"amount":"abc"}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":2,"price":1.5,"amount":"abc"}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":2,"price":1.5,"amount":"abc"}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":2,"price":1.5,"amount":"abc"}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":2,"price":1.5,"amount":"9"}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":2,"price":1.5,"amount":"9"}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":2,"price":1.5,"amount":"9"}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":2,"price":1.5,"amount":"9"}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":2.5,"price":1}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":2.5,"price":1}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":2.5,"price":1}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":2.5,"price":1}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":-2.5,"price":1}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":-2.5,"price":1}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":-2.5,"price":1}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":-2.5,"price":1}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":1,"price":0.5}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":1,"price":0.5}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":1,"price":0.5}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":1,"price":0.5}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":1,"price":-0.5}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":1,"price":-0.5}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":1,"price":-0.5}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":1,"price":-0.5}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":"x","price":3}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":"x","price":3}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":"x","price":3}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":"x","price":3}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":{"$num":"NaN"},"price":3}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":{"$num":"NaN"},"price":3}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":{"$num":"NaN"},"price":3}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":{"$num":"NaN"},"price":3}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":{"$num":"Infinity"},"price":0}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":{"$num":"Infinity"},"price":0}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":{"$num":"Infinity"},"price":0}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":{"$num":"Infinity"},"price":0}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":1000000000000000000,"price":10}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":1000000000000000000,"price":10}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":1000000000000000000,"price":10}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":1000000000000000000,"price":10}]}
+{"fn":"getVoucherLineGrossAmount","args":[{}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{}]}
+{"fn":"getVoucherLineNetAmount","args":[{}]}
+{"fn":"getVoucherLineGrossAmount","args":[null]}
+{"fn":"getVoucherLineDiscountPercent","args":[null]}
+{"fn":"getVoucherLineDiscountAmount","args":[null]}
+{"fn":"getVoucherLineNetAmount","args":[null]}
+{"fn":"getVoucherLineGrossAmount","args":[{"$undefined":true}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"$undefined":true}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"$undefined":true}]}
+{"fn":"getVoucherLineNetAmount","args":[{"$undefined":true}]}
+{"fn":"getVoucherLineGrossAmount","args":[0]}
+{"fn":"getVoucherLineDiscountPercent","args":[0]}
+{"fn":"getVoucherLineDiscountAmount","args":[0]}
+{"fn":"getVoucherLineNetAmount","args":[0]}
+{"fn":"getVoucherLineGrossAmount","args":["str"]}
+{"fn":"getVoucherLineDiscountPercent","args":["str"]}
+{"fn":"getVoucherLineDiscountAmount","args":["str"]}
+{"fn":"getVoucherLineNetAmount","args":["str"]}
+{"fn":"getVoucherLineGrossAmount","args":[[]]}
+{"fn":"getVoucherLineDiscountPercent","args":[[]]}
+{"fn":"getVoucherLineDiscountAmount","args":[[]]}
+{"fn":"getVoucherLineNetAmount","args":[[]]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":true,"price":true}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":true,"price":true}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":true,"price":true}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":true,"price":true}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":1,"price":100,"discount":101,"amount":{"$undefined":true}}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":1,"price":100,"discount":101,"amount":{"$undefined":true}}]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":1,"price":100,"discount":101,"amount":{"$undefined":true}}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":1,"price":100,"discount":101,"amount":{"$undefined":true}}]}
+{"fn":"buildPartnerLookup","args":[[{"id":"KH1","name":"Anh Minh"},{"id":"kh1","name":"Anh Minh Hai"},{"id":"KH2","name":"ANH MINH"}]]}
+{"fn":"buildPartnerLookup","args":[[{"id":1,"name":"So Mot"},{"id":"1","name":"Chuoi Mot"},{"id":true,"name":"Dung"}]]}
+{"fn":"buildPartnerLookup","args":[[{},{"name":"Khong Ma"},{"id":"","name":""},{"id":"  ","name":"  "}]]}
+{"fn":"buildPartnerLookup","args":[[{"id":"A","name":"Tên A"},{"id":"A","name":"Tên A 2"}]]}
+{"fn":"buildPartnerLookup","args":[[{"id":"P1","name":"Công trình A","type":"project","parentId":"E1"},{"id":"E1","name":"Công ty Alpha"}]]}
+{"fn":"buildPartnerLookup","args":[[]]}
+{"fn":"buildPartnerLookup","args":["not-array"]}
+{"fn":"buildPartnerLookup","args":[null]}
+{"fn":"buildPartnerLookup","args":[{"$undefined":true}]}
+{"fn":"buildPartnerLookup","args":[0]}
+{"fn":"buildPartnerLookup","args":[{}]}
+{"fn":"buildPartnerLookup","args":[[null]]}
+{"fn":"buildPartnerLookup","args":[[{"$undefined":true},{"id":"Z","name":"Z"}]]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"KH01"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"KH01"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"KH01"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"KH01"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"KH01"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"KH01"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"kh01"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"kh01"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"kh01"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"kh01"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"kh01"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"kh01"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Ghi chú (ABCDEF)"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Ghi chú (ABCDEF)"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Ghi chú (ABCDEF)"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Ghi chú (ABCDEF)"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Ghi chú (ABCDEF)"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Ghi chú (ABCDEF)"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"công ty an phát"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"công ty an phát"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"công ty an phát"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"công ty an phát"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"công ty an phát"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"công ty an phát"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"Ghi chú (abcdef)"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"Ghi chú (abcdef)"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"Ghi chú (abcdef)"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"Ghi chú (abcdef)"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"Ghi chú (abcdef)"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerName":"Ghi chú (abcdef)"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"cửa hàng minh"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"cửa hàng minh"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"cửa hàng minh"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"cửa hàng minh"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"cửa hàng minh"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"cửa hàng minh"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abcd)"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abcd)"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abcd)"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abcd)"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abcd)"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abcd)"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abc)"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abc)"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abc)"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abc)"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abc)"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x","partnerName":"Note (abc)"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"CT01"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"CT01"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"CT01"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"CT01"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"CT01"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"CT01"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"P9"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"P9"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"P9"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"P9"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"P9"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"P9"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"zzz","partnerName":"zzz"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"zzz","partnerName":"zzz"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"zzz","partnerName":"zzz"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"zzz","partnerName":"zzz"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"zzz","partnerName":"zzz"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"zzz","partnerName":"zzz"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"(ABCDEF)"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"(ABCDEF)"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"(ABCDEF)"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"(ABCDEF)"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"(ABCDEF)"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"(ABCDEF)"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Note () (minh)"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Note () (minh)"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Note () (minh)"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Note () (minh)"},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Note () (minh)"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"Note () (minh)"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":1,"partnerName":2}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":1,"partnerName":2},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":1,"partnerName":2},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":1,"partnerName":2},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":1,"partnerName":2}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":1,"partnerName":2},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"  KH01  "}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"  KH01  "},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"  KH01  "},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"  KH01  "},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"  KH01  "}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"  KH01  "},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},null]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},null,{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},null,{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},null,{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},null]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},null,{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"$undefined":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"$undefined":true},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"$undefined":true},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"$undefined":true},{"strict":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"$undefined":true}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"$undefined":true},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[null,{"partnerId":"x (zzzz)"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[null,{"partnerId":"x (ab)"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[null,{"partnerId":"KH01"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"$undefined":true},{"partnerId":"x (zzzz)"},{},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"partnerNameForVoucher","args":[null,{"partnerId":"CT01"},{"byId":{"KH01":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"CT01":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"BINH1":{"id":"BINH1","name":"Bình","type":"retail"},"ABCDEF":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"P9":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byName":{"công ty an phát":{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},"công trình hồ tây":{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},"bình":{"id":"BINH1","name":"Bình","type":"retail"},"cửa hàng minh":{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},"dự án mồ côi":{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}},"byExactId":{"$map":[["KH01",{"id":"KH01","name":"Công ty An Phát","type":"enterprise"}],["CT01",{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"}],["BINH1",{"id":"BINH1","name":"Bình","type":"retail"}],["ABCDEF",{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}],["P9",{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"x (zzzz)"},{},{"byId":{},"byName":{},"byExactId":{"$map":[]}}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"KH01"},{},{"byId":{},"byName":{}}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"CT01"},{"byId":{},"byName":{}}]}
+{"fn":"findPartnerForVoucher","args":[{},{"partnerId":"x"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":null},{"partnerId":"x"}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"KH01"},{},{"$undefined":true}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[]},{"partnerName":"Ai đó"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"},{"id":"P9","name":"Dự án mồ côi","type":"project","parentId":"NOPE"}]},{"partnerId":"CT01"}]}
+{"fn":"matchStr","args":["An Trưng","an tr"]}
+{"fn":"matchStr","args":["Đông Á","dong a"]}
+{"fn":"matchStr","args":["Bắc","nam"]}
+{"fn":"matchStr","args":["abc",""]}
+{"fn":"matchStr","args":["","x"]}
+{"fn":"matchStr","args":["Cửa hàng"," CỬA "]}
+{"fn":"matchStr","args":["x",null]}
+{"fn":"matchStr","args":[null,"x"]}
+{"fn":"matchStr","args":["abc",{"$undefined":true}]}
+{"fn":"matchStr","args":["abc",0]}
+{"fn":"matchStr","args":[0,"a"]}
+{"fn":"matchStr","args":["abc","ABC"]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"131","totalAmount":500}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"331","amount":300}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"111","totalAmount":900}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"131","totalAmount":900,"remainingDebt":7}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"131","remainingDebt":{"$undefined":true},"totalAmount":0,"amount":42}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"131"}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":131,"totalAmount":5}]}
+{"fn":"ensureRemainingDebt","args":[{"totalAmount":5}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"331","totalAmount":null,"amount":"77"}]}
+{"fn":"ensureRemainingDebt","args":[{}]}
+{"fn":"ensureRemainingDebt","args":[[]]}
+{"fn":"matchAdvancedQuery","args":["KH01\tCông ty An Phát","an phat"]}
+{"fn":"matchAdvancedQuery","args":["KH01\tCông ty An Phát","kh01"]}
+{"fn":"matchAdvancedQuery","args":["KH01\tCông ty An Phát","an -phat"]}
+{"fn":"matchAdvancedQuery","args":["KH01\tCông ty An Phát","kh01, xyz"]}
+{"fn":"matchAdvancedQuery","args":["KH01\tCông ty An Phát","kh01|xyz"]}
+{"fn":"matchAdvancedQuery","args":["Công ty An Phát","an phat"]}
+{"fn":"matchAdvancedQuery","args":["Công ty An Phát","phat an"]}
+{"fn":"matchAdvancedQuery","args":["abc","-abc"]}
+{"fn":"matchAdvancedQuery","args":["abc","-"]}
+{"fn":"matchAdvancedQuery","args":["abc","  "]}
+{"fn":"matchAdvancedQuery","args":["a\tb\tc","c"]}
+{"fn":"matchAdvancedQuery","args":["a\tb\tc","a b"]}
+{"fn":"matchAdvancedQuery","args":["","x"]}
+{"fn":"matchAdvancedQuery","args":["x",""]}
+{"fn":"matchAdvancedQuery","args":[null,"x"]}
+{"fn":"matchAdvancedQuery","args":["x",null]}
+{"fn":"matchAdvancedQuery","args":["abc",{"$undefined":true}]}
+{"fn":"matchAdvancedQuery","args":["x",">100k",200000]}
+{"fn":"matchAdvancedQuery","args":["x",">100k",50000]}
+{"fn":"matchAdvancedQuery","args":["x",">=100",100]}
+{"fn":"matchAdvancedQuery","args":["x","<5m",400]}
+{"fn":"matchAdvancedQuery","args":["x","<=5",5]}
+{"fn":"matchAdvancedQuery","args":["x","=500",500]}
+{"fn":"matchAdvancedQuery","args":["x","==500",500]}
+{"fn":"matchAdvancedQuery","args":["x","100k-500k",200000]}
+{"fn":"matchAdvancedQuery","args":["x","100k-500k",600000]}
+{"fn":"matchAdvancedQuery","args":["x","1.5k-2k",1600]}
+{"fn":"matchAdvancedQuery","args":["x",">1.2.3",5]}
+{"fn":"matchAdvancedQuery","args":["x",">100K",200000]}
+{"fn":"matchAdvancedQuery","args":["x",">100m",200000000]}
+{"fn":"matchAdvancedQuery","args":["x","1m-2m",1500000]}
+{"fn":"matchAdvancedQuery","args":["x","1M-2M",2500000]}
+{"fn":"matchAdvancedQuery","args":["x","1-2m",1500000]}
+{"fn":"matchAdvancedQuery","args":["x","1m-2",1.5]}
+{"fn":"matchAdvancedQuery","args":["x","1k-2m",1500000]}
+{"fn":"matchAdvancedQuery","args":["x","1-2",1.5]}
+{"fn":"matchAdvancedQuery","args":["x","2m-1m",1500000]}
+{"fn":"matchAdvancedQuery","args":["x",">100k",null]}
+{"fn":"matchAdvancedQuery","args":["x","abc",5]}
+{"fn":"matchAdvancedQuery","args":["x\ty",">5",10]}
+{"fn":"matchAdvancedQuery","args":["x",">5",{"$num":"NaN"}]}
+{"fn":"matchAdvancedQuery","args":["x",">5","7"]}
+{"fn":"formatVND","args":[0]}
+{"fn":"formatVNDNoSymbol","args":[0]}
+{"fn":"formatVND","args":[{"$num":"-0"}]}
+{"fn":"formatVNDNoSymbol","args":[{"$num":"-0"}]}
+{"fn":"formatVND","args":[1]}
+{"fn":"formatVNDNoSymbol","args":[1]}
+{"fn":"formatVND","args":[-1]}
+{"fn":"formatVNDNoSymbol","args":[-1]}
+{"fn":"formatVND","args":[1234567]}
+{"fn":"formatVNDNoSymbol","args":[1234567]}
+{"fn":"formatVND","args":[-1234567]}
+{"fn":"formatVNDNoSymbol","args":[-1234567]}
+{"fn":"formatVND","args":[1234.5]}
+{"fn":"formatVNDNoSymbol","args":[1234.5]}
+{"fn":"formatVND","args":[-1234.5]}
+{"fn":"formatVNDNoSymbol","args":[-1234.5]}
+{"fn":"formatVND","args":[-2.5]}
+{"fn":"formatVNDNoSymbol","args":[-2.5]}
+{"fn":"formatVND","args":[2.5]}
+{"fn":"formatVNDNoSymbol","args":[2.5]}
+{"fn":"formatVND","args":[0.5]}
+{"fn":"formatVNDNoSymbol","args":[0.5]}
+{"fn":"formatVND","args":[-0.5]}
+{"fn":"formatVNDNoSymbol","args":[-0.5]}
+{"fn":"formatVND","args":[0.4]}
+{"fn":"formatVNDNoSymbol","args":[0.4]}
+{"fn":"formatVND","args":[-0.4]}
+{"fn":"formatVNDNoSymbol","args":[-0.4]}
+{"fn":"formatVND","args":[999.5]}
+{"fn":"formatVNDNoSymbol","args":[999.5]}
+{"fn":"formatVND","args":[1234567.6]}
+{"fn":"formatVNDNoSymbol","args":[1234567.6]}
+{"fn":"formatVND","args":[1e+21]}
+{"fn":"formatVNDNoSymbol","args":[1e+21]}
+{"fn":"formatVND","args":[-1e+21]}
+{"fn":"formatVNDNoSymbol","args":[-1e+21]}
+{"fn":"formatVND","args":[1e-7]}
+{"fn":"formatVNDNoSymbol","args":[1e-7]}
+{"fn":"formatVND","args":[0.49999999999999994]}
+{"fn":"formatVNDNoSymbol","args":[0.49999999999999994]}
+{"fn":"formatVND","args":[1152921504606847000]}
+{"fn":"formatVNDNoSymbol","args":[1152921504606847000]}
+{"fn":"formatVND","args":[{"$num":"NaN"}]}
+{"fn":"formatVNDNoSymbol","args":[{"$num":"NaN"}]}
+{"fn":"formatVND","args":[{"$num":"Infinity"}]}
+{"fn":"formatVNDNoSymbol","args":[{"$num":"Infinity"}]}
+{"fn":"formatVND","args":[{"$num":"-Infinity"}]}
+{"fn":"formatVNDNoSymbol","args":[{"$num":"-Infinity"}]}
+{"fn":"formatVND","args":[null]}
+{"fn":"formatVNDNoSymbol","args":[null]}
+{"fn":"formatVND","args":[{"$undefined":true}]}
+{"fn":"formatVNDNoSymbol","args":[{"$undefined":true}]}
+{"fn":"formatVND","args":[true]}
+{"fn":"formatVNDNoSymbol","args":[true]}
+{"fn":"formatVND","args":[false]}
+{"fn":"formatVNDNoSymbol","args":[false]}
+{"fn":"formatVND","args":[[]]}
+{"fn":"formatVNDNoSymbol","args":[[]]}
+{"fn":"formatVND","args":[{}]}
+{"fn":"formatVNDNoSymbol","args":[{}]}
+{"fn":"formatVND","args":["12"]}
+{"fn":"formatVNDNoSymbol","args":["12"]}
+{"fn":"formatVND","args":["-12"]}
+{"fn":"formatVNDNoSymbol","args":["-12"]}
+{"fn":"formatVND","args":["9007199254740993"]}
+{"fn":"formatVNDNoSymbol","args":["9007199254740993"]}
+{"fn":"formatVND","args":["1e30"]}
+{"fn":"formatVNDNoSymbol","args":["1e30"]}
+{"fn":"formatVND","args":["0.5"]}
+{"fn":"formatVNDNoSymbol","args":["0.5"]}
+{"fn":"formatVND","args":["-0.5"]}
+{"fn":"formatVNDNoSymbol","args":["-0.5"]}
+{"fn":"formatVND","args":["abc"]}
+{"fn":"formatVNDNoSymbol","args":["abc"]}
+{"fn":"formatVND","args":[""]}
+{"fn":"formatVNDNoSymbol","args":[""]}
+{"fn":"formatVND","args":["  42  "]}
+{"fn":"formatVNDNoSymbol","args":["  42  "]}
+{"fn":"formatVND","args":["1,5"]}
+{"fn":"formatVNDNoSymbol","args":["1,5"]}
+{"fn":"formatVND","args":[["7"]]}
+{"fn":"formatVNDNoSymbol","args":[["7"]]}
+{"fn":"formatVND","args":[1000000000]}
+{"fn":"formatVNDNoSymbol","args":[1000000000]}
+{"fn":"formatVND","args":[-1000000000]}
+{"fn":"formatVNDNoSymbol","args":[-1000000000]}
+{"fn":"formatVND","args":[123456789.987]}
+{"fn":"formatVNDNoSymbol","args":[123456789.987]}
+{"fn":"numberToVietnameseWords","args":[0]}
+{"fn":"numberToVietnameseWords","args":[{"$num":"-0"}]}
+{"fn":"numberToVietnameseWords","args":[1]}
+{"fn":"numberToVietnameseWords","args":[2]}
+{"fn":"numberToVietnameseWords","args":[5]}
+{"fn":"numberToVietnameseWords","args":[9]}
+{"fn":"numberToVietnameseWords","args":[10]}
+{"fn":"numberToVietnameseWords","args":[11]}
+{"fn":"numberToVietnameseWords","args":[15]}
+{"fn":"numberToVietnameseWords","args":[19]}
+{"fn":"numberToVietnameseWords","args":[20]}
+{"fn":"numberToVietnameseWords","args":[21]}
+{"fn":"numberToVietnameseWords","args":[25]}
+{"fn":"numberToVietnameseWords","args":[30]}
+{"fn":"numberToVietnameseWords","args":[95]}
+{"fn":"numberToVietnameseWords","args":[100]}
+{"fn":"numberToVietnameseWords","args":[101]}
+{"fn":"numberToVietnameseWords","args":[105]}
+{"fn":"numberToVietnameseWords","args":[110]}
+{"fn":"numberToVietnameseWords","args":[111]}
+{"fn":"numberToVietnameseWords","args":[115]}
+{"fn":"numberToVietnameseWords","args":[119]}
+{"fn":"numberToVietnameseWords","args":[120]}
+{"fn":"numberToVietnameseWords","args":[121]}
+{"fn":"numberToVietnameseWords","args":[125]}
+{"fn":"numberToVietnameseWords","args":[200]}
+{"fn":"numberToVietnameseWords","args":[999]}
+{"fn":"numberToVietnameseWords","args":[1000]}
+{"fn":"numberToVietnameseWords","args":[1001]}
+{"fn":"numberToVietnameseWords","args":[1010]}
+{"fn":"numberToVietnameseWords","args":[1100]}
+{"fn":"numberToVietnameseWords","args":[1105]}
+{"fn":"numberToVietnameseWords","args":[10000]}
+{"fn":"numberToVietnameseWords","args":[100000]}
+{"fn":"numberToVietnameseWords","args":[123456]}
+{"fn":"numberToVietnameseWords","args":[1000000]}
+{"fn":"numberToVietnameseWords","args":[1000001]}
+{"fn":"numberToVietnameseWords","args":[1000000000]}
+{"fn":"numberToVietnameseWords","args":[1000000000000]}
+{"fn":"numberToVietnameseWords","args":[1000000000000000]}
+{"fn":"numberToVietnameseWords","args":[1000000000000000000]}
+{"fn":"numberToVietnameseWords","args":[1e+21]}
+{"fn":"numberToVietnameseWords","args":[1e+22]}
+{"fn":"numberToVietnameseWords","args":[123456789]}
+{"fn":"numberToVietnameseWords","args":[-1]}
+{"fn":"numberToVietnameseWords","args":[-1000]}
+{"fn":"numberToVietnameseWords","args":[-123456]}
+{"fn":"numberToVietnameseWords","args":[0.4]}
+{"fn":"numberToVietnameseWords","args":[0.5]}
+{"fn":"numberToVietnameseWords","args":[1.5]}
+{"fn":"numberToVietnameseWords","args":[-0.5]}
+{"fn":"numberToVietnameseWords","args":[-1.5]}
+{"fn":"numberToVietnameseWords","args":[2.5]}
+{"fn":"numberToVietnameseWords","args":["500"]}
+{"fn":"numberToVietnameseWords","args":["0"]}
+{"fn":"numberToVietnameseWords","args":[null]}
+{"fn":"numberToVietnameseWords","args":[true]}
+{"fn":"numberToVietnameseWords","args":[false]}
+{"fn":"numberToVietnameseWords","args":[{"$num":"NaN"}]}
+{"fn":"numberToVietnameseWords","args":[[]]}
+{"fn":"numberToVietnameseWords","args":[["7"]]}
+{"fn":"numberToVietnameseWords","args":[{}]}
+{"fn":"numberToVietnameseWords","args":[1005]}
+{"fn":"numberToVietnameseWords","args":[1000005]}
+{"fn":"numberToVietnameseWords","args":[100000000000000000000]}
+{"fn":"numberToVietnameseWords","args":[4e+21]}
