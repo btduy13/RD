@@ -685,3 +685,9 @@
 {"fn":"computeVat01","args":[{"accountingStandard":"TT133","companyName":"Công ty TNHH Mẫu Thử","taxCode":"0999999999","address":"Số 1 Đường Thử, Phường Mẫu","partners":[{"id":"KH1","name":"Khách Mẫu Một","type":"customer","taxCode":"0111111111"},{"id":"NCC1","name":"Nhà Cung Cấp Mẫu","type":"supplier","taxCode":"0222222222"}],"partnerOpeningBalances":{"KH1":{"debit":0,"credit":0},"NCC1":{"debit":0,"credit":0}},"products":[{"id":"SP1","name":"Hàng Mẫu A","unit":"cái"},{"id":"SP2","name":"Hàng Mẫu B","unit":"cái"}],"initialBalances":{"111":{"type":"debit","balance":50000000},"411":{"type":"credit","balance":50000000}},"vouchers":[]},"2026-01-01","2026-03-31",{"$undefined":true}]}
 {"fn":"computeProfitLoss","args":[{"accountingStandard":"TT133","companyName":"Công ty TNHH Mẫu Thử","taxCode":"0999999999","address":"Số 1 Đường Thử, Phường Mẫu","partners":[{"id":"KH1","name":"Khách Mẫu Một","type":"customer","taxCode":"0111111111"},{"id":"NCC1","name":"Nhà Cung Cấp Mẫu","type":"supplier","taxCode":"0222222222"}],"partnerOpeningBalances":{"KH1":{"debit":0,"credit":0},"NCC1":{"debit":0,"credit":0}},"products":[{"id":"SP1","name":"Hàng Mẫu A","unit":"cái"},{"id":"SP2","name":"Hàng Mẫu B","unit":"cái"}],"initialBalances":{"111":{"type":"debit","balance":50000000},"411":{"type":"credit","balance":50000000}},"vouchers":[]},"2026-01-01","2026-12-31",{"$undefined":true}]}
 {"fn":"buildPeriodCloseVoucher","args":[{"$undefined":true},{"$undefined":true}]}
+{"fn":"trDmy","args":[{"$date":"2026-03-15T03:20:00.000Z"}]}
+{"fn":"trDmy","args":[{"$date":"1999-12-31T18:45:12.000Z"}]}
+{"fn":"trDmy","args":[{"$date":"1972-07-04T09:00:00.000Z"}]}
+{"fn":"trDmy","args":[{"$date":"1950-02-10T12:30:00.000Z"}]}
+{"fn":"trDmy","args":[{"$date":"0020-06-01T05:00:00.000Z"}]}
+{"fn":"trDmy","args":[{"$date":"Invalid"}]}

@@ -284,9 +284,22 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
 
 // ---- pieces the exports share ---------------------------------------------------------------
 
-/// The string `month.split("-")` needs, which only a string answers.
-fn month_string(value: &Value) -> Result<Vec<u16>, String> {
-    js::string_units(value).ok_or_else(|| "TypeError: month.split is not a function".into())
+/// The string `month.split("-")` needs, which only a string answers. `destructured` is true where
+/// the source destructures the call directly (`const [y, m] = month.split("-")`), which changes
+/// V8's message for a non-string.
+fn month_string(value: &Value, destructured: bool) -> Result<Vec<u16>, String> {
+    if let Some(text) = js::string_units(value) {
+        return Ok(text);
+    }
+    Err(if value.is_null() {
+        "TypeError: Cannot read properties of null (reading 'split')".into()
+    } else if js::is_undefined(value) {
+        "TypeError: Cannot read properties of undefined (reading 'split')".into()
+    } else if destructured {
+        "TypeError: month.split is not a function or its return value is not iterable".into()
+    } else {
+        "TypeError: month.split is not a function".into()
+    })
 }
 
 /// `month.split("-")`, which always yields at least one part.
@@ -375,8 +388,11 @@ pub fn summarize_month_close(steps: Value) -> Result<Value, String> {
     };
     let mut done = 0_i64;
     for item in list {
-        if item.is_null() || js::is_undefined(item) {
+        if item.is_null() {
             return Err("TypeError: Cannot read properties of null (reading 'status')".into());
+        }
+        if js::is_undefined(item) {
+            return Err("TypeError: Cannot read properties of undefined (reading 'status')".into());
         }
         done += i64::from(!is_string(&prop(item, "status"), "todo"));
     }
@@ -390,7 +406,7 @@ pub fn summarize_month_close(steps: Value) -> Result<Value, String> {
 
 /// Port of `monthBounds` (`month-close.js:12`).
 pub fn month_bounds(month: Value) -> Result<Value, String> {
-    let text = month_string(&month)?;
+    let text = month_string(&month, false)?;
     let (y, m) = month_numbers(&text);
     // `toISOString` throws before the object is built when either number is not a date.
     let end = iso_prefix(date_utc(y, m, 0.0), 10)?;
@@ -406,7 +422,7 @@ pub fn month_bounds(month: Value) -> Result<Value, String> {
 
 /// Port of `addMonths` (`month-close.js:18`).
 pub fn add_months(month: Value, delta: Value) -> Result<Value, String> {
-    let (y, m) = month_numbers(&month_string(&month)?);
+    let (y, m) = month_numbers(&month_string(&month, false)?);
     // `m - 1` is a number, but `+ delta` concatenates once ToPrimitive gives a string.
     let shifted = js_add(m - 1.0, &delta);
     Ok(js::utf16_string(&iso_prefix(date_utc(y, shifted, 1.0), 7)?))
@@ -414,7 +430,7 @@ pub fn add_months(month: Value, delta: Value) -> Result<Value, String> {
 
 /// Port of `monthLabel` (`month-close.js:24`).
 pub fn month_label(month: Value) -> Result<Value, String> {
-    let text = month_string(&month)?;
+    let text = month_string(&month, true)?;
     let parts = split_month(&text);
     let number = parts.get(1).map_or(f64::NAN, |p| string_to_number(p));
     let mut out = units(&js::number_to_string(number));
@@ -429,7 +445,9 @@ pub fn is_locked_through(st: Value, month: Value) -> Result<Value, String> {
     if locked.is_empty() {
         return Ok(Value::Bool(false));
     }
-    Ok(Value::Bool(locked >= bounds_end(&month_string(&month)?)?))
+    Ok(Value::Bool(
+        locked >= bounds_end(&month_string(&month, false)?)?,
+    ))
 }
 
 /// Port of `provisionStatus` (`month-close.js:62`).

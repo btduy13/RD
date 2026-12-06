@@ -50,23 +50,23 @@ Wave theo `rust-anything analyze --whole-app core`. Mỗi unit một PR ở C3 (
 
 | Wave | Unit | Dòng | Export | Giữ ở JS | Mức sẵn sàng | Trạng thái |
 |---|---|---|---|---|---|---|
-| 0 | tax-rules.js | 97 | 1 | 0 | 77 ready | open |
-| 0 | chart-of-accounts.js | 379 | 5 | 0 | 63 ready | open |
-| 0 | product-case-dedupe.js | 268 | 8 | 1 | 58 ready | open |
-| 0 | state-diff.js | 225 | 6 | 0 | 78 ready | open |
-| 0 | month-close.js | 104 | 9 | 0 | 74 ready | open |
-| 0 | utils-core.js | 382 | 22 | 2 | 20 caution | open |
-| 0 | sync-core.js | 1070 | 47 | 0 | 33 caution | open |
-| 1 | product-identity.js | 27 | 4 | 0 | 99 ready | open |
-| 1 | partner-identity.js | 91 | 8 | 0 | 81 ready | open |
-| 1 | partner-merge.js | 68 | 2 | 0 | 95 ready | open |
-| 1 | payroll-calc.js | 153 | 11 | 0 | 64 ready | open |
-| 1 | accounting-engine.js | 681 | 37 | 3 | 28 caution | open |
-| 2 | inventory-core.js | 118 | 6 | 1 | 89 ready | open |
-| 2 | reports-core.js | 143 | 8 | 0 | 76 ready | open |
-| 2 | accounting-recalc.js | 513 | 10 | 1 | 79 ready | open |
-| 3 | debts-core.js | 909 | 35 | 1 | 13 caution | open |
-| 4 | tax-reports-core.js | 682 | 18 | 0 | 35 caution | open |
+| 0 | tax-rules.js | 97 | 1 | 0 | 77 ready | done 2026-12-06: gate exact 123/123, 1 Rust / 0 JS |
+| 0 | chart-of-accounts.js | 379 | 5 | 0 | 63 ready | done 2026-12-06: gate exact 324/324, 5 Rust / 0 JS |
+| 0 | product-case-dedupe.js | 268 | 8 | 1 | 58 ready | done 2026-12-06: gate exact 775/775, 7 Rust / 1 JS |
+| 0 | state-diff.js | 225 | 6 | 0 | 78 ready | done 2026-12-06: gate exact 494/494, 4 Rust / 2 JS |
+| 0 | month-close.js | 104 | 9 | 0 | 74 ready | done 2026-12-06: gate exact 671/671, 7 Rust / 2 JS |
+| 0 | utils-core.js | 382 | 22 | 2 | 20 caution | done 2026-12-06: gate exact 1805/1805, 19 Rust / 3 JS |
+| 0 | sync-core.js | 1070 | 47 | 0 | 33 caution | done 2026-12-06: gate exact 4121/4121, 34 Rust / 13 JS |
+| 1 | product-identity.js | 27 | 4 | 0 | 99 ready | done 2026-12-06: gate exact 226/226, 4 Rust / 0 JS |
+| 1 | partner-identity.js | 91 | 8 | 0 | 81 ready | done 2026-12-06: gate exact 910/910, 8 Rust / 0 JS |
+| 1 | partner-merge.js | 68 | 2 | 0 | 95 ready | done 2026-12-06: gate exact 536/536, 2 Rust / 0 JS |
+| 1 | payroll-calc.js | 153 | 11 | 0 | 64 ready | done 2026-12-06: gate exact 1853/1853, 11 Rust / 0 JS |
+| 1 | accounting-engine.js | 681 | 37 | 3 | 28 caution | done 2026-12-06: gate exact 3094/3094, 27 Rust / 10 JS |
+| 2 | inventory-core.js | 118 | 6 | 1 | 89 ready | done 2026-12-06: gate exact 402/402, 4 Rust / 2 JS |
+| 2 | reports-core.js | 143 | 8 | 0 | 76 ready | done 2026-12-06: gate exact 841/841, 5 Rust / 3 JS |
+| 2 | accounting-recalc.js | 513 | 10 | 1 | 79 ready | done 2026-12-06: gate exact 931/931, 9 Rust / 1 JS |
+| 3 | debts-core.js | 909 | 35 | 1 | 13 caution | done 2026-12-06: gate exact 2980/2980, 25 Rust / 10 JS |
+| 4 | tax-reports-core.js | 682 | 18 | 0 | 35 caution | done 2026-12-06: gate exact 3485/3485, 18 Rust / 0 JS |
 
 Thứ tự trong bảng là thứ tự đề xuất cho C3 (đoán, chưa đo): trong mỗi wave, unit nhỏ và đã phủ cao đi trước để
 dựng quy trình; `utils-core.js` và `sync-core.js` cuối wave 0 vì nhiều bẫy nhất (regex, ngày, `Intl`, 52 chỗ thứ tự

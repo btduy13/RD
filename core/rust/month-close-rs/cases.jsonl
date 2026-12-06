@@ -657,3 +657,15 @@
 {"fn":"addMonths","args":["835360-01",-9999999.5],"ok":"2026-10","post":true}
 {"fn":"addMonths","args":["835359-01",-9999996],"ok":"2026-01","post":true}
 {"fn":"addMonths","args":["835360-01","-10000000"],"error":"Invalid time value","error_type":"RangeError","post":true}
+{"fn":"monthLabel","args":[null],"error":"Cannot read properties of null (reading 'split')","error_type":"TypeError","post":true}
+{"fn":"monthLabel","args":[{"$undefined":true}],"error":"Cannot read properties of undefined (reading 'split')","error_type":"TypeError","post":true}
+{"fn":"monthLabel","args":[5],"error":"month.split is not a function or its return value is not iterable","error_type":"TypeError","post":true}
+{"fn":"monthLabel","args":[{}],"error":"month.split is not a function or its return value is not iterable","error_type":"TypeError","post":true}
+{"fn":"monthBounds","args":[null],"error":"Cannot read properties of null (reading 'split')","error_type":"TypeError","post":true}
+{"fn":"monthBounds","args":[{"$undefined":true}],"error":"Cannot read properties of undefined (reading 'split')","error_type":"TypeError","post":true}
+{"fn":"addMonths","args":[null,1],"error":"Cannot read properties of null (reading 'split')","error_type":"TypeError","post":true}
+{"fn":"addMonths","args":[{"$undefined":true},1],"error":"Cannot read properties of undefined (reading 'split')","error_type":"TypeError","post":true}
+{"fn":"isLockedThrough","args":[{"lockedThrough":"2026-01-31"},null],"error":"Cannot read properties of null (reading 'split')","error_type":"TypeError","post":true}
+{"fn":"isLockedThrough","args":[{"lockedThrough":"2026-01-31"},{"$undefined":true}],"error":"Cannot read properties of undefined (reading 'split')","error_type":"TypeError","post":true}
+{"fn":"summarizeMonthClose","args":[[{"$undefined":true}]],"error":"Cannot read properties of undefined (reading 'status')","error_type":"TypeError","post":true}
+{"fn":"summarizeMonthClose","args":[[null]],"error":"Cannot read properties of null (reading 'status')","error_type":"TypeError","post":true}

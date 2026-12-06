@@ -266,3 +266,15 @@
 {"fn":"addMonths","args":["835360-01",-9999999.5]}
 {"fn":"addMonths","args":["835359-01",-9999996]}
 {"fn":"addMonths","args":["835360-01","-10000000"]}
+{"fn":"monthLabel","args":[null]}
+{"fn":"monthLabel","args":[{"$undefined":true}]}
+{"fn":"monthLabel","args":[5]}
+{"fn":"monthLabel","args":[{}]}
+{"fn":"monthBounds","args":[null]}
+{"fn":"monthBounds","args":[{"$undefined":true}]}
+{"fn":"addMonths","args":[null,1]}
+{"fn":"addMonths","args":[{"$undefined":true},1]}
+{"fn":"isLockedThrough","args":[{"lockedThrough":"2026-01-31"},null]}
+{"fn":"isLockedThrough","args":[{"lockedThrough":"2026-01-31"},{"$undefined":true}]}
+{"fn":"summarizeMonthClose","args":[[{"$undefined":true}]]}
+{"fn":"summarizeMonthClose","args":[[null]]}

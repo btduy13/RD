@@ -162,7 +162,7 @@ fn to_str(v: Option<&Value>) -> R<Vec<u16>> {
         Kind::Obj(_) => units("[object Object]"),
         Kind::Opaque("$map") => units("[object Map]"),
         Kind::Opaque("$set") => units("[object Set]"),
-        Kind::Opaque(_) => return Err("unsupported: String(Date)".into()),
+        Kind::Opaque(_) => units(&date_to_string(date_millis(date_iso(v)))),
     })
 }
 
@@ -275,7 +275,7 @@ fn to_num(v: Option<&Value>) -> R<f64> {
         Kind::Str(s) => str_to_num(&s),
         Kind::Arr(_) => str_to_num(&to_str(v)?),
         Kind::Obj(_) => f64::NAN,
-        Kind::Opaque("$date") => return Err("unsupported: Number(Date)".into()),
+        Kind::Opaque("$date") => date_millis(date_iso(v)),
         Kind::Opaque(_) => f64::NAN,
     })
 }
@@ -618,4 +618,129 @@ pub fn merge_partner_records_in_state(
         "voucherCount": voucher_count,
         "message": text_value(&message),
     }))
+}
+
+// ---- Date values, copied from payroll-calc-rs (core/rust/RULES.md: historical Saigon offsets) ----
+
+/// The `$date` payload of a value, through `$object` wrappers.
+fn date_iso(v: Option<&Value>) -> &Value {
+    match v {
+        Some(Value::Object(o)) => match marker_key(o) {
+            Some("$date") => o.get("$date").unwrap_or(&Value::Null),
+            Some("$object") => date_iso(o.get("$object")),
+            _ => &Value::Null,
+        },
+        _ => &Value::Null,
+    }
+}
+
+const DAY_MS: i64 = 86_400_000;
+
+/// The time value of a `$date`, which is what `Number(date)` and `date.valueOf()` give.
+fn date_millis(iso: &Value) -> f64 {
+    match iso.as_str() {
+        Some("Invalid") | None => f64::NAN,
+        Some(text) => parse_iso_millis(text).map_or(f64::NAN, |ms| ms as f64),
+    }
+}
+
+const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS: [&str; 12] = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+fn date_to_string(ms: f64) -> String {
+    if ms.is_nan() {
+        return "Invalid Date".into();
+    }
+    // Asia/Saigon's offset has history (`core/rust/RULES.md` rule 11): +7:06:30 before 1911,
+    // then +7, +8, +9, +7, +8, +7, +8 and +7 again from 1975-06-13.
+    let offset = saigon_offset_at(ms);
+    let local = ms as i64 + offset;
+    let (days, rest) = (local.div_euclid(DAY_MS), local.rem_euclid(DAY_MS));
+    let (y, mo, d) = civil_from_days(days);
+    // 1970-01-01 was a Thursday, which is index 4.
+    let weekday = WEEKDAYS[((days + 4).rem_euclid(7)) as usize];
+    let month = MONTHS[(mo - 1) as usize];
+    let (h, mi, s) = (rest / 3_600_000, rest / 60_000 % 60, rest / 1000 % 60);
+    let year = if y < 0 {
+        format!("-{:04}", -y)
+    } else {
+        format!("{y:04}")
+    };
+    // V8 prints the offset as hours and minutes, dropping the LMT seconds.
+    let total_min = offset / 60_000;
+    let (osign, total_min) = if total_min < 0 {
+        ('-', -total_min)
+    } else {
+        ('+', total_min)
+    };
+    let (oh, om) = (total_min / 60, total_min % 60);
+    format!(
+        "{weekday} {month} {d:02} {year} {h:02}:{mi:02}:{s:02} GMT{osign}{oh:02}{om:02} (Indochina Time)"
+    )
+}
+
+/// The time value of an ISO string as `Date.prototype.toISOString` writes it.
+fn parse_iso_millis(iso: &str) -> Option<i64> {
+    let negative = iso.starts_with('-');
+    let body = iso.trim_start_matches(['+', '-']).trim_end_matches('Z');
+    let mut parts = body.split(['-', 'T', ':', '.']);
+    let mut next = || parts.next()?.parse::<i64>().ok();
+    let (y, mo, d) = (next()?, next()?, next()?);
+    let (h, mi, s, ms) = (next()?, next()?, next()?, next()?);
+    let day = days_from_civil(if negative { -y } else { y }, mo, d);
+    Some((((day * 24 + h) * 60 + mi) * 60 + s) * 1000 + ms)
+}
+
+fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (m + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+
+fn civil_from_days(z: i64) -> (i64, i64, i64) {
+    let z = z + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+/// Asia/Saigon as node's ICU knows it: `(first UTC instant of the segment, offset east in ms)`.
+/// The zone is UTC+7 today but was not always, so `core/rust/RULES.md` rule 11 forbids a fixed
+/// offset wherever a result can depend on it. The first segment runs from the beginning of time;
+/// LMT and PLMT share one offset, +7:06:30.
+const SAIGON: [(f64, i64); 9] = [
+    (f64::NEG_INFINITY, 25_590_000),
+    (-1_851_577_590_000.0, 25_200_000),
+    (-852_105_600_000.0, 28_800_000),
+    (-782_643_600_000.0, 32_400_000),
+    (-767_869_200_000.0, 25_200_000),
+    (-718_095_600_000.0, 28_800_000),
+    (-457_772_400_000.0, 25_200_000),
+    (-315_648_000_000.0, 28_800_000),
+    (171_820_800_000.0, 25_200_000),
+];
+
+/// `LocalTZA(t, true)`: the offset in force at a UTC instant.
+fn saigon_offset_at(utc_ms: f64) -> i64 {
+    let mut offset = SAIGON[0].1;
+    for (start, value) in &SAIGON[1..] {
+        if utc_ms >= *start {
+            offset = *value;
+        } else {
+            break;
+        }
+    }
+    offset
 }
