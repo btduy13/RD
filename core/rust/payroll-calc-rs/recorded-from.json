@@ -1,0 +1,38 @@
+{
+  "unit": "payroll-calc.js",
+  "files": 3,
+  "fingerprint": "3fc92ee8b86a6cdc",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false
+  },
+  "cases": 1835,
+  "cases_hash": "7884738eba29bfe5",
+  "coverage": {
+    "lines": 687,
+    "reached": 662,
+    "files": [
+      {
+        "file": "chart-of-accounts.js",
+        "lines": 392,
+        "reached": 367,
+        "missed": "368-370, 372-374, 376-379, 384-398"
+      },
+      {
+        "file": "payroll-calc.js",
+        "lines": 175,
+        "reached": 175,
+        "missed": ""
+      },
+      {
+        "file": "tax-rules.js",
+        "lines": 120,
+        "reached": 120,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 1835,
+  "dropped": 0,
+  "inapplicable": 0
+}

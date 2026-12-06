@@ -291,6 +291,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "payroll-calc-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pin-project-lite"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -344,6 +355,7 @@ dependencies = [
  "month-close-rs",
  "partner-identity-rs",
  "partner-merge-rs",
+ "payroll-calc-rs",
  "product-case-dedupe-rs",
  "product-identity-rs",
  "state-diff-rs",

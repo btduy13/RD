@@ -123,6 +123,15 @@
       "switch": "RUST_ANYTHING_UNIT_PARTNER_MERGE",
       "unit": "partner-merge.js",
       "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\partner-merge-rs\\shadow\\partner-merge.shadow.ts"
+    },
+    {
+      "name": "payroll-calc",
+      "crate": "payroll-calc-rs",
+      "path": "../payroll-calc-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_PAYROLL_CALC",
+      "unit": "payroll-calc.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\payroll-calc-rs\\shadow\\payroll-calc.shadow.ts"
     }
   ],
   "kind": "library",
