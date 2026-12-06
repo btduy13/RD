@@ -6,8 +6,8 @@
     "float_tolerance": null,
     "ignore_key_order": false
   },
-  "cases": 3062,
-  "cases_hash": "6cbe7e3e24ce91b9",
+  "cases": 3069,
+  "cases_hash": "e36f5e7cdbe08114",
   "coverage": {
     "lines": 1757,
     "reached": 1294,
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "generated": 3062,
+  "generated": 3069,
   "dropped": 0,
   "inapplicable": 0
 }

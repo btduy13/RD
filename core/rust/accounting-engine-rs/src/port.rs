@@ -1095,7 +1095,15 @@ fn apply_stock_item_to(b: &mut Value, kind: &Value, item: &Value) -> Result<Valu
         } else {
             num(or0(&get(item, "price")?))
         };
-        set(b, "lastPurchasePrice", get(item, "price")?);
+        let price = get(item, "price")?;
+        if is_nullish(b) {
+            // `b.lastPurchasePrice = item.price` is the first touch of `b` on this path.
+            let what = if b.is_null() { "null" } else { "undefined" };
+            return Err(type_error(&format!(
+                "Cannot set properties of {what} (setting 'lastPurchasePrice')"
+            )));
+        }
+        set(b, "lastPurchasePrice", price);
     } else {
         if eq_literal(kind, "inventory_adjust") {
             let avg = read(b, "avgCost")?;
@@ -1117,6 +1125,12 @@ fn apply_stock_item_to(b: &mut Value, kind: &Value, item: &Value) -> Result<Valu
             };
             set(b, "avgCost", picked.clone());
             unit = picked;
+        }
+        // `qty * unit` with a BigInt unit (b.avgCost or b.lastPurchasePrice) throws; the avgCost write above stays.
+        if bigint_marker(&unit).is_some() {
+            return Err(type_error(
+                "Cannot mix BigInt and other types, use explicit conversions",
+            ));
         }
         value = math_round(qty * to_number(&unit));
     }

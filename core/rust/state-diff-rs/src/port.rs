@@ -23,6 +23,8 @@ enum Kind<'a> {
     Obj(&'a Map<String, Value>),
     /// Date, Map, Set: typeof object, no own enumerable keys.
     Opaque(&'a str),
+    /// A BigInt, as its decimal digits.
+    Big(&'a str),
 }
 
 fn marker_key(o: &Map<String, Value>) -> Option<&str> {
@@ -51,6 +53,9 @@ fn kind(v: Option<&Value>) -> Kind<'_> {
             Some("$date") => Kind::Opaque("$date"),
             Some("$map") => Kind::Opaque("$map"),
             Some("$set") => Kind::Opaque("$set"),
+            Some("$bigint") if o.get("$bigint").is_some_and(Value::is_string) => {
+                Kind::Big(o.get("$bigint").and_then(Value::as_str).unwrap_or("0"))
+            }
             _ => Kind::Obj(o),
         },
     }
@@ -289,6 +294,7 @@ fn js_string(v: Option<&Value>) -> Vec<u16> {
             out
         }
         Kind::Obj(_) => tag("Object"),
+        Kind::Big(digits) => text(digits),
         Kind::Opaque("$map") => tag("Map"),
         Kind::Opaque("$set") => tag("Set"),
         Kind::Opaque(_) => tag("Date"),
@@ -304,6 +310,7 @@ fn to_number(v: Option<&Value>) -> f64 {
         Kind::Num(n) => n,
         Kind::Str(s) => string_to_number(&s),
         Kind::Arr(_) => string_to_number(&js_string(v)),
+        Kind::Big(digits) => digits.parse::<f64>().unwrap_or(f64::NAN),
         Kind::Obj(_) | Kind::Opaque("$map") | Kind::Opaque("$set") => f64::NAN,
         Kind::Opaque(_) => {
             let mut cur = v;
@@ -384,14 +391,17 @@ fn is_object_like(v: Option<&Value>) -> bool {
 /// Port of `pruneResolvedDeletionMarkers` (`state-diff.js:52`).
 pub fn prune_resolved_deletion_markers(
     current_state: &mut Value,
-    now: Option<Value>,
+    now: Value,
 ) -> Result<Value, String> {
     if !is_object_like(Some(current_state)) {
         return Ok(current_state.clone());
     }
-    let now_val = match &now {
-        Some(v) if !is_undef(Some(v)) => to_number(Some(v)),
-        _ => now_ms(),
+    // The default applies to `undefined` only: `null` stays null and reads as 0.
+    let now_big = matches!(kind(Some(&now)), Kind::Big(_));
+    let now_val = if is_undef(Some(&now)) {
+        now_ms()
+    } else {
+        to_number(Some(&now))
     };
     let Some(state) = obj_mut(current_state) else {
         return Ok(current_state.clone());
@@ -417,6 +427,13 @@ pub fn prune_resolved_deletion_markers(
                 _ => None,
             };
             let ts = num_or_zero(entry);
+            if ts > 0.0 && now_big {
+                // `now - KEEP` with a BigInt `now` throws before any write.
+                return Err(
+                    "TypeError: Cannot mix BigInt and other types, use explicit conversions"
+                        .to_string(),
+                );
+            }
             if ts > 0.0 && ts < now_val - TOMBSTONE_LOCAL_KEEP_MS {
                 expired.insert(units(&key));
                 expired_names.push(key);
