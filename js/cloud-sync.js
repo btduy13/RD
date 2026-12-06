@@ -1095,7 +1095,11 @@ function mergeStates(localState, cloudState) {
 function cloudSyncMergeCloudSnapshot(baseCloudState, partialCloudState) {
   if (!baseCloudState) return partialCloudState ? partialCloudState : cloudSyncDefaultState();
   if (!partialCloudState) return baseCloudState;
-  return cloudSyncMergeStatesCore(baseCloudState, partialCloudState, { cloneWinners: false, cloneMetadata: false }).state;
+  return cloudSyncMergeStatesCore(baseCloudState, partialCloudState, {
+    cloneWinners: false,
+    cloneMetadata: false,
+    keepReferencedProducts: false
+  }).state;
 }
 
 async function persistStateCacheAfterCloudPull(cacheState = state) {

@@ -1759,7 +1759,270 @@ function testLoginAccountsNeverLeaveTheStation() {
   assert.equal(metaRow.data.users, undefined, "users must never be pushed");
 }
 
+// ---- Cloud product tombstone vs live voucher lines (OND25BM, 2026-12-04) ----
+// A station on an old build deleted a product still used by 1001 voucher lines;
+// its tombstone made every station drop the product. These tests drive the same
+// steps pullAndMergeFromCloud runs for an incremental pull, then the push.
+
+function productTombstoneStation({ products, vouchers }) {
+  const logs = [];
+  const ctx = loadCloudSyncInternals({
+    console: { ...console, log: msg => logs.push(String(msg)) }
+  });
+  const base = {
+    companyName: "Test Co",
+    vouchers,
+    products,
+    partners: [],
+    deletedIds: [],
+    deletedCloudKeys: [],
+    _lastModified: 1000,
+    _cloudWatermark: 1000
+  };
+  ctx.sandbox.state = JSON.parse(JSON.stringify(base));
+  ctx.sandbox.window.lastSyncState = JSON.parse(JSON.stringify(base));
+  ctx.vm.runInContext("lastSyncState = window.lastSyncState;", ctx.sandbox);
+  return { ...ctx, logs };
+}
+
+// Mirrors pullAndMergeFromCloud's incremental branch: snapshot = baseline +
+// delta rows, merge live state against it, baseline = snapshot, then queue a
+// repair push for local winners.
+function simulateIncrementalPull(station, rows, watermark) {
+  const { internals, sandbox, vm } = station;
+  sandbox.__pullRows = rows.concat([{
+    id: "metadata",
+    data: vm.runInContext("cloudSyncSplitMetadata(window.lastSyncState)", sandbox),
+    last_modified: watermark
+  }]);
+  sandbox.__pullWatermark = watermark;
+  const snapshot = vm.runInContext(`
+    (function () {
+      const partial = cloudSyncStateFromRows(__pullRows, { watermark: __pullWatermark }).state;
+      const snap = cloudSyncMergeCloudSnapshot(window.lastSyncState || cloudSyncDefaultState(), partial);
+      snap._cloudWatermark = __pullWatermark;
+      snap._lastModified = Math.max(Number(snap._lastModified) || 0, __pullWatermark);
+      return snap;
+    })()
+  `, sandbox);
+  const result = internals.cloudSyncMergeStatesCore(sandbox.state, snapshot, {
+    cloneWinners: true,
+    cloneMetadata: true,
+    collectStats: true
+  });
+  sandbox.state = result.state;
+  sandbox.__pullSnapshot = snapshot;
+  vm.runInContext("updateLastSyncState(__pullSnapshot);", sandbox);
+  return { snapshot, merged: result.state, repairKeys: internals.cloudSyncGetRescueCandidateKeys() };
+}
+
+// Mirrors a successful push: computeDelta, then the post-push baseline update.
+function simulatePush(station) {
+  const { internals, sandbox } = station;
+  const delta = internals.computeDelta();
+  const entityRows = delta.rowsToUpsert.filter(row => row.id !== "metadata");
+  const pushTs = Math.max(...delta.rowsToUpsert.map(row => Number(row.last_modified) || 0), 0);
+  internals.cloudSyncApplyPushToLastSyncState(entityRows, pushTs);
+  return { rows: delta.rowsToUpsert, entityRows, pushTs };
+}
+
+const OND_TOMBSTONE_ROW = {
+  id: "p_OND25BM",
+  data: { id: "OND25BM", _deleted: true, _deletedAt: 5000, _deletedCloudKey: "p_OND25BM" },
+  last_modified: 5000
+};
+
+function ondProduct() {
+  return { id: "OND25BM", name: "Ống nhựa D25", unit: "m", _updatedAt: 100 };
+}
+
+function testCloudTombstoneKeepsProductUsedByLiveVoucherAndPushesItBack() {
+  const station = productTombstoneStation({
+    products: [ondProduct(), { id: "OTHER", name: "Khác", _updatedAt: 100 }],
+    vouchers: [{ id: "BH0001", type: "sales", items: [{ productId: "OND25BM", quantity: 2 }], _updatedAt: 100 }]
+  });
+
+  const pull = simulateIncrementalPull(station, [OND_TOMBSTONE_ROW], 5000);
+  assert.equal(
+    pull.snapshot.products.some(p => p.id === "OND25BM"), false,
+    "the cloud snapshot (next baseline) must mirror the cloud tombstone so the product is pushed back"
+  );
+  const kept = pull.merged.products.find(p => p.id === "OND25BM");
+  assert.ok(kept, "a product used by a live voucher line must survive a cloud tombstone");
+  assert.equal(kept.name, "Ống nhựa D25", "the kept product keeps its catalog data");
+  assert.equal(pull.merged.deletedCloudKeys.includes("p_OND25BM"), false, "kept product must not stay tombstoned locally");
+  assert.equal(pull.merged.deletedIds.includes("OND25BM"), false);
+  assert.equal(
+    Boolean(pull.merged._deletedCloudKeyTs && pull.merged._deletedCloudKeyTs["p_OND25BM"]), false,
+    "kept product must not keep a tombstone age locally"
+  );
+  assert.deepEqual(pull.repairKeys, ["p_OND25BM"], "pull must queue a repair push for the kept product only");
+  assert.ok(
+    station.logs.some(line => /kept 1 product\(s\) still used by live voucher lines/.test(line) && line.includes("OND25BM")),
+    "merge logs the kept product count and sample"
+  );
+
+  const push = simulatePush(station);
+  const productRows = push.rows.filter(row => row.id === "p_OND25BM");
+  assert.equal(productRows.length, 1, "kept product is upserted exactly once");
+  assert.equal(Boolean(productRows[0].data._deleted), false, "the upsert is the active product, not a tombstone");
+  assert.ok(Number(productRows[0].data._updatedAt) > 5000, "pushed product outranks the tombstone on other stations");
+  assert.equal(push.rows.filter(row => row.id === "p_OTHER" || row.id === "v_BH0001").length, 0, "nothing else is re-pushed");
+  const baseline = station.sandbox.window.lastSyncState;
+  assert.ok(baseline.products.some(p => p.id === "OND25BM"), "post-push baseline holds the product");
+  assert.equal(baseline.deletedCloudKeys.includes("p_OND25BM"), false, "post-push baseline drops the replaced tombstone");
+}
+
+async function testKeptProductGoesThroughRealVersionedPush() {
+  const calls = [];
+  const client = {
+    async rpc(name, params) {
+      calls.push({ name, params });
+      if (name === "rd_find_ids") return { data: [], error: null };
+      if (name === "rd_cloud_status") return {
+        data: [{ workspace_id: "00000000-0000-4000-8000-000000000001", sync_version: 5000 }],
+        error: null
+      };
+      if (name === "rd_apply_sync_transaction") {
+        return { data: { ok: true, conflict: false, sync_version: 5001 }, error: null };
+      }
+      throw new Error(`unexpected RPC ${name}`);
+    }
+  };
+  const station = productTombstoneStation({
+    products: [ondProduct()],
+    vouchers: [{ id: "BH0001", type: "sales", items: [{ productId: "OND25BM", quantity: 2 }], _updatedAt: 100 }]
+  });
+  simulateIncrementalPull(station, [OND_TOMBSTONE_ROW], 5000);
+  station.sandbox.__versionedClient = client;
+  const result = await station.vm.runInContext(`
+    cloudSyncActive = true;
+    isStartupPullCompleted = true;
+    cloudUsesVersionedRpc = true;
+    cloudSyncVersion = 5000;
+    supabaseClient = __versionedClient;
+    lastPullCompletedAt = Date.now();
+    state._lastPulledCloudTs = 5000;
+    cloudSyncPushNow();
+  `, station.sandbox);
+  assert.equal(result, true, "repair push succeeds");
+  const transactions = calls.filter(call => call.name === "rd_apply_sync_transaction");
+  assert.equal(transactions.length, 1, "one transaction");
+  const rows = transactions[0].params.p_rows.filter(row => row.id === "p_OND25BM");
+  assert.equal(rows.length, 1, "the kept product is upserted exactly once");
+  assert.equal(Boolean(rows[0].data && rows[0].data._deleted), false, "upsert is the active product, no tombstone replay");
+  assert.equal(rows[0].data.name, "Ống nhựa D25");
+  assert.equal(transactions[0].params.p_rows.some(row => row.id === "v_BH0001"), false, "voucher is not re-pushed");
+}
+
+function testCloudTombstoneStillDeletesUnreferencedProduct() {
+  const station = productTombstoneStation({
+    products: [ondProduct()],
+    vouchers: [{ id: "BH0001", type: "sales", items: [{ productId: "OTHER", quantity: 1 }], _updatedAt: 100 }]
+  });
+  const pull = simulateIncrementalPull(station, [OND_TOMBSTONE_ROW], 5000);
+  assert.equal(pull.merged.products.some(p => p.id === "OND25BM"), false, "an unused product's tombstone still deletes it");
+  assert.ok(pull.merged.deletedCloudKeys.includes("p_OND25BM"));
+  assert.deepEqual(pull.repairKeys, [], "no repair push for a deleted unused product");
+  assert.equal(simulatePush(station).rows.some(row => row.id === "p_OND25BM"), false, "nothing to push back");
+}
+
+function testProductUsedOnlyByVoucherDeletedInSameMergeIsDeleted() {
+  const station = productTombstoneStation({
+    products: [ondProduct()],
+    vouchers: [{ id: "BH0001", type: "sales", items: [{ productId: "OND25BM", quantity: 2 }], _updatedAt: 100 }]
+  });
+  const voucherTombstone = {
+    id: "v_BH0001",
+    data: { id: "BH0001", _deleted: true, _deletedAt: 5000, _deletedCloudKey: "v_BH0001" },
+    last_modified: 5000
+  };
+  const pull = simulateIncrementalPull(station, [voucherTombstone, OND_TOMBSTONE_ROW], 5000);
+  assert.equal(pull.merged.vouchers.length, 0, "voucher tombstone applies as before");
+  assert.equal(pull.merged.products.some(p => p.id === "OND25BM"), false, "a product used only by a deleted voucher is deleted");
+  assert.ok(pull.merged.deletedCloudKeys.includes("p_OND25BM"));
+}
+
+function testCaseVariantVoucherLineKeepsProduct() {
+  const station = productTombstoneStation({
+    products: [ondProduct()],
+    vouchers: [{ id: "BH0001", type: "sales", items: [{ productId: " ond25bm ", quantity: 2 }], _updatedAt: 100 }]
+  });
+  const pull = simulateIncrementalPull(station, [OND_TOMBSTONE_ROW], 5000);
+  assert.ok(pull.merged.products.some(p => p.id === "OND25BM"), "a line resolving to the product by case/trim keeps it");
+  assert.deepEqual(pull.repairKeys, ["p_OND25BM"]);
+}
+
+function testTombstonedCaseDuplicateIsDeletedWhenCanonicalSurvives() {
+  // Case dedupe renamed "ond25bm" to "OND25BM" and tombstoned the old id; a line
+  // still written "ond25bm" resolves to the surviving canonical product.
+  const station = productTombstoneStation({
+    products: [{ id: "ond25bm", name: "Ống nhựa D25", _updatedAt: 100 }, ondProduct()],
+    vouchers: [{ id: "BH0001", type: "sales", items: [{ productId: "ond25bm", quantity: 2 }], _updatedAt: 100 }]
+  });
+  const tombstone = {
+    id: "p_ond25bm",
+    data: { id: "ond25bm", _deleted: true, _deletedAt: 5000, _deletedCloudKey: "p_ond25bm" },
+    last_modified: 5000
+  };
+  const pull = simulateIncrementalPull(station, [tombstone], 5000);
+  assert.deepEqual(pull.merged.products.map(p => p.id), ["OND25BM"], "dedupe tombstone still removes the case variant");
+  assert.deepEqual(pull.repairKeys, [], "no flip-flop with case dedupe");
+}
+
+function testKeptProductNextPullNeitherDropsNorRepushes() {
+  const station = productTombstoneStation({
+    products: [ondProduct()],
+    vouchers: [{ id: "BH0001", type: "sales", items: [{ productId: "OND25BM", quantity: 2 }], _updatedAt: 100 }]
+  });
+  simulateIncrementalPull(station, [OND_TOMBSTONE_ROW], 5000);
+  const push = simulatePush(station);
+  const pushedRow = push.entityRows.find(row => row.id === "p_OND25BM");
+  assert.ok(pushedRow);
+
+  // Next pull echoes the station's own upsert (it replaced the tombstone row).
+  const echo = { id: pushedRow.id, data: JSON.parse(JSON.stringify(pushedRow.data)), last_modified: push.pushTs };
+  const next = simulateIncrementalPull(station, [echo], push.pushTs + 1);
+  assert.ok(next.merged.products.some(p => p.id === "OND25BM"), "kept product survives the next pull");
+  assert.equal(next.merged.deletedCloudKeys.includes("p_OND25BM"), false);
+  assert.deepEqual(next.repairKeys, [], "no repeated repair push");
+  assert.equal(simulatePush(station).rows.some(row => row.id === "p_OND25BM"), false, "kept product is not re-pushed");
+
+  // A pull with no new rows (versioned ack without echo) is also stable.
+  const quiet = simulateIncrementalPull(station, [], push.pushTs + 2);
+  assert.ok(quiet.merged.products.some(p => p.id === "OND25BM"));
+  assert.deepEqual(quiet.repairKeys, []);
+}
+
+function testOtherStationRestoresProductFromRepairPush() {
+  // A station that already applied the tombstone gets the product back once the
+  // repair upsert arrives.
+  const station = productTombstoneStation({
+    products: [],
+    vouchers: [{ id: "BH0001", type: "sales", items: [{ productId: "OND25BM", quantity: 2 }], _updatedAt: 100 }]
+  });
+  station.sandbox.state.deletedCloudKeys = ["p_OND25BM"];
+  station.sandbox.state.deletedIds = ["OND25BM"];
+  station.sandbox.state._deletedCloudKeyTs = { "p_OND25BM": 5000 };
+  station.sandbox.window.lastSyncState.deletedCloudKeys = ["p_OND25BM"];
+  station.sandbox.window.lastSyncState.deletedIds = ["OND25BM"];
+  station.sandbox.window.lastSyncState._deletedCloudKeyTs = { "p_OND25BM": 5000 };
+  const repaired = { ...ondProduct(), _updatedAt: 6000, _sessionId: "session-other" };
+  const pull = simulateIncrementalPull(station, [{ id: "p_OND25BM", data: repaired, last_modified: 6000 }], 6000);
+  assert.ok(pull.merged.products.some(p => p.id === "OND25BM"), "repair upsert restores the product");
+  assert.equal(pull.merged.deletedCloudKeys.includes("p_OND25BM"), false);
+  assert.deepEqual(pull.repairKeys, [], "receiving station does not push it again");
+}
+
 async function run() {
+  testCloudTombstoneKeepsProductUsedByLiveVoucherAndPushesItBack();
+  await testKeptProductGoesThroughRealVersionedPush();
+  testCloudTombstoneStillDeletesUnreferencedProduct();
+  testProductUsedOnlyByVoucherDeletedInSameMergeIsDeleted();
+  testCaseVariantVoucherLineKeepsProduct();
+  testTombstonedCaseDuplicateIsDeletedWhenCanonicalSurvives();
+  testKeptProductNextPullNeitherDropsNorRepushes();
+  testOtherStationRestoresProductFromRepairPush();
   testComputeDeltaDetectsUnpushedVoucherWhenLastSyncStateNull();
   testComputeDeltaSkipsAlreadySyncedVoucher();
   testComputeDeltaDoesNotInferDeletionFromMissingLocalRows();
