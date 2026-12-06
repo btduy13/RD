@@ -4351,8 +4351,46 @@ async function tryReserveCloudVoucherId(voucherId, options = {}) {
 // #pur-order-id), so no list is provably complete. Eight digits covers every
 // width the app writes: padLength is 5 at all three js/modules/purchase.js
 // callers, and renumber reuses the width of the id it collided with. A row
-// padded wider is the one case the old scan counted and this probe does not.
+// padded wider is the one case the old scan counted and this probe does not,
+// so a station whose own book is spelled that wide runs the scan instead
+// (localVoucherSpellingOutsideProbe).
 const CLOUD_SYNC_ID_PROBE_MAX_DIGITS = 8;
+
+// Whether this station's own book holds an id the probe would not have asked
+// for. voucherSequenceIdSpellings starts each list at the number's own width,
+// so a long number is always asked for by name and only leading zeros can
+// carry an id past the end of the list. Such a row is invisible to the probe,
+// while the scan it replaced read the digits off the end at any width and
+// counted it. No station can see a width nobody sent it, so its own vouchers
+// and its own tombstones are the whole of what it can know; one id outside the
+// list means the probe cannot answer for this book.
+function localVoucherSpellingOutsideProbe(prefixes, padLength) {
+  const patterns = prefixes.map(prefix => new RegExp(`^${escapeRegExp(prefix)}(\\d+)$`, "i"));
+  const outside = id => {
+    if (!id) return false;
+    const text = String(id);
+    return patterns.some(pattern => {
+      const digits = (text.match(pattern) || [])[1];
+      if (!digits) return false;
+      const widest = Math.max(String(Number(digits)).length, padLength, CLOUD_SYNC_ID_PROBE_MAX_DIGITS);
+      return digits.length > widest;
+    });
+  };
+  if ((state.vouchers || []).some(v => v && outside(v.id))) return true;
+  if ((state.deletedIds || []).some(outside)) return true;
+  return (state.deletedCloudKeys || []).some(key => {
+    const normalized = cloudSyncNormalizeDeletedCloudKey(key);
+    return normalized.startsWith("v_") && outside(normalized.slice(2));
+  });
+}
+
+// What the old scan answered: the highest number any row of this book carries,
+// across voucher rows and the reservation locks still young enough to hold one.
+async function fetchScannedVoucherSequenceMax(prefixes, rowPrefix) {
+  const cloudMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix });
+  const lockMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix: `lock_${rowPrefix}` });
+  return Math.max(cloudMax, lockMax);
+}
 
 // Every way the old scan would have spelled one number under one prefix.
 function voucherSequenceIdSpellings(prefix, number, padLength) {
@@ -4430,7 +4468,11 @@ async function getCloudSafeVoucherId(options = {}) {
   if (!shouldUseCloud) return formatVoucherSequenceId(prefix, base + 1, padLength);
 
   const client = supabaseClient;
-  let scannedWholeRange = false;
+  // A book spelled outside the probe's list of ids is one the probe cannot
+  // answer for, so start from the scan it replaced and keep the window above
+  // every number that scan counts.
+  let scannedWholeRange = localVoucherSpellingOutsideProbe(prefixes, padLength);
+  if (scannedWholeRange) base = Math.max(base, await fetchScannedVoucherSequenceMax(prefixes, rowPrefix));
   let reserveAttempts = 0;
 
   for (let round = 0; round < CLOUD_SYNC_ID_PROBE_ROUNDS; round++) {
@@ -4456,9 +4498,7 @@ async function getCloudSafeVoucherId(options = {}) {
 
     if (taken.size >= CLOUD_SYNC_ID_PROBE_WINDOW && !scannedWholeRange) {
       scannedWholeRange = true;
-      const cloudMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix });
-      const lockMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix: `lock_${rowPrefix}` });
-      base = Math.max(windowEnd, cloudMax, lockMax);
+      base = Math.max(windowEnd, await fetchScannedVoucherSequenceMax(prefixes, rowPrefix));
     } else {
       base = windowEnd;
     }

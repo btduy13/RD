@@ -174,24 +174,133 @@ async function testAllocationCountsUnpaddedLockSpellings() {
   assert.equal(id, 'DMH00052', `${id} reuses number 51, which another station holds as lock_v_DMH51`);
 }
 
+// A row can be padded wider still, past every spelling the probe asks for. The
+// probe sends a finite list of ids, so such a row is invisible to it, while the
+// scan it replaced read the digits off the end at any width and counted the
+// row. The one place a station can learn that its book is spelled that way is
+// its own book, so a station holding such an id falls back to that scan.
+async function testAllocationCountsSpellingsWiderThanTheProbeCap() {
+  const server = new FakeServer();
+  const vouchers = buildBook(server, 'DMH', 50, { padLength: 5 });
+  // The evidence carries a different number from the cloud row below, so it is
+  // the fallback that keeps 51 out of this station's hands, not the base.
+  const wideLocalId = 'DMH0000000007';
+  vouchers.push({ id: wideLocalId, type: 'sales', date: '2026-07-23', _updatedAt: 1000, _sessionId: 'seed' });
+  server.rows.set(`v_${wideLocalId}`,
+    { id: `v_${wideLocalId}`, data: { id: wideLocalId }, last_modified: 1000, sync_version: 1 });
+  server.rows.set('v_DMH000000051',
+    { id: 'v_DMH000000051', data: { id: 'DMH000000051' }, last_modified: 1000, sync_version: 1 });
+  const station = makeStation('S01', server, { vouchers });
+
+  const id = await station.run(`getCloudSafeVoucherId({ prefix: "DMH", padLength: 5, fallbackBase: 0 })`);
+
+  assert.equal(id, 'DMH00052', `${id} reuses number 51, which the cloud already holds as v_DMH000000051`);
+}
+
+// The same evidence reaches the station as a tombstone, and the number it would
+// reuse is held by another station's lock rather than by a voucher row.
+async function testAllocationCountsWideSpellingsKnownFromATombstone() {
+  const server = new FakeServer();
+  const vouchers = buildBook(server, 'DMH', 50, { padLength: 5 });
+  server.rows.set('lock_v_DMH000000051', {
+    id: 'lock_v_DMH000000051',
+    data: { voucherId: 'DMH000000051', reservedBy: 'other-station' },
+    last_modified: server.now(),
+    sync_version: 2
+  });
+  server.version = 2;
+  const station = makeStation('S01', server, { vouchers, deletedIds: ['DMH0000000007'] });
+
+  const id = await station.run(`getCloudSafeVoucherId({ prefix: "DMH", padLength: 5, fallbackBase: 0 })`);
+
+  assert.equal(id, 'DMH00052', `${id} reuses number 51, which another station holds as lock_v_DMH000000051`);
+}
+
+// A long number is not a wide spelling. The probe asks for every number at its
+// own width first, so BH123456789 is on the list it sends and gives the station
+// no reason to read its whole book back. Counting digits alone would put the
+// scan this branch removed back on every save of such a book.
+async function testALongNumberDoesNotPutTheScanBackOnEverySave() {
+  const server = new FakeServer();
+  const vouchers = buildBook(server, 'BH', 50);
+  const longId = 'BH123456789';
+  vouchers.push({ id: longId, type: 'sales', date: '2026-07-23', _updatedAt: 1000, _sessionId: 'seed' });
+  server.rows.set(`v_${longId}`, { id: `v_${longId}`, data: { id: longId }, last_modified: 1000, sync_version: 1 });
+  const stats = countRpc(server);
+  const station = makeStation('S01', server, { vouchers });
+
+  const id = await station.run(`getCloudSafeVoucherId({ prefix: "BH", fallbackBase: 0 })`);
+
+  assert.equal(id, 'BH123456790', 'allocation must continue above the highest known number');
+  assert.equal(
+    stats.calls.rd_ids_by_prefix || 0, 0,
+    `allocation made ${stats.calls.rd_ids_by_prefix || 0} prefix-scan calls; a long number is a spelling the probe asks for`
+  );
+}
+
+// The other half of the scan's rule for locks: one older than 15 minutes holds
+// nothing. rd_reserve_voucher_id purges at 30 minutes, so between the two a
+// lock is visible and dead, and the number must come back out. This station
+// takes the scan path, so it is the scan's own age rule under test here.
+async function testAllocationReusesANumberHeldOnlyByAStaleLock() {
+  const server = new FakeServer();
+  const vouchers = buildBook(server, 'DMH', 50, { padLength: 5 });
+  vouchers.push({ id: 'DMH0000000007', type: 'sales', date: '2026-07-23', _updatedAt: 1000, _sessionId: 'seed' });
+  server.rows.set('lock_v_DMH000000051', {
+    id: 'lock_v_DMH000000051',
+    data: { voucherId: 'DMH000000051', reservedBy: 'other-station' },
+    last_modified: server.now() - 20 * 60 * 1000,
+    sync_version: 2
+  });
+  server.version = 2;
+  const station = makeStation('S01', server, { vouchers });
+
+  const id = await station.run(`getCloudSafeVoucherId({ prefix: "DMH", padLength: 5, fallbackBase: 0 })`);
+
+  assert.equal(id, 'DMH00051', `${id} skips number 51, which only a lock the old scan had let go still claims`);
+}
+
 function escapeRegExpForTest(value) {
   return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const SPELLING_PREFIXES = ['ĐMH', 'DMH'];
+// What the station under test writes: prefix ĐMH padded to 5.
+const OWN_PREFIX = 'ĐMH';
+const OWN_PAD = 5;
+
 // The rule js/cloud-sync.js getMaxVoucherSequenceFromRows applied to every
 // scanned page: case-sensitive prefix match, because rd_ids_by_prefix is a
-// LIKE, then the whole remainder parsed as digits.
-function oldScanTakenNumbers(ids, prefixes, rowPrefix = 'v_') {
+// LIKE, then the whole remainder parsed as digits. A reservation lock older
+// than 15 minutes was skipped, on the client and again in the SQL behind
+// rd_ids_by_prefix, so a lock that old never held a number.
+const OLD_SCAN_LOCK_MAX_AGE_MS = 15 * 60 * 1000;
+
+function oldScanTakenNumbers(rows, prefixes, rowPrefix, options = {}) {
+  const now = Number(options.now) || Date.now();
+  const ageLocks = options.ageLocks !== false;
+  const isLockRow = rowPrefix.startsWith('lock_');
   const taken = new Set();
-  ids.forEach(id => {
+  rows.forEach(row => {
+    const id = String((row && row.id) || '');
+    const lastModified = Number(row && row.last_modified);
+    if (isLockRow && ageLocks && lastModified > 0 && now - lastModified > OLD_SCAN_LOCK_MAX_AGE_MS) return;
     prefixes.forEach(prefix => {
-      if (!String(id).startsWith(`${rowPrefix}${prefix}`)) return;
-      const match = String(id).slice(rowPrefix.length)
+      if (!id.startsWith(`${rowPrefix}${prefix}`)) return;
+      const match = id.slice(rowPrefix.length)
         .match(new RegExp(`^${escapeRegExpForTest(prefix)}(\\d+)$`, 'i'));
       if (match) taken.add(Number(match[1]) || 0);
     });
   });
   return taken;
+}
+
+// Both halves of the scan over one book: the voucher rows, then the locks.
+function oldScanTakenNumbersForBook(rows, options) {
+  return new Set([
+    ...oldScanTakenNumbers(rows, SPELLING_PREFIXES, 'v_', options),
+    ...oldScanTakenNumbers(rows, SPELLING_PREFIXES, 'lock_v_', options)
+  ]);
 }
 
 // Deterministic LCG, so a failing round is reproducible from its seed alone.
@@ -203,40 +312,47 @@ function makeRandom(seed) {
   };
 }
 
-const SPELLING_PREFIXES = ['ĐMH', 'DMH'];
-// What the station under test writes: prefix ĐMH padded to 5.
-const OWN_PREFIX = 'ĐMH';
-const OWN_PAD = 5;
+// Widths of leading zeros to scatter rows over, written out as literals: the
+// allocator's own cap must not get a say in what these tests ask of it, or the
+// tests move whenever it does. Width 0 means the number's natural width.
+const WIDTHS_WITHIN_PROBE_CAP = [0, 3, 5, 6, 8];
+const WIDTHS_PAST_PROBE_CAP = [9, 10];
+
+// Lock ages, clear of both cutoffs a lock meets: 15 minutes for the scan's own
+// rule, 30 minutes for the purge inside rd_reserve_voucher_id.
+const LOCK_AGES_MS = [5 * 60 * 1000, 20 * 60 * 1000, 40 * 60 * 1000];
 
 // Scatter rows over the given numbers, each under a random spelling of the one
-// book: either prefix, any width of leading zeros the probe claims to cover,
-// as a voucher row live or tombstoned, or as another station's reservation
-// lock. maxDigits comes from the allocator's own cap, so widening the cap
-// widens the test instead of leaving it behind.
-function seedMixedSpellings(server, numbers, count, nextRandom, maxDigits) {
+// book: either prefix, any of the given widths of leading zeros, as a voucher
+// row live or tombstoned, or as another station's reservation lock at one of
+// the ages above.
+function seedMixedSpellings(server, numbers, count, nextRandom, widths) {
+  const pick = list => list[Math.floor(nextRandom() * list.length)];
+  const spell = (prefix, number, width) => `${prefix}${String(number).padStart(width, '0')}`;
   for (let index = 0; index < count; index++) {
-    const number = numbers[Math.floor(nextRandom() * numbers.length)];
-    const prefix = SPELLING_PREFIXES[Math.floor(nextRandom() * SPELLING_PREFIXES.length)];
-    const natural = String(number).length;
+    const number = pick(numbers);
+    const prefix = pick(SPELLING_PREFIXES);
     const isLock = nextRandom() < 0.35;
-    let width = natural + Math.floor(nextRandom() * (maxDigits - natural + 1));
-    const spell = padTo => `${prefix}${String(number).padStart(padTo, '0')}`;
+    // Past 99999 padLength 5 stops padding, so the own spelling is whatever
+    // width the number naturally has, not width 5.
+    const ownSpelling = spell(OWN_PREFIX, number, OWN_PAD);
+    let voucherId = spell(prefix, number, pick(widths));
     // The lock the station would take for itself is deliberately not probed:
     // rd_reserve_voucher_id checks and ages that one. Seeding it would assert
     // behaviour the allocator does not promise, so spell locks another way.
-    // Past 99999 padLength 5 stops padding, so the own spelling is whatever
-    // width the number naturally has, not width 5.
-    const ownSpelling = `${OWN_PREFIX}${String(number).padStart(OWN_PAD, '0')}`;
-    if (isLock && spell(width) === ownSpelling) width = Math.min(width + 1, maxDigits);
-    const voucherId = spell(width);
-    const rowPrefix = isLock && voucherId !== ownSpelling ? 'lock_v_' : 'v_';
-    const data = rowPrefix === 'lock_v_'
+    if (isLock && voucherId === ownSpelling) {
+      const other = widths.map(width => spell(prefix, number, width)).find(id => id !== ownSpelling);
+      if (!other) continue;
+      voucherId = other;
+    }
+    const rowPrefix = isLock ? 'lock_v_' : 'v_';
+    const data = isLock
       ? { voucherId, reservedBy: 'other-station' }
       : { id: voucherId, _deleted: nextRandom() < 0.25 || undefined };
     server.rows.set(`${rowPrefix}${voucherId}`, {
       id: `${rowPrefix}${voucherId}`,
       data,
-      last_modified: server.now(),
+      last_modified: isLock ? server.now() - pick(LOCK_AGES_MS) : 1000,
       sync_version: 1
     });
   }
@@ -245,28 +361,52 @@ function seedMixedSpellings(server, numbers, count, nextRandom, maxDigits) {
 // Hold the allocator to the old scan's answer on books that mix the spellings:
 // a number that scan counted as taken must never come back out, whatever width
 // of zeros or which prefix the cloud row happens to carry.
+//
+// Two populations of rounds, because the allocator answers each with a
+// different mechanism. Even rounds stay inside the widths the probe spells, so
+// they hold the probe's own coverage. Odd rounds use only widths past it,
+// which the probe cannot name at all, and hand the station one id of its own
+// spelled that wide: that is the evidence it needs to fall back to the scan,
+// and without the fallback the window reads empty and the station hands out a
+// number the cloud already holds.
 async function testAllocationNeverReturnsANumberTheOldScanCounted() {
   const nextRandom = makeRandom(20261206);
-  const maxDigits = makeStation('probe', new FakeServer()).run('CLOUD_SYNC_ID_PROBE_MAX_DIGITS');
 
-  for (let round = 0; round < 25; round++) {
+  for (let round = 0; round < 24; round++) {
+    const wideRound = round % 2 === 1;
     const server = new FakeServer();
-    const vouchers = buildBook(server, 'ĐMH', 40, { padLength: 5 });
+    const vouchers = buildBook(server, OWN_PREFIX, 40, { padLength: OWN_PAD });
     const numbers = [];
     for (let number = 41; number <= 90; number++) numbers.push(number);
-    seedMixedSpellings(server, numbers, 12, nextRandom, maxDigits);
-    const station = makeStation(`S${round}`, server, { vouchers });
+    if (wideRound) {
+      // The bottom of the window, where the station looks first, held by a
+      // spelling it cannot ask for.
+      const id = `${OWN_PREFIX}${String(numbers[0]).padStart(10, '0')}`;
+      server.rows.set(`v_${id}`, { id: `v_${id}`, data: { id }, last_modified: 1000, sync_version: 1 });
+    }
+    seedMixedSpellings(server, numbers, 12, nextRandom,
+      wideRound ? WIDTHS_PAST_PROBE_CAP : WIDTHS_WITHIN_PROBE_CAP);
+    // The station's own wide id, a voucher in one wide round and a tombstone
+    // in the next, so the evidence is read from both places it can live. Its
+    // number is far below the window, so it moves no base of its own.
+    const wideLocalId = `${OWN_PREFIX}${String(7).padStart(11, '0')}`;
+    const deletedIds = [];
+    if (wideRound && round % 4 === 1) {
+      vouchers.push({ id: wideLocalId, type: 'sales', date: '2026-07-23', _updatedAt: 1000, _sessionId: 'seed' });
+    } else if (wideRound) {
+      deletedIds.push(wideLocalId);
+    }
+    const station = makeStation(`S${round}`, server, { vouchers, deletedIds });
     // Snapshot before allocating: the reservation this call takes would
-    // otherwise show up in the oracle as a row that claims its own number.
-    const ids = [...server.rows.keys()];
+    // otherwise show up in the oracle as a row that claims its own number, and
+    // it purges the locks the server has already let go.
+    const now = server.now();
+    const rows = [...server.rows.values()];
 
-    const id = await station.run(
-      `getCloudSafeVoucherId({ prefix: "ĐMH", prefixes: ["ĐMH", "DMH"], padLength: 5, fallbackBase: 0 })`);
+    const id = await station.run(`getCloudSafeVoucherId({ prefix: ${JSON.stringify(OWN_PREFIX)},
+      prefixes: ${JSON.stringify(SPELLING_PREFIXES)}, padLength: ${OWN_PAD}, fallbackBase: 0 })`);
 
-    const taken = new Set([
-      ...oldScanTakenNumbers(ids, SPELLING_PREFIXES, 'v_'),
-      ...oldScanTakenNumbers(ids, SPELLING_PREFIXES, 'lock_v_')
-    ]);
+    const taken = oldScanTakenNumbersForBook(rows, { now });
     const allocated = Number(String(id).replace(/^\D+/, ''));
     assert.ok(
       !taken.has(allocated),
@@ -275,13 +415,17 @@ async function testAllocationNeverReturnsANumberTheOldScanCounted() {
   }
 }
 
-// The allocator can only be as right as its probe, so pin the probe itself:
-// over one window its set of taken numbers must equal, in both directions,
-// what the old scan would have read off the same rows. Equality is the point.
-// Missing one hands a number out twice; inventing one burns a number.
-async function testProbeMatchesTheOldScanExactly() {
+// The allocator can only be as right as its probe, so pin the probe itself
+// over one window against the same rows the old scan would have read.
+//
+// It must miss nothing that scan counted: a number it misses goes out twice.
+// It may hold one number the scan let go, a lock too old for the 15-minute
+// rule, because rd_find_ids answers with ids alone and cannot see a row's age;
+// that costs a number and never duplicates one. So the probe is pinned between
+// the two readings, and on a round that seeds no stale lock the two readings
+// are the same set and the pin is exact.
+async function testProbeCoversEveryNumberTheOldScanCounted() {
   const nextRandom = makeRandom(70114);
-  const maxDigits = makeStation('probe', new FakeServer()).run('CLOUD_SYNC_ID_PROBE_MAX_DIGITS');
   // Windows that straddle a digit-count change, where padLength 5 stops
   // padding: 99 to 100, and 99999 to 100000.
   const windows = [[41, 90], [80, 129], [99975, 100024]];
@@ -291,26 +435,31 @@ async function testProbeMatchesTheOldScanExactly() {
     const numbers = [];
     for (let number = first; number <= last; number++) numbers.push(number);
     const server = new FakeServer();
-    seedMixedSpellings(server, numbers, 16, nextRandom, maxDigits);
+    // Widths past the cap are the allocator's contract, not the probe's:
+    // testAllocationCountsSpellingsWiderThanTheProbeCap holds those.
+    seedMixedSpellings(server, numbers, 16, nextRandom, WIDTHS_WITHIN_PROBE_CAP);
     const station = makeStation(`S${round}`, server);
+    const now = server.now();
+    const rows = [...server.rows.values()];
 
     const probed = await station.run(`fetchTakenVoucherSequenceNumbers(${JSON.stringify(numbers)}, {
       prefix: ${JSON.stringify(OWN_PREFIX)}, prefixes: ${JSON.stringify(SPELLING_PREFIXES)},
       padLength: ${OWN_PAD}, rowPrefix: "v_", client: supabaseClient })`);
 
-    const ids = [...server.rows.keys()];
     const inWindow = new Set(numbers);
-    const expected = [
-      ...oldScanTakenNumbers(ids, SPELLING_PREFIXES, 'v_'),
-      ...oldScanTakenNumbers(ids, SPELLING_PREFIXES, 'lock_v_')
-    ].filter(number => inWindow.has(number));
-    const sort = values => [...new Set(values)].sort((a, b) => a - b);
+    const keep = values => [...new Set([...values])].filter(number => inWindow.has(number)).sort((a, b) => a - b);
+    const counted = keep(oldScanTakenNumbersForBook(rows, { now }));
+    const countedIgnoringLockAge = keep(oldScanTakenNumbersForBook(rows, { now, ageLocks: false }));
+    const got = keep(probed);
 
-    assert.deepEqual(
-      sort([...probed]),
-      sort(expected),
-      `round ${round}: window ${first}-${last} probed ${sort([...probed])}, old scan read ${sort(expected)}`
-    );
+    counted.forEach(number => assert.ok(
+      got.includes(number),
+      `round ${round}: window ${first}-${last} probed ${got}, missing ${number} the old scan counted`
+    ));
+    got.forEach(number => assert.ok(
+      countedIgnoringLockAge.includes(number),
+      `round ${round}: window ${first}-${last} probed ${number}, which no row of the book holds`
+    ));
   }
 }
 
@@ -320,8 +469,12 @@ async function run() {
   await testAllocationCountsUnpaddedSpellings();
   await testAllocationCountsUnpaddedSiblingSpellings();
   await testAllocationCountsUnpaddedLockSpellings();
+  await testAllocationCountsSpellingsWiderThanTheProbeCap();
+  await testAllocationCountsWideSpellingsKnownFromATombstone();
+  await testALongNumberDoesNotPutTheScanBackOnEverySave();
+  await testAllocationReusesANumberHeldOnlyByAStaleLock();
   await testAllocationNeverReturnsANumberTheOldScanCounted();
-  await testProbeMatchesTheOldScanExactly();
+  await testProbeCoversEveryNumberTheOldScanCounted();
   await testConcurrentStationsNeverShareANumber();
   await testAllocationSkipsNumbersOnlyTheCloudKnows();
   await testAllocationSkipsNumbersAnotherStationReserved();
