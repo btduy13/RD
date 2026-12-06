@@ -300,7 +300,9 @@ async function applyOpeningBalancePlug() {
 
 // Các file sao lưu người dùng đã chọn: { name, ts, products }. ts = _lastModified của sổ trong file (null nếu không có).
 // Lấy lại tên, ĐVT, nhóm, tài khoản, tồn đầu kỳ của mã đã xóa từ products của file.
-let bfProductSources = [];
+// Bản khôi phục kèm bản cập nhật (js/data/bundled-product-restore.js) được chọn sẵn.
+const bfBundledRestore = typeof window !== "undefined" && window.RD_BUNDLED_PRODUCT_RESTORE;
+let bfProductSources = bfBundledRestore && Array.isArray(bfBundledRestore.products) ? [bfBundledRestore] : [];
 
 // Mới nhất trước theo ts; file không có ts coi như cũ nhất. Cùng ts (hoặc cùng không có) thì file chọn sau đứng trước.
 // Nhận cả mảng products trần (gọi cũ, test).
