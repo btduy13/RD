@@ -66,6 +66,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "debts-core-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -387,6 +398,7 @@ dependencies = [
  "accounting-engine-rs",
  "accounting-recalc-rs",
  "chart-of-accounts-rs",
+ "debts-core-rs",
  "inventory-core-rs",
  "month-close-rs",
  "partner-identity-rs",

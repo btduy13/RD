@@ -192,6 +192,26 @@
       "kept": [
         "allocateVatInCost"
       ]
+    },
+    {
+      "name": "debts-core",
+      "crate": "debts-core-rs",
+      "path": "../debts-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_DEBTS_CORE",
+      "unit": "debts-core.js",
+      "kept": [
+        "partnerDebtLedger",
+        "partnerDebtBalancesGrouped",
+        "sortDebtRowsByBalance",
+        "partnerCashWithoutDebtLines",
+        "possibleDoubleRefunds",
+        "debt131Reconciliation",
+        "cashVoucherFixRows",
+        "cashAccountFixSuggestions",
+        "bankChannelFixSuggestions",
+        "companyGroupedDebts"
+      ]
     }
   ],
   "kind": "library",
