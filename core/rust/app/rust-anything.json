@@ -212,6 +212,15 @@
         "bankChannelFixSuggestions",
         "companyGroupedDebts"
       ]
+    },
+    {
+      "name": "tax-reports-core",
+      "crate": "tax-reports-core-rs",
+      "path": "../tax-reports-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_TAX_REPORTS_CORE",
+      "unit": "tax-reports-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\tax-reports-core-rs\\shadow\\tax-reports-core.shadow.ts"
     }
   ],
   "kind": "library",

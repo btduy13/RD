@@ -409,6 +409,7 @@ dependencies = [
  "reports-core-rs",
  "state-diff-rs",
  "sync-core-rs",
+ "tax-reports-core-rs",
  "tax-rules-rs",
  "utils-core-rs",
 ]
@@ -510,6 +511,17 @@ dependencies = [
 
 [[package]]
 name = "sync-core-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "tax-reports-core-rs"
 version = "0.1.0"
 dependencies = [
  "napi",

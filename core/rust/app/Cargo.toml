@@ -25,5 +25,6 @@ inventory-core-rs = { path = "../inventory-core-rs" }
 reports-core-rs = { path = "../reports-core-rs" }
 accounting-recalc-rs = { path = "../accounting-recalc-rs" }
 debts-core-rs = { path = "../debts-core-rs" }
+tax-reports-core-rs = { path = "../tax-reports-core-rs" }
 
 [workspace]
