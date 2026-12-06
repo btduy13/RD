@@ -15,8 +15,8 @@ use serde_json::{Map, Value, json};
 use crate::js;
 use jsx::{
     array_index, bigint_marker, date_marker, eq_literal, for_each_values, get, get_if_truthy,
-    get_ref, is_nullish, is_undefined, iterable_or_empty, iterable_or_empty_ref, js_delete, js_set,
-    js_string, math_max, num_marker, object_tag, own_keys, plain_object, read_of, same_value_zero,
+    get_ref, is_nullish, is_undefined, iterable_or_empty_ref, js_delete, js_set, js_string,
+    math_max, num_marker, object_tag, own_keys, plain_object, read_of, same_value_zero,
     sort_default, starts_with, strict_eq, string_units, svz_key, to_number, to_string_units,
     truthy, type_error, undefined, undefined_ref, units_start_with, units_str,
 };
@@ -4427,54 +4427,49 @@ fn soft_truthy(v: &Value, key: &str) -> Result<Value, String> {
 
 fn vat_invoice_list(st: &Value, from: &Value, to: &Value) -> Result<Value, String> {
     let mut partners = jsx::JsMap::default();
-    for p in iterable_or_empty(&soft(st, "partners"), "((st && st.partners) || []).map")? {
-        let key = if truthy(&p) {
-            get(&p, "id")?
-        } else {
-            p.clone()
-        };
-        partners.set(key, val_or_object(p));
+    let all_partners = soft_ref(st, "partners");
+    for p in iterable_or_empty_ref(&all_partners, "((st && st.partners) || []).map")? {
+        let key = if truthy(p) { get(p, "id")? } else { p.clone() };
+        partners.set(key, val_or_object(p.clone()));
     }
     let mut sides = [
         ("sales", Map::new(), 0.0_f64, 0.0_f64),
         ("purchase", Map::new(), 0.0_f64, 0.0_f64),
     ];
-    for v in for_each(
-        &val_or_array(soft(st, "vouchers")),
-        "((st && st.vouchers) || [])",
-    )? {
-        let side = vat_side(&v)?;
-        let date = tr_date(&v)?;
+    let all = val_or_array_ref(soft_ref(st, "vouchers"));
+    for v in for_each_ref(&all, "((st && st.vouchers) || [])")?.iter() {
+        let side = vat_side(v)?;
+        let date = tr_date(v)?;
         let Some((name, sign)) = side else { continue };
         if units_lt(&date, from) || units_gt(&date, to) {
             continue;
         }
         let p = val_or_object(
             partners
-                .get(&get(&v, "partnerId")?)
+                .get(&get(v, "partnerId")?)
                 .cloned()
                 .unwrap_or_else(undefined),
         );
-        let breakdown = val_or_object(get(&v, "vatBreakdown")?);
+        let breakdown = val_or_object(get(v, "vatBreakdown")?);
         for rate in own_keys(&breakdown)? {
             let b = get(&breakdown, &rate)?;
             let base = sign * or0(&soft_truthy(&b, "base")?);
             let tax = sign * or0(&soft_truthy(&b, "tax")?);
             let mut row = Map::new();
-            js_set(&mut row, "id", get(&v, "id")?);
-            js_set(&mut row, "type", get(&v, "type")?);
+            js_set(&mut row, "id", get(v, "id")?);
+            js_set(&mut row, "type", get(v, "type")?);
             js_set(&mut row, "date", str_value(&date));
             js_set(&mut row, "rate", text_value(&rate));
             for field in ["invoiceForm", "invoiceSymbol", "invoiceNo", "invoiceDate"] {
-                js_set(&mut row, field, or_empty_text(get(&v, field)?));
+                js_set(&mut row, field, or_empty_text(get(v, field)?));
             }
             let partner_name = {
-                let own = get(&v, "partnerName")?;
+                let own = get(v, "partnerName")?;
                 if truthy(&own) { own } else { get(&p, "name")? }
             };
             js_set(&mut row, "partnerName", or_empty_text(partner_name));
             let tax_code = {
-                let own = get(&v, "partnerTaxCode")?;
+                let own = get(v, "partnerTaxCode")?;
                 if truthy(&own) {
                     own
                 } else {
@@ -4487,7 +4482,7 @@ fn vat_invoice_list(st: &Value, from: &Value, to: &Value) -> Result<Value, Strin
             js_set(
                 &mut row,
                 "nonDeductible",
-                Value::Bool(name == "purchase" && truthy(&get(&v, "vatNonDeductible")?)),
+                Value::Bool(name == "purchase" && truthy(&get(v, "vatNonDeductible")?)),
             );
             let slot = usize::from(name == "purchase");
             let groups = &mut sides[slot].1;
@@ -4656,9 +4651,10 @@ fn vat01(st: &Value, from: &Value, to: &Value, inputs: &Value) -> Result<Value, 
 pub fn suggest_vat_carry_forward(st: Value, period: Value) -> Result<Value, String> {
     let (st, period) = (ordered(st), ordered(period));
     let mut dates: Vec<Value> = Vec::new();
-    for v in iterable_or_empty(&soft(&st, "vouchers"), "((st && st.vouchers) || []).filter")? {
-        if vat_side(&v)?.is_some() {
-            let d = tr_date(&v)?;
+    let all = soft_ref(&st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "((st && st.vouchers) || []).filter")? {
+        if vat_side(v)?.is_some() {
+            let d = tr_date(v)?;
             if !d.is_empty() {
                 dates.push(str_value(&d));
             }
@@ -4729,19 +4725,17 @@ fn vat_reduction_appendix(st: &Value, from: &Value, to: &Value) -> Result<Value,
 
     // `lines` is a plain object, so `Object.values` walks its index keys first.
     let mut lines: Map<String, Value> = Map::new();
-    for v in for_each(
-        &val_or_array(soft(st, "vouchers")),
-        "((st && st.vouchers) || [])",
-    )? {
-        let side = vat_side(&v)?;
-        let date = tr_date(&v)?;
+    let all = val_or_array_ref(soft_ref(st, "vouchers"));
+    for v in for_each_ref(&all, "((st && st.vouchers) || [])")?.iter() {
+        let side = vat_side(v)?;
+        let date = tr_date(v)?;
         let Some((side_name, sign)) = side else {
             continue;
         };
         if side_name != "sales" || units_lt(&date, from) || units_gt(&date, to) {
             continue;
         }
-        for item in for_each(&val_or_array(get(&v, "items")?), "(v.items || [])")? {
+        for item in for_each(&val_or_array(get(v, "items")?), "(v.items || [])")? {
             if !truthy(&item) {
                 continue;
             }
@@ -4751,7 +4745,7 @@ fn vat_reduction_appendix(st: &Value, from: &Value, to: &Value) -> Result<Value,
             let used = if own {
                 item_rate
             } else {
-                val_or0(get(&v, "taxRate")?)
+                val_or0(get(v, "taxRate")?)
             };
             if vat_rate_key_of(&used) != want {
                 continue;
@@ -5045,8 +5039,9 @@ fn cit_estimate(st: &Value, year: f64, quarter_in: f64) -> Result<Value, String>
 
     let want_prefix = join_text(&[&prev_text, &units("-")]);
     let mut has_prev_vouchers = false;
-    for v in iterable_or_empty(&soft(st, "vouchers"), "((st && st.vouchers) || []).some")? {
-        if tr_date(&v)?.starts_with(want_prefix.as_slice()) {
+    let all = soft_ref(st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "((st && st.vouchers) || []).some")? {
+        if tr_date(v)?.starts_with(want_prefix.as_slice()) {
             has_prev_vouchers = true;
             break;
         }
@@ -5093,14 +5088,15 @@ fn cit_estimate(st: &Value, year: f64, quarter_in: f64) -> Result<Value, String>
     let booked_of = |q: f64| -> Result<f64, String> {
         let want = str_value(&join_text(&[&year_text, &units("-Q"), &s(&num(q))]));
         let mut total = 0.0;
-        for v in iterable_or_empty(&soft(st, "vouchers"), "((st && st.vouchers) || []).filter")? {
-            if !truthy(&v) || !eq_literal(&get(&v, "type")?, "general_journal") {
+        let all = soft_ref(st, "vouchers");
+        for v in iterable_or_empty_ref(&all, "((st && st.vouchers) || []).filter")? {
+            if !truthy(v) || !eq_literal(&get(v, "type")?, "general_journal") {
                 continue;
             }
-            if !strict_eq(&get(&v, "citProvision")?, &want) {
+            if !strict_eq(&get(v, "citProvision")?, &want) {
                 continue;
             }
-            for e in flat_entries(get(&v, "entries")?) {
+            for e in flat_entries(get(v, "entries")?) {
                 // `String(e.credit)`, with no `?? ""`: a missing side reads as "undefined".
                 let sign = if units_str(trim(&s(&get(&e, "credit")?))) == "3334" {
                     1.0
@@ -5507,19 +5503,17 @@ pub fn build_cash_flow_statement(st: Value, from: Value, to: Value) -> Result<Va
     let is_cash = |c: &str| tr_is_cash(tt99, c);
 
     let mut moves: Map<String, Value> = Map::new();
-    for v in for_each(
-        &val_or_array(soft(&st, "vouchers")),
-        "((st && st.vouchers) || [])",
-    )? {
-        let d = tr_date(&v)?;
-        if !truthy(&v)
-            || eq_literal(&get(&v, "type")?, "period_close")
+    let all = val_or_array_ref(soft_ref(&st, "vouchers"));
+    for v in for_each_ref(&all, "((st && st.vouchers) || [])")?.iter() {
+        let d = tr_date(v)?;
+        if !truthy(v)
+            || eq_literal(&get(v, "type")?, "period_close")
             || units_lt(&d, &from)
             || units_gt(&d, &to)
         {
             continue;
         }
-        let Value::Array(items) = get(&v, "entries")? else {
+        let Value::Array(items) = get(v, "entries")? else {
             continue;
         };
         for e in items {
