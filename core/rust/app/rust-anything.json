@@ -45,6 +45,19 @@
       "kept": [
         "relinkVoucherProductIds"
       ]
+    },
+    {
+      "name": "month-close",
+      "crate": "month-close-rs",
+      "path": "../month-close-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_MONTH_CLOSE",
+      "unit": "month-close.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\month-close-rs\\shadow\\month-close.shadow.ts",
+      "kept": [
+        "computeMonthCloseSteps",
+        "depreciationStatus"
+      ]
     }
   ],
   "kind": "library",

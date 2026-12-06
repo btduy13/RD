@@ -1,0 +1,176 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "month-close.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "month-close-rs",
+  "exports": [
+    {
+      "name": "pickCloseMonth",
+      "file": "month-close.js",
+      "line": 30,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "todayISO",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "summarizeMonthClose",
+      "file": "month-close.js",
+      "line": 131,
+      "params": [
+        {
+          "name": "steps",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "monthBounds",
+      "file": "month-close.js",
+      "line": 12,
+      "params": [
+        {
+          "name": "month",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "addMonths",
+      "file": "month-close.js",
+      "line": 18,
+      "params": [
+        {
+          "name": "month",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "delta",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "monthLabel",
+      "file": "month-close.js",
+      "line": 24,
+      "params": [
+        {
+          "name": "month",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isLockedThrough",
+      "file": "month-close.js",
+      "line": 41,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "month",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "provisionStatus",
+      "file": "month-close.js",
+      "line": 62,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "year",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "computeMonthCloseSteps",
+      "file": "month-close.js",
+      "line": 69,
+      "reason": "reads the UI-module globals root.computeDashboardHealth (js/modules/dashboard.js:91) and root.computePayrollAccrualSuggestions (js/modules/book-fixes.js:137), and calls depreciationStatus; none are core files, so RULES.md rule 1 does not make them present and Rust cannot call them (ADR-016, MAP.md open question 5)"
+    },
+    {
+      "name": "depreciationStatus",
+      "file": "month-close.js",
+      "line": 52,
+      "reason": "reads the UI-module global root.faDepEntries (js/modules/fixed-assets.js:235), which is not a core file, so RULES.md rule 1 does not make it present and Rust cannot call it (ADR-016, MAP.md open question 5)"
+    }
+  ],
+  "end_state": "scaffold"
+}
