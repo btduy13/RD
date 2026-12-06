@@ -4344,6 +4344,114 @@ async function tryReserveCloudVoucherId(voucherId, options = {}) {
   throw error;
 }
 
+// Widest run of leading zeros this probe asks about. The scan it replaced read
+// the number off an id with `^<prefix>(\d+)$`, which accepts any number of
+// leading zeros, so one number covered infinitely many ids. An equality probe
+// needs a finite list, and the id field is free text (index.html #pur-id,
+// #pur-order-id), so no list is provably complete. Eight digits covers every
+// width the app writes: padLength is 5 at all three js/modules/purchase.js
+// callers, and renumber reuses the width of the id it collided with. A row
+// padded wider is the one case the old scan counted and this probe does not,
+// so a station whose own book is spelled that wide runs the scan instead
+// (localVoucherSpellingOutsideProbe).
+const CLOUD_SYNC_ID_PROBE_MAX_DIGITS = 8;
+
+// Whether this station's own book holds an id the probe would not have asked
+// for. voucherSequenceIdSpellings starts each list at the number's own width,
+// so a long number is always asked for by name and only leading zeros can
+// carry an id past the end of the list. Such a row is invisible to the probe,
+// while the scan it replaced read the digits off the end at any width and
+// counted it. No station can see a width nobody sent it, so its own vouchers
+// and its own tombstones are the whole of what it can know; one id outside the
+// list means the probe cannot answer for this book.
+function localVoucherSpellingOutsideProbe(prefixes, padLength) {
+  const patterns = prefixes.map(prefix => new RegExp(`^${escapeRegExp(prefix)}(\\d+)$`, "i"));
+  const outside = id => {
+    if (!id) return false;
+    const text = String(id);
+    return patterns.some(pattern => {
+      const digits = (text.match(pattern) || [])[1];
+      if (!digits) return false;
+      const widest = Math.max(String(Number(digits)).length, padLength, CLOUD_SYNC_ID_PROBE_MAX_DIGITS);
+      return digits.length > widest;
+    });
+  };
+  if ((state.vouchers || []).some(v => v && outside(v.id))) return true;
+  if ((state.deletedIds || []).some(outside)) return true;
+  return (state.deletedCloudKeys || []).some(key => {
+    const normalized = cloudSyncNormalizeDeletedCloudKey(key);
+    return normalized.startsWith("v_") && outside(normalized.slice(2));
+  });
+}
+
+// What the old scan answered: the highest number any row of this book carries,
+// across voucher rows and the reservation locks still young enough to hold one.
+async function fetchScannedVoucherSequenceMax(prefixes, rowPrefix) {
+  const cloudMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix });
+  const lockMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix: `lock_${rowPrefix}` });
+  return Math.max(cloudMax, lockMax);
+}
+
+// Every way the old scan would have spelled one number under one prefix.
+function voucherSequenceIdSpellings(prefix, number, padLength) {
+  const raw = String(Math.max(0, Number(number) || 0));
+  const maxWidth = Math.max(raw.length, padLength, CLOUD_SYNC_ID_PROBE_MAX_DIGITS);
+  const ids = [];
+  for (let width = raw.length; width <= maxWidth; width++) ids.push(`${prefix}${raw.padStart(width, "0")}`);
+  return ids;
+}
+
+// Ask the cloud which numbers of one window already carry a row. One equality
+// lookup over indexed ids, instead of paging the whole prefix range.
+//
+// The old scan matched on the number, not on the id, so every spelling of a
+// number has to be asked for by name here or the station hands that number out
+// again: v_DMH51 and v_DMH00051 are both number 51, and so is the sibling
+// prefix's v_ĐMH00051.
+//
+// Reservation locks are asked for on the same keys, minus one: the lock this
+// station would take for the number itself. rd_reserve_voucher_id purges locks
+// at 30 minutes and then answers whether the insert won, so that one is both
+// checked and aged by taking it. rd_find_ids returns ids alone, so a lock
+// probed here cannot be aged, and probing the station's own spelling would let
+// an abandoned lock hold its number until another station's reservation swept
+// it. The other spellings have no such backstop: a lock another station took
+// on the same number is a live claim this one would otherwise walk past.
+async function fetchTakenVoucherSequenceNumbers(numbers, options) {
+  const { prefix, prefixes, padLength, rowPrefix, client } = options;
+  const numberByKey = new Map();
+  numbers.forEach(number => {
+    const ownLockKey = `lock_${rowPrefix}${formatVoucherSequenceId(prefix, number, padLength)}`;
+    // Sibling prefixes (a legacy spelling of the same book) share one counter,
+    // so a number any of them already uses counts as taken.
+    prefixes.forEach(siblingPrefix => {
+      voucherSequenceIdSpellings(siblingPrefix, number, padLength).forEach(voucherId => {
+        numberByKey.set(`${rowPrefix}${voucherId}`, number);
+        const lockKey = `lock_${rowPrefix}${voucherId}`;
+        if (lockKey !== ownLockKey) numberByKey.set(lockKey, number);
+      });
+    });
+  });
+  const existing = await fetchExistingCloudIdsByKeysFromClient(client, Array.from(numberByKey.keys()));
+  const taken = new Set();
+  existing.forEach(key => {
+    if (numberByKey.has(key)) taken.add(numberByKey.get(key));
+  });
+  return taken;
+}
+
+const CLOUD_SYNC_ID_PROBE_WINDOW = 50;
+const CLOUD_SYNC_ID_PROBE_ROUNDS = 8;
+const CLOUD_SYNC_ID_RESERVE_ATTEMPTS = 25;
+
+// Every station runs this once per voucher save, and ten of them run it at the
+// same moment, so its cost is paid by one Postgres instance at once. Reading
+// the whole v_<prefix> range to find its maximum cost one round trip per 1000
+// vouchers and ran twice per save; on a 10k-voucher book that is what pushed
+// the server past its statement timeout. A window of candidate numbers just
+// above what this station already knows answers the same question in one
+// indexed lookup. The full scan stays as the cold path for a station whose book
+// is far behind the cloud, where the window would be entirely taken.
 async function getCloudSafeVoucherId(options = {}) {
   const prefix = options.prefix || "";
   if (!prefix) throw new Error("Missing voucher prefix");
@@ -4355,17 +4463,45 @@ async function getCloudSafeVoucherId(options = {}) {
 
   const localMax = Math.max(...prefixes.map(p => getMaxLocalVoucherSequence(p, editingId)), 0);
   const shouldUseCloud = cloudSyncActive && supabaseClient;
-  const cloudMax = shouldUseCloud ? await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix }) : 0;
-  const lockMax = shouldUseCloud ? await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix: `lock_${rowPrefix}` }) : 0;
-  let candidateNumber = Math.max(localMax, cloudMax, lockMax, fallbackBase) + 1;
-  let candidateId = formatVoucherSequenceId(prefix, candidateNumber, padLength);
+  let base = Math.max(localMax, fallbackBase);
 
-  if (!shouldUseCloud || options.reserveCloud === false) return candidateId;
+  if (!shouldUseCloud) return formatVoucherSequenceId(prefix, base + 1, padLength);
 
-  for (let attempt = 0; attempt < 25; attempt++) {
-    if (await tryReserveCloudVoucherId(candidateId, { rowPrefix })) return candidateId;
-    candidateNumber += 1;
-    candidateId = formatVoucherSequenceId(prefix, candidateNumber, padLength);
+  const client = supabaseClient;
+  // A book spelled outside the probe's list of ids is one the probe cannot
+  // answer for, so start from the scan it replaced and keep the window above
+  // every number that scan counts.
+  let scannedWholeRange = localVoucherSpellingOutsideProbe(prefixes, padLength);
+  if (scannedWholeRange) base = Math.max(base, await fetchScannedVoucherSequenceMax(prefixes, rowPrefix));
+  let reserveAttempts = 0;
+
+  for (let round = 0; round < CLOUD_SYNC_ID_PROBE_ROUNDS; round++) {
+    const windowEnd = base + CLOUD_SYNC_ID_PROBE_WINDOW;
+    const numbers = [];
+    for (let number = base + 1; number <= windowEnd; number++) numbers.push(number);
+    const taken = await fetchTakenVoucherSequenceNumbers(numbers, { prefix, prefixes, padLength, rowPrefix, client });
+
+    // Stay above every number the window reports as used, so a gap left by a
+    // deleted voucher is never handed out a second time.
+    let firstFree = base + 1;
+    numbers.forEach(number => {
+      if (taken.has(number)) firstFree = number + 1;
+    });
+
+    for (let number = firstFree; number <= windowEnd; number++) {
+      const candidateId = formatVoucherSequenceId(prefix, number, padLength);
+      if (options.reserveCloud === false) return candidateId;
+      if (reserveAttempts >= CLOUD_SYNC_ID_RESERVE_ATTEMPTS) break;
+      reserveAttempts += 1;
+      if (await tryReserveCloudVoucherId(candidateId, { rowPrefix })) return candidateId;
+    }
+
+    if (taken.size >= CLOUD_SYNC_ID_PROBE_WINDOW && !scannedWholeRange) {
+      scannedWholeRange = true;
+      base = Math.max(windowEnd, await fetchScannedVoucherSequenceMax(prefixes, rowPrefix));
+    } else {
+      base = windowEnd;
+    }
   }
 
   throw new Error(`Cannot reserve voucher id for ${prefix}.`);
