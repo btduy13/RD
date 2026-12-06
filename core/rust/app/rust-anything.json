@@ -33,6 +33,18 @@
         "buildStateDelta",
         "applyDeltaToSnapshot"
       ]
+    },
+    {
+      "name": "product-case-dedupe",
+      "crate": "product-case-dedupe-rs",
+      "path": "../product-case-dedupe-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_PRODUCT_CASE_DEDUPE",
+      "unit": "product-case-dedupe.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\product-case-dedupe-rs\\shadow\\product-case-dedupe.shadow.ts",
+      "kept": [
+        "relinkVoucherProductIds"
+      ]
     }
   ],
   "kind": "library",

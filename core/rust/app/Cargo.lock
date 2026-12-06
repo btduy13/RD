@@ -273,6 +273,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "product-case-dedupe-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -286,6 +297,7 @@ name = "rd-core-js"
 version = "0.1.0"
 dependencies = [
  "chart-of-accounts-rs",
+ "product-case-dedupe-rs",
  "state-diff-rs",
  "tax-rules-rs",
 ]

@@ -12,5 +12,6 @@ path = "src/lib.rs"
 tax-rules-rs = { path = "../tax-rules-rs" }
 chart-of-accounts-rs = { path = "../chart-of-accounts-rs" }
 state-diff-rs = { path = "../state-diff-rs" }
+product-case-dedupe-rs = { path = "../product-case-dedupe-rs" }
 
 [workspace]

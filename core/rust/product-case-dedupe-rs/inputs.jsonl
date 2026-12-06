@@ -1,0 +1,310 @@
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"d","stock":0},{"id":"v","stock":0}],"vouchers":[{"id":"BH1","items":[{"productId":"D"}]}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"b-3","name":"Tẻ","stock":5,"avgCost":1000,"totalValue":5000},{"id":"B-3","name":"Tẻ","stock":7,"avgCost":1000,"totalValue":7000},{"id":"bangkeobac","name":"Băng keo bạc","stock":10,"avgCost":500,"totalValue":5000},{"id":"BANGKEOBAC","name":"Băng keo bạc","stock":5,"avgCost":500,"totalValue":2500}],"vouchers":[{"id":"BH1","items":[{"productId":"b-3","qty":1,"price":1000,"amount":1000}]},{"id":"BH2","items":[{"productId":"bangkeobac","qty":2,"price":500,"amount":1000}]}],"deletedIds":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"OLBMd34","name":"Ống lạnh","stock":5},{"id":"OLBMD34","name":"Ống lạnh","stock":0}],"vouchers":[{"id":"BH1","items":[{"productId":"OLBMd34"}]}],"deletedCloudKeys":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"abc","name":"A"}],"vouchers":[],"deletedCloudKeys":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"OND25BM","name":"Ống nối"}],"vouchers":[{"id":"BH1","items":[{"productId":"ONd25BM"},{"productId":"SP_GENERIC"}]}],"deletedCloudKeys":["p_ONd25BM"]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"sp01","name":"Thep","unit":"kg","initialStock":10,"_updatedAt":100},{"id":"SP01","name":"Thep dup","unit":"kg","initialStock":0,"_updatedAt":100},{"id":"PX123","name":"real product with junk-looking id","unit":"cai","_updatedAt":100},{"id":"N1","name":"numeric unit","unit":"16500","_updatedAt":100}],"partners":[{"id":"KH1","name":"Khach","type":"customer","_updatedAt":100}],"vouchers":[],"deletedIds":[],"deletedCloudKeys":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"sp01","name":"Ống","stock":2},{"id":"SP01","name":"Ống","stock":3}],"vouchers":[{"id":"BH1","items":[{"productId":"sp01","qty":1}]}],"deletedIds":[]}]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"OND25BM","name":"Ống nối"}],"vouchers":[{"id":"BH1","type":"sales","date":"2026-03-01","partnerId":"KH1","paymentMethod":"131","isManual":true,"items":[{"productId":"CUI27","qty":2,"price":5000,"amount":10000,"vatRate":0},{"productId":"CUI27","qty":1,"price":5000,"amount":5000,"vatRate":0},{"productId":"ONd25BM","qty":1,"price":1000,"amount":1000,"vatRate":0}]},{"id":"BH2","type":"sales","date":"2026-03-01","partnerId":"KH1","paymentMethod":"131","isManual":true,"items":[{"productId":"XOA","qty":1,"price":1000,"amount":1000,"vatRate":0}]},{"id":"DH1","type":"purchase_order","items":[{"productId":"SP_GENERIC","qty":1,"price":1},{"productId":"","qty":1}]}],"deletedCloudKeys":["p_CUI27","p_XOA","v_OLD"]},[[{"id":"CUI27","name":"Cùi inox 27","unit":"Cái"}]]]}
+{"fn":"findProductById","args":["b-3",[{"id":"B-3","name":"Tẻ","stock":10,"avgCost":1000,"totalValue":10000},{"id":"OTHER","name":"Khác","stock":1,"avgCost":1,"totalValue":1}]]}
+{"fn":"findProductIndexById","args":["B-3",[{"id":"B-3","name":"Tẻ","stock":10,"avgCost":1000,"totalValue":10000},{"id":"OTHER","name":"Khác","stock":1,"avgCost":1,"totalValue":1}]]}
+{"fn":"findProductIndexById","args":["B-3",[{"id":"SP01","name":"Ống"},{"id":"b-3","name":"Tẻ"}]]}
+{"fn":"findProductIndexById","args":["sp01",[{"id":"SP01","name":"Ống"},{"id":"b-3","name":"Tẻ"}]]}
+{"fn":"findProductIndexById","args":["sp01",[]]}
+{"fn":"normalizeProductId","args":["b-3"]}
+{"fn":"normalizeProductId","args":["  bangkeobac "]}
+{"fn":"normalizeProductId","args":["B-3"]}
+{"fn":"normalizeProductId","args":["BANGKEOBAC"]}
+{"fn":"normalizeProductId","args":[" sp01 "]}
+{"fn":"productIdKey","args":[" SP01 "]}
+{"fn":"normalizeProductId","args":[""]}
+{"fn":"productIdKey","args":[""]}
+{"fn":"normalizeProductId","args":["  "]}
+{"fn":"productIdKey","args":["  "]}
+{"fn":"normalizeProductId","args":[null]}
+{"fn":"productIdKey","args":[null]}
+{"fn":"normalizeProductId","args":[{"$undefined":true}]}
+{"fn":"productIdKey","args":[{"$undefined":true}]}
+{"fn":"normalizeProductId","args":[0]}
+{"fn":"productIdKey","args":[0]}
+{"fn":"normalizeProductId","args":[12]}
+{"fn":"productIdKey","args":[12]}
+{"fn":"normalizeProductId","args":[1.5]}
+{"fn":"productIdKey","args":[1.5]}
+{"fn":"normalizeProductId","args":[true]}
+{"fn":"productIdKey","args":[true]}
+{"fn":"normalizeProductId","args":[false]}
+{"fn":"productIdKey","args":[false]}
+{"fn":"normalizeProductId","args":[{"$num":"NaN"}]}
+{"fn":"productIdKey","args":[{"$num":"NaN"}]}
+{"fn":"normalizeProductId","args":[{"$num":"Infinity"}]}
+{"fn":"productIdKey","args":[{"$num":"Infinity"}]}
+{"fn":"normalizeProductId","args":[["a",null,3,[1,2]]]}
+{"fn":"productIdKey","args":[["a",null,3,[1,2]]]}
+{"fn":"normalizeProductId","args":[[]]}
+{"fn":"productIdKey","args":[[]]}
+{"fn":"normalizeProductId","args":[{"x":1}]}
+{"fn":"productIdKey","args":[{"x":1}]}
+{"fn":"normalizeProductId","args":["ß"]}
+{"fn":"productIdKey","args":["ß"]}
+{"fn":"normalizeProductId","args":["İstanbul"]}
+{"fn":"productIdKey","args":["İstanbul"]}
+{"fn":"normalizeProductId","args":["ΟΔΥΣΣΕΥΣ"]}
+{"fn":"productIdKey","args":["ΟΔΥΣΣΕΥΣ"]}
+{"fn":"normalizeProductId","args":["ǅ"]}
+{"fn":"productIdKey","args":["ǅ"]}
+{"fn":"normalizeProductId","args":["  ab ﻿"]}
+{"fn":"productIdKey","args":["  ab ﻿"]}
+{"fn":"normalizeProductId","args":["x"]}
+{"fn":"productIdKey","args":["x"]}
+{"fn":"normalizeProductId","args":["x "]}
+{"fn":"productIdKey","args":["x "]}
+{"fn":"normalizeProductId","args":["\t\n x \r"]}
+{"fn":"productIdKey","args":["\t\n x \r"]}
+{"fn":"normalizeProductId","args":["abc-Def"]}
+{"fn":"productIdKey","args":["abc-Def"]}
+{"fn":"normalizeProductId","args":["ﬁ"]}
+{"fn":"productIdKey","args":["ﬁ"]}
+{"fn":"normalizeProductId","args":["ŉ"]}
+{"fn":"productIdKey","args":["ŉ"]}
+{"fn":"normalizeProductId","args":["Ǆ"]}
+{"fn":"productIdKey","args":["Ǆ"]}
+{"fn":"normalizeProductId","args":["ΑΣ "]}
+{"fn":"productIdKey","args":["ΑΣ "]}
+{"fn":"normalizeProductId","args":["ΑΣ.Α"]}
+{"fn":"productIdKey","args":["ΑΣ.Α"]}
+{"fn":"normalizeProductId","args":[0]}
+{"fn":"productIdKey","args":[0]}
+{"fn":"normalizeProductId","args":[1e+21]}
+{"fn":"productIdKey","args":[1e+21]}
+{"fn":"normalizeProductId","args":[123456789012345680000]}
+{"fn":"productIdKey","args":[123456789012345680000]}
+{"fn":"normalizeProductId","args":["᠎ x"]}
+{"fn":"productIdKey","args":["᠎ x"]}
+{"fn":"normalizeProductId","args":["​x"]}
+{"fn":"productIdKey","args":["​x"]}
+{"fn":"findProductIndexById","args":["abc",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":["abc",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":["ABC",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":["ABC",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":["DEF",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":["DEF",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":["",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":["",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":[null,[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":[null,[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":["7",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":["7",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":[7,[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":[7,[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":["z",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":["z",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":["TRUE",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":["TRUE",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":["nope",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":["nope",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":["  abc ",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":["  abc ",[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":[["z"],[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":[["z"],[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":[{"$undefined":true},[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductById","args":[{"$undefined":true},[{"id":"AbC","name":"x"},{"id":"def"},{"name":"noid"},5,"str",{"id":7},{"id":["z"]},{"id":true}]]}
+{"fn":"findProductIndexById","args":["a",null]}
+{"fn":"findProductById","args":["a",null]}
+{"fn":"findProductIndexById","args":["a",{"$undefined":true}]}
+{"fn":"findProductById","args":["a",{"$undefined":true}]}
+{"fn":"findProductIndexById","args":["a",[]]}
+{"fn":"findProductById","args":["a",[]]}
+{"fn":"findProductIndexById","args":["a",0]}
+{"fn":"findProductById","args":["a",0]}
+{"fn":"findProductIndexById","args":["a",""]}
+{"fn":"findProductById","args":["a",""]}
+{"fn":"findProductIndexById","args":["a",{}]}
+{"fn":"findProductById","args":["a",{}]}
+{"fn":"findProductIndexById","args":["a","abc"]}
+{"fn":"findProductById","args":["a","abc"]}
+{"fn":"findProductIndexById","args":["a",5]}
+{"fn":"findProductById","args":["a",5]}
+{"fn":"findProductIndexById","args":["a",true]}
+{"fn":"findProductById","args":["a",true]}
+{"fn":"findProductIndexById","args":["a",[null]]}
+{"fn":"findProductById","args":["a",[null]]}
+{"fn":"findProductIndexById","args":["a",[{"$undefined":true}]]}
+{"fn":"findProductById","args":["a",[{"$undefined":true}]]}
+{"fn":"findProductIndexById","args":["a",[{"id":"a"},null]]}
+{"fn":"findProductById","args":["a",[{"id":"a"},null]]}
+{"fn":"dedupeProductCatalogOnState","args":[null]}
+{"fn":"dedupeProductCatalogOnState","args":[{"$undefined":true}]}
+{"fn":"dedupeProductCatalogOnState","args":[{}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":{}}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":"x"}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[],"vouchers":[]},null]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[null]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"$undefined":true}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"a"},5,"s",{"id":""},{"name":"n"},{"id":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"ab"},{"id":"AB"}],"vouchers":"abc"}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"ab"},{"id":"AB"}],"vouchers":5}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"ab"},{"id":"AB"}],"vouchers":[null]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"ab"},{"id":"AB"}],"vouchers":[{"items":"x"}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"ab"},{"id":"AB"}],"vouchers":[{"items":[null]}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"ab"},{"id":"AB"}],"vouchers":[{"items":[{"$undefined":true}]}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"ab"},{"id":"AB"}],"vouchers":[{},{"items":null},{"items":[{"productId":"AB"},{"productId":"Ab"},{}]}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1","stock":1},{"id":"Q1","stock":4}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1","stock":9},{"id":"Q1","stock":4}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1","stock":4},{"id":"Q1","stock":4}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1","stock":4},{"id":"Q1 ","stock":4}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"Q1","stock":4},{"id":"q1","stock":4},{"id":"q1 ","stock":4}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1 ","stock":4},{"id":"q1","stock":4},{"id":"Q1","stock":4},{"id":"Q1 ","stock":4}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1","stock":"5"},{"id":"Q1","stock":"x"},{"id":"Q1x"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1","stock":{"$num":"Infinity"}},{"id":"Q1","stock":{"$num":"Infinity"}}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1","stock":{"$num":"-Infinity"}},{"id":"Q1","stock":3}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1","stock":null},{"id":"Q1","stock":true},{"id":"Q1","stock":[7]}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"q1","stock":" 0x10 "},{"id":"Q1","stock":"1e2"},{"id":"Q1 ","stock":".5"},{"id":"q1","stock":"-Infinity"},{"id":"q1","stock":"0b11"},{"id":"q1","stock":"0o7"},{"id":"q1","stock":"+3."},{"id":"q1","stock":"1_0"},{"id":"q1","stock":""},{"id":"q1","stock":"Infinityx"},{"id":"q1","stock":"inf"},{"id":"q1","stock":{}}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"A1","stock":1},{"id":"a1","stock":1}],"vouchers":[{"items":[{"productId":"a1"}]}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"m1","name":"","unit":"","group":"","salePrice1":0},{"id":"M1","name":"Ten dai","unit":"kg","group":"G","minStock":3,"salePrice1":100,"stock":2}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","name":"Ten dai","unit":"kg","group":"G","minStock":0,"salePrice1":100,"stock":9},{"id":"m1","name":"Ten dai hon nua","unit":"u","group":"H","minStock":5,"salePrice1":5,"stock":2}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","name":"Ten dai","stock":9},{"id":"m1","name":"Ten","stock":2}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":9},{"id":"m1","name":12345},{"id":"m1","name":["a","b"]}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","name":null,"stock":9},{"id":"m1","name":null}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","name":"x","stock":9,"minStock":null},{"id":"m1","minStock":null},{"id":"m1","minStock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":3,"avgCost":10,"totalValue":30,"actualStock":7},{"id":"m1","stock":2,"avgCost":20}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":3,"avgCost":10,"totalValue":"x","actualStock":7},{"id":"m1","stock":2,"avgCost":"4","totalValue":null}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":3,"avgCost":10,"totalValue":"","actualStock":0},{"id":"m1","stock":2,"totalValue":{"$num":"NaN"}}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":1,"totalValue":5},{"id":"m1","stock":1,"totalValue":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":1,"totalValue":-5},{"id":"m1","stock":1,"totalValue":2},{"id":"m1","stock":1,"totalValue":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":3,"totalValue":7},{"id":"m1","stock":4,"totalValue":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":0,"avgCost":12},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":-3,"avgCost":12},{"id":"m1","stock":1,"totalValue":4}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":3,"avgCost":0.1,"totalValue":0.3},{"id":"m1","stock":3,"avgCost":0.2,"totalValue":0.6},{"id":"m1","stock":0.1,"avgCost":0.2,"totalValue":0.7}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":1000000000000000,"totalValue":9000000000000000},{"id":"m1","stock":3,"totalValue":7000000000000000}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":3,"avgCost":{"$num":"Infinity"},"totalValue":{"$num":"Infinity"}},{"id":"m1","stock":3}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":3,"avgCost":2.5},{"id":"m1","stock":0,"totalValue":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2,"totalValue":5},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2,"totalValue":-5},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2,"totalValue":-4.99},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2,"totalValue":-5.01},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2,"totalValue":0},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2,"totalValue":-1},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":3,"totalValue":-1},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":4,"totalValue":-1},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":4,"totalValue":1},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":4,"totalValue":2},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":0.25,"totalValue":1},{"id":"m1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2,"_updatedAt":5},{"id":"m1","stock":1}],"vouchers":[]},{"touchUpdatedAt":"fn"}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2},{"id":"m1","stock":1}],"vouchers":[]},{"touchUpdatedAt":5}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2},{"id":"m1","stock":1}],"vouchers":[]},[1]]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2},{"id":"m1","stock":1}],"vouchers":[]},"str"]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"M1","stock":2},{"id":"m1","stock":1}],"vouchers":[]},0]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":5,"name":"a"},{"id":"5","name":"b"}],"vouchers":[{"items":[{"productId":5},{"productId":"5"}]}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":true,"name":"a"},{"id":"TRUE","name":"b"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":["x"],"name":"a"},{"id":"X","name":"b"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":{"a":1},"name":"a"},{"id":"[OBJECT OBJECT]","name":"b"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":" ab"},{"id":"AB "},{"id":"ab"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"ß"},{"id":"SS"},{"id":"ss"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"a b"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"x1","_updatedAt":1}],"vouchers":[],"deletedCloudKeys":"notarray"}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"x1"}],"vouchers":[],"deletedCloudKeys":[1,"p_x1",null]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"x1"}],"vouchers":[],"deletedCloudKeys":{"a":1}}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"x1"},{"id":"X1"},{"id":"x1 "}],"deletedCloudKeys":["p_x1","p_X1 "],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"x1"},{"id":"X1"}],"deletedIds":["x1"]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"x1"},{"id":"X1"}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"x1"},{"id":"X1"}],"vouchers":null}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"AA1"}],"vouchers":[{"items":[{"productId":"aa1"},{"productId":"AA1"},{"productId":"zz"},{"productId":null},{"productId":{"$undefined":true}},{"productId":0},{"productId":""},null,{"$undefined":true},{"productId":11},{"productId":" aa1"}]},null,{"items":"x"},5,{"items":[]},{"items":[{"productId":"Aa1"}]}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"Aa1"},{"name":"z"},{"id":"AA1"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"k"},{"id":"K"},7,"p"],"vouchers":[{"items":[{"productId":"k"},{"productId":"K"},{"productId":"p"},{"productId":7}]}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"k","stock":1},{"id":"K","stock":2},{"id":"j"},{"id":"J"},{"id":"L1"},{"id":"l1"},{"id":"n1"},{"id":"N1"},{"id":"o1"},{"id":"O1"},{"id":"p1"},{"id":"P1"},{"id":"q1"},{"id":"Q1"},{"id":"r1"},{"id":"R1"},{"id":"s1"},{"id":"S1"},{"id":"t1"},{"id":"T1"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"a","x":1},{"id":"A","y":2},{"id":"b"}],"vouchers":[{"items":[{"productId":"b"}]}],"deletedCloudKeys":[]},{}]}
+{"fn":"cleanGarbageProducts","args":[null]}
+{"fn":"cleanGarbageProducts","args":[{"$undefined":true}]}
+{"fn":"cleanGarbageProducts","args":[{}]}
+{"fn":"cleanGarbageProducts","args":[{"products":{}}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[]},null]}
+{"fn":"cleanGarbageProducts","args":[{"products":[]},{"a":1}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[null]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"x"},5,"s",{"id":""},{},{"id":null},{"id":0},{"id":"abcd"}],"vouchers":[]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":""},{"id":" "},{"id":"a"},{"id":"1"},{"id":"12"},{"id":"1234"},{"id":"12345"},{"id":"2026-01-02"},{"id":"2026-1-02"},{"id":"01/02/2026"},{"id":"1/2/2026"},{"id":"BTL001"},{"id":"btl12"},{"id":"BHTL123"},{"id":"mhtl999"},{"id":"PTL1234"},{"id":"TRH100"},{"id":"nk500"},{"id":"PX9999"},{"id":"PXabc"},{"id":"PT001"},{"id":"pc1234"},{"id":"PC12"},{"id":"PT12"},{"id":"PT1234"},{"id":"PC123"},{"id":"ab"},{"id":"ABC"},{"id":"TT "},{"id":" zz "},{"id":"ZZ1"},{"id":"٣٣٣"},{"id":"1２"}],"vouchers":[]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"","stock":1},{"id":" ","stock":1},{"id":"a","stock":1},{"id":"1","stock":1},{"id":"12","stock":1},{"id":"1234","stock":1},{"id":"12345","stock":1},{"id":"2026-01-02","stock":1},{"id":"2026-1-02","stock":1},{"id":"01/02/2026","stock":1},{"id":"1/2/2026","stock":1},{"id":"BTL001","stock":1},{"id":"btl12","stock":1},{"id":"BHTL123","stock":1},{"id":"mhtl999","stock":1},{"id":"PTL1234","stock":1},{"id":"TRH100","stock":1},{"id":"nk500","stock":1},{"id":"PX9999","stock":1},{"id":"PXabc","stock":1},{"id":"PT001","stock":1},{"id":"pc1234","stock":1},{"id":"PC12","stock":1},{"id":"PT12","stock":1},{"id":"PT1234","stock":1},{"id":"PC123","stock":1},{"id":"ab","stock":1},{"id":"ABC","stock":1},{"id":"TT ","stock":1},{"id":" zz ","stock":1},{"id":"ZZ1","stock":1},{"id":"٣٣٣","stock":1},{"id":"1２","stock":1}],"vouchers":[]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"","totalValue":-1},{"id":" ","totalValue":-1},{"id":"a","totalValue":-1},{"id":"1","totalValue":-1},{"id":"12","totalValue":-1},{"id":"1234","totalValue":-1},{"id":"12345","totalValue":-1},{"id":"2026-01-02","totalValue":-1},{"id":"2026-1-02","totalValue":-1},{"id":"01/02/2026","totalValue":-1},{"id":"1/2/2026","totalValue":-1},{"id":"BTL001","totalValue":-1},{"id":"btl12","totalValue":-1},{"id":"BHTL123","totalValue":-1},{"id":"mhtl999","totalValue":-1},{"id":"PTL1234","totalValue":-1},{"id":"TRH100","totalValue":-1},{"id":"nk500","totalValue":-1},{"id":"PX9999","totalValue":-1},{"id":"PXabc","totalValue":-1},{"id":"PT001","totalValue":-1},{"id":"pc1234","totalValue":-1},{"id":"PC12","totalValue":-1},{"id":"PT12","totalValue":-1},{"id":"PT1234","totalValue":-1},{"id":"PC123","totalValue":-1},{"id":"ab","totalValue":-1},{"id":"ABC","totalValue":-1},{"id":"TT ","totalValue":-1},{"id":" zz ","totalValue":-1},{"id":"ZZ1","totalValue":-1},{"id":"٣٣٣","totalValue":-1},{"id":"1２","totalValue":-1}],"vouchers":[]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"","stock":"0","totalValue":"0"},{"id":" ","stock":"0","totalValue":"0"},{"id":"a","stock":"0","totalValue":"0"},{"id":"1","stock":"0","totalValue":"0"},{"id":"12","stock":"0","totalValue":"0"},{"id":"1234","stock":"0","totalValue":"0"},{"id":"12345","stock":"0","totalValue":"0"},{"id":"2026-01-02","stock":"0","totalValue":"0"},{"id":"2026-1-02","stock":"0","totalValue":"0"},{"id":"01/02/2026","stock":"0","totalValue":"0"},{"id":"1/2/2026","stock":"0","totalValue":"0"},{"id":"BTL001","stock":"0","totalValue":"0"},{"id":"btl12","stock":"0","totalValue":"0"},{"id":"BHTL123","stock":"0","totalValue":"0"},{"id":"mhtl999","stock":"0","totalValue":"0"},{"id":"PTL1234","stock":"0","totalValue":"0"},{"id":"TRH100","stock":"0","totalValue":"0"},{"id":"nk500","stock":"0","totalValue":"0"},{"id":"PX9999","stock":"0","totalValue":"0"},{"id":"PXabc","stock":"0","totalValue":"0"},{"id":"PT001","stock":"0","totalValue":"0"},{"id":"pc1234","stock":"0","totalValue":"0"},{"id":"PC12","stock":"0","totalValue":"0"},{"id":"PT12","stock":"0","totalValue":"0"},{"id":"PT1234","stock":"0","totalValue":"0"},{"id":"PC123","stock":"0","totalValue":"0"},{"id":"ab","stock":"0","totalValue":"0"},{"id":"ABC","stock":"0","totalValue":"0"},{"id":"TT ","stock":"0","totalValue":"0"},{"id":" zz ","stock":"0","totalValue":"0"},{"id":"ZZ1","stock":"0","totalValue":"0"},{"id":"٣٣٣","stock":"0","totalValue":"0"},{"id":"1２","stock":"0","totalValue":"0"}],"vouchers":[]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"","stock":null,"totalValue":{"$num":"NaN"}},{"id":" ","stock":null,"totalValue":{"$num":"NaN"}},{"id":"a","stock":null,"totalValue":{"$num":"NaN"}},{"id":"1","stock":null,"totalValue":{"$num":"NaN"}},{"id":"12","stock":null,"totalValue":{"$num":"NaN"}},{"id":"1234","stock":null,"totalValue":{"$num":"NaN"}},{"id":"12345","stock":null,"totalValue":{"$num":"NaN"}},{"id":"2026-01-02","stock":null,"totalValue":{"$num":"NaN"}},{"id":"2026-1-02","stock":null,"totalValue":{"$num":"NaN"}},{"id":"01/02/2026","stock":null,"totalValue":{"$num":"NaN"}},{"id":"1/2/2026","stock":null,"totalValue":{"$num":"NaN"}},{"id":"BTL001","stock":null,"totalValue":{"$num":"NaN"}},{"id":"btl12","stock":null,"totalValue":{"$num":"NaN"}},{"id":"BHTL123","stock":null,"totalValue":{"$num":"NaN"}},{"id":"mhtl999","stock":null,"totalValue":{"$num":"NaN"}},{"id":"PTL1234","stock":null,"totalValue":{"$num":"NaN"}},{"id":"TRH100","stock":null,"totalValue":{"$num":"NaN"}},{"id":"nk500","stock":null,"totalValue":{"$num":"NaN"}},{"id":"PX9999","stock":null,"totalValue":{"$num":"NaN"}},{"id":"PXabc","stock":null,"totalValue":{"$num":"NaN"}},{"id":"PT001","stock":null,"totalValue":{"$num":"NaN"}},{"id":"pc1234","stock":null,"totalValue":{"$num":"NaN"}},{"id":"PC12","stock":null,"totalValue":{"$num":"NaN"}},{"id":"PT12","stock":null,"totalValue":{"$num":"NaN"}},{"id":"PT1234","stock":null,"totalValue":{"$num":"NaN"}},{"id":"PC123","stock":null,"totalValue":{"$num":"NaN"}},{"id":"ab","stock":null,"totalValue":{"$num":"NaN"}},{"id":"ABC","stock":null,"totalValue":{"$num":"NaN"}},{"id":"TT ","stock":null,"totalValue":{"$num":"NaN"}},{"id":" zz ","stock":null,"totalValue":{"$num":"NaN"}},{"id":"ZZ1","stock":null,"totalValue":{"$num":"NaN"}},{"id":"٣٣٣","stock":null,"totalValue":{"$num":"NaN"}},{"id":"1２","stock":null,"totalValue":{"$num":"NaN"}}],"vouchers":[],"deletedCloudKeys":["p_a"]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"ab"},{"id":"AB1"},{"id":"x"}],"vouchers":[{"items":[{"productId":"X"},null,{},{"productId":""},{"productId":"ab"}]},{"items":null}]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"x"}],"vouchers":[null]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"x"}],"vouchers":[{"items":"str"}]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"x"}],"vouchers":"str"}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"x"}],"vouchers":5}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"x"}],"vouchers":[{"items":[null]},{"items":[{"$undefined":true}]}]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"x"},{"id":"y"}],"vouchers":[],"deletedCloudKeys":"q"}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"x"},{"id":"y"},{"id":"x"}],"vouchers":[],"deletedCloudKeys":["p_x"]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"a"},{"id":"b"},{"id":"c"},{"id":"d"},{"id":"e"},{"id":"f"},{"id":"g"},{"id":"h"},{"id":"i"},{"id":"j"},{"id":"k"},{"id":"l"},{"id":"m"},{"id":"n"},{"id":"o"},{"id":"p"},{"id":"q"},{"id":"r"},{"id":"s"},{"id":"t"},{"id":"u"},{"id":"v"},{"id":"w"},{"id":"x"},{"id":"y"}],"vouchers":[]}]}
+{"fn":"cleanGarbageProducts","args":[{"products":[{"id":"n0"},{"id":"n1"},{"id":"n2"},{"id":"n3"},{"id":"n4"},{"id":"n5"},{"id":"n6"},{"id":"n7"},{"id":"n8"},{"id":"n9"},{"id":"n0"},{"id":"n1"},{"id":"n2"},{"id":"n3"},{"id":"n4"},{"id":"n5"},{"id":"n6"},{"id":"n7"},{"id":"n8"},{"id":"n9"},{"id":"n0"},{"id":"n1"}],"vouchers":[]}]}
+{"fn":"findMissingProductRefs","args":[null,null]}
+{"fn":"findMissingProductRefs","args":[{"$undefined":true},{"$undefined":true}]}
+{"fn":"findMissingProductRefs","args":[{},null]}
+{"fn":"findMissingProductRefs","args":[{},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":null,"vouchers":null},null]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"A"}],"vouchers":[{"items":[{"productId":"a"},{"productId":"a"},{"productId":"A"},{"productId":"b"},{"productId":"B"},{"productId":"b"}]}]},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"A"},null,{"name":"z"},{"id":null},{"id":{"$undefined":true}},{"id":7},{"id":"z"},{"id":"Z"}],"vouchers":[{"items":[{"productId":7},{"productId":"7"},{"productId":8},{"productId":"Z"},{"productId":"z"},{"productId":"ZZ"},{"productId":"zZ"},{"productId":"Zz"},{"productId":"zz"},{"productId":""},{"productId":null},{"productId":{"$undefined":true}},{},null,{"productId":0},{"productId":false}]},null,{"items":"x"},4,{"items":null},{"$undefined":true}]},null]}
+{"fn":"findMissingProductRefs","args":[{"products":[],"vouchers":[{"items":[{"productId":"p1"},{"productId":"P1"},{"productId":"q1"},{"productId":"r1"},{"productId":"r1"}]}],"deletedCloudKeys":["p_P1","p_q1","x_r1",5,"p_",null,"p_R1 "]},[[{"id":"p1","name":"old p1"},{"id":"P1","name":"dup"}],[{"id":"Q1","name":"old q1"},null,5,{"id":null},{"id":{"$undefined":true}},{"id":3}],"str",null,{"a":1},[{"id":"R1 ","name":"sp"},{"id":"r1","name":"r1x"}]]]}
+{"fn":"findMissingProductRefs","args":[{"products":[],"vouchers":[{"items":[{"productId":"p1"},{"productId":3},{"productId":"3"}]}],"deletedCloudKeys":["p_3","p_p1"]},[[{"id":3,"name":"three"}],[{"id":"3","name":"str three"},{"id":"P1","name":"P1 up"}]]]}
+{"fn":"findMissingProductRefs","args":[{"products":[],"vouchers":[{"items":[{"productId":"a1"}]}],"deletedCloudKeys":["p_a1"]},[[],[{"id":"A1"}]]]}
+{"fn":"findMissingProductRefs","args":[{"products":[],"vouchers":[{"items":[{"productId":"a1"}]}],"deletedCloudKeys":["p_a1"]},"notarray"]}
+{"fn":"findMissingProductRefs","args":[{"products":[],"vouchers":[{"items":[{"productId":"a1"}]}],"deletedCloudKeys":["p_a1"]},{"length":1}]}
+{"fn":"findMissingProductRefs","args":[{"products":[],"vouchers":[{"items":[{"productId":"a1"}]}],"deletedCloudKeys":"p_a1"}]}
+{"fn":"findMissingProductRefs","args":[{"products":[],"vouchers":[{"items":[{"productId":"a1"}]}],"deletedCloudKeys":{"a":1}},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":[],"vouchers":[{"items":[{"productId":"a1"}]}],"deletedCloudKeys":[]},[[{"id":"A1"}]]]}
+{"fn":"findMissingProductRefs","args":[{"products":{},"vouchers":[{"items":[{"productId":"a1"}]}]},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":"str","vouchers":[{"items":[{"productId":"a1"}]}]},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":5,"vouchers":[]},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"A"}],"vouchers":{}},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"A"}],"vouchers":"str"},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"A"}],"vouchers":[{"items":{}},{"items":5}]},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"a"}],"vouchers":[{"items":[{"productId":"Ab"},{"productId":"ab"},{"productId":"aB"}]},{"items":[{"productId":"aB"},{"productId":"Ab"}]}]},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"é"},{"id":"É"}],"vouchers":[{"items":[{"productId":"é"},{"productId":"É"},{"productId":"ñ"},{"productId":"z"},{"productId":"Z"},{"productId":"Ñ"}]}]},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":[],"vouchers":[{"items":[{"productId":"😀"},{"productId":"￿"},{"productId":{"$utf16":[55357]}},{"productId":""}]}]},[]]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"x"}],"vouchers":[{"items":[{"productId":1.5},{"productId":true},{"productId":["a"]},{"productId":{"a":1}},{"productId":{"$num":"NaN"}},{"productId":{"$num":"Infinity"}},{"productId":1e+21},{"productId":0}]}]},[]]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"1.e5"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"1.e5"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"5."},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"5."},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":".5e1"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":".5e1"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":" \t7 "},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":" \t7 "},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"1e"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"1e"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"e5"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"e5"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"0x"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"0x"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"0XfF"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"0XfF"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"-0x1"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"-0x1"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"+Infinity"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"+Infinity"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"infinity"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"infinity"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"1e400"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"1e400"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"-0"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"-0"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"00012"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"00012"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"1,5"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"1,5"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"0b102"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"0b102"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"9007199254740993"},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"9007199254740993"},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n1","stock":"  "},{"id":"N1","stock":0}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"n2","stock":1,"totalValue":"  "},{"id":"N2","stock":1}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"10"},{"id":"2"},{"id":"b"},{"id":"007"},{"id":"2"},{"id":"10"},{"id":"a"},{"id":"4294967295"},{"id":"4294967294"},{"id":"1"},{"id":"1"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":" 10"},{"id":"2 "},{"id":"x "},{"id":"04"},{"id":"0"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":{"$utf16":[55357,97]}},{"id":{"$utf16":[55357,65]}}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":{"$num":"-0"}},{"id":{"$num":"NaN"}},{"id":{"$num":"Infinity"}},{"id":{"$num":"-Infinity"}},{"id":"NaN"},{"id":"infinity"}],"vouchers":[]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"a","stock":1},{"id":"A","stock":2}],"vouchers":[{"items":[{"productId":"A"}]},{"items":[{"productId":"a"},{"productId":"a"}]}]}]}
+{"fn":"dedupeProductCatalogOnState","args":[{"products":[{"id":"a","stock":1},{"id":"A","stock":2},{"id":"b"},{"id":"B"}],"vouchers":[{"items":[{"productId":"a"}]},{"items":[{"productId":"B"},{"productId":"b"},{"productId":"B"}]}]}]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":"é"},"",0,null,false],"vouchers":[{"items":[{"productId":[]},{"productId":"É"},{"productId":" "}]}]},[[{"id":""}]]]}
+{"fn":"findMissingProductRefs","args":[{"products":[{"id":""}],"vouchers":[{"items":[{"productId":" "},{"productId":[]},{"productId":"\t"}]}]},null]}
