@@ -50,16 +50,18 @@
 
 mod jsx;
 
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
 use crate::js;
 use jsx::{
-    array_index, bigint_marker, for_each_values, get, get_if_truthy, is_nullish, is_undefined,
-    js_delete, js_set, js_string, math_max, num_marker, own_keys, plain_object, read_of,
-    same_value_zero, starts_with, strict_eq, string_units, svz_key, to_number, to_string_units,
-    truthy, type_error, undefined, units, units_start_with, units_str,
+    array_index, bigint_marker, for_each_values, get, get_if_truthy, get_ref, is_nullish,
+    is_undefined, js_delete, js_set, js_string, math_max, num_marker, own_keys, plain_object,
+    read_of, same_value_zero, starts_with, strict_eq, string_units, svz_key, to_number,
+    to_string_units, truthy, type_error, undefined, undefined_ref, units, units_start_with,
+    units_str,
 };
 
 type Units = Vec<u16>;
@@ -309,6 +311,16 @@ fn soft(v: &Value, key: &str) -> Value {
     }
 }
 
+/// `soft`, lending the value instead of copying it. `st.partners` and `st.vouchers` are most of
+/// the state, and the walks over them only read.
+fn soft_ref<'a>(v: &'a Value, key: &str) -> Cow<'a, Value> {
+    if is_nullish(v) {
+        Cow::Borrowed(undefined_ref())
+    } else {
+        get_ref(v, key).unwrap_or(Cow::Borrowed(undefined_ref()))
+    }
+}
+
 /// `target[key] = value` in sloppy mode, where `key` is never an array index: a write to a
 /// primitive is dropped without an error, and a write to an array stores a named property that
 /// `JSON.stringify` then leaves out. Only a plain object keeps it.
@@ -335,6 +347,19 @@ fn for_each(v: &Value, name: &str) -> Result<Vec<Value>, String> {
         return Err(read_of(v, "forEach"));
     }
     for_each_values(v).ok_or_else(|| type_error(&format!("{name}.forEach is not a function")))
+}
+
+/// The same values as `for_each`, lent rather than copied when the source is already an array.
+fn for_each_ref<'a>(v: &'a Value, name: &str) -> Result<Cow<'a, [Value]>, String> {
+    if is_nullish(v) {
+        return Err(read_of(v, "forEach"));
+    }
+    if let Value::Array(items) = v {
+        return Ok(Cow::Borrowed(items));
+    }
+    for_each_values(v)
+        .map(Cow::Owned)
+        .ok_or_else(|| type_error(&format!("{name}.forEach is not a function")))
 }
 
 /// The same values as `for_each`, as the handles the callback gets: JS hands it the element
@@ -598,22 +623,22 @@ fn extract_id_from_parentheses(val: &[u16]) -> Units {
 /// `byName` reach the strict branch of `findPartnerForVoucher`.
 #[derive(Default)]
 struct PartnerLookup {
-    by_id: Vec<(String, Value)>,
-    by_name: Vec<(String, Value)>,
+    by_id: HashMap<String, Value>,
+    by_name: HashMap<String, Value>,
 }
 
-fn lookup_get<'a>(map: &'a [(String, Value)], key: &str) -> Option<&'a Value> {
-    map.iter().find(|(k, _)| k == key).map(|(_, v)| v)
+// Nothing reads these in order, only by key, so they are hash maps: on a real book `partners` runs
+// to thousands of entries and a scan per lookup made building the resolver quadratic.
+fn lookup_get<'a>(map: &'a HashMap<String, Value>, key: &str) -> Option<&'a Value> {
+    map.get(key)
 }
 
-fn lookup_store(map: &mut Vec<(String, Value)>, key: &[u16], value: &Value) {
+fn lookup_store(map: &mut HashMap<String, Value>, key: &[u16], value: &Value) {
     if key.is_empty() {
         return;
     }
-    let key = units_str(key);
-    if lookup_get(map, &key).is_none() {
-        map.push((key, value.clone()));
-    }
+    // `new Map()` keeps the first entry for a key.
+    map.entry(units_str(key)).or_insert_with(|| value.clone());
 }
 
 fn build_partner_lookup(partners: &Value) -> Result<PartnerLookup, String> {
@@ -672,26 +697,28 @@ fn find_partner_strict(lookup: &PartnerLookup, raw: &[u16]) -> Option<Value> {
 /// both arrays are `undefined` or both `null`, and the resolver gives the same answer either way.
 struct VoucherPartnerResolver {
     ids: HashSet<String>,
-    id_by_upper: Vec<(String, String)>,
+    /// Upper-cased id to the id as written, first one in wins. A map, not a list: `resolve` runs
+    /// per voucher and a real book has thousands of each.
+    id_by_upper: HashMap<String, String>,
     name_count: HashMap<String, u32>,
     lookup: PartnerLookup,
     has_state: bool,
 }
 
 fn create_state_voucher_partner_resolver(st: &Value) -> Result<VoucherPartnerResolver, String> {
-    let partners = soft(st, "partners");
+    let partners = soft_ref(st, "partners");
     let mut out = VoucherPartnerResolver {
         ids: HashSet::new(),
-        id_by_upper: Vec::new(),
+        id_by_upper: HashMap::new(),
         name_count: HashMap::new(),
         lookup: build_partner_lookup(&partners)?,
         has_state: truthy(st),
     };
-    let list = match &partners {
-        Value::Array(items) => items.clone(),
-        _ => Vec::new(),
+    let list: &[Value] = match &*partners {
+        Value::Array(items) => items,
+        _ => &[],
     };
-    for p in &list {
+    for p in list {
         if !truthy(p) {
             continue;
         }
@@ -700,9 +727,7 @@ fn create_state_voucher_partner_resolver(st: &Value) -> Result<VoucherPartnerRes
             let key = trim(&s(&id)).to_vec();
             out.ids.insert(units_str(&key));
             let up = units_str(&upper(&key));
-            if !out.id_by_upper.iter().any(|(k, _)| *k == up) {
-                out.id_by_upper.push((up, units_str(&key)));
-            }
+            out.id_by_upper.entry(up).or_insert_with(|| units_str(&key));
         }
         let name = get(p, "name")?;
         let nk = if is_nullish(&name) {
@@ -734,7 +759,7 @@ impl VoucherPartnerResolver {
             return Ok(trimmed);
         }
         let up = units_str(&upper(&trimmed));
-        if let Some((_, hit)) = self.id_by_upper.iter().find(|(k, _)| *k == up)
+        if let Some(hit) = self.id_by_upper.get(&up)
             && !hit.is_empty()
         {
             return Ok(units(hit));
@@ -1641,11 +1666,16 @@ pub fn partner_debt_balances(
     let mut proto_row: Option<Value> = None;
     let mut partner_ids = JsSet::default();
 
-    for p in for_each(&get(st, "partners")?, "st.partners")? {
-        let id = get(&p, "id")?;
+    // `st.partnerOpeningBalances` is read once, not once per partner: the loop below never writes
+    // to `st`, and on a real book both it and `st.partners` hold thousands of entries.
+    let partners = get_ref(st, "partners")?;
+    let partners = for_each_ref(&partners, "st.partners")?;
+    let openings = get_ref(st, "partnerOpeningBalances")?;
+    for p in partners.iter() {
+        let id = get(p, "id")?;
         partner_ids.add(id.clone());
         let opening = {
-            let read = get(&get(st, "partnerOpeningBalances")?, &units_str(&s(&id)))?;
+            let read = get_ref(&openings, &units_str(&s(&id)))?.into_owned();
             if truthy(&read) {
                 read
             } else {
@@ -1655,16 +1685,16 @@ pub fn partner_debt_balances(
                 Value::Object(d)
             }
         };
-        let p_type = get(&p, "type")?;
+        let p_type = get(p, "type")?;
         let mut row = Map::new();
         js_set(&mut row, "id", id.clone());
-        js_set(&mut row, "name", get(&p, "name")?);
+        js_set(&mut row, "name", get(p, "name")?);
         js_set(&mut row, "type", p_type.clone());
         // The declared type, kept so the tabs stay put when activity turns `type` into "both".
         js_set(&mut row, "declaredType", p_type);
-        js_set(&mut row, "address", val_or_empty(get(&p, "address")?));
-        js_set(&mut row, "taxCode", val_or_empty(get(&p, "taxCode")?));
-        js_set(&mut row, "phone", val_or_empty(get(&p, "phone")?));
+        js_set(&mut row, "address", val_or_empty(get(p, "address")?));
+        js_set(&mut row, "taxCode", val_or_empty(get(p, "taxCode")?));
+        js_set(&mut row, "phone", val_or_empty(get(p, "phone")?));
         js_set(
             &mut row,
             "initialOpeningDebit",

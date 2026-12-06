@@ -20,16 +20,17 @@
 mod jsx;
 mod nfd;
 
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
 use crate::js;
 use jsx::{
-    array_index, bigint_marker, date_marker, eq_literal, get, get_if_truthy, is_nullish,
-    is_undefined, iterable_or_empty, js_set, js_string, json_stringify, math_max, num_marker,
+    array_index, bigint_marker, date_marker, eq_literal, get, get_if_truthy, get_ref, is_nullish,
+    is_undefined, iterable_or_empty_ref, js_set, js_string, json_stringify, math_max, num_marker,
     own_keys, sort_default, strict_eq, to_number, to_string_units, truthy, type_error, undefined,
-    units, units_str,
+    undefined_ref, units, units_str,
 };
 
 type Units = Vec<u16>;
@@ -309,6 +310,16 @@ fn soft(v: &Value, key: &str) -> Value {
         undefined()
     } else {
         get(v, key).unwrap_or_else(|_| undefined())
+    }
+}
+
+/// `soft`, lending the value instead of copying it. `st.vouchers` is most of a real book, and a
+/// loop that reads it once a turn would otherwise copy the book that many times.
+fn soft_ref<'a>(v: &'a Value, key: &str) -> Cow<'a, Value> {
+    if is_nullish(v) {
+        Cow::Borrowed(undefined_ref())
+    } else {
+        get_ref(v, key).unwrap_or(Cow::Borrowed(undefined_ref()))
     }
 }
 
@@ -1209,12 +1220,13 @@ fn sum_account_movements(
             before_net += sign * or0(&get(&ob, "balance")?);
         }
     }
-    for v in iterable_or_empty(&soft(st, "vouchers"), "(st && st.vouchers) || []")? {
-        if !truthy(&v) || !soft(&v, "entries").is_array() {
+    let all = soft_ref(st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "(st && st.vouchers) || []")? {
+        if !truthy(v) || !soft(v, "entries").is_array() {
             continue;
         }
         let date = {
-            let read = soft(&v, "date");
+            let read = soft(v, "date");
             if truthy(&read) {
                 s(&read)
             } else {
@@ -1225,7 +1237,7 @@ fn sum_account_movements(
             continue;
         }
         let before = truthy(from) && units_lt(&date, from);
-        let Value::Array(entries) = get(&v, "entries")? else {
+        let Value::Array(entries) = get(v, "entries")? else {
             continue;
         };
         for e in &entries {
@@ -1601,21 +1613,21 @@ impl VoucherPartnerResolver {
 /// rules read.
 fn partner_debt_stats(vouchers: &Value) -> Result<StrMap<Value>, String> {
     let mut stats: StrMap<Value> = StrMap::default();
-    for v in iterable_or_empty(vouchers, "(vouchers || []).forEach")? {
-        let partner_id = soft(&v, "partnerId");
-        if !truthy(&v) || !truthy(&partner_id) {
+    for v in iterable_or_empty_ref(vouchers, "(vouchers || []).forEach")? {
+        let partner_id = soft(v, "partnerId");
+        if !truthy(v) || !truthy(&partner_id) {
             continue;
         }
         let pid = units_str(&s(&partner_id));
-        let method = trim(&nullish_as_empty(&get(&v, "paymentMethod")?)).to_vec();
+        let method = trim(&nullish_as_empty(&get(v, "paymentMethod")?)).to_vec();
         let row = stats.get_or_insert_with(&pid, || {
             let mut fresh = Map::new();
             js_set(&mut fresh, "salesOn131", num(0.0));
             js_set(&mut fresh, "purchasesOn331", num(0.0));
             Value::Object(fresh)
         });
-        let kind = get(&v, "type")?;
-        let date = get(&v, "date")?;
+        let kind = get(v, "type")?;
+        let date = get(v, "date")?;
         let Value::Object(map) = row else { continue };
         if eq_literal(&kind, "sales") && method == units("131") {
             let was = map.get("salesOn131").map_or(f64::NAN, to_number);
@@ -1692,7 +1704,8 @@ pub fn find_negative_stock_products(st: Value, voucher: Value) -> Result<Value, 
     if ids.is_empty() {
         return Ok(Value::Array(Vec::new()));
     }
-    let vouchers = iterable_or_empty(&get(&st, "vouchers")?, "(st.vouchers || []).filter")?;
+    let all_vouchers = get_ref(&st, "vouchers")?;
+    let vouchers = iterable_or_empty_ref(&all_vouchers, "(st.vouchers || []).filter")?;
     let voucher_id = get(&voucher, "id")?;
     let others: Vec<Value> = vouchers
         .iter()
@@ -1707,12 +1720,13 @@ pub fn find_negative_stock_products(st: Value, voucher: Value) -> Result<Value, 
         Some(p) if compare_vouchers(p, &voucher) < 0.0 => p.clone(),
         _ => voucher.clone(),
     };
-    let products = iterable_or_empty(&get(&st, "products")?, "(st.products || []).forEach")?;
+    let all_products = get_ref(&st, "products")?;
+    let products = iterable_or_empty_ref(&all_products, "(st.products || []).forEach")?;
 
     let lowest = |ins: Option<&Value>| -> Result<StrMap<f64>, String> {
         let mut stock: StrMap<f64> = StrMap::default();
         let mut low: StrMap<f64> = StrMap::default();
-        for p in &products {
+        for p in products {
             if !truthy(p) {
                 continue;
             }
@@ -1733,11 +1747,11 @@ pub fn find_negative_stock_products(st: Value, voucher: Value) -> Result<Value, 
                 mark(&stock, &mut low);
             }
             let kind = soft(v, "type");
-            for item in iterable_or_empty(&soft(v, "items"), "(v.items || []).forEach")? {
-                let id = units_str(&resolver.line_product_id(&item)?);
+            let items = soft_ref(v, "items");
+            for item in iterable_or_empty_ref(&items, "(v.items || []).forEach")? {
+                let id = units_str(&resolver.line_product_id(item)?);
                 if let Some(&current) = stock.get(&id) {
-                    let moved =
-                        current + stock_direction_of(&kind, &item) * or0(&soft(&item, "qty"));
+                    let moved = current + stock_direction_of(&kind, item) * or0(&soft(item, "qty"));
                     stock.set(&id, to_fixed_3(moved));
                 }
             }
@@ -1778,21 +1792,20 @@ fn mark(stock: &StrMap<f64>, low: &mut StrMap<f64>) {
 pub fn negative_stock_products_at(st: Value, date: Value) -> Result<Value, String> {
     let (st, date) = (ordered(st), ordered(date));
     let mut stock: StrMap<f64> = StrMap::default();
-    for p in iterable_or_empty(&soft(&st, "products"), "((st && st.products) || []).filter")? {
-        if !truthy(&p) {
+    let all_products = soft_ref(&st, "products");
+    for p in iterable_or_empty_ref(&all_products, "((st && st.products) || []).filter")? {
+        if !truthy(p) {
             continue;
         }
-        stock.set(&units_str(&s(&get(&p, "id")?)), stock_opening_qty(&p)?);
+        stock.set(&units_str(&s(&get(p, "id")?)), stock_opening_qty(p)?);
     }
-    let resolver = create_product_resolver(&soft(&st, "products"))?;
-    for v in iterable_or_empty(
-        &soft(&st, "vouchers"),
-        "((st && st.vouchers) || []).forEach",
-    )? {
-        if !truthy(&v) {
+    let resolver = create_product_resolver(&all_products)?;
+    let all = soft_ref(&st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "((st && st.vouchers) || []).forEach")? {
+        if !truthy(v) {
             continue;
         }
-        let read = soft(&v, "date");
+        let read = soft(v, "date");
         let day = if truthy(&read) {
             s(&read)
         } else {
@@ -1801,13 +1814,14 @@ pub fn negative_stock_products_at(st: Value, date: Value) -> Result<Value, Strin
         if truthy(&date) && units_gt(&day, &date) {
             continue;
         }
-        let kind = soft(&v, "type");
-        for item in iterable_or_empty(&soft(&v, "items"), "(v.items || []).forEach")? {
-            let id = units_str(&resolver.line_product_id(&item)?);
+        let kind = soft(v, "type");
+        let items = soft_ref(v, "items");
+        for item in iterable_or_empty_ref(&items, "(v.items || []).forEach")? {
+            let id = units_str(&resolver.line_product_id(item)?);
             if let Some(&current) = stock.get(&id) {
                 stock.set(
                     &id,
-                    current + stock_direction_of(&kind, &item) * or0(&soft(&item, "qty")),
+                    current + stock_direction_of(&kind, item) * or0(&soft(item, "qty")),
                 );
             }
         }
@@ -2366,17 +2380,17 @@ fn partner_opening_totals(partners: &Value, openings: &Value) -> Result<(f64, f6
     } else {
         Value::Object(Map::new())
     };
-    for p in iterable_or_empty(partners, "(partners || []).forEach")? {
-        if !truthy(&p) {
+    for p in iterable_or_empty_ref(partners, "(partners || []).forEach")? {
+        if !truthy(p) {
             continue;
         }
-        let op = get(&all, &units_str(&s(&get(&p, "id")?)))?;
+        let op = get(&all, &units_str(&s(&get(p, "id")?)))?;
         if !truthy(&op) {
             continue;
         }
         let debit = or0(&get(&op, "debit")?);
         let credit = or0(&get(&op, "credit")?);
-        if eq_literal(&get(&p, "type")?, "supplier") {
+        if eq_literal(&get(p, "type")?, "supplier") {
             supplier += credit - debit;
         } else {
             customer += debit - credit;
@@ -2455,11 +2469,12 @@ pub fn partner_opening_totals_input_key(st: Value) -> Result<Value, String> {
         Value::Object(Map::new())
     };
     let mut parts: Vec<Value> = Vec::new();
-    for p in iterable_or_empty(&get(&st, "partners")?, "(st.partners || []).forEach")? {
-        if !truthy(&p) {
+    let all_partners = get_ref(&st, "partners")?;
+    for p in iterable_or_empty_ref(&all_partners, "(st.partners || []).forEach")? {
+        if !truthy(p) {
             continue;
         }
-        let key = units_str(&s(&get(&p, "id")?));
+        let key = units_str(&s(&get(p, "id")?));
         let op = get(&openings, &key)?;
         if !truthy(&op) {
             continue;
@@ -2467,7 +2482,7 @@ pub fn partner_opening_totals_input_key(st: Value) -> Result<Value, String> {
         let row = Value::Array(vec![
             Value::String(key),
             Value::String(
-                if eq_literal(&get(&p, "type")?, "supplier") {
+                if eq_literal(&get(p, "type")?, "supplier") {
                     "S"
                 } else {
                     "C"
@@ -2511,18 +2526,18 @@ pub fn compute_vat_breakdown(items: Value, default_rate: Value) -> Result<Value,
     let mut breakdown: Map<String, Value> = Map::new();
     let mut subtotal = 0.0;
     let mut tax = 0.0;
-    for item in iterable_or_empty(&items, "(items || []).forEach")? {
-        if !truthy(&item) {
+    for item in iterable_or_empty_ref(&items, "(items || []).forEach")? {
+        if !truthy(item) {
             continue;
         }
-        let own_rate = get(&item, "vatRate")?;
+        let own_rate = get(item, "vatRate")?;
         let own = !is_nullish(&own_rate) && !eq_literal(&own_rate, "");
         let key = units_str(&vat_rate_key_of(if own {
             &own_rate
         } else {
             &default_rate
         }));
-        let amount = or0(&get(&item, "amount")?);
+        let amount = or0(&get(item, "amount")?);
         let base = match breakdown.get(&key) {
             Some(row) => to_number(&get(row, "base")?) + amount,
             None => amount,
@@ -2604,11 +2619,12 @@ pub fn build_period_close_entries(st: Value, from: Value, to: Value) -> Result<V
     let mut ledger = create_close_ledger(&st)?;
     let limit = if truthy(&to) { s(&to) } else { Units::new() };
     let mut picked: Vec<Value> = Vec::new();
-    for v in iterable_or_empty(&soft(&st, "vouchers"), "((st && st.vouchers) || []).filter")? {
-        if !truthy(&v) || !soft(&v, "entries").is_array() {
+    let all = soft_ref(&st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "((st && st.vouchers) || []).filter")? {
+        if !truthy(v) || !soft(v, "entries").is_array() {
             continue;
         }
-        let read = soft(&v, "date");
+        let read = soft(v, "date");
         let day = if truthy(&read) {
             s(&read)
         } else {
@@ -2617,10 +2633,10 @@ pub fn build_period_close_entries(st: Value, from: Value, to: Value) -> Result<V
         if truthy(&to) && units_gt(&day, &to) {
             continue;
         }
-        if eq_literal(&soft(&v, "type"), "period_close") && day >= limit {
+        if eq_literal(&soft(v, "type"), "period_close") && day >= limit {
             continue;
         }
-        picked.push(v);
+        picked.push(v.clone());
     }
     sort_vouchers(&mut picked);
     for v in &picked {
@@ -2666,36 +2682,38 @@ pub fn get_non_deductible_cash_settlements(st: Value) -> Result<Value, String> {
     let st = ordered(st);
     let resolver = create_state_voucher_partner_resolver(&st)?;
     let mut opening_credit: HashMap<String, f64> = HashMap::new();
-    for p in iterable_or_empty(
-        &soft(&st, "partners"),
-        "((st && st.partners) || []).forEach",
-    )? {
-        if !truthy(&p) || !eq_literal(&get(&p, "type")?, "supplier") {
+    let all_partners = soft_ref(&st, "partners");
+    for p in iterable_or_empty_ref(&all_partners, "((st && st.partners) || []).forEach")? {
+        if !truthy(p) || !eq_literal(&get(p, "type")?, "supplier") {
             continue;
         }
-        let openings = get(&st, "partnerOpeningBalances")?;
+        // Read once a partner, as the source does, but borrowed: on a real book this map holds
+        // an entry per partner and copying it here would copy it once per partner.
+        let openings = get_ref(&st, "partnerOpeningBalances")?;
+        let empty = Value::Object(Map::new());
         let openings = if truthy(&openings) {
-            openings
+            &*openings
         } else {
-            Value::Object(Map::new())
+            &empty
         };
-        let op = get(&openings, &units_str(&s(&get(&p, "id")?)))?;
+        let op = get(openings, &units_str(&s(&get(p, "id")?)))?;
         if !truthy(&op) {
             continue;
         }
         let net = or0(&get(&op, "credit")?) - or0(&get(&op, "debit")?);
-        opening_credit.insert(units_str(&s(&get(&p, "id")?)), math_max(net, 0.0));
+        opening_credit.insert(units_str(&s(&get(p, "id")?)), math_max(net, 0.0));
     }
 
     let mut invoices: HashMap<String, Vec<Open>> = HashMap::new();
     let mut advances: HashMap<String, Vec<Open>> = HashMap::new();
     let mut out: Vec<Value> = Vec::new();
 
-    let mut picked: Vec<Value> =
-        iterable_or_empty(&soft(&st, "vouchers"), "((st && st.vouchers) || []).filter")?
-            .into_iter()
-            .filter(|v| truthy(v) && soft(v, "entries").is_array())
-            .collect();
+    let all = soft_ref(&st, "vouchers");
+    let mut picked: Vec<Value> = iterable_or_empty_ref(&all, "((st && st.vouchers) || []).filter")?
+        .iter()
+        .filter(|v| truthy(v) && soft(v, "entries").is_array())
+        .cloned()
+        .collect();
     sort_vouchers(&mut picked);
 
     for v in &picked {

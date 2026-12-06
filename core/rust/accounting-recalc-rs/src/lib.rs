@@ -36,14 +36,11 @@ pub fn recalculate_accounting_state(st: String) -> napi::Result<String> {
         let mut st = crate::js::from_json(&st)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::recalculate_accounting_state(&mut st) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&st).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), st);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
@@ -84,14 +81,11 @@ pub fn map_cash_deposit_entries(v: String, standard: String) -> napi::Result<Str
         let standard = crate::js::from_json(&standard)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::map_cash_deposit_entries(&mut v, standard) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&v).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), v);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )

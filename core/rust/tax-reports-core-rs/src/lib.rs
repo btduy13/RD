@@ -177,14 +177,11 @@ pub fn build_balance_sheet(st: String, to: String) -> napi::Result<String> {
         let to = crate::js::from_json(&to)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::build_balance_sheet(&mut st, to) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&st).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), st);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )

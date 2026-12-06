@@ -6,6 +6,7 @@
 
 mod jsx;
 
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
@@ -14,10 +15,10 @@ use serde_json::{Map, Value, json};
 use crate::js;
 use jsx::{
     array_index, bigint_marker, date_marker, eq_literal, for_each_values, get, get_if_truthy,
-    is_nullish, is_undefined, iterable_or_empty, js_delete, js_set, js_string, math_max,
-    num_marker, object_tag, own_keys, plain_object, read_of, same_value_zero, sort_default,
-    starts_with, strict_eq, string_units, svz_key, to_number, to_string_units, truthy, type_error,
-    undefined, units_start_with, units_str,
+    get_ref, is_nullish, is_undefined, iterable_or_empty_ref, js_delete, js_set, js_string,
+    math_max, num_marker, object_tag, own_keys, plain_object, read_of, same_value_zero,
+    sort_default, starts_with, strict_eq, string_units, svz_key, to_number, to_string_units,
+    truthy, type_error, undefined, undefined_ref, units_start_with, units_str,
 };
 
 type Units = Vec<u16>;
@@ -269,6 +270,16 @@ fn soft(v: &Value, key: &str) -> Value {
     }
 }
 
+/// `soft`, lending the value instead of copying it. The state's `vouchers` is most of the state,
+/// and the source only ever walks it.
+fn soft_ref<'a>(v: &'a Value, key: &str) -> Cow<'a, Value> {
+    if is_nullish(v) {
+        Cow::Borrowed(undefined_ref())
+    } else {
+        get_ref(v, key).unwrap_or(Cow::Borrowed(undefined_ref()))
+    }
+}
+
 /// `target[key] = value` in sloppy mode, where `key` is never an array index: a write to a
 /// primitive is dropped without an error, and a write to an array stores a named property that
 /// `JSON.stringify` then leaves out. Only a plain object keeps it.
@@ -295,6 +306,19 @@ fn for_each(v: &Value, name: &str) -> Result<Vec<Value>, String> {
         return Err(read_of(v, "forEach"));
     }
     for_each_values(v).ok_or_else(|| type_error(&format!("{name}.forEach is not a function")))
+}
+
+/// The same values as `for_each`, lent rather than copied when the source is already an array.
+fn for_each_ref<'a>(v: &'a Value, name: &str) -> Result<Cow<'a, [Value]>, String> {
+    if is_nullish(v) {
+        return Err(read_of(v, "forEach"));
+    }
+    if let Value::Array(items) = v {
+        return Ok(Cow::Borrowed(items));
+    }
+    for_each_values(v)
+        .map(Cow::Owned)
+        .ok_or_else(|| type_error(&format!("{name}.forEach is not a function")))
 }
 
 /// The same values as `for_each`, as the handles the callback gets: JS hands it the element
@@ -436,22 +460,22 @@ fn extract_id_from_parentheses(val: &[u16]) -> Units {
 /// `byName` reach the strict branch of `findPartnerForVoucher`.
 #[derive(Default)]
 struct PartnerLookup {
-    by_id: Vec<(String, Value)>,
-    by_name: Vec<(String, Value)>,
+    by_id: HashMap<String, Value>,
+    by_name: HashMap<String, Value>,
 }
 
-fn lookup_get<'a>(map: &'a [(String, Value)], key: &str) -> Option<&'a Value> {
-    map.iter().find(|(k, _)| k == key).map(|(_, v)| v)
+// Nothing reads these in order, only by key, so they are hash maps: on a real book `partners` runs
+// to thousands of entries and a scan per lookup made building the resolver quadratic.
+fn lookup_get<'a>(map: &'a HashMap<String, Value>, key: &str) -> Option<&'a Value> {
+    map.get(key)
 }
 
-fn lookup_store(map: &mut Vec<(String, Value)>, key: &[u16], value: &Value) {
+fn lookup_store(map: &mut HashMap<String, Value>, key: &[u16], value: &Value) {
     if key.is_empty() {
         return;
     }
-    let key = units_str(key);
-    if lookup_get(map, &key).is_none() {
-        map.push((key, value.clone()));
-    }
+    // `new Map()` keeps the first entry for a key.
+    map.entry(units_str(key)).or_insert_with(|| value.clone());
 }
 
 fn build_partner_lookup(partners: &Value) -> Result<PartnerLookup, String> {
@@ -510,26 +534,28 @@ fn find_partner_strict(lookup: &PartnerLookup, raw: &[u16]) -> Option<Value> {
 /// both arrays are `undefined` or both `null`, and the resolver gives the same answer either way.
 struct VoucherPartnerResolver {
     ids: HashSet<String>,
-    id_by_upper: Vec<(String, String)>,
+    /// Upper-cased id to the id as written, first one in wins. A map, not a list: `resolve` runs
+    /// per voucher and a real book has thousands of each.
+    id_by_upper: HashMap<String, String>,
     name_count: HashMap<String, u32>,
     lookup: PartnerLookup,
     has_state: bool,
 }
 
 fn create_state_voucher_partner_resolver(st: &Value) -> Result<VoucherPartnerResolver, String> {
-    let partners = soft(st, "partners");
+    let partners = soft_ref(st, "partners");
     let mut out = VoucherPartnerResolver {
         ids: HashSet::new(),
-        id_by_upper: Vec::new(),
+        id_by_upper: HashMap::new(),
         name_count: HashMap::new(),
         lookup: build_partner_lookup(&partners)?,
         has_state: truthy(st),
     };
-    let list = match &partners {
-        Value::Array(items) => items.clone(),
-        _ => Vec::new(),
+    let list: &[Value] = match &*partners {
+        Value::Array(items) => items,
+        _ => &[],
     };
-    for p in &list {
+    for p in list {
         if !truthy(p) {
             continue;
         }
@@ -538,9 +564,7 @@ fn create_state_voucher_partner_resolver(st: &Value) -> Result<VoucherPartnerRes
             let key = trim(&s(&id)).to_vec();
             out.ids.insert(units_str(&key));
             let up = units_str(&upper(&key));
-            if !out.id_by_upper.iter().any(|(k, _)| *k == up) {
-                out.id_by_upper.push((up, units_str(&key)));
-            }
+            out.id_by_upper.entry(up).or_insert_with(|| units_str(&key));
         }
         let name = get(p, "name")?;
         let nk = if is_nullish(&name) {
@@ -572,7 +596,7 @@ impl VoucherPartnerResolver {
             return Ok(trimmed);
         }
         let up = units_str(&upper(&trimmed));
-        if let Some((_, hit)) = self.id_by_upper.iter().find(|(k, _)| *k == up)
+        if let Some(hit) = self.id_by_upper.get(&up)
             && !hit.is_empty()
         {
             return Ok(units(hit));
@@ -1714,35 +1738,38 @@ fn sum_account_movements(
     to: &Value,
 ) -> Result<(f64, f64, f64), String> {
     let (mut before_net, mut debit, mut credit) = (0.0, 0.0, 0.0);
-    let tt133 = !is_tt99_family(&soft(st, "accountingStandard"));
-    let balances = soft(st, "initialBalances");
+    // Every read here only looks: `getAccountTurnover` asks for one account code after another on
+    // the same state, so copying a subtree would copy it once per code.
+    let tt133 = !is_tt99_family(&soft_ref(st, "accountingStandard"));
+    let balances = soft_ref(st, "initialBalances");
     let balances = if truthy(&balances) {
         balances
     } else {
-        Value::Object(Map::new())
+        Cow::Owned(Value::Object(Map::new()))
     };
     for key in own_keys(&balances)? {
-        let ob = get(&balances, &key)?;
+        let ob = get_ref(&balances, &key)?;
         let mapped = match (tt133, key.as_str()) {
             (true, "244") => "1386".to_string(),
             (true, "344") => "3386".to_string(),
             _ => key.clone(),
         };
         if truthy(&ob) && matches(&units(&mapped)) {
-            let sign = if eq_literal(&get(&ob, "type")?, "credit") {
+            let sign = if eq_literal(&*get_ref(&ob, "type")?, "credit") {
                 -1.0
             } else {
                 1.0
             };
-            before_net += sign * or0(&get(&ob, "balance")?);
+            before_net += sign * or0(&*get_ref(&ob, "balance")?);
         }
     }
-    for v in iterable_or_empty(&soft(st, "vouchers"), "(st && st.vouchers) || []")? {
-        if !truthy(&v) || !soft(&v, "entries").is_array() {
+    let all = soft_ref(st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "(st && st.vouchers) || []")? {
+        if !truthy(v) || !soft_ref(v, "entries").is_array() {
             continue;
         }
         let date = {
-            let read = soft(&v, "date");
+            let read = soft_ref(v, "date");
             if truthy(&read) {
                 s(&read)
             } else {
@@ -1753,22 +1780,23 @@ fn sum_account_movements(
             continue;
         }
         let before = truthy(from) && units_lt(&date, from);
-        let Value::Array(entries) = get(&v, "entries")? else {
+        let entries = get_ref(v, "entries")?;
+        let Value::Array(entries) = &*entries else {
             continue;
         };
-        for e in &entries {
+        for e in entries {
             if !truthy(e) {
                 continue;
             }
-            let amount = or0(&get(e, "amount")?);
-            if matches(trim(&nullish_as_empty(&get(e, "debit")?))) {
+            let amount = or0(&*get_ref(e, "amount")?);
+            if matches(trim(&nullish_as_empty(&*get_ref(e, "debit")?))) {
                 if before {
                     before_net += amount;
                 } else {
                     debit += amount;
                 }
             }
-            if matches(trim(&nullish_as_empty(&get(e, "credit")?))) {
+            if matches(trim(&nullish_as_empty(&*get_ref(e, "credit")?))) {
                 if before {
                     before_net -= amount;
                 } else {
@@ -1892,12 +1920,13 @@ fn vat_rate_key_of(rate: &Value) -> Units {
     units(&js::number_to_string(n_or0(to_number(&str_value(&text)))))
 }
 
-/// Port of `getAccountTurnover` (`accounting-engine.js:636`).
-fn get_account_turnover(st: Value, code: Value, from: Value, to: Value) -> Result<Value, String> {
-    let (st, code, from, to) = (ordered(st), ordered(code), ordered(from), ordered(to));
-    let prefix = trim(&nullish_as_empty(&code)).to_vec();
+/// Port of `getAccountTurnover` (`accounting-engine.js:636`), on arguments the caller has already
+/// put in JS own-key order and which it only reads. Both callers hold one state and ask for one
+/// account code after another; lending the state is what keeps that from copying it per code.
+fn account_turnover(st: &Value, code: &Value, from: &Value, to: &Value) -> Result<Value, String> {
+    let prefix = trim(&nullish_as_empty(code)).to_vec();
     let matches = |c: &[u16]| c.starts_with(prefix.as_slice());
-    let (before_net, debit, credit) = sum_account_movements(&st, &matches, &from, &to)?;
+    let (before_net, debit, credit) = sum_account_movements(st, &matches, from, to)?;
     let close_net = before_net + debit - credit;
     let mut out = Map::new();
     js_set(
@@ -4063,12 +4092,11 @@ fn tr_is_cash(tt99: bool, code: &str) -> bool {
 /// `trClosingNets` (`tax-reports-core.js:440`), as the ledger's own object.
 fn closing_nets(st: &Value, to: &Value) -> Result<Map<String, Value>, String> {
     let mut ledger = create_close_ledger(st)?;
-    for v in for_each(
-        &val_or_array(soft(st, "vouchers")),
-        "((st && st.vouchers) || [])",
-    )? {
-        if truthy(&v) && !(truthy(to) && units_gt(&tr_date(&v)?, to)) {
-            ledger.post(&v)?;
+    let all = val_or_array_ref(soft_ref(st, "vouchers"));
+    let all = for_each_ref(&all, "((st && st.vouchers) || [])")?;
+    for v in all.iter() {
+        if truthy(v) && !(truthy(to) && units_gt(&tr_date(v)?, to)) {
+            ledger.post(v)?;
         }
     }
     Ok(ledger.net)
@@ -4080,6 +4108,15 @@ fn val_or_array(v: Value) -> Value {
         v
     } else {
         Value::Array(Vec::new())
+    }
+}
+
+/// `(st && st.key) || []` on a value the caller is lending.
+fn val_or_array_ref(v: Cow<'_, Value>) -> Cow<'_, Value> {
+    if truthy(&v) {
+        v
+    } else {
+        Cow::Owned(Value::Array(Vec::new()))
     }
 }
 
@@ -4390,54 +4427,49 @@ fn soft_truthy(v: &Value, key: &str) -> Result<Value, String> {
 
 fn vat_invoice_list(st: &Value, from: &Value, to: &Value) -> Result<Value, String> {
     let mut partners = jsx::JsMap::default();
-    for p in iterable_or_empty(&soft(st, "partners"), "((st && st.partners) || []).map")? {
-        let key = if truthy(&p) {
-            get(&p, "id")?
-        } else {
-            p.clone()
-        };
-        partners.set(key, val_or_object(p));
+    let all_partners = soft_ref(st, "partners");
+    for p in iterable_or_empty_ref(&all_partners, "((st && st.partners) || []).map")? {
+        let key = if truthy(p) { get(p, "id")? } else { p.clone() };
+        partners.set(key, val_or_object(p.clone()));
     }
     let mut sides = [
         ("sales", Map::new(), 0.0_f64, 0.0_f64),
         ("purchase", Map::new(), 0.0_f64, 0.0_f64),
     ];
-    for v in for_each(
-        &val_or_array(soft(st, "vouchers")),
-        "((st && st.vouchers) || [])",
-    )? {
-        let side = vat_side(&v)?;
-        let date = tr_date(&v)?;
+    let all = val_or_array_ref(soft_ref(st, "vouchers"));
+    for v in for_each_ref(&all, "((st && st.vouchers) || [])")?.iter() {
+        let side = vat_side(v)?;
+        let date = tr_date(v)?;
         let Some((name, sign)) = side else { continue };
         if units_lt(&date, from) || units_gt(&date, to) {
             continue;
         }
         let p = val_or_object(
             partners
-                .get(&get(&v, "partnerId")?)
+                .get(&get(v, "partnerId")?)
                 .cloned()
                 .unwrap_or_else(undefined),
         );
-        let breakdown = val_or_object(get(&v, "vatBreakdown")?);
+        let breakdown = val_or_object(get(v, "vatBreakdown")?);
         for rate in own_keys(&breakdown)? {
             let b = get(&breakdown, &rate)?;
             let base = sign * or0(&soft_truthy(&b, "base")?);
             let tax = sign * or0(&soft_truthy(&b, "tax")?);
             let mut row = Map::new();
-            js_set(&mut row, "id", get(&v, "id")?);
-            js_set(&mut row, "type", get(&v, "type")?);
+            js_set(&mut row, "id", get(v, "id")?);
+            js_set(&mut row, "type", get(v, "type")?);
             js_set(&mut row, "date", str_value(&date));
             js_set(&mut row, "rate", text_value(&rate));
             for field in ["invoiceForm", "invoiceSymbol", "invoiceNo", "invoiceDate"] {
-                js_set(&mut row, field, or_empty_text(get(&v, field)?));
+                js_set(&mut row, field, or_empty_text(get(v, field)?));
             }
             let partner_name = {
-                let own = get(&v, "partnerName")?;
+                let own = get(v, "partnerName")?;
                 if truthy(&own) { own } else { get(&p, "name")? }
             };
             js_set(&mut row, "partnerName", or_empty_text(partner_name));
             let tax_code = {
-                let own = get(&v, "partnerTaxCode")?;
+                let own = get(v, "partnerTaxCode")?;
                 if truthy(&own) {
                     own
                 } else {
@@ -4450,7 +4482,7 @@ fn vat_invoice_list(st: &Value, from: &Value, to: &Value) -> Result<Value, Strin
             js_set(
                 &mut row,
                 "nonDeductible",
-                Value::Bool(name == "purchase" && truthy(&get(&v, "vatNonDeductible")?)),
+                Value::Bool(name == "purchase" && truthy(&get(v, "vatNonDeductible")?)),
             );
             let slot = usize::from(name == "purchase");
             let groups = &mut sides[slot].1;
@@ -4619,9 +4651,10 @@ fn vat01(st: &Value, from: &Value, to: &Value, inputs: &Value) -> Result<Value, 
 pub fn suggest_vat_carry_forward(st: Value, period: Value) -> Result<Value, String> {
     let (st, period) = (ordered(st), ordered(period));
     let mut dates: Vec<Value> = Vec::new();
-    for v in iterable_or_empty(&soft(&st, "vouchers"), "((st && st.vouchers) || []).filter")? {
-        if vat_side(&v)?.is_some() {
-            let d = tr_date(&v)?;
+    let all = soft_ref(&st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "((st && st.vouchers) || []).filter")? {
+        if vat_side(v)?.is_some() {
+            let d = tr_date(v)?;
             if !d.is_empty() {
                 dates.push(str_value(&d));
             }
@@ -4692,19 +4725,17 @@ fn vat_reduction_appendix(st: &Value, from: &Value, to: &Value) -> Result<Value,
 
     // `lines` is a plain object, so `Object.values` walks its index keys first.
     let mut lines: Map<String, Value> = Map::new();
-    for v in for_each(
-        &val_or_array(soft(st, "vouchers")),
-        "((st && st.vouchers) || [])",
-    )? {
-        let side = vat_side(&v)?;
-        let date = tr_date(&v)?;
+    let all = val_or_array_ref(soft_ref(st, "vouchers"));
+    for v in for_each_ref(&all, "((st && st.vouchers) || [])")?.iter() {
+        let side = vat_side(v)?;
+        let date = tr_date(v)?;
         let Some((side_name, sign)) = side else {
             continue;
         };
         if side_name != "sales" || units_lt(&date, from) || units_gt(&date, to) {
             continue;
         }
-        for item in for_each(&val_or_array(get(&v, "items")?), "(v.items || [])")? {
+        for item in for_each(&val_or_array(get(v, "items")?), "(v.items || [])")? {
             if !truthy(&item) {
                 continue;
             }
@@ -4714,7 +4745,7 @@ fn vat_reduction_appendix(st: &Value, from: &Value, to: &Value) -> Result<Value,
             let used = if own {
                 item_rate
             } else {
-                val_or0(get(&v, "taxRate")?)
+                val_or0(get(v, "taxRate")?)
             };
             if vat_rate_key_of(&used) != want {
                 continue;
@@ -4878,21 +4909,26 @@ pub fn compute_profit_loss(
 fn profit_loss(st: &Value, from: &Value, to: &Value, exclude_id: &Value) -> Result<Value, String> {
     let mut shell = spread(st)?;
     let mut vouchers: Vec<Value> = Vec::new();
-    for v in iterable_or_empty(&soft(st, "vouchers"), "((st && st.vouchers) || []).filter")? {
-        if !truthy(&v) || eq_literal(&get(&v, "type")?, "period_close") {
+    let all = soft_ref(st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "((st && st.vouchers) || []).filter")? {
+        if !truthy(v) || eq_literal(&*get_ref(v, "type")?, "period_close") {
             continue;
         }
-        if truthy(exclude_id) && strict_eq(&get(&v, "id")?, exclude_id) {
+        if truthy(exclude_id) && strict_eq(&*get_ref(v, "id")?, exclude_id) {
             continue;
         }
-        vouchers.push(v);
+        vouchers.push(v.clone());
     }
-    js_set(&mut shell, "vouchers", Value::Array(vouchers.clone()));
+    js_set(&mut shell, "vouchers", Value::Array(vouchers));
     let shell = Value::Object(shell);
+    // The filtered list, read back out of the shell: the stray-account walk below needs it, and a
+    // second copy of every voucher it kept is the one thing this function cannot afford.
+    let vouchers: &[Value] = plain_object(&shell)
+        .and_then(|o| o.get("vouchers"))
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice);
 
-    let turn = |code: &str| {
-        get_account_turnover(shell.clone(), text_value(code), from.clone(), to.clone())
-    };
+    let turn = |code: &str| account_turnover(&shell, &text_value(code), from, to);
     let dr = |code: &str| -> Result<f64, String> {
         let t = turn(code)?;
         Ok(to_number(&get(&t, "debit")?) - to_number(&get(&t, "credit")?))
@@ -4945,7 +4981,7 @@ fn profit_loss(st: &Value, from: &Value, to: &Value, exclude_id: &Value) -> Resu
     );
 
     let mut stray: Vec<Value> = Vec::new();
-    for v in &vouchers {
+    for v in vouchers {
         let d = tr_date(v)?;
         if (truthy(from) && units_lt(&d, from)) || (truthy(to) && units_gt(&d, to)) {
             continue;
@@ -5003,8 +5039,9 @@ fn cit_estimate(st: &Value, year: f64, quarter_in: f64) -> Result<Value, String>
 
     let want_prefix = join_text(&[&prev_text, &units("-")]);
     let mut has_prev_vouchers = false;
-    for v in iterable_or_empty(&soft(st, "vouchers"), "((st && st.vouchers) || []).some")? {
-        if tr_date(&v)?.starts_with(want_prefix.as_slice()) {
+    let all = soft_ref(st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "((st && st.vouchers) || []).some")? {
+        if tr_date(v)?.starts_with(want_prefix.as_slice()) {
             has_prev_vouchers = true;
             break;
         }
@@ -5051,14 +5088,15 @@ fn cit_estimate(st: &Value, year: f64, quarter_in: f64) -> Result<Value, String>
     let booked_of = |q: f64| -> Result<f64, String> {
         let want = str_value(&join_text(&[&year_text, &units("-Q"), &s(&num(q))]));
         let mut total = 0.0;
-        for v in iterable_or_empty(&soft(st, "vouchers"), "((st && st.vouchers) || []).filter")? {
-            if !truthy(&v) || !eq_literal(&get(&v, "type")?, "general_journal") {
+        let all = soft_ref(st, "vouchers");
+        for v in iterable_or_empty_ref(&all, "((st && st.vouchers) || []).filter")? {
+            if !truthy(v) || !eq_literal(&get(v, "type")?, "general_journal") {
                 continue;
             }
-            if !strict_eq(&get(&v, "citProvision")?, &want) {
+            if !strict_eq(&get(v, "citProvision")?, &want) {
                 continue;
             }
-            for e in flat_entries(get(&v, "entries")?) {
+            for e in flat_entries(get(v, "entries")?) {
                 // `String(e.credit)`, with no `?? ""`: a missing side reads as "undefined".
                 let sign = if units_str(trim(&s(&get(&e, "credit")?))) == "3334" {
                     1.0
@@ -5465,19 +5503,17 @@ pub fn build_cash_flow_statement(st: Value, from: Value, to: Value) -> Result<Va
     let is_cash = |c: &str| tr_is_cash(tt99, c);
 
     let mut moves: Map<String, Value> = Map::new();
-    for v in for_each(
-        &val_or_array(soft(&st, "vouchers")),
-        "((st && st.vouchers) || [])",
-    )? {
-        let d = tr_date(&v)?;
-        if !truthy(&v)
-            || eq_literal(&get(&v, "type")?, "period_close")
+    let all = val_or_array_ref(soft_ref(&st, "vouchers"));
+    for v in for_each_ref(&all, "((st && st.vouchers) || [])")?.iter() {
+        let d = tr_date(v)?;
+        if !truthy(v)
+            || eq_literal(&get(v, "type")?, "period_close")
             || units_lt(&d, &from)
             || units_gt(&d, &to)
         {
             continue;
         }
-        let Value::Array(items) = get(&v, "entries")? else {
+        let Value::Array(items) = get(v, "entries")? else {
             continue;
         };
         for e in items {
@@ -5612,20 +5648,19 @@ pub fn build_account_balance_table(st: Value, from: Value, to: Value) -> Result<
             level1.push((t, text_value(OFF_CATALOG_NAME)));
         }
     };
-    for v in for_each(
-        &val_or_array(soft(&st, "vouchers")),
-        "((st && st.vouchers) || [])",
-    )? {
-        let entries = if truthy(&v) {
-            get(&v, "entries")?
+    let all = val_or_array_ref(soft_ref(&st, "vouchers"));
+    let all = for_each_ref(&all, "((st && st.vouchers) || [])")?;
+    for v in all.iter() {
+        let entries = if truthy(v) {
+            get_ref(v, "entries")?
         } else {
-            undefined()
+            Cow::Borrowed(undefined_ref())
         };
-        if let Value::Array(items) = entries {
+        if let Value::Array(items) = &*entries {
             for e in items {
-                if truthy(&e) {
-                    seen(&mut level1, get(&e, "debit")?);
-                    seen(&mut level1, get(&e, "credit")?);
+                if truthy(e) {
+                    seen(&mut level1, get(e, "debit")?);
+                    seen(&mut level1, get(e, "credit")?);
                 }
             }
         }
@@ -5647,7 +5682,7 @@ pub fn build_account_balance_table(st: Value, from: Value, to: Value) -> Result<
     ];
     let mut mapped: Vec<Value> = Vec::new();
     for (code, name) in &level1 {
-        let t = get_account_turnover(st.clone(), str_value(code), from.clone(), to.clone())?;
+        let t = account_turnover(&st, &str_value(code), &from, &to)?;
         let mut o = Map::new();
         js_set(&mut o, "code", str_value(code));
         js_set(&mut o, "name", name.clone());
