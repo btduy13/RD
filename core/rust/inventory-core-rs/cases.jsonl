@@ -1,0 +1,396 @@
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x","x",{"$undefined":true}],"ok":"x1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],[]],"ok":"1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},{"a":{"b":"c"}},"x"],"ok":"[object Object]x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},0,{"a":"b"}],"ok":"0[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",["a",1],{"a":"b"}],"ok":"a,1[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],0,"x"],"ok":"0x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},["a",1],["a",1]],"ok":"a,1a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],true,true],"ok":"truetrue","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},true,{"a":{"b":"c"}}],"ok":"true[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},true,["a",1]],"ok":"truea,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},0,{"$undefined":true}],"ok":"01700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",0,0],"ok":"00","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,0,true],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},"x","x"],"ok":"xx","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},"x",true],"ok":"xtrue","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,{"a":"b"},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,null,{"$undefined":true}],"ok":"null1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",null,{"a":"b"}],"ok":"null[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,["a",1],null],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},null,0],"ok":"null0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{},{"a":{"b":"c"}}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",[],{"$undefined":true}],"ok":"1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},"x","x"],"ok":"xx","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,null,{"a":{"b":"c"}}],"ok":"null[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],["a",1]],"ok":"a,11700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},true,["a",1]],"ok":"truea,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",null,{"a":{"b":"c"}}],"ok":"null[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},["a",1],{}],"ok":"a,1[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{"a":{"b":"c"}},[]],"ok":"[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},0,0],"ok":"00","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},[],0],"ok":"0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},{},["a",1]],"ok":"[object Object]a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,["a",1],null],"ok":"a,1null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,null,{}],"ok":"null[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],{},["a",1]],"ok":"[object Object]a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],{"a":{"b":"c"}},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,[],0],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{"a":"b"},["a",1]],"ok":"[object Object]a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,null,{}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{},0],"ok":"[object Object]0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,[],true],"ok":"true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},{"a":{"b":"c"}},"x"],"ok":"[object Object]x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,true,[]],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},[]],"ok":"1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{"a":"b"},0],"ok":"[object Object]0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{},"x"],"ok":"[object Object]x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,true,"x"],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,null,true],"ok":"nulltrue","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",[],{}],"ok":"[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,null,{"a":"b"}],"ok":"null[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},0,true],"ok":"0true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{"a":"b"},["a",1]],"ok":"[object Object]a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{"a":{"b":"c"}},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],{},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",["a",1],0],"ok":"a,10","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},{},true],"ok":"[object Object]true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x","x","X"],"ok":"xX","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],["a",1],[]],"ok":"a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{},{"a":"b"}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,[],{"a":"b"}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},{"a":{"b":"c"}},{"a":"b"}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},{"a":"b"},"x"],"ok":"[object Object]x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,null,["a",1]],"ok":"nulla,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,{"a":"b"}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{"a":{"b":"c"}},null],"ok":"[object Object]null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},[]],"ok":"1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,"x",true],"ok":"xtrue","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],[],[]],"ok":"","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},["a",1],0],"ok":"a,10","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},0,{"a":"b"}],"ok":"0[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},null],"ok":"null1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],{}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,0,{"$undefined":true}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],{},{"a":"b"}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},["a",1],["a",1]],"ok":"a,1a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",["a",1],true],"ok":"a,1true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,null,true],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},["a",1],{"$undefined":true}],"ok":"a,11700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",true,"x"],"ok":"truex","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,{"a":{"b":"c"}}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],"x",0],"ok":"x0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,[],null],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],[],["a",1]],"ok":"a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",["a",1]],"ok":"a,11700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{},{}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},[],[]],"ok":"","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,{"a":"b"},{}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],[]],"ok":"1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},[]],"ok":"1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,["a",1],true],"ok":"a,1true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",0,null],"ok":"0null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},{"a":{"b":"c"}},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,{"a":{"b":"c"}},{"a":"b"}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",true,{"a":"b"}],"ok":"true[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],null,[]],"ok":"null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{"a":{"b":"c"}}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},{}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],true,null],"ok":"truenull","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{"a":"b"},true],"ok":"[object Object]true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{},0],"ok":"[object Object]0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],{"a":{"b":"c"}},{"a":"b"}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,[],["a",1]],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},true,[]],"ok":"true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,true,0],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,{"a":{"b":"c"}},["a",1]],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],true,{"a":"b"}],"ok":"true[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",true,{"a":{"b":"c"}}],"ok":"true[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",true],"ok":"true1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],{"a":"b"},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},null,[]],"ok":"null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,["a",1],{"a":{"b":"c"}}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},["a",1],"x"],"ok":"a,1x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},{},"x"],"ok":"[object Object]x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,{"a":{"b":"c"}}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],{"a":{"b":"c"}},{}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},true],"ok":"true1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{"a":"b"},true],"ok":"[object Object]true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},true,0],"ok":"true0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],true,{"a":{"b":"c"}}],"ok":"true[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,"x"],"ok":"x1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,{},["a",1]],"ok":"[object Object]a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],true],"ok":"true1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],"x",[]],"ok":"x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},{"a":{"b":"c"}},[]],"ok":"[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],true,0],"ok":"true0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},true,true],"ok":"truetrue","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],{"a":"b"},{"a":"b"}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,["a",1]],"ok":"a,11700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{"a":"b"},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{"a":"b"}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},["a",1]],"ok":"a,11700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},"x",{"a":"b"}],"ok":"x[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{"a":{"b":"c"}},[]],"ok":"[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,["a",1],[]],"ok":"a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},{}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,null,null],"ok":"nullnull","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{"a":"b"},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,{},{"$undefined":true}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},{"a":"b"},{"a":"b"}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{"a":"b"},["a",1]],"ok":"[object Object]a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],{"a":{"b":"c"}},["a",1]],"ok":"[object Object]a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},["a",1]],"ok":"a,11700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{"a":"b"},{"a":{"b":"c"}}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,true,null],"ok":"truenull","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],[],{"$undefined":true}],"ok":"1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],0,[]],"ok":"0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},0,["a",1]],"ok":"0a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],[],0],"ok":"0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},null,[]],"ok":"null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x","x","x"],"ok":"xx","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],{"a":"b"},{}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{},0],"ok":"[object Object]0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,{"a":{"b":"c"}},["a",1]],"ok":"[object Object]a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},0,true],"ok":"0true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},0,{}],"ok":"0[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,0,null],"ok":"0null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{"a":"b"},{"a":{"b":"c"}}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,null,{"a":{"b":"c"}}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],["a",1],true],"ok":"a,1true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,{}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},[],{"$undefined":true}],"ok":"1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,[],"x"],"ok":"x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,"x",[]],"ok":"x","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],{},null],"ok":"[object Object]null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,0,[]],"ok":"0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,0,{"a":"b"}],"ok":"0[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,0,{"$undefined":true}],"ok":"01700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,["a",1],{"$undefined":true}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{},true],"ok":"[object Object]true","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,true,{"$undefined":true}],"ok":"true1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,0,[]],"ok":"0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},["a",1],null],"ok":"a,1null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,["a",1],{"a":"b"}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,"x",{"a":"b"}],"ok":"x[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,"x",["a",1]],"ok":"xa,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},{},null],"ok":"[object Object]null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],[],{"a":{"b":"c"}}],"ok":"[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,true],"ok":"true1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,{},{"a":{"b":"c"}}],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",true,{}],"ok":"true[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},null,0],"ok":"null0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{"a":{"b":"c"}},null],"ok":"[object Object]null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},true,{"a":{"b":"c"}}],"ok":"true[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},null,{"a":{"b":"c"}}],"ok":"null[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},{"a":{"b":"c"}},{}],"ok":"[object Object][object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,0,["a",1]],"ok":"0a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,{},[]],"ok":"[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,null,null],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},{},["a",1]],"ok":"[object Object]a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":"b"},["a",1],[]],"ok":"a,1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},null,{}],"ok":"null[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"a":{"b":"c"}},null,{"a":{"b":"c"}}],"ok":"null[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[],{"a":"b"},null],"ok":"[object Object]null","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[["a",1],null],"ok":"null1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[0,["a",1],{"$undefined":true}],"ok":"a,11700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,true,{"a":{"b":"c"}}],"ok":"true[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,[]],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[true,[],{"a":"b"}],"ok":"[object Object]","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},"x",{"$undefined":true}],"ok":"x1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},"x",{"$undefined":true}],"ok":"x1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[[3,1,2],"x",{"$undefined":true}],"ok":"x1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},"x",{"$undefined":true}],"ok":"x1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",[3,1,2],{"$undefined":true}],"ok":"3,1,21700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":["x",{},{"$undefined":true}],"ok":"[object Object]1700000000000","post":true}
+{"fn":"getInventoryOpeningDateLabel","args":[],"ok":"01/01/2026","post":true}
+{"fn":"sumProductOpeningValue","args":[null],"error":"Cannot read properties of null (reading 'products')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[0],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[["a",1]],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[[]],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{}],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":["x"],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"a":"b"}],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[true],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[[3,1,2]],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":{"b":"c"}},true],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{},{"a":"b"}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[["a",1],true],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],[]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":"b"},[]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":{"b":"c"}},0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[null,{"a":"b"}],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[["a",1],"x"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[true,["a",1]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[null,"x"],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["x",{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[0,true],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[["a",1],{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],null],"error":"Cannot read properties of null (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":"b"},null],"error":"Cannot read properties of null (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":"b"},"x"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[["a",1],null],"error":"Cannot read properties of null (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[null,[]],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[null,null],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":"b"},["a",1]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[["a",1],["a",1]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[0,[]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],{"a":"b"}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[0,null],"error":"Cannot read properties of null (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["x",true],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[0,{"a":"b"}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[null,["a",1]],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":"b"},0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{},"x"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{},{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{},true],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[["a",1],{"a":"b"}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],{"a":{"b":"c"}}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[0,{"a":{"b":"c"}}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["x",{"a":"b"}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[0,{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":{"b":"c"}},["a",1]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["x",0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"a":{"b":"c"}},null],"error":"Cannot read properties of null (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[null,{"a":{"b":"c"}}],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[null,{}],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[0,["a",1]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[true,{"a":"b"}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":{"b":"c"}},{"a":"b"}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["x",null],"error":"Cannot read properties of null (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[0,0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"a":"b"},true],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{},[]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[["a",1],[]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{},null],"error":"Cannot read properties of null (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":"b"},{"a":{"b":"c"}}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[true,[]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[true,{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],true],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{},["a",1]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["x",["a",1]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":{"b":"c"}},{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[true,"x"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["x",[]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[0,"x"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[["a",1],{"a":{"b":"c"}}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{},0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[null,0],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[true,true],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":{"b":"c"}},[]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[true,{"a":{"b":"c"}}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["x",{"a":{"b":"c"}}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":"b"},{"a":"b"}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"a":{"b":"c"}},"x"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[true,0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[[],"x"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{},{"a":{"b":"c"}}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],["a",1]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[null,true],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"a":"b"},{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[true,null],"error":"Cannot read properties of null (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[["a",1],0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":["x","x"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["x","X"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":["X","x"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[3,1,2],{}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[[],[3,1,2]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":15,"avgCost":110},12],"ok":{"currentStock":15,"targetQty":12,"delta":-3,"avgCost":110,"absQty":3,"amount":330,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":2,"avgCost":0,"initialCost":80},5],"ok":{"currentStock":2,"targetQty":5,"delta":3,"avgCost":80,"absQty":3,"amount":240,"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":0.30000000000000004,"avgCost":10},0.3],"ok":{"currentStock":0.3,"targetQty":0.3,"delta":0,"avgCost":10,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[{"id":"DK1000"},{"id":"dk1000-1"},null]},"DK",1000],"ok":"DK1000-2","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[{"id":"DK1000"},{"id":"dk1000-1"},null]},"DK",2000],"ok":"DK2000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},"DK",5],"ok":"DK5","post":true}
+{"fn":"getInventoryOpeningDateLabel","args":[],"ok":"01/01/2026","post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"id":"P1","name":"Bóng đèn","initialStock":10,"initialCost":100},{"id":"P2","name":"Dây điện","initialStock":4,"initialCost":50},{"id":"P3","name":"Không tồn đầu"}],"vouchers":[{"id":"TL1","type":"purchase_return","date":"2026-01-14","items":[{"productId":"P1","qty":3,"price":120,"cogsUnit":120}]},{"id":"DK2","type":"inventory_adjust","date":"2026-01-13","items":[{"productId":"P1","qty":1,"adjustDir":"out","cogsUnit":110}]},{"id":"DK1","type":"inventory_adjust","date":"2026-01-12","items":[{"productId":"P1","qty":2,"adjustDir":"in","price":110}]},{"id":"BH10","type":"sales","date":"2026-01-10","items":[{"productId":"P1","qty":3,"price":200,"cogsUnit":110}]},{"id":"BH2","type":"sales","date":"2026-01-10","items":[{"productId":"P1","qty":2,"price":200,"cogsUnit":110}]},{"id":"NK2","type":"purchase","date":"2026-01-06","items":[{"productId":"P2","qty":7,"price":60}]},{"id":"NK1","type":"purchase","date":"2026-01-05","items":[{"productId":"P1","qty":4,"price":120},{"productId":"P1","qty":6,"price":120}]},{"id":"PT1","type":"receipt","date":"2026-01-07","items":[{"productId":"P1","qty":99,"price":1}]}]}],"ok":1200,"post":true}
+{"fn":"sumProductOpeningValue","args":[{"accountingStandard":"TT99","companyName":"Công ty TNHH Thử Nghiệm Ánh Dương","lockedThrough":"2026-01-31","initialBalances":{"111":{"type":"debit","balance":125000000.5},"112":{"type":"debit","balance":48750333},"156":{"type":"debit","balance":2350000},"331":{"type":"credit","balance":7700000},"4111":{"type":"credit","balance":168400333.5}},"partners":[{"id":"KH01","name":"Công ty Cổ phần Đông Á Thử","type":"enterprise","taxCode":"0100000001"},{"id":"KH02","name":"Chị Nguyễn Thị Hằng","type":"customer","phone":"0900000002"},{"id":"KH03","name":"Công trình Nhà Ở Lô B (CT01/2026)","type":"project"},{"id":"KL","name":"Khách lẻ","type":"retail"},{"id":"NCC01","name":"Nhà cung cấp Hải Đăng","type":"supplier","taxCode":"0300000003"},{"id":"NCC02","name":"Cửa hàng Điện Nước Bảo Ngọc","type":"supplier"},{"id":"NH01","name":"Ngân hàng Thử Nghiệm","type":"supplier"}],"partnerOpeningBalances":{"KH01":{"debt":3300000},"NCC01":{"debt":7700000}},"products":[{"id":"SP01","name":"Dây điện đôi 2x1.5","unit":"cuộn","initialStock":10,"initialCost":235000},{"id":"SP02","name":"Ống nhựa Φ21","unit":"cây","initialStock":0,"initialCost":0},{"id":"sp03","name":"Băng keo điện","unit":"cuộn","initialStock":120,"initialCost":4583.33}],"employees":[{"id":"NV01","name":"Trần Văn Bình","resident":true,"dependants":1,"insSalary":6200000,"region":"I","dept":"sales"},{"id":"NV02","name":"Lê Thị Ánh","resident":true,"dependants":0,"insSalary":0,"region":"I","dept":"admin"},{"id":"NV03","name":"Phạm Quốc Huy","resident":false,"insSalary":0}],"payrolls":[{"id":"2026-01","period":"2026-01","payDate":"2026-02-05","lines":[{"employeeId":"NV01","name":"Trần Văn Bình","dept":"sales","gross":18500000,"allowancesTaxFree":730000,"ins":{"base":6200000,"employer":{"bhxh":1085000,"bhyt":186000,"bhtn":62000,"kpcd":124000,"total":1457000},"employee":{"bhxh":496000,"bhyt":93000,"bhtn":62000,"total":651000}},"insEmployee":651000,"insEmployer":1457000,"deductionSelf":15500000,"deductionDependants":6200000,"taxable":0,"pit":0,"net":17849000},{"employeeId":"NV02","name":"Lê Thị Ánh","dept":"admin","gross":9000000,"allowancesTaxFree":730000,"ins":{"base":0,"employer":{"bhxh":0,"bhyt":0,"bhtn":0,"kpcd":0,"total":0},"employee":{"bhxh":0,"bhyt":0,"bhtn":0,"total":0}},"insEmployee":0,"insEmployer":0,"deductionSelf":15500000,"deductionDependants":0,"taxable":0,"pit":0,"net":9000000},{"employeeId":"NV03","name":"Phạm Quốc Huy","dept":"admin","gross":4000000,"allowancesTaxFree":730000,"ins":{"base":0,"employer":{"bhxh":0,"bhyt":0,"bhtn":0,"kpcd":0,"total":0},"employee":{"bhxh":0,"bhyt":0,"bhtn":0,"total":0}},"insEmployee":0,"insEmployer":0,"deductionSelf":0,"deductionDependants":0,"taxable":3270000,"pit":654000,"net":3346000}]},{"id":"2026-03","period":"2026-03","payDate":"2026-03-31","lines":[{"employeeId":"NV01","name":"Trần Văn Bình","dept":"sales","gross":18500000,"allowancesTaxFree":730000,"ins":{"base":6200000,"employer":{"bhxh":1085000,"bhyt":186000,"bhtn":62000,"kpcd":124000,"total":1457000},"employee":{"bhxh":496000,"bhyt":93000,"bhtn":62000,"total":651000}},"insEmployee":651000,"insEmployer":1457000,"deductionSelf":15500000,"deductionDependants":6200000,"taxable":0,"pit":0,"net":17849000},{"employeeId":"NV02","name":"Lê Thị Ánh","dept":"admin","gross":9000000,"allowancesTaxFree":730000,"ins":{"base":0,"employer":{"bhxh":0,"bhyt":0,"bhtn":0,"kpcd":0,"total":0},"employee":{"bhxh":0,"bhyt":0,"bhtn":0,"total":0}},"insEmployee":0,"insEmployer":0,"deductionSelf":15500000,"deductionDependants":0,"taxable":0,"pit":0,"net":9000000},{"employeeId":"NV03","name":"Phạm Quốc Huy","dept":"admin","gross":4000000,"allowancesTaxFree":730000,"ins":{"base":0,"employer":{"bhxh":0,"bhyt":0,"bhtn":0,"kpcd":0,"total":0},"employee":{"bhxh":0,"bhyt":0,"bhtn":0,"total":0}},"insEmployee":0,"insEmployer":0,"deductionSelf":0,"deductionDependants":0,"taxable":3270000,"pit":654000,"net":3346000}]}],"fixedAssets":[],"vouchers":[{"id":"MH0001","type":"purchase","date":"2026-01-01","partnerId":"NCC01","paymentMethod":"331","taxRate":10,"items":[{"productId":"SP01","qty":20,"price":241500,"amount":4830000},{"productId":"SP02","qty":150,"price":18333.33,"amount":2749999.5}]},{"id":"MH0002","type":"purchase","date":"2026-01-31","partnerId":"NCC02","paymentMethod":"111","taxRate":8,"items":[{"productId":"sp03","qty":400,"price":4250,"amount":1700000}]},{"id":"MH0003","type":"purchase","date":"2026-02-28","partnerId":"NCC02","paymentMethod":"111","taxRate":10,"items":[{"productId":"SP02","qty":1500,"price":18500,"amount":27750000}]},{"id":"BH0001","type":"sales","date":"2026-02-01","partnerId":"KH01","paymentMethod":"131","taxRate":10,"items":[{"productId":"SP01","qty":12,"price":315000,"amount":3780000},{"productId":"SP02","qty":90,"price":27500,"amount":2475000,"discountPercent":5}]},{"id":"BH0002","type":"sales","date":"2026-02-14","partnerId":"KL","paymentMethod":"111","taxRate":8,"items":[{"productId":"sp03","qty":37,"price":7000,"amount":259000}]},{"id":"BH0003","type":"sales","date":"2026-03-31","partnerId":"KH03","paymentMethod":"131","taxRate":10,"items":[{"productId":"SP02","qty":400,"price":26999.5,"amount":10799800}]},{"id":"TL0001","type":"sales_return","date":"2026-03-02","partnerId":"KH01","paymentMethod":"131","taxRate":10,"refVoucherId":"BH0001","items":[{"productId":"SP01","qty":2,"price":315000,"amount":630000}]},{"id":"TN0001","type":"purchase_return","date":"2026-03-03","partnerId":"NCC01","paymentMethod":"331","taxRate":10,"items":[{"productId":"SP02","qty":10,"price":18333.33,"amount":183333.3}]},{"id":"PT0001","type":"receipt","date":"2026-02-20","partnerId":"KH01","description":"Thu tiền hàng HĐ BH0001","entries":[{"debit":"112","credit":"131","amount":4000000}]},{"id":"PT0002","type":"receipt","date":"2026-03-31","partnerId":"KH02","description":"Khách ứng trước","entries":[{"debit":"111","credit":"131","amount":1500000.75}]},{"id":"PC0001","type":"payment","date":"2026-02-05","partnerId":"NCC01","description":"Trả nợ nhà cung cấp","entries":[{"debit":"331","credit":"112","amount":7700000}]},{"id":"PC0002","type":"payment","date":"2026-02-29","description":"Chi tiếp khách (ngày 29/02 không có thật: bẫy ngày)","entries":[{"debit":"642","credit":"111","amount":1234567}]},{"id":"PC0003","type":"payment","date":"2026-03-15","partnerId":"NH01","description":"Phí chuyển khoản","entries":[{"debit":"6427","credit":"112","amount":11000}]},{"id":"KK0001","type":"inventory_adjust","date":"2026-03-20","items":[{"productId":"sp03","qty":3,"price":4583.33,"amount":13749.99,"adjustDir":"out","cogsUnit":4500}]},{"id":"KK0002","type":"inventory_adjust","date":"2026-03-21","items":[{"productId":"SP01","qty":1,"price":241500,"amount":241500,"adjustDir":"in"}]},{"id":"KT0001","type":"general_journal","date":"2026-01-15","description":"Góp thêm vốn","entries":[{"debit":"112","credit":"4111","amount":50000000}]},{"id":"BG0001","type":"sales_quotation","date":"2026-03-25","partnerId":"KH03","taxRate":10,"items":[{"productId":"SP01","qty":50,"price":300000,"amount":15000000}]},{"id":"DH0001","type":"purchase_order","date":"2026-03-26","partnerId":"NCC01","taxRate":10,"items":[{"productId":"SP02","qty":500,"price":18000,"amount":9000000}]}]}],"ok":2899999.6,"post":true}
+{"fn":"sumProductOpeningValue","args":[{"accountingStandard":"TT133","companyName":"Công ty TNHH Thử Nghiệm Ánh Dương","lockedThrough":"2026-01-31","initialBalances":{"111":{"type":"debit","balance":125000000.5},"112":{"type":"debit","balance":48750333},"156":{"type":"debit","balance":2350000},"331":{"type":"credit","balance":7700000},"4111":{"type":"credit","balance":168400333.5}},"partners":[{"id":"KH01","name":"Công ty Cổ phần Đông Á Thử","type":"enterprise","taxCode":"0100000001"},{"id":"KH02","name":"Chị Nguyễn Thị Hằng","type":"customer","phone":"0900000002"},{"id":"KH03","name":"Công trình Nhà Ở Lô B (CT01/2026)","type":"project"},{"id":"KL","name":"Khách lẻ","type":"retail"},{"id":"NCC01","name":"Nhà cung cấp Hải Đăng","type":"supplier","taxCode":"0300000003"},{"id":"NCC02","name":"Cửa hàng Điện Nước Bảo Ngọc","type":"supplier"},{"id":"NH01","name":"Ngân hàng Thử Nghiệm","type":"supplier"}],"partnerOpeningBalances":{"KH01":{"debt":3300000},"NCC01":{"debt":7700000}},"products":[{"id":"SP01","name":"Dây điện đôi 2x1.5","unit":"cuộn","initialStock":10,"initialCost":235000},{"id":"SP02","name":"Ống nhựa Φ21","unit":"cây","initialStock":0,"initialCost":0},{"id":"sp03","name":"Băng keo điện","unit":"cuộn","initialStock":120,"initialCost":4583.33}],"employees":[{"id":"NV01","name":"Trần Văn Bình","resident":true,"dependants":1,"insSalary":6200000,"region":"I","dept":"sales"},{"id":"NV02","name":"Lê Thị Ánh","resident":true,"dependants":0,"insSalary":0,"region":"I","dept":"admin"},{"id":"NV03","name":"Phạm Quốc Huy","resident":false,"insSalary":0}],"payrolls":[{"id":"2026-01","period":"2026-01","payDate":"2026-02-05","lines":[{"employeeId":"NV01","name":"Trần Văn Bình","dept":"sales","gross":18500000,"allowancesTaxFree":730000,"ins":{"base":6200000,"employer":{"bhxh":1085000,"bhyt":186000,"bhtn":62000,"kpcd":124000,"total":1457000},"employee":{"bhxh":496000,"bhyt":93000,"bhtn":62000,"total":651000}},"insEmployee":651000,"insEmployer":1457000,"deductionSelf":15500000,"deductionDependants":6200000,"taxable":0,"pit":0,"net":17849000},{"employeeId":"NV02","name":"Lê Thị Ánh","dept":"admin","gross":9000000,"allowancesTaxFree":730000,"ins":{"base":0,"employer":{"bhxh":0,"bhyt":0,"bhtn":0,"kpcd":0,"total":0},"employee":{"bhxh":0,"bhyt":0,"bhtn":0,"total":0}},"insEmployee":0,"insEmployer":0,"deductionSelf":15500000,"deductionDependants":0,"taxable":0,"pit":0,"net":9000000},{"employeeId":"NV03","name":"Phạm Quốc Huy","dept":"admin","gross":4000000,"allowancesTaxFree":730000,"ins":{"base":0,"employer":{"bhxh":0,"bhyt":0,"bhtn":0,"kpcd":0,"total":0},"employee":{"bhxh":0,"bhyt":0,"bhtn":0,"total":0}},"insEmployee":0,"insEmployer":0,"deductionSelf":0,"deductionDependants":0,"taxable":3270000,"pit":654000,"net":3346000}]},{"id":"2026-03","period":"2026-03","payDate":"2026-03-31","lines":[{"employeeId":"NV01","name":"Trần Văn Bình","dept":"sales","gross":18500000,"allowancesTaxFree":730000,"ins":{"base":6200000,"employer":{"bhxh":1085000,"bhyt":186000,"bhtn":62000,"kpcd":124000,"total":1457000},"employee":{"bhxh":496000,"bhyt":93000,"bhtn":62000,"total":651000}},"insEmployee":651000,"insEmployer":1457000,"deductionSelf":15500000,"deductionDependants":6200000,"taxable":0,"pit":0,"net":17849000},{"employeeId":"NV02","name":"Lê Thị Ánh","dept":"admin","gross":9000000,"allowancesTaxFree":730000,"ins":{"base":0,"employer":{"bhxh":0,"bhyt":0,"bhtn":0,"kpcd":0,"total":0},"employee":{"bhxh":0,"bhyt":0,"bhtn":0,"total":0}},"insEmployee":0,"insEmployer":0,"deductionSelf":15500000,"deductionDependants":0,"taxable":0,"pit":0,"net":9000000},{"employeeId":"NV03","name":"Phạm Quốc Huy","dept":"admin","gross":4000000,"allowancesTaxFree":730000,"ins":{"base":0,"employer":{"bhxh":0,"bhyt":0,"bhtn":0,"kpcd":0,"total":0},"employee":{"bhxh":0,"bhyt":0,"bhtn":0,"total":0}},"insEmployee":0,"insEmployer":0,"deductionSelf":0,"deductionDependants":0,"taxable":3270000,"pit":654000,"net":3346000}]}],"fixedAssets":[],"vouchers":[{"id":"MH0001","type":"purchase","date":"2026-01-01","partnerId":"NCC01","paymentMethod":"331","taxRate":10,"items":[{"productId":"SP01","qty":20,"price":241500,"amount":4830000},{"productId":"SP02","qty":150,"price":18333.33,"amount":2749999.5}]},{"id":"MH0002","type":"purchase","date":"2026-01-31","partnerId":"NCC02","paymentMethod":"111","taxRate":8,"items":[{"productId":"sp03","qty":400,"price":4250,"amount":1700000}]},{"id":"MH0003","type":"purchase","date":"2026-02-28","partnerId":"NCC02","paymentMethod":"111","taxRate":10,"items":[{"productId":"SP02","qty":1500,"price":18500,"amount":27750000}]},{"id":"BH0001","type":"sales","date":"2026-02-01","partnerId":"KH01","paymentMethod":"131","taxRate":10,"items":[{"productId":"SP01","qty":12,"price":315000,"amount":3780000},{"productId":"SP02","qty":90,"price":27500,"amount":2475000,"discountPercent":5}]},{"id":"BH0002","type":"sales","date":"2026-02-14","partnerId":"KL","paymentMethod":"111","taxRate":8,"items":[{"productId":"sp03","qty":37,"price":7000,"amount":259000}]},{"id":"BH0003","type":"sales","date":"2026-03-31","partnerId":"KH03","paymentMethod":"131","taxRate":10,"items":[{"productId":"SP02","qty":400,"price":26999.5,"amount":10799800}]},{"id":"TL0001","type":"sales_return","date":"2026-03-02","partnerId":"KH01","paymentMethod":"131","taxRate":10,"refVoucherId":"BH0001","items":[{"productId":"SP01","qty":2,"price":315000,"amount":630000}]},{"id":"TN0001","type":"purchase_return","date":"2026-03-03","partnerId":"NCC01","paymentMethod":"331","taxRate":10,"items":[{"productId":"SP02","qty":10,"price":18333.33,"amount":183333.3}]},{"id":"PT0001","type":"receipt","date":"2026-02-20","partnerId":"KH01","description":"Thu tiền hàng HĐ BH0001","entries":[{"debit":"112","credit":"131","amount":4000000}]},{"id":"PT0002","type":"receipt","date":"2026-03-31","partnerId":"KH02","description":"Khách ứng trước","entries":[{"debit":"111","credit":"131","amount":1500000.75}]},{"id":"PC0001","type":"payment","date":"2026-02-05","partnerId":"NCC01","description":"Trả nợ nhà cung cấp","entries":[{"debit":"331","credit":"112","amount":7700000}]},{"id":"PC0002","type":"payment","date":"2026-02-29","description":"Chi tiếp khách (ngày 29/02 không có thật: bẫy ngày)","entries":[{"debit":"642","credit":"111","amount":1234567}]},{"id":"PC0003","type":"payment","date":"2026-03-15","partnerId":"NH01","description":"Phí chuyển khoản","entries":[{"debit":"6427","credit":"112","amount":11000}]},{"id":"KK0001","type":"inventory_adjust","date":"2026-03-20","items":[{"productId":"sp03","qty":3,"price":4583.33,"amount":13749.99,"adjustDir":"out","cogsUnit":4500}]},{"id":"KK0002","type":"inventory_adjust","date":"2026-03-21","items":[{"productId":"SP01","qty":1,"price":241500,"amount":241500,"adjustDir":"in"}]},{"id":"KT0001","type":"general_journal","date":"2026-01-15","description":"Góp thêm vốn","entries":[{"debit":"112","credit":"4111","amount":50000000}]},{"id":"BG0001","type":"sales_quotation","date":"2026-03-25","partnerId":"KH03","taxRate":10,"items":[{"productId":"SP01","qty":50,"price":300000,"amount":15000000}]},{"id":"DH0001","type":"purchase_order","date":"2026-03-26","partnerId":"NCC01","taxRate":10,"items":[{"productId":"SP02","qty":500,"price":18000,"amount":9000000}]}]}],"ok":2899999.6,"post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},"PK"],"ok":"PK1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{},"PK"],"ok":"PK1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},"PK",{"$undefined":true}],"ok":"PK1700000000000","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},"PK",null],"ok":"PKnull","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[null,"PK",1],"error":"Cannot read properties of null (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"$undefined":true},"PK",1],"error":"Cannot read properties of undefined (reading 'vouchers')","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":5},"PK",1],"error":"(st.vouchers || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":"ab"},"PK",1],"error":"(st.vouchers || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":{"a":1}},"PK",1],"error":"(st.vouchers || []).map is not a function","error_type":"TypeError","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[{"id":"x1"},{"id":"X1-1"},{"id":"x1-2"},false,{"id":0},{}]},"x",1],"ok":"x1-3","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[{"id":"İ1"}]},"İ",1],"ok":"İ1-1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[{"id":"ĐK1"},{"id":"đk1-1"}]},"ĐK",1],"ok":"ĐK1-2","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[{"id":false}]},"",""],"ok":"-1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[{"id":""},{},null,0,"s"]},"",""],"ok":"-1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[{"id":12}]},"P",12],"ok":"P12","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},{},1],"ok":"[object Object]1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},[1,2],1],"ok":"1,21","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},"P",1e+21],"ok":"P1e+21","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},"P",{"$num":"NaN"}],"ok":"PNaN","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},"P",{"$num":"-0"}],"ok":"P0","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},"P",{"$num":"Infinity"}],"ok":"PInfinity","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},null,1],"ok":"null1","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[]},true,0.5],"ok":"true0.5","post":true}
+{"fn":"generateUniqueInventoryVoucherIdIn","args":[{"vouchers":[{"id":"😀"}]},"😀",""],"ok":"😀-1","post":true}
+{"fn":"getInventoryOpeningDateLabel","args":[],"ok":"01/01/2026","post":true}
+{"fn":"sumProductOpeningValue","args":[null],"error":"Cannot read properties of null (reading 'products')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"$undefined":true}],"error":"Cannot read properties of undefined (reading 'products')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{}],"error":"Cannot read properties of undefined (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":null}],"error":"Cannot read properties of null (reading 'forEach')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":5}],"error":"st.products.forEach is not a function","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":"ab"}],"error":"st.products.forEach is not a function","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":{"a":1}}],"error":"st.products.forEach is not a function","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[]}],"ok":0,"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[null]}],"error":"Cannot read properties of null (reading 'initialStock')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"$undefined":true}]}],"error":"Cannot read properties of undefined (reading 'initialStock')","error_type":"TypeError","post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":"5","initialCost":"2"}]}],"ok":10,"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":"abc","initialCost":1}]}],"ok":{"$num":"NaN"},"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":true,"initialCost":[]}]}],"ok":0,"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":{},"initialCost":2}]}],"ok":{"$num":"NaN"},"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":-1,"initialCost":0}]}],"ok":0,"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":{"$num":"-0"},"initialCost":3}]}],"ok":0,"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":{"$num":"NaN"},"initialCost":3}]}],"ok":0,"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":{"$num":"Infinity"},"initialCost":0}]}],"ok":{"$num":"NaN"},"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":10,"initialCost":235000},{"initialStock":0,"initialCost":0},{"initialStock":120,"initialCost":4583.33}]}],"ok":2899999.6,"post":true}
+{"fn":"sumProductOpeningValue","args":[{"products":[{"initialStock":2,"initialCost":{"$num":"-Infinity"}},{"initialStock":2,"initialCost":{"$num":"Infinity"}}]}],"ok":{"$num":"NaN"},"post":true}
+{"fn":"computeStockAdjustment","args":[null,1],"error":"Cannot read properties of null (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"$undefined":true},1],"error":"Cannot read properties of undefined (reading 'stock')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{},0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":"5"},1],"error":"(p.stock || 0).toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":true},1],"error":"(p.stock || 0).toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":[]},1],"error":"(p.stock || 0).toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":{"a":1}},1],"error":"(p.stock || 0).toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1},"2"],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1},null],"error":"Cannot read properties of null (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1},{"$undefined":true}],"error":"Cannot read properties of undefined (reading 'toFixed')","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1},true],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1},[]],"error":"newQty.toFixed is not a function","error_type":"TypeError","post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":0,"avgCost":2},-0.0001],"ok":{"currentStock":0,"targetQty":{"$num":"-0"},"delta":0,"avgCost":2,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":0.0001,"avgCost":1},0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":1,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":{"$num":"-0"},"avgCost":2},0],"ok":{"currentStock":0,"targetQty":0,"delta":0,"avgCost":2,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":{"$num":"NaN"},"avgCost":2},{"$num":"NaN"}],"ok":{"currentStock":0,"targetQty":{"$num":"NaN"},"delta":{"$num":"NaN"},"avgCost":2,"absQty":{"$num":"NaN"},"amount":{"$num":"NaN"},"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":{"$num":"Infinity"},"avgCost":1},{"$num":"Infinity"}],"ok":{"currentStock":{"$num":"Infinity"},"targetQty":{"$num":"Infinity"},"delta":{"$num":"NaN"},"avgCost":1,"absQty":{"$num":"NaN"},"amount":{"$num":"NaN"},"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1},{"$num":"-Infinity"}],"ok":{"currentStock":1,"targetQty":{"$num":"-Infinity"},"delta":{"$num":"-Infinity"},"avgCost":0,"absQty":{"$num":"Infinity"},"amount":{"$num":"NaN"},"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":0,"avgCost":-1},0.5],"ok":{"currentStock":0,"targetQty":0.5,"delta":0.5,"avgCost":-1,"absQty":0.5,"amount":{"$num":"-0"},"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":0,"avgCost":-2.5},1],"ok":{"currentStock":0,"targetQty":1,"delta":1,"avgCost":-2.5,"absQty":1,"amount":-2,"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":0.0625,"avgCost":1},0.9375],"ok":{"currentStock":0.063,"targetQty":0.938,"delta":0.875,"avgCost":1,"absQty":0.875,"amount":1,"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":-0.0625,"avgCost":1},-0.9375],"ok":{"currentStock":-0.063,"targetQty":-0.938,"delta":-0.875,"avgCost":1,"absQty":0.875,"amount":1,"adjustDir":"out"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1e+21,"avgCost":1},1e+22],"ok":{"currentStock":1e+21,"targetQty":1e+22,"delta":9e+21,"avgCost":1,"absQty":9e+21,"amount":9e+21,"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1,"avgCost":"3"},4],"ok":{"currentStock":1,"targetQty":4,"delta":3,"avgCost":"3","absQty":3,"amount":9,"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1,"avgCost":{"a":1}},4],"ok":{"currentStock":1,"targetQty":4,"delta":3,"avgCost":{"a":1},"absQty":3,"amount":{"$num":"NaN"},"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1,"avgCost":"abc"},4],"ok":{"currentStock":1,"targetQty":4,"delta":3,"avgCost":"abc","absQty":3,"amount":{"$num":"NaN"},"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1,"avgCost":0,"initialCost":7},4],"ok":{"currentStock":1,"targetQty":4,"delta":3,"avgCost":7,"absQty":3,"amount":21,"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1,"avgCost":null,"initialCost":{"$num":"-0"}},4],"ok":{"currentStock":1,"targetQty":4,"delta":3,"avgCost":0,"absQty":3,"amount":0,"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":1,"initialCost":2.5},2],"ok":{"currentStock":1,"targetQty":2,"delta":1,"avgCost":2.5,"absQty":1,"amount":3,"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":123456789.0625,"avgCost":1},123456789.9375],"ok":{"currentStock":123456789.063,"targetQty":123456789.938,"delta":0.875,"avgCost":1,"absQty":0.875,"amount":1,"adjustDir":"in"},"post":true}
+{"fn":"computeStockAdjustment","args":[{"stock":3},3],"ok":{"currentStock":3,"targetQty":3,"delta":0,"avgCost":0,"absQty":0,"amount":0,"adjustDir":"out"},"post":true}

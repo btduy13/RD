@@ -171,6 +171,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "inventory-core-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -364,6 +375,7 @@ version = "0.1.0"
 dependencies = [
  "accounting-engine-rs",
  "chart-of-accounts-rs",
+ "inventory-core-rs",
  "month-close-rs",
  "partner-identity-rs",
  "partner-merge-rs",

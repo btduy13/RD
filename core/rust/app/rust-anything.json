@@ -153,6 +153,19 @@
         "sumAccountMovements",
         "createCloseLedger"
       ]
+    },
+    {
+      "name": "inventory-core",
+      "crate": "inventory-core-rs",
+      "path": "../inventory-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_INVENTORY_CORE",
+      "unit": "inventory-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\inventory-core-rs\\shadow\\inventory-core.shadow.ts",
+      "kept": [
+        "getInventoryVoucherProductMovement",
+        "buildStockLedger"
+      ]
     }
   ],
   "kind": "library",
