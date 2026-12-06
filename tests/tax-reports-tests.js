@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const FILES = ["data.js", "js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/accounting.js", "js/modules/reports.js", "js/modules/tax-reports.js"];
+const FILES = ["data.js", "js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/core/accounting-recalc.js", "js/accounting.js", "js/core/reports-core.js", "js/modules/reports.js", "js/core/tax-reports-core.js", "js/modules/tax-reports.js"];
 function context(standard, vouchers, extra = {}) {
   const ctx = {
     console,
@@ -214,6 +214,7 @@ const DEBT_VOUCHERS = () => [
 ];
 const withDebts = c => {
   c.document = { getElementById() { return null; }, addEventListener() {}, querySelectorAll() { return []; } };
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/core/debts-core.js"), "utf8"), c, { filename: "debts-core.js" });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/modules/debts.js"), "utf8"), c, { filename: "debts.js" });
   return c;
 };

@@ -1,0 +1,8 @@
+{
+  "name": "rd-core-js",
+  "version": "0.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Generated from js/core by scripts/core-cjs.js for rust-anything. Do not edit.",
+  "license": "MIT"
+}

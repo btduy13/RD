@@ -10,8 +10,8 @@ function load(state, withUtils) {
     DEFAULT_DATA: { products: [] }, saveState() {}, refreshUI() {}, safeParseFloat: v => Number(v) || 0 };
   ctx.window = ctx;
   vm.createContext(ctx);
-  const files = ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/accounting.js'];
-  if (withUtils) files.push('js/utils.js');
+  const files = ['js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js'];
+  if (withUtils) files.push('js/core/utils-core.js', 'js/utils.js');
   files.forEach(f => vm.runInContext(fs.readFileSync(path.join(REPO, f), 'utf8'), ctx));
   ctx.state = state;
   return ctx;
@@ -134,7 +134,7 @@ function loadFull(st) {
     toasts: [], confirmed: 0 };
   ctx.window = ctx;
   vm.createContext(ctx);
-  ['js/utils.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/accounting.js', 'js/modules/partners.js', 'js/modules/debts.js'].forEach(f =>
+  ['js/core/utils-core.js', 'js/utils.js', 'js/core/chart-of-accounts.js', 'js/core/accounting-engine.js', 'js/core/accounting-recalc.js', 'js/accounting.js', 'js/modules/partners.js', 'js/core/debts-core.js', 'js/modules/debts.js'].forEach(f =>
     vm.runInContext(fs.readFileSync(path.join(REPO, f), 'utf8'), ctx, { filename: f }));
   ctx.state = st;
   return ctx;

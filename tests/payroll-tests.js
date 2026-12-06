@@ -116,6 +116,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "core", "sync-core.js"), "utf8"), sandbox, { filename: "sync-core.js" });
 vm.runInContext(`var lastSyncedCloudTs = 0;\nvar clientSessionId = "session-local";\n${fs.readFileSync(cloudSyncPath, "utf8")}`, sandbox, { filename: cloudSyncPath });
 const { mergeStates } = sandbox.window.__cloudSyncInternals__;
 const local = { _lastModified: 2000, vouchers: [], products: [], partners: [], employees: [{ id: "A", name: "A2", _updatedAt: 2000 }], payrolls: [{ id: "2026-10", _updatedAt: 100 }], taxSettings: { vatPeriod: "month" } };

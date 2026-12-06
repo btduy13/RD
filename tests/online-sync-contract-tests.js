@@ -2,7 +2,8 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
-const syncSource = fs.readFileSync(path.join(root, 'js', 'cloud-sync.js'), 'utf8');
+// The pure rules moved to js/core/sync-core.js; the contract covers both halves of the sync engine.
+const syncSource = ['cloud-sync.js', 'core/sync-core.js'].map(f => fs.readFileSync(path.join(root, 'js', f), 'utf8')).join('\n');
 const stateSource = fs.readFileSync(path.join(root, 'js', 'state.js'), 'utf8');
 const gateSource = fs.readFileSync(path.join(root, 'js', 'core', 'online-write-gate.js'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase_online_v3_migration.sql'), 'utf8');
