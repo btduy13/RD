@@ -382,10 +382,22 @@ dependencies = [
  "payroll-calc-rs",
  "product-case-dedupe-rs",
  "product-identity-rs",
+ "reports-core-rs",
  "state-diff-rs",
  "sync-core-rs",
  "tax-rules-rs",
  "utils-core-rs",
+]
+
+[[package]]
+name = "reports-core-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

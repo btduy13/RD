@@ -22,5 +22,6 @@ partner-merge-rs = { path = "../partner-merge-rs" }
 payroll-calc-rs = { path = "../payroll-calc-rs" }
 accounting-engine-rs = { path = "../accounting-engine-rs" }
 inventory-core-rs = { path = "../inventory-core-rs" }
+reports-core-rs = { path = "../reports-core-rs" }
 
 [workspace]

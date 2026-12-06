@@ -166,6 +166,20 @@
         "getInventoryVoucherProductMovement",
         "buildStockLedger"
       ]
+    },
+    {
+      "name": "reports-core",
+      "crate": "reports-core-rs",
+      "path": "../reports-core-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_REPORTS_CORE",
+      "unit": "reports-core.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\reports-core-rs\\shadow\\reports-core.shadow.ts",
+      "kept": [
+        "reportVouchersChronological",
+        "journalReportRows",
+        "ledgerReportRows"
+      ]
     }
   ],
   "kind": "library",
