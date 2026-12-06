@@ -3,6 +3,17 @@
 version = 4
 
 [[package]]
+name = "accounting-engine-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -351,6 +362,7 @@ dependencies = [
 name = "rd-core-js"
 version = "0.1.0"
 dependencies = [
+ "accounting-engine-rs",
  "chart-of-accounts-rs",
  "month-close-rs",
  "partner-identity-rs",

@@ -132,6 +132,27 @@
       "switch": "RUST_ANYTHING_UNIT_PAYROLL_CALC",
       "unit": "payroll-calc.js",
       "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\payroll-calc-rs\\shadow\\payroll-calc.shadow.ts"
+    },
+    {
+      "name": "accounting-engine",
+      "crate": "accounting-engine-rs",
+      "path": "../accounting-engine-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_ACCOUNTING_ENGINE",
+      "unit": "accounting-engine.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\accounting-engine-rs\\shadow\\accounting-engine.shadow.ts",
+      "kept": [
+        "createVoucherPartnerResolver",
+        "createStateVoucherPartnerResolver",
+        "invalidateVoucherPartnerResolverCache",
+        "createProductResolver",
+        "lineProductId",
+        "lastPurchasePrices",
+        "classifyRetailDoubleCash",
+        "classifyLegacyInventoryAdjusts",
+        "sumAccountMovements",
+        "createCloseLedger"
+      ]
     }
   ],
   "kind": "library",
