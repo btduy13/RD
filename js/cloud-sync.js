@@ -4349,10 +4349,14 @@ async function tryReserveCloudVoucherId(voucherId, options = {}) {
 // voucher rows are probed: a reservation lock expires, and rd_reserve_voucher_id
 // is the one place that knows which locks are still live.
 async function fetchTakenVoucherSequenceNumbers(numbers, options) {
-  const { prefix, padLength, rowPrefix, client } = options;
+  const { prefixes, padLength, rowPrefix, client } = options;
   const numberByKey = new Map();
   numbers.forEach(number => {
-    numberByKey.set(`${rowPrefix}${formatVoucherSequenceId(prefix, number, padLength)}`, number);
+    // Sibling prefixes (a legacy spelling of the same book) share one counter,
+    // so a number any of them already uses counts as taken.
+    prefixes.forEach(prefix => {
+      numberByKey.set(`${rowPrefix}${formatVoucherSequenceId(prefix, number, padLength)}`, number);
+    });
   });
   const existing = await fetchExistingCloudIdsByKeysFromClient(client, Array.from(numberByKey.keys()));
   const taken = new Set();
@@ -4397,7 +4401,7 @@ async function getCloudSafeVoucherId(options = {}) {
     const windowEnd = base + CLOUD_SYNC_ID_PROBE_WINDOW;
     const numbers = [];
     for (let number = base + 1; number <= windowEnd; number++) numbers.push(number);
-    const taken = await fetchTakenVoucherSequenceNumbers(numbers, { prefix, padLength, rowPrefix, client });
+    const taken = await fetchTakenVoucherSequenceNumbers(numbers, { prefixes, padLength, rowPrefix, client });
 
     // Stay above every number the window reports as used, so a gap left by a
     // deleted voucher is never handed out a second time.
