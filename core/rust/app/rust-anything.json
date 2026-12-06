@@ -114,6 +114,15 @@
       "switch": "RUST_ANYTHING_UNIT_PARTNER_IDENTITY",
       "unit": "partner-identity.js",
       "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\partner-identity-rs\\shadow\\partner-identity.shadow.ts"
+    },
+    {
+      "name": "partner-merge",
+      "crate": "partner-merge-rs",
+      "path": "../partner-merge-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_PARTNER_MERGE",
+      "unit": "partner-merge.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\partner-merge-rs\\shadow\\partner-merge.shadow.ts"
     }
   ],
   "kind": "library",

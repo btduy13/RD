@@ -280,6 +280,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "partner-merge-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pin-project-lite"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -332,6 +343,7 @@ dependencies = [
  "chart-of-accounts-rs",
  "month-close-rs",
  "partner-identity-rs",
+ "partner-merge-rs",
  "product-case-dedupe-rs",
  "product-identity-rs",
  "state-diff-rs",
