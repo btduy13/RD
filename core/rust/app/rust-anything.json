@@ -2,7 +2,17 @@
   "schema": "rust-anything/front-door@1",
   "name": "rd-core-js",
   "commands": [],
-  "units": [],
+  "units": [
+    {
+      "name": "tax-rules",
+      "crate": "tax-rules-rs",
+      "path": "../tax-rules-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_TAX_RULES",
+      "unit": "tax-rules.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\tax-rules-rs\\shadow\\tax-rules.shadow.ts"
+    }
+  ],
   "kind": "library",
   "api": [
     {

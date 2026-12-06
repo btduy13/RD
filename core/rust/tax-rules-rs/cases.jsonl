@@ -1,0 +1,118 @@
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[true,null],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[true,"x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[["a",1],{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x",{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},["a",1]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},true],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{},null],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[true,0],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x",{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{},true],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[0,{}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":"b"},{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{},0],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[0,null],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x",["a",1]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[null,0],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},null],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":"b"},{}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[true,["a",1]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},0],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[null,[]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[],0],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":"b"},true],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[],true],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x",[]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[null,["a",1]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[["a",1],[]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":"b"},{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[null,"x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[["a",1],true],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x",null],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[null,null],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[true,{}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[0,[]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[true,true],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[["a",1],null],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x",0],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":"b"},null],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[],[]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{},[]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[["a",1],["a",1]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":"b"},["a",1]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[true,{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[null,{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[0,["a",1]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x",true],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{},{}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{},{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[true,[]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[["a",1],0],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":"b"},0],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[0,"x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[],"x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[],null],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},"x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[0,0],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{},["a",1]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},{}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[["a",1],{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x","x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":"b"},[]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[],{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x",{}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":"b"},"x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[0,{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[],{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[0,{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[0,true],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[null,{}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[],{}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{},{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},[]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[null,true],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[["a",1],"x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{},"x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[null,{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[],["a",1]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["X","x"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[true,{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[["a",1],{}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["x","X"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[[3,1,2],{"a":"b"}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"getTaxRule","args":[{"a":{"b":"c"}},[3,1,2]],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["vat.cashThreshold","2025-06-30"],"ok":{"key":"vat.cashThreshold","value":20000000,"from":null,"to":"2025-06-30","ref":"TT 219/2013/TT-BTC Điều 15 — từ 20 triệu đồng trở lên"},"post":true}
+{"fn":"getTaxRule","args":["vat.cashThreshold","2025-07-01"],"ok":{"key":"vat.cashThreshold","value":5000000,"from":"2025-07-01","to":null,"ref":"NĐ 181/2025/NĐ-CP Điều 26; NĐ 320/2025 Điều 9.1.c (chi phí TNDN) — từ 05 triệu đồng trở lên đã gồm thuế"},"post":true}
+{"fn":"getTaxRule","args":["vat.reduced8.window","2025-06-30"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["vat.reduced8.window","2026-12-31"],"ok":{"key":"vat.reduced8.window","value":{"rate":8,"baseRate":10,"from":"2025-07-01","to":"2026-12-31"},"from":"2025-07-01","to":"2026-12-31","ref":"NĐ 174/2025/NĐ-CP Điều 1 (NQ 204/2025/QH15) — giảm 10% → 8% đến hết 31/12/2026, chưa thấy văn bản gia hạn"},"post":true}
+{"fn":"getTaxRule","args":["vat.reduced8.window","2027-01-01"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["cit.rateTiers","2026-03-01"],"ok":{"key":"cit.rateTiers","value":[{"maxRevenue":3000000000,"rate":15},{"maxRevenue":50000000000,"rate":17},{"maxRevenue":null,"rate":20}],"from":"2025-01-01","to":null,"ref":"Luật Thuế TNDN 67/2025/QH15; NĐ 320/2025/NĐ-CP Điều 11 — ≤3 tỷ 15%, >3 đến 50 tỷ 17%, còn lại 20%"},"post":true}
+{"fn":"getTaxRule","args":["cit.reduction30","2027-06-30"],"ok":{"key":"cit.reduction30","value":{"percent":30,"maxRevenue":10000000000},"from":"2026-01-01","to":"2027-12-31","ref":"NĐ 398/2026/NĐ-CP Điều 3 (NQ 43/2026/QH16) — giảm 30% thuế TNDN năm 2026, 2027 nếu doanh thu chính năm đó ≤ 10 tỷ"},"post":true}
+{"fn":"getTaxRule","args":["cit.reduction30","2028-01-01"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["pit.brackets","2025-12-31"],"ok":{"key":"pit.brackets","value":[{"upTo":5000000,"rate":5},{"upTo":10000000,"rate":10},{"upTo":18000000,"rate":15},{"upTo":32000000,"rate":20},{"upTo":52000000,"rate":25},{"upTo":80000000,"rate":30},{"upTo":null,"rate":35}],"from":null,"to":"2025-12-31","ref":"Luật Thuế TNCN 04/2007/QH12 (sửa bởi Luật 26/2012/QH13) Điều 22 — biểu 7 bậc"},"post":true}
+{"fn":"getTaxRule","args":["pit.brackets","2026-01-01"],"ok":{"key":"pit.brackets","value":[{"upTo":10000000,"rate":5},{"upTo":30000000,"rate":10},{"upTo":60000000,"rate":20},{"upTo":100000000,"rate":30},{"upTo":null,"rate":35}],"from":"2026-01-01","to":null,"ref":"Luật Thuế TNCN 109/2025/QH15 Điều 9, Điều 29.2 — biểu 5 bậc từ kỳ tính thuế 2026"},"post":true}
+{"fn":"getTaxRule","args":["pit.deductions","2025-12-31"],"ok":{"key":"pit.deductions","value":{"self":11000000,"dependent":4400000},"from":null,"to":"2025-12-31","ref":"NQ 954/2020/UBTVQH14"},"post":true}
+{"fn":"getTaxRule","args":["pit.deductions","2026-01-01"],"ok":{"key":"pit.deductions","value":{"self":15500000,"dependent":6200000},"from":"2026-01-01","to":null,"ref":"NQ 110/2025/UBTVQH15"},"post":true}
+{"fn":"getTaxRule","args":["pit.casualThreshold","2026-06-30"],"ok":{"key":"pit.casualThreshold","value":{"threshold":2000000,"rate":10},"from":null,"to":"2026-06-30","ref":"TT 111/2013/TT-BTC Điều 25.1.i — khấu trừ 10% khoản chi từ 2 triệu đồng/lần"},"post":true}
+{"fn":"getTaxRule","args":["pit.casualThreshold","2026-07-01"],"ok":{"key":"pit.casualThreshold","value":{"threshold":5000000,"rate":10},"from":"2026-07-01","to":null,"ref":"NĐ 253/2026/NĐ-CP Điều 50.2 — khấu trừ 10% khoản chi từ 5 triệu đồng/lần"},"post":true}
+{"fn":"getTaxRule","args":["ins.rates","2026-05-01"],"ok":{"key":"ins.rates","value":{"employer":{"bhxh":17.5,"bhyt":3,"bhtn":1,"kpcd":2},"employee":{"bhxh":8,"bhyt":1.5,"bhtn":1}},"from":null,"to":null,"ref":"Luật BHXH 41/2024/QH15; Luật BHYT; Luật Việc làm; Luật Công đoàn — tổng 32% (+ KPCĐ 2%); lao động nước ngoài không đóng BHTN"},"post":true}
+{"fn":"getTaxRule","args":["ins.caps","2026-06-30"],"ok":{"key":"ins.caps","value":{"bhxhBhyt":46800000,"bhtnRegionMultiplier":20},"from":null,"to":"2026-06-30","ref":"NĐ 73/2024/NĐ-CP (lương cơ sở 2,34 triệu) × 20"},"post":true}
+{"fn":"getTaxRule","args":["ins.caps","2026-07-01"],"ok":{"key":"ins.caps","value":{"bhxhBhyt":50600000,"bhtnRegionMultiplier":20},"from":"2026-07-01","to":null,"ref":"NĐ 161/2026/NĐ-CP (lương cơ sở 2,53 triệu) × 20"},"post":true}
+{"fn":"getTaxRule","args":["ins.regionMinWage","2026-12-31"],"ok":{"key":"ins.regionMinWage","value":{"I":5310000,"II":4730000,"III":4140000,"IV":3700000},"from":"2026-01-01","to":"2026-12-31","ref":"NĐ 293/2025/NĐ-CP"},"post":true}
+{"fn":"getTaxRule","args":["ins.regionMinWage","2027-01-01"],"ok":{"key":"ins.regionMinWage","value":{"I":5700000,"II":5080000,"III":4450000,"IV":4040000},"from":"2027-01-01","to":null,"ref":"NĐ 399/2026/NĐ-CP"},"post":true}
+{"fn":"getTaxRule","args":["holidays","2026-03-01"],"ok":{"key":"holidays","from":"2026-01-01","to":"2026-12-31","ref":"BLLĐ 2019 Điều 112; NQ 28/2026/QH16 Điều 2 (24/11); lịch nghỉ công chức 2026 (01–04/01, Tết 14–22/02, Quốc khánh 29/8–02/9)","value":[{"date":"2026-01-01","name":"Tết Dương lịch"},{"date":"2026-01-02","name":"Nghỉ hoán đổi Tết Dương lịch (làm bù thứ Bảy 10/01)"},{"date":"2026-02-16","name":"Tết Nguyên đán"},{"date":"2026-02-17","name":"Tết Nguyên đán (mùng 1)"},{"date":"2026-02-18","name":"Tết Nguyên đán"},{"date":"2026-02-19","name":"Tết Nguyên đán"},{"date":"2026-02-20","name":"Tết Nguyên đán"},{"date":"2026-04-27","name":"Nghỉ bù Giỗ Tổ Hùng Vương"},{"date":"2026-04-30","name":"Ngày Chiến thắng"},{"date":"2026-05-01","name":"Quốc tế Lao động"},{"date":"2026-08-31","name":"Nghỉ hoán đổi Quốc khánh (làm bù thứ Bảy 22/08)"},{"date":"2026-09-01","name":"Quốc khánh (ngày liền kề)"},{"date":"2026-09-02","name":"Quốc khánh"},{"date":"2026-11-24","name":"Ngày Văn hóa Việt Nam"}]},"post":true}
+{"fn":"getTaxRule","args":["holidays","2025-03-01"],"ok":{"key":"holidays","from":"2025-01-01","to":"2025-12-31","ref":"Bộ luật Lao động 2019 Điều 112; thông báo nghỉ lễ 2025","value":[{"date":"2025-01-01","name":"Tết Dương lịch"},{"date":"2025-01-27","name":"Tết Nguyên đán"},{"date":"2025-01-28","name":"Tết Nguyên đán"},{"date":"2025-01-29","name":"Tết Nguyên đán (mùng 1)"},{"date":"2025-01-30","name":"Tết Nguyên đán"},{"date":"2025-01-31","name":"Tết Nguyên đán"},{"date":"2025-04-07","name":"Giỗ Tổ Hùng Vương (10/3 âm lịch)"},{"date":"2025-04-30","name":"Ngày Chiến thắng"},{"date":"2025-05-01","name":"Quốc tế Lao động"},{"date":"2025-09-01","name":"Quốc khánh (ngày liền kề)"},{"date":"2025-09-02","name":"Quốc khánh"}]},"post":true}
+{"fn":"getTaxRule","args":["cit.exemptRevenue","2026-12-31"],"ok":{"key":"cit.exemptRevenue","value":1000000000,"from":"2026-01-01","to":null,"ref":"NĐ 141/2026/NĐ-CP Điều 2 (thêm khoản 15 Điều 4 NĐ 320/2025) — DN tổng doanh thu năm ≤ 01 tỷ được miễn thuế TNDN, không tạm nộp"},"post":true}
+{"fn":"getTaxRule","args":["cit.exemptRevenue","2025-12-31"],"ok":null,"post":true}
+{"fn":"getTaxRule","args":["pit.brackets","2026-03-31"],"ok":{"key":"pit.brackets","value":[{"upTo":10000000,"rate":5},{"upTo":30000000,"rate":10},{"upTo":60000000,"rate":20},{"upTo":100000000,"rate":30},{"upTo":null,"rate":35}],"from":"2026-01-01","to":null,"ref":"Luật Thuế TNCN 109/2025/QH15 Điều 9, Điều 29.2 — biểu 5 bậc từ kỳ tính thuế 2026"},"post":true}
+{"fn":"getTaxRule","args":["pit.brackets","2026-01-05"],"ok":{"key":"pit.brackets","value":[{"upTo":10000000,"rate":5},{"upTo":30000000,"rate":10},{"upTo":60000000,"rate":20},{"upTo":100000000,"rate":30},{"upTo":null,"rate":35}],"from":"2026-01-01","to":null,"ref":"Luật Thuế TNCN 109/2025/QH15 Điều 9, Điều 29.2 — biểu 5 bậc từ kỳ tính thuế 2026"},"post":true}
+{"fn":"getTaxRule","args":["vat.cashThreshold",{"$date":"2025-06-30T17:30:00.000Z"}],"ok":{"key":"vat.cashThreshold","value":5000000,"from":"2025-07-01","to":null,"ref":"NĐ 181/2025/NĐ-CP Điều 26; NĐ 320/2025 Điều 9.1.c (chi phí TNDN) — từ 05 triệu đồng trở lên đã gồm thuế"},"post":true}
+{"fn":"getTaxRule","args":["vat.cashThreshold",{"$date":"2025-06-30T16:59:59.999Z"}],"ok":{"key":"vat.cashThreshold","value":20000000,"from":null,"to":"2025-06-30","ref":"TT 219/2013/TT-BTC Điều 15 — từ 20 triệu đồng trở lên"},"post":true}
+{"fn":"getTaxRule","args":["holidays",{"$date":"2026-12-31T23:00:00.000Z"}],"ok":{"key":"holidays","from":"2027-01-01","to":"2027-12-31","ref":"BLLĐ 2019 Điều 112; NQ 28/2026/QH16 Điều 2; Bộ Nội vụ thông báo lịch nghỉ Tết, Quốc khánh 2027 (10/2026)","value":[{"date":"2027-01-01","name":"Tết Dương lịch"},{"date":"2027-02-04","name":"Tết Nguyên đán"},{"date":"2027-02-05","name":"Tết Nguyên đán"},{"date":"2027-02-08","name":"Tết Nguyên đán"},{"date":"2027-02-09","name":"Tết Nguyên đán"},{"date":"2027-02-10","name":"Tết Nguyên đán"},{"date":"2027-04-16","name":"Giỗ Tổ Hùng Vương (10/3 âm lịch — tính theo âm lịch, chưa có thông báo)"},{"date":"2027-04-30","name":"Ngày Chiến thắng"},{"date":"2027-05-03","name":"Nghỉ bù Quốc tế Lao động (01/5 là thứ Bảy)"},{"date":"2027-09-02","name":"Quốc khánh"},{"date":"2027-09-03","name":"Quốc khánh (ngày liền kề)"},{"date":"2027-11-24","name":"Ngày Văn hóa Việt Nam"}]},"post":true}
+{"fn":"getTaxRule","args":["holidays",{"$date":"Invalid"}],"ok":null,"post":true}
