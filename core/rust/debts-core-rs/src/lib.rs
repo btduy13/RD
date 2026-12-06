@@ -97,10 +97,7 @@ pub fn accumulate_debt_entry_lines(
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "1".to_string(),
-            serde_json::to_value(&counters).map_err(|e| e.to_string())?,
-        );
+        after.insert("1".to_string(), counters);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
@@ -170,14 +167,11 @@ pub fn voucher_debt_entries(st: String, v: String) -> napi::Result<String> {
         let mut v = crate::js::from_json(&v)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::voucher_debt_entries(st, &mut v) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "1".to_string(),
-            serde_json::to_value(&v).map_err(|e| e.to_string())?,
-        );
+        after.insert("1".to_string(), v);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
@@ -193,14 +187,11 @@ pub fn voucher_ledger_amounts(st: String, v: String, debt_role: String) -> napi:
         let debt_role = crate::js::from_json(&debt_role)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::voucher_ledger_amounts(st, &mut v, debt_role) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "1".to_string(),
-            serde_json::to_value(&v).map_err(|e| e.to_string())?,
-        );
+        after.insert("1".to_string(), v);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
@@ -222,14 +213,11 @@ pub fn prior_debt_counters_for(
         let from_date = crate::js::from_json(&from_date)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::prior_debt_counters_for(&mut st, partner_id, partner_type, from_date) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&st).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), st);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
@@ -270,14 +258,11 @@ pub fn partner_debt_balances(
         let to_date = crate::js::from_json(&to_date)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::partner_debt_balances(&mut st, from_date, to_date) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&st).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), st);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )

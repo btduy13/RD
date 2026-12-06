@@ -30,15 +30,17 @@
 mod jsx;
 mod pinned;
 
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
 use crate::js;
 use jsx::{
-    array_index, bigint_marker, date_marker, eq_literal, get, get_if_truthy, is_nullish,
-    is_undefined, iterable_or_empty, js_set, js_string, math_max, num_marker, own_keys, strict_eq,
-    to_number, to_string_units, truthy, type_error, undefined, units, units_start_with, units_str,
+    array_index, bigint_marker, date_marker, eq_literal, get, get_if_truthy, get_ref, is_nullish,
+    is_undefined, iterable_or_empty, iterable_or_empty_ref, js_set, js_string, math_max,
+    num_marker, own_keys, strict_eq, to_number, to_string_units, truthy, type_error, undefined,
+    undefined_ref, units, units_start_with, units_str,
 };
 
 type Units = Vec<u16>;
@@ -318,6 +320,16 @@ fn soft(v: &Value, key: &str) -> Value {
         undefined()
     } else {
         get(v, key).unwrap_or_else(|_| undefined())
+    }
+}
+
+/// `soft`, lending the value instead of copying it. `st.vouchers` is most of the state, and the
+/// walks over it only read.
+fn soft_ref<'a>(v: &'a Value, key: &str) -> Cow<'a, Value> {
+    if is_nullish(v) {
+        Cow::Borrowed(undefined_ref())
+    } else {
+        get_ref(v, key).unwrap_or(Cow::Borrowed(undefined_ref()))
     }
 }
 
@@ -908,35 +920,38 @@ fn sum_account_movements(
     to: &Value,
 ) -> Result<(f64, f64, f64), String> {
     let (mut before_net, mut debit, mut credit) = (0.0, 0.0, 0.0);
-    let tt133 = !is_tt99_family(&soft(st, "accountingStandard"));
-    let balances = soft(st, "initialBalances");
+    // Every read here only looks, so it lends: `computeAccountBalance` walks the whole state and
+    // copying a voucher's entries per account would copy the state many times over.
+    let tt133 = !is_tt99_family(&soft_ref(st, "accountingStandard"));
+    let balances = soft_ref(st, "initialBalances");
     let balances = if truthy(&balances) {
         balances
     } else {
-        Value::Object(Map::new())
+        Cow::Owned(Value::Object(Map::new()))
     };
     for key in own_keys(&balances)? {
-        let ob = get(&balances, &key)?;
+        let ob = get_ref(&balances, &key)?;
         let mapped = match (tt133, key.as_str()) {
             (true, "244") => "1386".to_string(),
             (true, "344") => "3386".to_string(),
             _ => key.clone(),
         };
         if truthy(&ob) && matches(&units(&mapped)) {
-            let sign = if eq_literal(&get(&ob, "type")?, "credit") {
+            let sign = if eq_literal(&*get_ref(&ob, "type")?, "credit") {
                 -1.0
             } else {
                 1.0
             };
-            before_net += sign * or0(&get(&ob, "balance")?);
+            before_net += sign * or0(&*get_ref(&ob, "balance")?);
         }
     }
-    for v in iterable_or_empty(&soft(st, "vouchers"), "(st && st.vouchers) || []")? {
-        if !truthy(&v) || !soft(&v, "entries").is_array() {
+    let all = soft_ref(st, "vouchers");
+    for v in iterable_or_empty_ref(&all, "(st && st.vouchers) || []")? {
+        if !truthy(v) || !soft_ref(v, "entries").is_array() {
             continue;
         }
         let date = {
-            let read = soft(&v, "date");
+            let read = soft_ref(v, "date");
             if truthy(&read) {
                 s(&read)
             } else {
@@ -947,22 +962,23 @@ fn sum_account_movements(
             continue;
         }
         let before = truthy(from) && units_lt(&date, from);
-        let Value::Array(entries) = get(&v, "entries")? else {
+        let entries = get_ref(v, "entries")?;
+        let Value::Array(entries) = &*entries else {
             continue;
         };
-        for e in &entries {
+        for e in entries {
             if !truthy(e) {
                 continue;
             }
-            let amount = or0(&get(e, "amount")?);
-            if matches(trim(&nullish_as_empty(&get(e, "debit")?))) {
+            let amount = or0(&*get_ref(e, "amount")?);
+            if matches(trim(&nullish_as_empty(&*get_ref(e, "debit")?))) {
                 if before {
                     before_net += amount;
                 } else {
                     debit += amount;
                 }
             }
-            if matches(trim(&nullish_as_empty(&get(e, "credit")?))) {
+            if matches(trim(&nullish_as_empty(&*get_ref(e, "credit")?))) {
                 if before {
                     before_net -= amount;
                 } else {
@@ -1237,7 +1253,7 @@ struct VoucherPartnerResolver {
 }
 
 fn create_state_voucher_partner_resolver(st: &Value) -> Result<VoucherPartnerResolver, String> {
-    let partners = soft(st, "partners");
+    let partners = soft_ref(st, "partners");
     let mut out = VoucherPartnerResolver {
         ids: HashSet::new(),
         id_by_upper: StrMap::default(),
@@ -1245,11 +1261,11 @@ fn create_state_voucher_partner_resolver(st: &Value) -> Result<VoucherPartnerRes
         lookup: build_partner_lookup(&partners)?,
         has_state: truthy(st),
     };
-    let list = match &partners {
-        Value::Array(items) => items.clone(),
-        _ => Vec::new(),
+    let list: &[Value] = match &*partners {
+        Value::Array(items) => items,
+        _ => &[],
     };
-    for p in &list {
+    for p in list {
         if !truthy(p) {
             continue;
         }
@@ -2053,6 +2069,15 @@ const NEGATIVE_STOCK_DESC: &str = "Điều chỉnh giá vốn xuất kho âm";
 fn method_array(v: &Value, expr: &str, method: &str) -> Result<Vec<Value>, String> {
     match v {
         Value::Array(items) => Ok(items.clone()),
+        _ if is_nullish(v) => Err(jsx::read_of(v, method)),
+        _ => Err(type_error(&format!("{expr}.{method} is not a function"))),
+    }
+}
+
+/// `method_array` for a walk that only reads the elements.
+fn method_array_ref<'a>(v: &'a Value, expr: &str, method: &str) -> Result<&'a [Value], String> {
+    match v {
+        Value::Array(items) => Ok(items),
         _ if is_nullish(v) => Err(jsx::read_of(v, method)),
         _ => Err(type_error(&format!("{expr}.{method} is not a function"))),
     }
@@ -3415,20 +3440,21 @@ fn recalculate_state(st: &mut Value) -> Result<Value, String> {
     let mut ap_advances: HashMap<String, Fifo> = HashMap::new();
     let mut writes: Vec<(usize, Value)> = Vec::new();
 
-    for p in iterable_or_empty(&get(st, "partners")?, "(st.partners || []).forEach")? {
-        let key = units_str(&s(&get(&p, "id")?));
-        let openings = get(st, "partnerOpeningBalances")?;
+    let partners = get_ref(st, "partners")?;
+    for p in iterable_or_empty_ref(&partners, "(st.partners || []).forEach")? {
+        let key = units_str(&s(&*get_ref(p, "id")?));
+        let openings = get_ref(st, "partnerOpeningBalances")?;
         let bag = if truthy(&openings) {
             openings
         } else {
-            Value::Object(Map::new())
+            Cow::Owned(Value::Object(Map::new()))
         };
-        let op = get(&bag, &key)?;
+        let op = get_ref(&bag, &key)?;
         if !truthy(&op) {
             continue;
         }
-        let net = or0(&get(&op, "debit")?) - or0(&get(&op, "credit")?);
-        let supplier = eq_literal(&get(&p, "type")?, "supplier");
+        let net = or0(&*get_ref(&op, "debit")?) - or0(&*get_ref(&op, "credit")?);
+        let supplier = eq_literal(&*get_ref(p, "type")?, "supplier");
         // Opening amounts follow the same account and role as the partner ledger.
         let slot = if supplier {
             (0.0, math_max(-net, 0.0))
@@ -3451,15 +3477,16 @@ fn recalculate_state(st: &mut Value) -> Result<Value, String> {
 
     // A payment that debits 331 for a partner in a customer role reads as a debit of 131.
     let mut partner_type: HashMap<String, Value> = HashMap::new();
-    for p in iterable_or_empty(&get(st, "partners")?, "(st.partners || []).forEach")? {
-        if truthy(&p) {
-            partner_type.insert(units_str(&s(&get(&p, "id")?)), get(&p, "type")?);
+    let partners = get_ref(st, "partners")?;
+    for p in iterable_or_empty_ref(&partners, "(st.partners || []).forEach")? {
+        if truthy(p) {
+            partner_type.insert(units_str(&s(&*get_ref(p, "id")?)), get(p, "type")?);
         }
     }
     let mut genuine331: HashSet<String> = HashSet::new();
     for v in vouchers_of(st) {
-        let entries = get(v, "entries")?;
-        if !truthy(&entries) || strict_eq(&get(&entries, "length")?, &num(0.0)) {
+        let entries = get_ref(v, "entries")?;
+        if !truthy(&entries) || strict_eq(&*get_ref(&entries, "length")?, &num(0.0)) {
             continue;
         }
         let pid = partner_resolver.resolve(v)?;
@@ -3467,12 +3494,12 @@ fn recalculate_state(st: &mut Value) -> Result<Value, String> {
             continue;
         }
         let kind = get(v, "type")?;
-        for e in method_array(&entries, "v.entries", "some")? {
-            if !truthy(&e) {
+        for e in method_array_ref(&entries, "v.entries", "some")? {
+            if !truthy(e) {
                 continue;
             }
-            let credit = get(&e, "credit")?;
-            let debit = get(&e, "debit")?;
+            let credit = get(e, "credit")?;
+            let debit = get(e, "debit")?;
             let hit = (truthy(&credit) && units_start_with(&s(&credit), "331"))
                 || (!eq_literal(&kind, "payment")
                     && truthy(&debit)
@@ -3494,8 +3521,8 @@ fn recalculate_state(st: &mut Value) -> Result<Value, String> {
                 || eq_literal(&kind, "purchase")
                 || eq_literal(&kind, "sales_return")
                 || eq_literal(&kind, "purchase_return");
-            let entries = get(v, "entries")?;
-            if !truthy(&entries) || strict_eq(&get(&entries, "length")?, &num(0.0)) {
+            let entries = get_ref(v, "entries")?;
+            if !truthy(&entries) || strict_eq(&*get_ref(&entries, "length")?, &num(0.0)) {
                 if is_debt {
                     writes.push((i, num(0.0)));
                 }
@@ -3505,10 +3532,10 @@ fn recalculate_state(st: &mut Value) -> Result<Value, String> {
             let key = units_str(&pid);
             let (mut debit131, mut credit131) = (0.0, 0.0);
             let (mut debit331, mut credit331) = (0.0, 0.0);
-            for e in method_array(&entries, "v.entries", "forEach")? {
-                let amount = or0(&get(&e, "amount")?);
-                let read_debit = get(&e, "debit")?;
-                let read_credit = get(&e, "credit")?;
+            for e in method_array_ref(&entries, "v.entries", "forEach")? {
+                let amount = or0(&*get_ref(e, "amount")?);
+                let read_debit = get(e, "debit")?;
+                let read_credit = get(e, "credit")?;
                 let debit = if truthy(&read_debit) {
                     s(&read_debit)
                 } else {

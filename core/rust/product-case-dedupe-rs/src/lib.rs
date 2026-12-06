@@ -80,14 +80,11 @@ pub fn dedupe_product_catalog_on_state(state_obj: String, options: String) -> na
         let options = crate::js::from_json(&options)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::dedupe_product_catalog_on_state(&mut state_obj, options) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&state_obj).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), state_obj);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
@@ -102,14 +99,11 @@ pub fn clean_garbage_products(state_obj: String, options: String) -> napi::Resul
         let options = crate::js::from_json(&options)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::clean_garbage_products(&mut state_obj, options) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&state_obj).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), state_obj);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )

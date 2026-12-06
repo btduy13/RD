@@ -58,14 +58,11 @@ pub fn touch_entity_updated_at(entity: String) -> napi::Result<String> {
         let mut entity = crate::js::from_json(&entity)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::touch_entity_updated_at(&mut entity) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&entity).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), entity);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
@@ -80,14 +77,11 @@ pub fn prune_resolved_deletion_markers(current_state: String, now: String) -> na
         let now = crate::js::from_json(&now)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::prune_resolved_deletion_markers(&mut current_state, now) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&current_state).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), current_state);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )

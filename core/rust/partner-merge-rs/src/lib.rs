@@ -42,10 +42,7 @@ pub fn merge_partner_opening_balance(
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&st).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), st);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
@@ -67,14 +64,11 @@ pub fn merge_partner_records_in_state(
         let options = crate::js::from_json(&options)?;
         let (ret, error): (serde_json::Value, Option<String>) =
             match port::merge_partner_records_in_state(&mut st, source_id, target_id, options) {
-                Ok(out) => (serde_json::to_value(&out).map_err(|e| e.to_string())?, None),
+                Ok(out) => (out, None),
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&st).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), st);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )

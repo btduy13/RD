@@ -192,10 +192,7 @@ pub fn ensure_remaining_debt(v: String) -> napi::Result<String> {
                 Err(e) => (crate::js::undefined(), Some(e)),
             };
         let mut after = serde_json::Map::new();
-        after.insert(
-            "0".to_string(),
-            serde_json::to_value(&v).map_err(|e| e.to_string())?,
-        );
+        after.insert("0".to_string(), v);
         crate::js::to_json(
             &serde_json::json!({ "ret": ret, "after": after, "error": error, "stdout": String::new() }),
         )
