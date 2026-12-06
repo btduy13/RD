@@ -11,6 +11,15 @@
       "switch": "RUST_ANYTHING_UNIT_TAX_RULES",
       "unit": "tax-rules.js",
       "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\tax-rules-rs\\shadow\\tax-rules.shadow.ts"
+    },
+    {
+      "name": "chart-of-accounts",
+      "crate": "chart-of-accounts-rs",
+      "path": "../chart-of-accounts-rs",
+      "commands": [],
+      "switch": "RUST_ANYTHING_UNIT_CHART_OF_ACCOUNTS",
+      "unit": "chart-of-accounts.js",
+      "shadow": "D:\\RD\\.claude\\worktrees\\pull-latest-code-859f65\\core\\rust\\chart-of-accounts-rs\\shadow\\chart-of-accounts.shadow.ts"
     }
   ],
   "kind": "library",

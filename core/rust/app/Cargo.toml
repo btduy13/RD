@@ -10,5 +10,6 @@ path = "src/lib.rs"
 
 [dependencies]
 tax-rules-rs = { path = "../tax-rules-rs" }
+chart-of-accounts-rs = { path = "../chart-of-accounts-rs" }
 
 [workspace]

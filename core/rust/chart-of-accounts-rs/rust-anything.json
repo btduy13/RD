@@ -1,0 +1,115 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "chart-of-accounts.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "chart-of-accounts-rs",
+  "exports": [
+    {
+      "name": "normalizeAccountingStandard",
+      "file": "chart-of-accounts.js",
+      "line": 9,
+      "params": [
+        {
+          "name": "std",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isTT99Family",
+      "file": "chart-of-accounts.js",
+      "line": 13,
+      "params": [
+        {
+          "name": "std",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getChartOfAccounts",
+      "file": "chart-of-accounts.js",
+      "line": 368,
+      "params": [
+        {
+          "name": "std",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getAccountName",
+      "file": "chart-of-accounts.js",
+      "line": 376,
+      "params": [
+        {
+          "name": "code",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "std",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isValidAccount",
+      "file": "chart-of-accounts.js",
+      "line": 384,
+      "params": [
+        {
+          "name": "code",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "std",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "scaffold"
+}
