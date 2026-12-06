@@ -91,7 +91,10 @@
   }
 
   function report(key, unit, name, js, rust, micros) {
-    const row = (stats.byExport[key] ||= { same: 0, differ: 0 });
+    // jsMs: the JS export's own run; rustMs: the port's run in Tauri, JSON parse of the arguments included.
+    const row = (stats.byExport[key] ||= { same: 0, differ: 0, jsMs: 0, rustMs: 0 });
+    row.jsMs += js.ms;
+    row.rustMs += (micros || 0) / 1000;
     const parts = [["error", errorKind(js.error), errorKind(rust.error)], ["ret", js.ret, rust.ret]];
     (js.after || []).forEach((a, i) => parts.push([`after[${i}]`, a, rust.after[i]]));
     const diff = parts.find(([, a, b]) => a !== b);
@@ -148,6 +151,7 @@
       let js = null;
       try {
         js = jsOutcome(ret, error, args, sent, changed);
+        js.ms = t2 - t1;
       } catch {
         nextAt[key] = Infinity;
       }
