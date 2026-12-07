@@ -1,0 +1,480 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giao diện RD Rust</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a decision sheet for an accounting desktop app
+   IDEA one real screen (Hoá đơn bán) drawn three ways, like a studio comp board
+   PICTURE the live 1280x780 app mockup, scaled to fit, clickable and keyboard-driven
+   COLOUR page stays neutral white/ink; each mockup carries its own palette and dark mode
+   TYPE system UI for the sheet; IBM Plex Sans, Be Vietnam Pro, Archivo inside the mockups
+   LAYOUT title + picker row, mockup full width, widgets + tokens in two columns, compare table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131518);--ink:light-dark(#16181b,#ebecee);--mut:light-dark(#5c626a,#a1a7af);--line:light-dark(#e3e5e8,#2b2f35);--soft:light-dark(#f4f5f6,#1b1e22)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+table{font:inherit;color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-size:clamp(32px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:700}
+.lede{color:var(--mut);max-width:70ch;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1 1 640px}
+.pick button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.pick button:hover{border-color:var(--mut)}
+.pick button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pick button:focus-visible,.mode button:focus-visible,.stage:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dots{grid-row:span 2;display:flex;gap:3px;align-items:center}
+.dots i{width:9px;height:30px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.25)}
+.pick b{font-size:17px}
+.pick small{color:var(--mut);font-size:13.5px;line-height:1.35}
+.mode{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:center}
+.mode button{all:unset;cursor:pointer;padding:10px 16px;font-size:15px}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stage{position:relative;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft)}
+.frame{position:absolute;left:0;top:0;transform-origin:0 0}
+.note{font-size:13.5px;color:var(--mut);margin:8px 0 0}
+.duo{display:grid;gap:28px}
+@media(min-width:980px){.duo{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+h3{font-size:22px;letter-spacing:-.01em;margin:0 0 12px}
+.scroll{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-size:15px;border-bottom:2px solid var(--ink)}
+.cmp tbody th{font-weight:500;color:var(--mut);width:24%}
+.cmp td.on{background:var(--soft);font-weight:600}
+@media(max-width:700px){.pick{grid-template-columns:1fr}}
+
+/* ---------- shared widgets (frame + sheet) ---------- */
+.f,.f-sheet{background:var(--b);color:var(--i);font:14px/1.4 var(--ff);font-variant-numeric:tabular-nums}
+.ic{flex:none}
+.btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font:500 14px/1 var(--ff);padding:9px 14px;border-radius:var(--r);border:1px solid var(--l2);color:var(--i);background:var(--p);white-space:nowrap}
+.btn:hover{border-color:var(--i)}
+.btn.pri{background:var(--a);color:var(--ai);border-color:var(--a)}
+.btn.dan{color:var(--ba)}
+.btn.gh{border-color:transparent;background:transparent}
+.btn.dpri{background:var(--ba);border-color:var(--ba);color:#fff}
+.btn:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.kbd{display:none}
+.seg{display:inline-flex;border:1px solid var(--l2);border-radius:var(--r);overflow:hidden;flex:none}
+.seg button{all:unset;cursor:pointer;padding:6px 12px;font:500 13px/1.2 var(--ff);color:var(--m)}
+.seg button[aria-pressed=true]{background:var(--i);color:var(--b)}
+.bd{display:inline-flex;align-items:center;gap:5px;font:600 12.5px/1 var(--ff);padding:4px 8px;border-radius:var(--r);white-space:nowrap}
+.bd-posted{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.bd-unpaid{color:var(--wa);background:color-mix(in srgb,var(--wa) 15%,transparent)}
+.bd-overdue{color:var(--ba);background:color-mix(in srgb,var(--ba) 14%,transparent)}
+.bd-draft{color:var(--m);border:1px dashed var(--l2)}
+.in{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--l2);border-radius:var(--r);background:var(--p);color:var(--i);font:15px var(--ff);white-space:nowrap;overflow:hidden}
+.in.money{justify-content:flex-end}
+.in .ph{color:var(--m);overflow:hidden;text-overflow:ellipsis}
+.in.err{border-color:var(--ba)}
+.help{font-size:12.5px;color:var(--m)}
+.help.err{color:var(--ba)}
+.chk{display:inline-flex;gap:8px;align-items:center}
+.box{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--l2);display:grid;place-items:center}
+.box.on{background:var(--a);border-color:var(--a);color:var(--ai)}
+.tog{width:36px;height:20px;border-radius:20px;background:var(--a);position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:2px;left:18px;width:16px;height:16px;border-radius:50%;background:var(--ai)}
+.toast{display:flex;gap:12px;align-items:center;background:var(--i);color:var(--b);padding:10px 14px;border-radius:var(--r);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.toast button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.dlg{width:400px;max-width:100%;background:var(--p);color:var(--i);border-radius:max(var(--r),6px);padding:20px;border:1px solid var(--l2);box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.dlg h4{margin:0 0 6px;font-size:18px}
+.dlg p{margin:0 0 16px;color:var(--m);font-size:14px;line-height:1.5}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dotg{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3fcf8e;margin-right:6px;flex:none}
+
+/* ---------- sheet ---------- */
+.f-sheet{border:1px solid var(--l2);border-radius:12px;padding:20px;display:grid;gap:18px}
+.srow{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.srow{grid-template-columns:104px minmax(0,1fr);align-items:start}}
+.lab{font-size:13px;color:var(--m);padding-top:8px}
+.items{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.fld{display:grid;gap:5px}
+.fld>span:first-child{font-size:13px;color:var(--m)}
+.tok{border:1px solid var(--l2);border-radius:12px;padding:20px;background:var(--b);color:var(--i);font-family:var(--ff)}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sw i{display:block;height:54px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.3)}
+.sw b{display:block;font-size:13px;margin-top:6px}
+.sw code{font:12.5px/1.2 var(--ff);color:var(--m)}
+.spec{font-size:30px;font-weight:600;letter-spacing:-.01em;margin:16px 0 2px;line-height:1.15}
+.pan{font-size:16px;margin:0 0 14px;color:var(--m)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px;font-size:14px}
+.meta dt{color:var(--m)}
+.meta dd{margin:0;font-weight:600}
+.tok h4{font-size:15px;margin:14px 0 4px}
+.tok ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+@media(max-width:520px){.sw{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---------- frame base ---------- */
+.f{position:relative;width:1280px;height:780px;display:grid;grid-template-columns:var(--sbw) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+.f .sb{background:var(--c);color:var(--ci);display:flex;flex-direction:column;min-height:0}
+.f nav{display:flex;flex-direction:column}
+.f nav a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;cursor:default;white-space:nowrap}
+.f .main{display:flex;flex-direction:column;min-height:0}
+.f .work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) var(--pw)}
+.f .list{display:flex;flex-direction:column;min-height:0;background:var(--p)}
+.f .tw{flex:1;min-height:0;overflow:auto}
+.f table{width:100%;border-collapse:collapse;table-layout:fixed}
+.f th,.f td{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:var(--rh);padding:0 10px}
+.f .n{text-align:right}
+.f tbody tr[data-row]{cursor:pointer}
+.f .pane{min-height:0;overflow:auto;background:var(--p)}
+.f .pane th{height:28px;font-size:12px;color:var(--m);font-weight:600;border-bottom:1px solid var(--l2);padding:0 6px}
+.f .pane td{height:auto;padding:6px;border-bottom:1px solid var(--l);font-size:13.5px}
+.f .pane .it td:first-child{white-space:normal;line-height:1.3}
+.f .pane td small{display:block;color:var(--m);font-size:12px;white-space:normal}
+.f h4{margin:16px 0 6px;font-size:13px;color:var(--m);font-weight:600}
+.f .pg{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;color:var(--m);font-size:13px}
+.f .sp{flex:1}
+.f .scrim{position:absolute;inset:0;background:rgba(10,12,16,.42);display:grid;place-items:center;z-index:5}
+.f>.toast{position:absolute;right:22px;bottom:22px;z-index:6}
+.f .mut{color:var(--m)}
+
+/* ---------- Sổ cái ---------- */
+.t-ledger{--ff:"IBM Plex Sans",system-ui,sans-serif;--sbw:208px;--pw:388px;--b:#ffffff;--p:#ffffff;--c:#f1f6ef;--ci:#17233f;--cm:#5d6f68;--i:#17233f;--m:#566660;--l:#d6e4d0;--l2:#93b28e;--a:#b3122e;--ai:#ffffff;--a2:#2e6b4e;--s:#ebf4e6;--ok:#2e6b4e;--wa:#8a5d00;--ba:#b3122e;--r:2px;--rh:34px}
+.t-ledger[data-mode=dark]{--b:#0e1916;--p:#111f1b;--c:#0b1512;--ci:#e3ece6;--cm:#8fa69c;--i:#e6eee9;--m:#95a99f;--l:#22392f;--l2:#41665a;--a:#ff5b6f;--ai:#1a0007;--a2:#74c79c;--s:#173129;--ok:#74c79c;--wa:#e8b64a;--ba:#ff6b7c}
+.t-ledger .in{border:0;border-bottom:1.5px solid var(--l2);border-radius:0;padding:0 2px;background:transparent}
+.t-ledger .in.err{border-bottom-color:var(--ba)}
+.t-ledger .bd{border:1.5px solid currentColor;background:none;border-radius:3px;padding:3px 6px}
+.t-ledger .bd-posted{transform:rotate(-3deg)}
+.t-ledger .bd-draft{border-style:dashed;border-color:var(--l2)}
+.t-ledger .seg button[aria-pressed=true]{background:var(--a2);color:var(--b)}
+.f.t-ledger .sb{border-right:1px solid var(--l);padding:18px 0 0}
+.t-ledger .brand{display:flex;gap:11px;align-items:center;padding:0 18px 16px;border-bottom:3px double var(--l2)}
+.t-ledger .brand b{font-size:16px}
+.t-ledger .brand small{display:block;color:var(--cm);font-size:12px}
+.seal{width:36px;height:36px;border:2px solid var(--a);color:var(--a);border-radius:4px;display:grid;place-items:center;font-weight:700;font-size:14px;transform:rotate(-6deg);flex:none}
+.f.t-ledger nav a{padding:8px 18px;border-bottom:1px solid var(--l);font-size:14px}
+.f.t-ledger nav a.on{background:var(--b);font-weight:600}
+.f.t-ledger nav a.on::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--a)}
+.t-ledger .sbfoot{margin-top:auto;padding:12px 18px;font-size:12.5px;color:var(--cm);border-top:3px double var(--l2)}
+.t-ledger .sbfoot b{display:block;color:var(--ci);font-size:14px}
+.t-ledger .top{display:flex;align-items:center;gap:16px;padding:14px 24px 10px}
+.t-ledger .top h2{font-size:24px;margin:0;font-weight:600;letter-spacing:-.01em;flex:1}
+.t-ledger .find{width:250px}
+.t-ledger .tabs{display:flex;gap:2px;padding:0 24px;border-bottom:1px solid var(--l2)}
+.t-ledger .tabs a{padding:8px 14px;border:1px solid transparent;border-bottom:0;border-radius:4px 4px 0 0;color:var(--m);margin-bottom:-1px}
+.t-ledger .tabs a.on{border-color:var(--l2);background:var(--p);color:var(--i);font-weight:600}
+.t-ledger .kpis{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 24px 0;border:1px solid var(--l)}
+.t-ledger .kpi{padding:9px 14px}
+.t-ledger .kpi+.kpi{border-left:1px solid var(--l)}
+.t-ledger .kpi small{color:var(--m);font-size:12.5px;display:block}
+.t-ledger .kpi b{font-size:21px;font-weight:600;border-bottom:3px double var(--i);line-height:1.25}
+.f.t-ledger .work{gap:18px;padding:14px 24px 18px}
+.f.t-ledger .list{border:1px solid var(--l2)}
+.t-ledger .lt{display:flex;align-items:center;gap:12px;padding:8px 10px;border-bottom:1px solid var(--l2)}
+.t-ledger .cnt{margin-left:auto;color:var(--m);font-size:13px}
+.f.t-ledger .list th{font-weight:600;font-size:12.5px;color:var(--m);border-bottom:3px double var(--l2);height:32px}
+.f.t-ledger .list td{border-bottom:1px solid var(--l)}
+.f.t-ledger .list th,.f.t-ledger .list td{padding:0 8px}
+.f.t-ledger .list td+td,.f.t-ledger .list th+th{border-left:1px solid var(--l)}
+.f.t-ledger tr.on td{background:var(--s)}
+.f.t-ledger tr.on td:first-child{box-shadow:inset 3px 0 var(--a)}
+.f.t-ledger .pg{border-top:1px solid var(--l2)}
+.paper{border:1px solid var(--l2);padding:18px;position:relative;min-height:100%}
+.stamp{position:absolute;right:16px;top:16px;border:2.5px solid var(--a);color:var(--a);padding:5px 9px;font-weight:700;letter-spacing:.04em;transform:rotate(-8deg);border-radius:4px;font-size:13px;opacity:.9}
+.stamp.dr{border-style:dashed;color:var(--m);border-color:var(--l2);transform:none}
+.doc-t{display:block;font-size:19px;font-weight:700}
+.doc-n{color:var(--m);font-size:13px}
+.lines{display:grid;grid-template-columns:92px minmax(0,1fr);margin:12px 0 6px}
+.lines dt,.lines dd{padding:5px 0;border-bottom:1px dotted var(--l2);margin:0}
+.lines dt{color:var(--m);font-size:13px}
+.tot{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:10px;font-size:14px}
+.tot span{color:var(--m)}
+.tot b{text-align:right;font-weight:600}
+.tot .dbl{border-bottom:3px double var(--i);font-size:16px}
+.t-ledger .pane .acts{margin-top:16px;justify-content:flex-start}
+
+/* ---------- Bình minh ---------- */
+.t-dawn{--ff:"Be Vietnam Pro",system-ui,sans-serif;--sbw:228px;--pw:380px;--b:#eef3f7;--p:#ffffff;--c:#14213d;--ci:#eef3f7;--cm:#aebbd3;--i:#14213d;--m:#56637e;--l:#e2e9f1;--l2:#c3cfdd;--a:#e8541c;--ai:#ffffff;--a2:#f2b11b;--s:#fff1ea;--ok:#23875a;--wa:#a26a00;--ba:#cf3a2d;--r:12px;--rh:50px}
+.t-dawn[data-mode=dark]{--b:#0e182c;--p:#14213d;--c:#0a1324;--ci:#eef3f7;--cm:#8f9cb3;--i:#eef3f7;--m:#9fadc4;--l:#22314f;--l2:#3a4d73;--a:#f07a45;--ai:#14213d;--a2:#f2b11b;--s:#2b2c4a;--ok:#4cc38a;--wa:#f2b11b;--ba:#f58a82}
+.t-dawn .btn,.t-dawn .seg,.t-dawn .bd{border-radius:999px}
+.t-dawn .seg button[aria-pressed=true]{background:var(--a);color:var(--ai)}
+.t-dawn .bd{padding:5px 10px}
+.t-dawn .bd::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-dawn .bd-draft::before{background:none;border:1px solid currentColor}
+.f.t-dawn .sb{padding:18px 12px}
+.t-dawn .brand{display:flex;gap:10px;align-items:center;padding:2px 8px 20px}
+.t-dawn .brand b{font-size:16px;display:block}
+.t-dawn .brand small{color:var(--cm);font-size:12px}
+.f.t-dawn nav{gap:2px}
+.f.t-dawn nav a{padding:9px 12px;border-radius:10px;color:var(--cm);font-weight:500;font-size:14px}
+.f.t-dawn nav a.on{background:rgba(240,122,69,.2);color:#fff}
+.t-dawn .sbfoot{margin-top:auto;padding:12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px;color:var(--ci)}
+.t-dawn .sbfoot small{display:block;color:var(--cm);margin-top:2px}
+.hz{position:relative;margin:14px 18px 0;border-radius:18px;padding:18px 24px 34px;color:#eef3f7;background:linear-gradient(180deg,#0b1530 0%,#14213d 42%,#2b3458 66%,#8e4a45 88%,#e8541c 100%);overflow:hidden;display:flex;align-items:flex-start;gap:24px}
+.hz::after{content:"";position:absolute;right:70px;bottom:-54px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#ffe2a0 0 40%,#f2b11b 58%,rgba(242,177,27,0) 72%)}
+.hz h2{margin:0;font-size:26px;letter-spacing:-.01em;font-weight:700}
+.hz .per{color:#aebbd3;font-size:13.5px}
+.hk{display:flex;gap:30px;margin-left:auto;position:relative;z-index:1}
+.hk small{display:block;color:#c8d2e3;font-size:12.5px}
+.hk b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.t-dawn .tabs{display:flex;gap:6px;padding:14px 18px 0;align-items:center}
+.t-dawn .tabs a{padding:8px 15px;border-radius:999px;color:var(--m);font-weight:500}
+.t-dawn .tabs a.on{background:var(--i);color:var(--b)}
+.f.t-dawn .work{gap:16px;padding:12px 18px 18px}
+.f.t-dawn .list{border-radius:16px;border:1px solid var(--l);overflow:hidden}
+.t-dawn .lt{padding:12px 14px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--l)}
+.t-dawn .find{border-radius:999px;flex:1}
+.f.t-dawn .list th{font-size:12.5px;color:var(--m);font-weight:500;height:36px;border-bottom:1px solid var(--l)}
+.f.t-dawn .list td{border-bottom:1px solid var(--l)}
+.f.t-dawn .list td b,.f.t-dawn .list td small{display:block;overflow:hidden;text-overflow:ellipsis}
+.f.t-dawn .list td b{font-weight:600}
+.f.t-dawn .list td small{color:var(--m);font-size:12.5px;margin-top:1px}
+.f.t-dawn tr.on td{background:var(--s)}
+.f.t-dawn .pg{border-top:1px solid var(--l)}
+.f.t-dawn .pane{border-radius:16px;border:1px solid var(--l);padding:18px}
+.t-dawn .pane h3{margin:8px 0 2px;font-size:18px;line-height:1.25}
+.big{margin:14px 0 4px;padding:14px;border-radius:12px;background:var(--b)}
+.big small{display:block;color:var(--m);font-size:12.5px}
+.big b{display:block;font-size:30px;letter-spacing:-.02em;line-height:1.15}
+.big span{font-size:13px;color:var(--m)}
+.its,.jrs{list-style:none;margin:0;padding:0}
+.its li,.jrs li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--l)}
+.its li div{flex:1}
+.its b,.its small{display:block}
+.its small{color:var(--m);font-size:12.5px}
+.jrs li>span:nth-child(2){flex:1}
+.jrs small{display:block;color:var(--m);font-size:12px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;flex:none}
+.tag.no{background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--a)}
+.tag.co{background:color-mix(in srgb,var(--a2) 22%,transparent);color:var(--i)}
+.t-dawn .pane .acts{margin-top:16px}
+
+/* ---------- Bàn phím ---------- */
+.t-keys{--ff:"Archivo",system-ui,sans-serif;--sbw:52px;--pw:372px;--b:#ffffff;--p:#ffffff;--c:#1d2229;--ci:#e8ebef;--cm:#8a939e;--i:#14171b;--m:#59616b;--l:#e4e7eb;--l2:#c4cad2;--a:#1f5bff;--ai:#ffffff;--a2:#ffe45c;--s:#fff5b8;--ok:#13744a;--wa:#8c5c00;--ba:#c62828;--r:4px;--rh:28px;font-stretch:94%}
+.t-keys[data-mode=dark]{--b:#15191e;--p:#15191e;--c:#0d1014;--ci:#e6e9ed;--cm:#7d8792;--i:#e6e9ed;--m:#9aa3ad;--l:#262c34;--l2:#3b434e;--a:#7299ff;--ai:#0b1020;--s:#3a3415;--ok:#4fc58a;--wa:#e8bf4a;--ba:#ff7a7a}
+.t-keys .kbd{display:inline-block;font:600 11px/1 var(--ff);padding:3px 5px;border:1px solid var(--l2);border-radius:3px;color:var(--m);background:var(--b);margin-left:2px}
+.t-keys .btn.pri .kbd,.t-keys .btn.dpri .kbd{color:inherit;border-color:currentColor;background:transparent;opacity:.8}
+.t-keys .bd{font-size:11.5px;padding:3px 6px;border-radius:3px}
+.t-keys .seg button{padding:5px 10px}
+.f.t-keys{grid-template-rows:minmax(0,1fr) 26px}
+.f.t-keys .sb{align-items:center;padding:10px 0;gap:4px}
+.logo{width:32px;height:32px;border-radius:6px;background:var(--a);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;margin-bottom:10px}
+.f.t-keys nav{gap:2px}
+.f.t-keys nav a{width:36px;height:36px;justify-content:center;border-radius:6px;color:var(--cm)}
+.f.t-keys nav a.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 2px 0 #ffe45c}
+.t-keys .top{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-bottom:1px solid var(--l)}
+.crumb{display:flex;gap:6px;font-size:15px;white-space:nowrap}
+.crumb b{font-weight:600}
+.cmd{flex:1;max-width:470px;margin-left:16px;height:32px}
+.cmd .kbd{margin-left:auto}
+.per2{height:32px;font-size:14px}
+.tools{display:flex;gap:6px;align-items:center;padding:7px 14px;border-bottom:1px solid var(--l)}
+.utabs{display:flex;gap:2px;margin-right:10px}
+.utabs a{padding:6px 9px;color:var(--m);border-bottom:2px solid transparent;font-weight:500}
+.utabs a.on{color:var(--i);border-bottom-color:var(--a)}
+.t-keys .tools .btn{padding:6px 9px;font-size:13px}
+.f.t-keys .list{border-right:1px solid var(--l)}
+.f.t-keys .list table{font-stretch:82%}
+.f.t-keys .list th{font-size:12px;color:var(--m);font-weight:600;height:30px;border-bottom:1px solid var(--l2);background:var(--b);position:sticky;top:0;z-index:1}
+.f.t-keys .list td{border-bottom:1px solid var(--l);font-size:13.5px}
+.f.t-keys .list td+td,.f.t-keys .list th+th{border-left:1px solid var(--l)}
+.f.t-keys .list tfoot td{position:sticky;bottom:0;background:var(--b);border-top:1px solid var(--l2);font-weight:700}
+.f.t-keys tr.on td{background:var(--s)}
+.f.t-keys tr.on td:first-child{box-shadow:inset 3px 0 var(--a)}
+.itabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--l)}
+.itabs a{padding:9px 9px 7px;color:var(--m);border-bottom:2px solid transparent;font-weight:500}
+.itabs a.on{color:var(--i);border-bottom-color:var(--a)}
+.ib{padding:12px 14px}
+.khd{display:flex;align-items:center;gap:10px;font-size:17px}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);margin:10px 0 0;font-size:13.5px}
+.kv dt,.kv dd{margin:0;padding:5px 0;border-bottom:1px solid var(--l)}
+.kv dt{color:var(--m)}
+.kv dd.n{text-align:right}
+.f.t-keys .stat{grid-column:1/-1;display:flex;background:var(--c);color:var(--cm);font-size:12px}
+.f.t-keys .stat span{padding:0 12px;display:flex;align-items:center;border-right:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.f.t-keys .stat span.sp{border:0}
+.f.t-keys>.toast{bottom:40px}
+</style>
+
+<header class="band"><div class="wrap">
+<h1>Ba hướng giao diện cho RD</h1>
+<p class="lede">Cùng một màn hình Hoá đơn bán, cùng dữ liệu, vẽ theo ba hướng. Bấm vào một dòng, thử Ghi sổ, In phiếu, Xoá, hoặc bấm vào khung rồi dùng phím mũi tên, F9, Delete. Chọn một hướng để chốt theme và bộ widget.</p>
+<div class="bar">
+  <div class="pick" id="pick" role="group" aria-label="Chọn hướng thiết kế"></div>
+  <div class="mode" id="mode" role="group" aria-label="Chế độ của bản mẫu"><button data-mode="light">Sáng</button><button data-mode="dark">Tối</button></div>
+</div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="stage" id="stage" tabindex="0" aria-label="Bản mẫu giao diện, dùng phím mũi tên để chọn dòng"><div class="frame" id="frame"></div></div>
+  <p class="note">Khung 1280×780 (gần cỡ cửa sổ mặc định 1300×850) được thu nhỏ cho vừa màn hình. Mọi số liệu là dữ liệu mẫu.</p>
+</div></section>
+
+<section class="band"><div class="wrap duo">
+  <div><h3>Bộ widget</h3><div id="sheet"></div></div>
+  <div><h3>Màu, chữ và nhịp</h3><div id="tok"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h3>So sánh nhanh</h3>
+  <div class="scroll"><table class="cmp" id="cmp"></table></div>
+</div></section>
+
+<script>
+{
+const P={dash:'M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z',cart:'M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.7L21 8H6.2M9 20h.01M17 20h.01',coin:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.6 0-2.7.8-2.7 2s1 1.7 2.7 2 2.7.8 2.7 2-1.1 2-2.7 2c-1.1 0-2-.4-2.6-1.2M12 6.5V8M12 16v1.5',box:'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',users:'M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 19v-1.5a3.5 3.5 0 0 0-2.5-3.4M15.5 4.6a3 3 0 0 1 0 5.8',doc:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',wallet:'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4zM4 7V6a2 2 0 0 1 2-2h10M16 13.5h.01',chart:'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',tax:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',asset:'M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6',pay:'M3 7h18v10H3zM9.5 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M6 10v4M18 10v4',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5',plus:'M12 5v14M5 12h14',print:'M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z',trash:'M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3',check:'M5 12.5l4.5 4.5L19 7',edit:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4'};
+const ico=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>n.toLocaleString('vi-VN');
+const PT={cn:'Công nợ',tm:'Tiền mặt',nh:'Ngân hàng'},DEB={cn:'131',tm:'1111',nh:'1121'};
+const ST={posted:'Đã ghi sổ',unpaid:'Chưa thu',overdue:'Quá hạn',draft:'Nháp'};
+const ACC={'131':'Phải thu khách hàng','1111':'Tiền mặt','1121':'Tiền gửi ngân hàng','5111':'Doanh thu bán hàng hoá','33311':'Thuế GTGT đầu ra','632':'Giá vốn hàng bán','156':'Hàng hoá'};
+const NAV=[['dash','Tổng quan'],['cart','Mua hàng'],['coin','Bán hàng'],['box','Kho hàng'],['users','Khách hàng & NCC'],['doc','Quản lý công nợ'],['wallet','Quỹ tiền thu/chi'],['chart','Báo cáo kế toán'],['tax','Thuế & BCTC'],['asset','Tài sản & dự phòng'],['pay','Tiền lương'],['gear','Cài đặt']];
+const SUB=['Hoá đơn bán','Trả hàng','Báo giá','Mẫu chứng từ'];
+const V=[
+{no:'HĐB-0412',d:'03/12/2026',kh:'Công ty TNHH Thép Việt Hưng',dg:'Thép hộp mạ kẽm 40x80',pt:'cn',gv:41250000,st:'unpaid',it:[['Thép hộp mạ kẽm 40x80x1.4','cây',180,270000]]},
+{no:'HĐB-0411',d:'03/12/2026',kh:'Cửa hàng VLXD Minh Phát',dg:'Sơn ngoại thất 18L',pt:'tm',gv:9870000,st:'posted',it:[['Sơn ngoại thất 18L','thùng',5,2490000]]},
+{no:'HĐB-0410',d:'02/12/2026',kh:'Khách lẻ',dg:'Keo dán gạch, ke nhựa',pt:'tm',gv:820000,st:'posted',it:[['Keo dán gạch 25kg','bao',8,120000],['Ke nhựa 2mm','gói',20,11000]]},
+{no:'HĐB-0409',d:'02/12/2026',kh:'Công ty CP Xây dựng Hòa Bình An',dg:'Xi măng PCB40',pt:'nh',gv:9360000,st:'posted',it:[['Xi măng PCB40','bao',120,90000]]},
+{no:'HĐB-0408',d:'01/12/2026',kh:'Công ty TNHH Nội thất Gỗ Mộc Lan',dg:'Ván MDF chống ẩm 17mm',pt:'cn',gv:18900000,st:'unpaid',it:[['Ván MDF chống ẩm 17mm','tấm',70,325000]]},
+{no:'HĐB-0407',d:'30/11/2026',kh:'Doanh nghiệp tư nhân Tân Phú Lợi',dg:'Ống nhựa PPR D25',pt:'cn',gv:4910000,st:'overdue',it:[['Ống nhựa PPR D25','cây',160,39500]]},
+{no:'HĐB-0406',d:'30/11/2026',kh:'Khách lẻ',dg:'Bột trét tường',pt:'tm',gv:455000,st:'posted',it:[['Bột trét tường 40kg','bao',4,160000]]},
+{no:'HĐB-0405',d:'29/11/2026',kh:'Công ty TNHH Điện nước Phúc Khang',dg:'Dây điện 2,5mm²',pt:'nh',gv:13420000,st:'posted',it:[['Dây điện 2,5mm²','cuộn',12,1325000]]},
+{no:'HĐB-0404',d:'29/11/2026',kh:'Cửa hàng VLXD Minh Phát',dg:'Gạch ốp 60x60',pt:'cn',gv:26880000,st:'draft',it:[['Gạch ốp 60x60','m²',240,130000]]},
+{no:'HĐB-0403',d:'28/11/2026',kh:'Công ty CP Xây dựng Hòa Bình An',dg:'Thép cuộn D8',pt:'nh',gv:24100000,st:'posted',it:[['Thép cuộn D8','kg',1250,22000]]},
+{no:'HĐB-0402',d:'27/11/2026',kh:'Công ty TNHH Thép Việt Hưng',dg:'Thép tấm 3ly',pt:'cn',gv:15700000,st:'posted',it:[['Thép tấm 3ly 1500x6000','tấm',8,2300000]]},
+{no:'HĐB-0401',d:'27/11/2026',kh:'Khách lẻ',dg:'Sơn lót chống kiềm',pt:'tm',gv:1420000,st:'posted',it:[['Sơn lót chống kiềm 18L','thùng',1,1950000]]},
+{no:'HĐB-0400',d:'26/11/2026',kh:'Công ty TNHH Nội thất Gỗ Mộc Lan',dg:'Ray trượt, bản lề',pt:'nh',gv:3180000,st:'posted',it:[['Ray trượt bi 45cm','bộ',80,42000],['Bản lề giảm chấn','cái',200,5000]]},
+{no:'HĐB-0399',d:'26/11/2026',kh:'Doanh nghiệp tư nhân Tân Phú Lợi',dg:'Van khoá, co nối PPR',pt:'cn',gv:2050000,st:'overdue',it:[['Van khoá PPR D25','cái',35,62000],['Co nối PPR D25','cái',140,5000]]},
+{no:'HĐB-0398',d:'25/11/2026',kh:'Công ty CP Xây dựng Hòa Bình An',dg:'Cát vàng, đá 1x2',pt:'nh',gv:16500000,st:'posted',it:[['Cát vàng','m³',36,300000],['Đá 1x2','m³',30,300000]]},
+{no:'HĐB-0397',d:'25/11/2026',kh:'Cửa hàng VLXD Minh Phát',dg:'Gạch đỏ tuynel',pt:'cn',gv:7680000,st:'unpaid',it:[['Gạch đỏ tuynel','viên',6000,1600]]}
+];
+V.forEach(v=>{v.dt=v.it.reduce((s,x)=>s+x[2]*x[3],0);v.vat=Math.round(v.dt*.1);v.tt=v.dt+v.vat});
+
+const T={
+ledger:{slug:'so-cai',name:'Sổ cái',tag:'Giấy kẻ sổ, mực xanh, dấu đỏ. Giống sổ sách và chứng từ kế toán viên đã quen.',mode:'light',font:'IBM Plex Sans',r:'2px',rh:'34px',rows:'khoảng 14',dots:['#17233f','#2e6b4e','#b3122e'],
+ fit:['Kế toán viên quen sổ sách, chứng từ giấy theo Thông tư 200','Khung chi tiết trông giống tờ hoá đơn sẽ in ra','Tổng cộng gạch hai nét như trên sổ thật'],
+ trade:['Mật độ vừa phải, khoảng 14 dòng một màn','Bản tối kém tự nhiên hơn bản sáng','Con dấu đỏ phải dùng tiết chế, chỉ cho trạng thái đã ghi sổ']},
+dawn:{slug:'binh-minh',name:'Bình minh',tag:'Phát triển từ giao diện Horizon hiện tại: trời đêm, nắng sớm. Người dùng chuyển sang không bị lạ.',mode:'dark',font:'Be Vietnam Pro',r:'12px, nút bo tròn',rh:'50px',rows:'khoảng 10',dots:['#14213d','#e8541c','#f2b11b'],
+ fit:['Giữ nhận diện Rạng Đông, đổi ít thói quen nhất','Dễ dùng với người nhập liệu không chuyên','Dải chân trời đặt các con số quan trọng nhất của màn hình'],
+ trade:['Dòng cao 50px, khoảng 10 dòng một màn','Thẻ bo góc lớn tốn chỗ ở cửa sổ 1024px','Nhiều chuyển màu, dễ rối nếu đặt thêm ở nơi khác']},
+keys:{slug:'ban-phim',name:'Bàn phím',tag:'Bảng dày như bảng tính, nút nào cũng có phím tắt, thanh trạng thái như phần mềm desktop.',mode:'light',font:'Archivo, bản nén cho cột số',r:'4px',rh:'28px',rows:'khoảng 20',dots:['#1d2229','#1f5bff','#ffe45c'],
+ fit:['Người nhập hàng trăm phiếu mỗi ngày, dùng bàn phím là chính','Thấy cùng lúc doanh thu, giá vốn, định khoản và dòng cộng','Hợp app desktop Tauri: bảng lệnh Ctrl K, thanh trạng thái'],
+ trade:['Người mới cần thời gian làm quen phím tắt','Chữ nén nhỏ, cần màn hình đủ nét','Ít dấu ấn thương hiệu nhất']}
+};
+const KEYS=Object.keys(T);
+let S={t:'ledger',mode:{ledger:'light',dawn:'dark',keys:'light'},sel:'HĐB-0412',pt:'all',modal:null,toast:null};
+try{const saved=JSON.parse(localStorage.getItem('rd-ui-pick')||'null');if(saved&&T[saved.t]){S.t=saved.t;Object.assign(S.mode,saved.mode||{})}}catch(e){}
+const fromHash=()=>{const k=KEYS.find(k=>'#'+T[k].slug===location.hash);if(k)S.t=k};
+fromHash();
+
+const rows=()=>V.filter(v=>S.pt==='all'||v.pt===S.pt);
+const cur=()=>{const r=rows();return r.find(v=>v.no===S.sel)||r[0]};
+const sum=(a,f)=>a.reduce((s,v)=>s+f(v),0);
+const kpis=()=>[['Doanh thu kỳ này',sum(V,v=>v.dt)],['Lãi gộp',sum(V,v=>v.dt-v.gv)],['Phải thu chưa thu',sum(V.filter(v=>v.st==='unpaid'||v.st==='overdue'),v=>v.tt)]];
+const seg=()=>`<div class="seg" role="group" aria-label="Lọc theo phương thức">${[['all','Tất cả'],['cn','Công nợ'],['tm','Tiền mặt'],['nh','Ngân hàng']].map(([k,l])=>`<button data-pt="${k}" aria-pressed="${S.pt===k}">${l}</button>`).join('')}</div>`;
+const bd=st=>`<span class="bd bd-${st}">${ST[st]}</span>`;
+const jr=v=>[['Nợ',DEB[v.pt],v.tt],['Có','5111',v.dt],['Có','33311',v.vat],['Nợ','632',v.gv],['Có','156',v.gv]];
+const acts=v=>`<div class="acts">${v.st==='draft'?`<button class="btn pri" data-act="post">${ico('check',16)}Ghi sổ<span class="kbd">F9</span></button>`:''}<button class="btn" data-act="print">${ico('print',16)}In phiếu<span class="kbd">Ctrl P</span></button><button class="btn gh">${ico('edit',16)}Sửa</button><button class="btn gh dan" data-act="del">${ico('trash',16)}Xoá<span class="kbd">Del</span></button></div>`;
+const tr=(r,v,cells)=>`<tr data-row="${r.no}" class="${r===v?'on':''}">${cells}</tr>`;
+const empty='<p class="mut" style="padding:18px">Không có phiếu nào khớp bộ lọc. Chọn Tất cả để xem lại toàn bộ.</p>';
+const overlays=()=>(S.modal?`<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><h4 id="dlgt">Xoá ${S.modal}?</h4><p>Phiếu và các bút toán của nó sẽ bị xoá khỏi sổ. Bạn có thể hoàn tác ngay sau khi xoá.</p><div class="acts"><button class="btn" data-act="keep">Giữ lại<span class="kbd">Esc</span></button><button class="btn dpri" data-act="confirm">Xoá phiếu<span class="kbd">Enter</span></button></div></div></div>`:'')+(S.toast?`<div class="toast" role="status">${ico('check',16)}<span>${esc(S.toast.msg)}</span>${S.toast.undo?'<button data-act="undo">Hoàn tác</button>':''}</div>`:'');
+const pg=()=>`<div class="pg"><span>1–${rows().length} trong 412 phiếu</span><span><button class="btn gh">Trước</button><button class="btn gh">Sau</button></span></div>`;
+
+function ledger(){const v=cur(),r=rows();return `<aside class="sb"><div class="brand"><span class="seal">RĐ</span><div><b>Rạng Đông</b><small>Kế toán doanh nghiệp</small></div></div>
+<nav>${NAV.map(([i,t],n)=>`<a class="${n===2?'on':''}">${esc(t)}</a>`).join('')}</nav><div class="sbfoot">Kỳ kế toán<b>Tháng 12/2026</b></div></aside>
+<div class="main"><header class="top"><h2>Bán hàng</h2><span class="in find">${ico('search',16)}<span class="ph">Tìm số phiếu, khách hàng</span></span><button class="btn pri">${ico('plus',16)}Lập hoá đơn</button></header>
+<div class="tabs">${SUB.map((t,n)=>`<a class="${n?'':'on'}">${t}</a>`).join('')}</div>
+<div class="kpis">${kpis().map(([l,x])=>`<div class="kpi"><small>${l}</small><b>${vnd(x)}</b></div>`).join('')}</div>
+<div class="work"><section class="list"><div class="lt">${seg()}<span class="cnt">${r.length} phiếu</span></div>
+<div class="tw"><table><colgroup><col style="width:96px"><col style="width:62px"><col><col style="width:92px"><col style="width:116px"><col style="width:100px"></colgroup>
+<thead><tr><th>Số CT</th><th>Ngày</th><th>Khách hàng</th><th>Phương thức</th><th class="n">Tổng thanh toán</th><th>Trạng thái</th></tr></thead>
+<tbody>${r.map(x=>tr(x,v,`<td>${x.no}</td><td>${x.d.slice(0,5)}</td><td>${esc(x.kh)}</td><td>${PT[x.pt]}</td><td class="n">${vnd(x.tt)}</td><td>${bd(x.st)}</td>`)).join('')}</tbody></table></div>${pg()}</section>
+<aside class="pane">${v?`<div class="paper">${v.st==='draft'?'<span class="stamp dr">NHÁP</span>':'<span class="stamp">ĐÃ GHI SỔ</span>'}<b class="doc-t">Hoá đơn bán hàng</b><span class="doc-n">Số ${v.no}</span>
+<dl class="lines"><dt>Ngày lập</dt><dd>${v.d}</dd><dt>Khách hàng</dt><dd>${esc(v.kh)}</dd><dt>Thanh toán</dt><dd>${PT[v.pt]}</dd><dt>Diễn giải</dt><dd>${esc(v.dg)}</dd></dl>
+<table class="it"><colgroup><col><col style="width:52px"><col style="width:78px"><col style="width:94px"></colgroup><thead><tr><th>Hàng hoá</th><th class="n">SL</th><th class="n">Đơn giá</th><th class="n">Thành tiền</th></tr></thead><tbody>${v.it.map(x=>`<tr><td>${esc(x[0])}<small>${x[1]}</small></td><td class="n">${vnd(x[2])}</td><td class="n">${vnd(x[3])}</td><td class="n">${vnd(x[2]*x[3])}</td></tr>`).join('')}</tbody></table>
+<div class="tot"><span>Cộng tiền hàng</span><b>${vnd(v.dt)}</b><span>Thuế GTGT 10%</span><b>${vnd(v.vat)}</b><span>Tổng thanh toán</span><b class="dbl">${vnd(v.tt)}</b></div>
+<h4>Định khoản</h4><table class="jr"><colgroup><col style="width:38px"><col><col style="width:100px"></colgroup><tbody>${jr(v).map(([s,a,x])=>`<tr><td>${s}</td><td>${a}<small>${ACC[a]}</small></td><td class="n">${vnd(x)}</td></tr>`).join('')}</tbody></table>${acts(v)}</div>`:empty}</aside></div></div>${overlays()}`}
+
+const sunLogo='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><clipPath id="sunc"><rect width="34" height="34" rx="9"/></clipPath></defs><g clip-path="url(#sunc)"><rect width="34" height="34" fill="#e8541c"/><circle cx="17" cy="23" r="8.5" fill="#ffd27a"/><rect y="23" width="34" height="11" fill="#14213d"/></g></svg>';
+function dawn(){const v=cur(),r=rows();return `<aside class="sb"><div class="brand">${sunLogo}<div><b>Rạng Đông</b><small>Kế toán doanh nghiệp</small></div></div>
+<nav>${NAV.map(([i,t],n)=>`<a class="${n===2?'on':''}">${ico(i,18)}${esc(t)}</a>`).join('')}</nav><div class="sbfoot"><span class="dotg"></span>Đã đồng bộ lúc 10:42<small>3 máy đang trực tuyến</small></div></aside>
+<div class="main"><div class="hz"><div><h2>Bán hàng</h2><span class="per">Tháng 12/2026</span></div><div class="hk">${kpis().map(([l,x])=>`<div><small>${l}</small><b>${vnd(x)}</b></div>`).join('')}</div></div>
+<div class="tabs">${SUB.map((t,n)=>`<a class="${n?'':'on'}">${t}</a>`).join('')}<span class="sp"></span><button class="btn pri">${ico('plus',16)}Tạo hoá đơn</button></div>
+<div class="work"><section class="list"><div class="lt"><span class="in find">${ico('search',16)}<span class="ph">Tìm hoá đơn, khách hàng</span></span>${seg()}</div>
+<div class="tw"><table><colgroup><col style="width:118px"><col><col style="width:132px"><col style="width:118px"></colgroup><thead><tr><th>Hoá đơn</th><th>Khách hàng</th><th class="n">Tổng tiền</th><th>Trạng thái</th></tr></thead>
+<tbody>${r.map(x=>tr(x,v,`<td><b>${x.no}</b><small>${x.d}</small></td><td><b>${esc(x.kh)}</b><small>${esc(x.dg)}</small></td><td class="n"><b>${vnd(x.tt)}</b><small>${PT[x.pt]}</small></td><td>${bd(x.st)}</td>`)).join('')}</tbody></table></div>${pg()}</section>
+<aside class="pane">${v?`${bd(v.st)}<h3>${esc(v.kh)}</h3><span class="mut">${v.no}, ngày ${v.d}</span>
+<div class="big"><small>Tổng thanh toán</small><b>${vnd(v.tt)} đ</b><span>${PT[v.pt]}, gồm thuế GTGT ${vnd(v.vat)} đ</span></div>
+<h4>Hàng hoá</h4><ul class="its">${v.it.map(x=>`<li><div><b>${esc(x[0])}</b><small>${vnd(x[2])} ${x[1]} × ${vnd(x[3])}</small></div><span>${vnd(x[2]*x[3])}</span></li>`).join('')}</ul>
+<h4>Định khoản</h4><ul class="jrs">${jr(v).map(([s,a,x])=>`<li><span class="tag ${s==='Nợ'?'no':'co'}">${s}</span><span>${a}<small>${ACC[a]}</small></span><b>${vnd(x)}</b></li>`).join('')}</ul>${acts(v)}`:empty}</aside></div></div>${overlays()}`}
+
+function keys(){const v=cur(),r=rows();return `<aside class="sb"><span class="logo">RĐ</span><nav>${NAV.map(([i,t],n)=>`<a class="${n===2?'on':''}" title="${esc(t)}" aria-label="${esc(t)}">${ico(i,19)}</a>`).join('')}</nav></aside>
+<div class="main"><header class="top"><span class="crumb"><span class="mut">Bán hàng</span><span class="mut">/</span><b>Hoá đơn bán</b></span><span class="in cmd">${ico('search',15)}<span class="ph">Tìm phiếu, khách hàng hoặc lệnh</span><span class="kbd">Ctrl K</span></span><span class="sp"></span><span class="in per2">Kỳ 12/2026</span></header>
+<div class="tools"><div class="utabs">${SUB.map((t,n)=>`<a class="${n?'':'on'}">${t}</a>`).join('')}</div>${seg()}<span class="sp"></span><button class="btn pri">${ico('plus',15)}Thêm<span class="kbd">F2</span></button><button class="btn" data-act="post">Ghi sổ<span class="kbd">F9</span></button><button class="btn" data-act="print">In<span class="kbd">Ctrl P</span></button><button class="btn dan" data-act="del">Xoá<span class="kbd">Del</span></button></div>
+<div class="work"><section class="list"><div class="tw"><table><colgroup><col style="width:82px"><col style="width:78px"><col><col style="width:72px"><col style="width:94px"><col style="width:94px"><col style="width:100px"><col style="width:76px"><col style="width:80px"></colgroup>
+<thead><tr><th>Số CT</th><th>Ngày</th><th>Khách hàng</th><th>P.thức</th><th class="n">Doanh thu</th><th class="n">Giá vốn</th><th class="n">Tổng TT</th><th>Định khoản</th><th>Trạng thái</th></tr></thead>
+<tbody>${r.map(x=>tr(x,v,`<td>${x.no}</td><td>${x.d}</td><td>${esc(x.kh)}</td><td>${PT[x.pt]}</td><td class="n">${vnd(x.dt)}</td><td class="n">${vnd(x.gv)}</td><td class="n">${vnd(x.tt)}</td><td>${DEB[x.pt]}/5111</td><td>${bd(x.st)}</td>`)).join('')}</tbody>
+<tfoot><tr><td colspan="4">Cộng ${r.length} phiếu</td><td class="n">${vnd(sum(r,x=>x.dt))}</td><td class="n">${vnd(sum(r,x=>x.gv))}</td><td class="n">${vnd(sum(r,x=>x.tt))}</td><td colspan="2"></td></tr></tfoot></table></div></section>
+<aside class="pane">${v?`<div class="itabs"><a class="on">Chi tiết</a><a>Định khoản</a><a>Lịch sử</a></div><div class="ib"><div class="khd"><b>${v.no}</b>${bd(v.st)}</div>
+<dl class="kv"><dt>Ngày lập</dt><dd>${v.d}</dd><dt>Khách hàng</dt><dd>${esc(v.kh)}</dd><dt>Phương thức</dt><dd>${PT[v.pt]}</dd><dt>Diễn giải</dt><dd>${esc(v.dg)}</dd><dt>Người lập</dt><dd>ketoan.lan</dd></dl>
+<h4>Hàng hoá</h4><table class="it"><colgroup><col><col style="width:50px"><col style="width:74px"><col style="width:90px"></colgroup><thead><tr><th>Hàng hoá</th><th class="n">SL</th><th class="n">Đơn giá</th><th class="n">Thành tiền</th></tr></thead><tbody>${v.it.map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${vnd(x[2])}</td><td class="n">${vnd(x[3])}</td><td class="n">${vnd(x[2]*x[3])}</td></tr>`).join('')}</tbody></table>
+<dl class="kv"><dt>Doanh thu</dt><dd class="n">${vnd(v.dt)}</dd><dt>Thuế GTGT 10%</dt><dd class="n">${vnd(v.vat)}</dd><dt>Tổng thanh toán</dt><dd class="n"><b>${vnd(v.tt)}</b></dd><dt>Giá vốn</dt><dd class="n">${vnd(v.gv)}</dd><dt>Lãi gộp</dt><dd class="n">${vnd(v.dt-v.gv)}</dd></dl>
+<h4>Định khoản</h4><table class="jr"><thead><tr><th>TK Nợ</th><th>TK Có</th><th class="n">Số tiền</th></tr></thead><tbody>${[[DEB[v.pt],'5111',v.dt],[DEB[v.pt],'33311',v.vat],['632','156',v.gv]].map(([a,b,x])=>`<tr><td>${a}</td><td>${b}</td><td class="n">${vnd(x)}</td></tr>`).join('')}</tbody></table></div>`:empty}</aside></div></div>
+<footer class="stat"><span>Kỳ 12/2026</span><span>Đã chọn 1 trong ${r.length}</span><span>Tổng chọn ${v?vnd(v.tt):0}</span><span class="sp"></span><span>↑ ↓ chọn dòng, F9 ghi sổ, Del xoá</span><span><i class="dotg"></i>Đồng bộ 10:42</span><span>3 máy trực tuyến</span></footer>${overlays()}`}
+
+const R={ledger,dawn,keys};
+function sheet(){return `<div class="f-sheet t-${S.t}" data-mode="${S.mode[S.t]}">
+<div class="srow"><span class="lab">Nút</span><div class="items"><button class="btn pri">${ico('check',16)}Ghi sổ<span class="kbd">F9</span></button><button class="btn">Lưu nháp<span class="kbd">Ctrl S</span></button><button class="btn gh">Huỷ<span class="kbd">Esc</span></button><button class="btn dan">${ico('trash',16)}Xoá phiếu<span class="kbd">Del</span></button></div></div>
+<div class="srow"><span class="lab">Ô nhập</span><div class="grid2"><div class="fld"><span>Khách hàng</span><span class="in">Công ty TNHH Thép Việt Hưng</span></div><div class="fld"><span>Ngày lập</span><span class="in">03/12/2026</span></div><div class="fld"><span>Đơn giá</span><span class="in money">270.000 đ</span></div><div class="fld"><span>Mã số thuế</span><span class="in err">0312 45</span><span class="help err">Mã số thuế cần 10 hoặc 13 chữ số.</span></div></div></div>
+<div class="srow"><span class="lab">Lựa chọn</span><div class="items">${seg()}<span class="chk"><span class="box on">${ico('check',14)}</span>Xuất hoá đơn VAT</span><span class="chk"><span class="tog"></span>Tự ghi sổ khi lưu</span></div></div>
+<div class="srow"><span class="lab">Trạng thái</span><div class="items">${Object.keys(ST).map(bd).join('')}</div></div>
+<div class="srow"><span class="lab">Thông báo</span><div class="items"><div class="toast">${ico('check',16)}<span>Đã ghi sổ HĐB-0412</span><button>Hoàn tác</button></div></div></div>
+<div class="srow"><span class="lab">Hộp xác nhận</span><div class="dlg"><h4>Xoá HĐB-0404?</h4><p>Phiếu và các bút toán của nó sẽ bị xoá khỏi sổ. Bạn có thể hoàn tác ngay sau khi xoá.</p><div class="acts"><button class="btn">Giữ lại<span class="kbd">Esc</span></button><button class="btn dpri">Xoá phiếu<span class="kbd">Enter</span></button></div></div></div>
+</div>`}
+const SW=[['--b','Nền'],['--c','Thanh bên'],['--i','Chữ'],['--a2','Màu phụ'],['--a','Nhấn']];
+function tokens(){const t=T[S.t];return `<div class="tok t-${S.t}" data-mode="${S.mode[S.t]}" id="tokin"><div class="sw">${SW.map(([v,l])=>`<div><i style="background:var(${v})"></i><b>${l}</b><code data-v="${v}"></code></div>`).join('')}</div>
+<p class="spec">Tổng thanh toán 53.460.000 đ</p><p class="pan">Ăn quả nhớ kẻ trồng cây. Đà Nẵng, Huế, Hội An, Quy Nhơn.</p>
+<dl class="meta"><dt>Font</dt><dd>${t.font}</dd><dt>Bo góc</dt><dd>${t.r}</dd><dt>Cao dòng bảng</dt><dd>${t.rh}</dd><dt>Chế độ gốc</dt><dd>${t.mode==='dark'?'Tối, có bản sáng':'Sáng, có bản tối'}</dd></dl>
+<h4>Hợp khi</h4><ul>${t.fit.map(x=>`<li>${x}</li>`).join('')}</ul><h4>Đánh đổi</h4><ul>${t.trade.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+const CMP=[['Lấy cảm hứng từ','Sổ sách, chứng từ giấy','Giao diện Horizon hiện tại','Bảng tính, phần mềm desktop'],['Chế độ gốc','Sáng','Tối','Sáng'],['Font','IBM Plex Sans','Be Vietnam Pro','Archivo, nén cho số'],['Cao dòng bảng','34px','50px','28px'],['Số dòng thấy ở cửa sổ 1300×850 (ước tính)','khoảng 14','khoảng 10','khoảng 20'],['Bo góc','2px','12px, nút bo tròn','4px'],['Phím tắt','Có, không hiện trên nút','Có, không hiện trên nút','Hiện trên mọi nút, có Ctrl K'],['Dùng lại từ styles.css hiện tại','Ít','Nhiều nhất','Ít'],['Công sức dựng bằng Leptos (ước đoán)','Trung bình','Thấp nhất','Trung bình, cộng hệ phím tắt']];
+function cmp(){const i=KEYS.indexOf(S.t)+1;return `<thead><tr><th></th>${KEYS.map(k=>`<th>${T[k].name}</th>`).join('')}</tr></thead><tbody>${CMP.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map((c,j)=>`<td class="${j+1===i?'on':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>`}
+
+const $=id=>document.getElementById(id);
+const stage=$('stage'),frame=$('frame');
+$('pick').innerHTML=KEYS.map(k=>`<button data-t="${k}"><span class="dots">${T[k].dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${T[k].name}</b><small>${T[k].tag}</small></button>`).join('');
+function fit(){const W=stage.clientWidth||1280;const s=Math.min(1,W/1280);frame.style.transform=`scale(${s})`;stage.style.height=Math.round(780*s)+'px'}
+function render(){
+  frame.className=`frame f t-${S.t}`;frame.dataset.mode=S.mode[S.t];frame.innerHTML=R[S.t]();
+  $('sheet').innerHTML=sheet();$('tok').innerHTML=tokens();$('cmp').innerHTML=cmp();
+  const ti=$('tokin'),cs=getComputedStyle(ti);ti.querySelectorAll('code').forEach(c=>{c.textContent=cs.getPropertyValue(c.dataset.v).trim()});
+  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.t));
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode[S.t]));
+  fit();
+  try{localStorage.setItem('rd-ui-pick',JSON.stringify({t:S.t,mode:S.mode}))}catch(e){}
+}
+let tt=null;
+function toast(msg,undo){S.toast={msg,undo};clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;render()},4200)}
+function act(a){const v=cur();
+  if(a==='post'&&v){if(v.st==='draft'){v.st='posted';toast(`Đã ghi sổ ${v.no}`,()=>{v.st='draft'})}else toast(`${v.no} đã ghi sổ từ trước`)}
+  if(a==='print'&&v)toast(`Đã gửi ${v.no} tới máy in Canon LBP2900`);
+  if(a==='del'&&v)S.modal=v.no;
+  if(a==='keep')S.modal=null;
+  if(a==='confirm'){const i=V.findIndex(x=>x.no===S.modal);if(i>-1){const gone=V.splice(i,1)[0];const nx=V[Math.min(i,V.length-1)];S.sel=nx?nx.no:'';toast(`Đã xoá ${gone.no}`,()=>{V.splice(i,0,gone);S.sel=gone.no})}S.modal=null}
+  if(a==='undo'&&S.toast&&S.toast.undo){S.toast.undo();S.toast=null;clearTimeout(tt)}
+  render();
+}
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.t=b.dataset.t;S.modal=null;history.replaceState(null,'','#'+T[S.t].slug);render()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode[S.t]=b.dataset.mode;render()});
+stage.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a){act(a.dataset.act);return}const p=e.target.closest('[data-pt]');if(p){S.pt=p.dataset.pt;render();return}const r=e.target.closest('[data-row]');if(r){S.sel=r.dataset.row;render()}});
+document.addEventListener('click',e=>{const p=e.target.closest('#sheet [data-pt]');if(p){S.pt=p.dataset.pt;render()}});
+stage.addEventListener('keydown',e=>{
+  if(S.modal){if(e.key==='Escape'){e.preventDefault();act('keep')}else if(e.key==='Enter'){e.preventDefault();act('confirm')}return}
+  const r=rows(),i=r.indexOf(cur());
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=r[Math.max(0,Math.min(r.length-1,i+(e.key==='ArrowDown'?1:-1)))];if(n){S.sel=n.no;render();const el=frame.querySelector('tr.on');if(el)el.scrollIntoView({block:'nearest'})}}
+  else if(e.key==='F9'){e.preventDefault();act('post')}
+  else if(e.key==='Delete'){e.preventDefault();act('del')}
+});
+window.addEventListener('hashchange',()=>{fromHash();render()});
+const ro=new ResizeObserver(fit);ro.observe(stage);
+render();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+}
+</script>

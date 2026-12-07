@@ -1,0 +1,134 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "reports-core.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "reports-core-rs",
+  "exports": [
+    {
+      "name": "getReportAccountCatalogName",
+      "file": "reports-core.js",
+      "line": 12,
+      "params": [
+        {
+          "name": "code",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "std",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getReportBaseAccountCodes",
+      "file": "reports-core.js",
+      "line": 18,
+      "params": [
+        {
+          "name": "std",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "reportAccounts",
+      "file": "reports-core.js",
+      "line": 23,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "reportOpeningBalance",
+      "file": "reports-core.js",
+      "line": 46,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "acctCode",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "trialBalanceRows",
+      "file": "reports-core.js",
+      "line": 115,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "reportVouchersChronological",
+      "file": "reports-core.js",
+      "line": 51,
+      "reason": "needs ICU collation"
+    },
+    {
+      "name": "journalReportRows",
+      "file": "reports-core.js",
+      "line": 58,
+      "reason": "needs ICU collation"
+    },
+    {
+      "name": "ledgerReportRows",
+      "file": "reports-core.js",
+      "line": 72,
+      "reason": "needs ICU collation"
+    }
+  ],
+  "end_state": "scaffold"
+}

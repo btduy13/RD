@@ -1,0 +1,221 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "accounting-recalc.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "accounting-recalc-rs",
+  "exports": [
+    {
+      "name": "recalculateAccountingState",
+      "file": "accounting-recalc.js",
+      "line": 96,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "computeAccountBalance",
+      "file": "accounting-recalc.js",
+      "line": 652,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "acctCode",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "toDate",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "salesReturnAccount",
+      "file": "accounting-recalc.js",
+      "line": 92,
+      "params": [
+        {
+          "name": "standard",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "mapCashDepositEntries",
+      "file": "accounting-recalc.js",
+      "line": 19,
+      "params": [
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "standard",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "v"
+      ]
+    },
+    {
+      "name": "isCashOverVatThreshold",
+      "file": "accounting-recalc.js",
+      "line": 59,
+      "params": [
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "totalAmount",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isWalkInSupplier",
+      "file": "accounting-recalc.js",
+      "line": 70,
+      "params": [
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cashPurchaseDayKey",
+      "file": "accounting-recalc.js",
+      "line": 73,
+      "params": [
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "negativeStockEntry",
+      "file": "accounting-recalc.js",
+      "line": 79,
+      "params": [
+        {
+          "name": "adjust",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "inventoryAdjustEntry",
+      "file": "accounting-recalc.js",
+      "line": 87,
+      "params": [
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "dirIn",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "amount",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "allocateVatInCost",
+      "file": "accounting-recalc.js",
+      "line": 44,
+      "reason": "returns nothing useful (it mutates only the elements of the array it is given, so the bridge sees undefined)"
+    }
+  ],
+  "end_state": "scaffold"
+}

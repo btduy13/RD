@@ -1,6 +1,8 @@
 // ==========================================================================
 // CLOUD SYNC - the single synchronization engine used by the application.
 // ==========================================================================
+// The pure rules (row keys, dedupe, merge, delta, tombstones, conflicts) live in
+// js/core/sync-core.js; the wrappers here pass the live state and session in.
 
 let supabaseClient = null;
 let cloudSyncActive = false;
@@ -40,6 +42,12 @@ let manualCloudSyncAction = "";
 let cloudWorkspaceId = "00000000-0000-4000-8000-000000000001";
 let cloudSyncVersion = 0;
 let cloudUsesVersionedRpc = false;
+// Set when a pull merged rows the local cache refused to take, cleared by the
+// next cache write that lands. While it is set NO durable checkpoint write is
+// allowed, from the pull or from a push acknowledging its own version: a
+// Local Storage checkpoint that outlives the rows it stands for is what makes
+// the next boot skip them (js/state.js reads it before the cached state).
+let cloudSyncDurableCacheBehind = false;
 let cloudSyncWriteQueue = Promise.resolve();
 let cloudStartupConnectPromise = null;
 let cloudStartupReconnectTimer = null;
@@ -66,16 +74,22 @@ const CLOUD_SYNC_NEW_VOUCHER_LEDGER_KEY = "rd_accounting_cloud_new_voucher_ledge
 const CLOUD_SYNC_NEW_VOUCHER_LEDGER_MAX_IDS = 2000;
 const CLOUD_SYNC_NEW_VOUCHER_LEDGER_MAX_SENT = 8;
 const CLOUD_SYNC_TABLE = "rd_accounting_data";
-const CLOUD_SYNC_METADATA_ID = "metadata";
-// A tiny row used only as the workspace change notification/watermark. Entity
-// writes no longer need to rewrite the multi-megabyte metadata JSON just to
-// wake other stations.
-const CLOUD_SYNC_SIGNAL_ID = "sync_signal";
-const CLOUD_SYNC_PAGE_SIZE = 500;
-const CLOUD_SYNC_FULL_MAX_PAGES = 200;
-const CLOUD_SYNC_DELTA_MAX_PAGES = 80;
+// 1000 is the server's own ceiling for every paged RPC
+// (`least(greatest(p_limit, 1), 1000)` in supabase_online_v3_migration.sql and
+// v5), so asking for less only buys extra round trips. Keyset pagination is
+// serial by construction, and the row budgets below are halved to keep the
+// safety limits at the same row counts they guarded at 500 per page.
+const CLOUD_SYNC_PAGE_SIZE = 1000;
+const CLOUD_SYNC_FULL_MAX_PAGES = 100;
+const CLOUD_SYNC_DELTA_MAX_PAGES = 40;
 const CLOUD_SYNC_BATCH_SIZE = 300;
-const CLOUD_SYNC_TRANSACTION_BATCH_SIZE = 100;
+// Independent read chunks for rd_find_ids. The SQL caps nothing, but
+// PostgREST's max-rows does, and a truncated answer here reads as "absent from
+// the cloud", so this stays well under the usual 1000. The legacy branch puts
+// the ids in a GET query string instead, where the URL length is the limit.
+const CLOUD_SYNC_FIND_IDS_CHUNK_SIZE = 500;
+const CLOUD_SYNC_FIND_IDS_LEGACY_CHUNK_SIZE = 100;
+const CLOUD_SYNC_FIND_IDS_CONCURRENCY = 6;
 const CLOUD_SYNC_DELETE_BATCH_SIZE = 100;
 // Poll quickly until Realtime proves that it can deliver a database event in
 // this deployment. Afterwards the RPC becomes a low-frequency safety net.
@@ -113,23 +127,6 @@ const cloudSyncStartupMetrics = {
   error: ""
 };
 window.cloudSyncStartupMetrics = cloudSyncStartupMetrics;
-
-const CLOUD_SYNC_ENTITY_DEFS = [
-  { stateKey: "vouchers", rowPrefix: "v_", deleteType: "voucher" },
-  { stateKey: "products", rowPrefix: "p_", deleteType: "product" },
-  { stateKey: "partners", rowPrefix: "part_", deleteType: "partner" }
-];
-
-const CLOUD_SYNC_MERGE_ENTITY_KEYS = ["vouchers", "products", "partners", "cashEntries", "escrowItems", "employees", "payrolls", "fixedAssets"];
-const CLOUD_SYNC_DELETE_DEFS = [
-  ...CLOUD_SYNC_ENTITY_DEFS,
-  { stateKey: "cashEntries", rowPrefix: "cash_", deleteType: "cashEntry" },
-  { stateKey: "escrowItems", rowPrefix: "escrow_", deleteType: "escrowItem" },
-  // Lương: ride inside the metadata row like cashEntries; typed tombstone rows only for deletions.
-  { stateKey: "employees", rowPrefix: "emp_", deleteType: "employee" },
-  { stateKey: "fixedAssets", rowPrefix: "fa_", deleteType: "fixedAsset" },
-  { stateKey: "payrolls", rowPrefix: "pay_", deleteType: "payroll" }
-];
 
 const cloudSyncEgressMetrics = {
   enabled: false,
@@ -243,10 +240,6 @@ function hideStartupOverlay() {
   // Startup overlay removed in current app.
 }
 
-function cloudSyncClone(value) {
-  return JSON.parse(JSON.stringify(value || {}));
-}
-
 // Cede the main thread for one macrotask so the renderer can paint between
 // heavy phases of a pull. Only call at safe boundaries (never between reading
 // `state` for a merge and re-assigning it).
@@ -262,52 +255,9 @@ try {
   localStorage.removeItem("rd_accounting_last_sync_cache");
 } catch (err) {}
 
-function cloudSyncStableStringify(value) {
-  if (value === undefined) return "__undefined__";
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(cloudSyncStableStringify).join(",")}]`;
-  const keys = Object.keys(value).sort();
-  return `{${keys.map(key => `${JSON.stringify(key)}:${cloudSyncStableStringify(value[key])}`).join(",")}}`;
-}
-
-function cloudSyncEqual(a, b) {
-  return cloudSyncStableStringify(a) === cloudSyncStableStringify(b);
-}
-
-// Synced content of an entity: top-level "_" bookkeeping fields (_updatedAt,
-// _sessionId, ...) are ignored and undefined values are dropped exactly like
-// the JSON round-trip the cloud copy went through, so key order, a missing
-// stamp or an undefined property never count as an edit.
-function cloudSyncEntityContentKey(item) {
-  const content = {};
-  Object.keys(item || {}).forEach(key => {
-    if (key.charAt(0) !== "_" && item[key] !== undefined) content[key] = item[key];
-  });
-  return cloudSyncStableStringify(JSON.parse(JSON.stringify(content)));
-}
-
-function cloudSyncEntityContentEqual(a, b) {
-  return cloudSyncEntityContentKey(a) === cloudSyncEntityContentKey(b);
-}
-
-function cloudSyncEntityNeedsPush(previous, current) {
-  if (!previous) return true;
-  if (!current) return false;
-  const previousTs = Number(previous._updatedAt) || 0;
-  const currentTs = Number(current._updatedAt) || 0;
-  if (currentTs > previousTs) return true;
-  if (currentTs < previousTs) {
-    // The stamp moved backwards (edit on a station whose clock is behind the
-    // previous writer, with or without _sessionId) or was dropped against a
-    // stamped baseline (Excel re-import replaces the object). Push whenever the
-    // synced content really differs; computeDelta re-stamps it to previous + 1.
-    // Both unstamped (legacy rows) falls through to the equal-stamp rule below.
-    return !cloudSyncEntityContentEqual(previous, current);
-  }
-  // Recalculation/UI refresh may update derived fields without representing a
-  // user edit. At an unchanged version those differences must never fan out as
-  // thousands of cloud upserts.
-  return false;
+function cloudSyncShouldConvergeEqualStampUserFields() {
+  return !!(typeof cloudSyncSettings !== "undefined" && cloudSyncSettings &&
+    cloudSyncSettings.convergeEqualStampUserFields === true);
 }
 
 // Every anon-callable RPC takes p_workspace_secret once the v6 migration is
@@ -315,28 +265,6 @@ function cloudSyncEntityNeedsPush(previous, current) {
 function cloudSyncRpc(client, name, args) {
   const secret = String(typeof cloudSyncSettings !== "undefined" && cloudSyncSettings && cloudSyncSettings.workspaceSecret || "").trim();
   return client.rpc(name, secret ? { ...args, p_workspace_secret: secret } : args);
-}
-
-function cloudSyncDefaultState() {
-  return {
-    companyName: "",
-    address: "",
-    taxCode: "",
-    accountingStandard: "TT200",
-    initialBalances: {},
-    partnerOpeningBalances: {},
-    partnerOpeningBalanceTs: {},
-    vouchers: [],
-    products: [],
-    partners: [],
-    cashEntries: [],
-    escrowItems: [],
-    employees: [],
-    fixedAssets: [],
-    payrolls: [],
-    deletedIds: [],
-    deletedCloudKeys: []
-  };
 }
 
 function cloudSyncGetSessionId() {
@@ -372,7 +300,12 @@ function getStoredLastPulledCloudTs() {
   return 0;
 }
 
-function persistLastPulledCloudTs(ts) {
+// options.durable === false advances only the in-process watermark and the
+// state field, leaving the Local Storage copy where it was. Use it while the
+// merged rows are still only in memory: js/state.js reads the Local Storage
+// checkpoint in preference to the cached state's own _lastPulledCloudTs, so a
+// checkpoint that outlives the rows makes every later boot skip them for good.
+function persistLastPulledCloudTs(ts, options = {}) {
   const safeTs = Math.max(0, Number(ts) || 0);
   lastPulledCloudWatermark = safeTs;
   if (typeof lastSyncedCloudTs !== "undefined") {
@@ -381,6 +314,8 @@ function persistLastPulledCloudTs(ts) {
   if (typeof state !== "undefined" && state) {
     state._lastPulledCloudTs = safeTs;
   }
+  // safeTs === 0 only ever clears the key, which can never strand a station.
+  if (options.durable === false || (cloudSyncDurableCacheBehind && safeTs > 0)) return;
   try {
     if (safeTs > 0) {
       localStorage.setItem(CLOUD_SYNC_CHECKPOINT_KEY, String(safeTs));
@@ -416,73 +351,12 @@ function getLegacyStartupCheckpointTs() {
   return hasCachedEntities && Number.isFinite(stateTs) && stateTs > 0 ? stateTs : 0;
 }
 
-function cloudSyncPrefixForEntity(entityType) {
-  if (entityType === "product") return "p_";
-  if (entityType === "partner") return "part_";
-  if (entityType === "cashEntry") return "cash_";
-  if (entityType === "escrowItem") return "escrow_";
-  if (entityType === "employee") return "emp_";
-  if (entityType === "fixedAsset") return "fa_";
-  if (entityType === "payroll") return "pay_";
-  return "v_";
-}
-
 function trackDeletedIds(ids, entityType = "voucher") {
-  if (!ids || ids.length === 0) return null;
-  if (!Array.isArray(state.deletedIds)) state.deletedIds = [];
-  if (!Array.isArray(state.deletedCloudKeys)) state.deletedCloudKeys = [];
-
-  const prefix = cloudSyncPrefixForEntity(entityType);
-  const deletedAt = Date.now();
-  const rollbackToken = { deletedAt, entries: [] };
-  if (!state._deletedCloudKeyTs || typeof state._deletedCloudKeyTs !== "object") {
-    state._deletedCloudKeyTs = {};
-  }
-  ids.forEach(id => {
-    if (!id) return;
-    const cloudKey = `${prefix}${id}`;
-    rollbackToken.entries.push({
-      id,
-      cloudKey,
-      hadDeletedId: state.deletedIds.includes(id),
-      hadCloudKey: state.deletedCloudKeys.includes(cloudKey),
-      previousTs: state._deletedCloudKeyTs[cloudKey],
-      pendingBefore: cloudSyncPendingDeletionKeys.has(cloudKey)
-    });
-    if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
-    if (!state.deletedCloudKeys.includes(cloudKey)) state.deletedCloudKeys.push(cloudKey);
-    // Persist per-tombstone age locally so a restart cannot fall back to the
-    // global watermark and wipe a recreated order that reused this ID.
-    state._deletedCloudKeyTs[cloudKey] = Math.max(
-      Number(state._deletedCloudKeyTs[cloudKey]) || 0,
-      deletedAt
-    );
-    cloudSyncPendingDeletionKeys.add(cloudKey);
-  });
-
-  state._lastModified = deletedAt;
-  return rollbackToken;
+  return trackDeletedIdsIn(state, ids, entityType, cloudSyncPendingDeletionKeys, Date.now());
 }
 
 function rollbackTrackedDeletedIds(rollbackToken) {
-  if (!rollbackToken || !Array.isArray(rollbackToken.entries)) return false;
-  if (!Array.isArray(state.deletedIds)) state.deletedIds = [];
-  if (!Array.isArray(state.deletedCloudKeys)) state.deletedCloudKeys = [];
-  if (!state._deletedCloudKeyTs || typeof state._deletedCloudKeyTs !== "object") {
-    state._deletedCloudKeyTs = {};
-  }
-
-  rollbackToken.entries.forEach(entry => {
-    // A newer delete for the same entity owns the marker and must not be undone.
-    if (Number(state._deletedCloudKeyTs[entry.cloudKey]) !== Number(rollbackToken.deletedAt)) return;
-    if (!entry.hadDeletedId) state.deletedIds = state.deletedIds.filter(id => id !== entry.id);
-    if (!entry.hadCloudKey) state.deletedCloudKeys = state.deletedCloudKeys.filter(key => key !== entry.cloudKey);
-    if (entry.previousTs === undefined) delete state._deletedCloudKeyTs[entry.cloudKey];
-    else state._deletedCloudKeyTs[entry.cloudKey] = entry.previousTs;
-    if (!entry.pendingBefore) cloudSyncPendingDeletionKeys.delete(entry.cloudKey);
-  });
-  state._lastModified = Date.now();
-  return true;
+  return rollbackTrackedDeletedIdsIn(state, rollbackToken, cloudSyncPendingDeletionKeys, Date.now());
 }
 
 // Adopt `newState` as the in-memory cloud snapshot used by computeDelta.
@@ -506,71 +380,9 @@ function cloudSyncResetCloudBaseline() {
   updateLastSyncState(null);
 }
 
-// After a successful push the cloud mirrors the pushed rows, so lastSyncState
-// must too. Instead of deep-cloning the entire state (previous behavior),
-// re-apply only the rows that were actually uploaded onto the prior snapshot.
 function cloudSyncApplyPushToLastSyncState(pushedEntityRows, pushTs, pushedMetadata = null) {
-  lastSyncState = window.lastSyncState || lastSyncState;
-  const previousSnapshot = lastSyncState || cloudSyncDefaultState();
-
-  // Reuse the exact metadata row only when it was uploaded. Entity-only pushes
-  // update the lightweight signal row, so their cloud baseline must retain the
-  // server-confirmed metadata instead of copying unrelated live metadata.
-  const baselineMetadata = pushedMetadata || cloudSyncSplitMetadata(previousSnapshot);
-  const next = cloudSyncClone(baselineMetadata);
-  // Deletion arrays are no longer uploaded in metadata, but the confirmed
-  // baseline still needs them locally. Dropping them here makes computeDelta
-  // believe every historical tombstone is new after the next entity-only
-  // push, replaying thousands of deletes in one transaction.
-  next.deletedIds = Array.from(new Set(
-    Array.isArray(previousSnapshot.deletedIds) ? previousSnapshot.deletedIds : []
-  ));
-  next.deletedCloudKeys = Array.from(new Set(
-    (Array.isArray(previousSnapshot.deletedCloudKeys) ? previousSnapshot.deletedCloudKeys : [])
-      .map(cloudSyncNormalizeDeletedCloudKey)
-      .filter(Boolean)
-  ));
-  next._deletedCloudKeyTs = { ...(previousSnapshot._deletedCloudKeyTs || {}) };
-  next._lastModified = Math.max(Number(next._lastModified) || 0, Number(pushTs) || 0);
-  next._cloudWatermark = Number(pushTs) || 0;
-
-  const rowsByDef = new Map();
-  (pushedEntityRows || []).forEach(row => {
-    if (!row || !row.id) return;
-    const def = cloudSyncGetRowDef(row.id);
-    if (!def) return;
-    if (!rowsByDef.has(def)) rowsByDef.set(def, []);
-    rowsByDef.get(def).push(row);
-  });
-
-  CLOUD_SYNC_ENTITY_DEFS.forEach(def => {
-    const map = new Map();
-    (previousSnapshot[def.stateKey] || []).forEach(item => {
-      if (item && item.id) map.set(item.id, item);
-    });
-    (rowsByDef.get(def) || []).forEach(row => {
-      const entityId = cloudSyncGetEntityIdFromRowId(row.id, def);
-      if (row.data && row.data._deleted) {
-        map.delete(entityId);
-        if (!next.deletedIds.includes(entityId)) next.deletedIds.push(entityId);
-        if (!next.deletedCloudKeys.includes(row.id)) next.deletedCloudKeys.push(row.id);
-        next._deletedCloudKeyTs[row.id] =
-          Number(row.last_modified) || Number(row.data._deletedAt) || Number(pushTs) || 0;
-      } else if (row.data && row.data.id) {
-        // Clone: row.data is the live state item; snapshot must not alias it.
-        map.set(row.data.id, cloudSyncClone(row.data));
-        cloudSyncClearDeletionMarkerForActiveRow(next, row.id, row.data.id);
-      }
-    });
-    next[def.stateKey] = Array.from(map.values());
-  });
-
-  lastSyncState = next;
+  lastSyncState = cloudSyncSnapshotAfterPush(window.lastSyncState || lastSyncState, pushedEntityRows, pushTs, pushedMetadata);
   window.lastSyncState = lastSyncState;
-}
-
-function cloudSyncGetRowDef(rowId) {
-  return CLOUD_SYNC_DELETE_DEFS.find(def => rowId && rowId.startsWith(def.rowPrefix));
 }
 
 function cloudSyncShouldUseFullPull(checkpoint, hasCompleteBaseline, cloudWatermark = null) {
@@ -581,121 +393,12 @@ function cloudSyncShouldUseFullPull(checkpoint, hasCompleteBaseline, cloudWaterm
   return Number.isFinite(safeCloudWatermark) && safeCloudWatermark < safeCheckpoint;
 }
 
-function cloudSyncGetEntityIdFromRowId(rowId, def) {
-  return String(rowId || "").slice(def.rowPrefix.length);
-}
-
-function cloudSyncNormalizeDeletedCloudKey(key) {
-  const rawKey = String(key || "");
-  if (!rawKey) return "";
-  return cloudSyncGetRowDef(rawKey) ? rawKey : `v_${rawKey}`;
-}
-
-function cloudSyncClearDeletionMarkerForActiveRow(sourceState, rowId, entityId) {
-  if (!sourceState || !rowId || !entityId) return;
-  const normalizedRowId = cloudSyncNormalizeDeletedCloudKey(rowId);
-  const deletedCloudKeys = Array.isArray(sourceState.deletedCloudKeys) ? sourceState.deletedCloudKeys : [];
-  const hadTypedMarker = deletedCloudKeys.some(key => cloudSyncNormalizeDeletedCloudKey(key) === normalizedRowId);
-  sourceState.deletedCloudKeys = deletedCloudKeys.filter(
-    key => cloudSyncNormalizeDeletedCloudKey(key) !== normalizedRowId
-  );
-  const def = cloudSyncGetRowDef(normalizedRowId);
-  if ((def && def.stateKey === "vouchers") || hadTypedMarker) {
-    sourceState.deletedIds = (Array.isArray(sourceState.deletedIds) ? sourceState.deletedIds : [])
-      .filter(id => String(id) !== String(entityId));
-  }
-  if (sourceState._deletedCloudKeyTs && sourceState._deletedCloudKeyTs[normalizedRowId]) {
-    delete sourceState._deletedCloudKeyTs[normalizedRowId];
-  }
-}
-
-function cloudSyncGetDeletedIdsByState(sourceState) {
-  const result = {};
-  CLOUD_SYNC_DELETE_DEFS.forEach(def => {
-    result[def.stateKey] = new Set();
-  });
-
-  const typedIds = new Set();
-  (sourceState && Array.isArray(sourceState.deletedCloudKeys) ? sourceState.deletedCloudKeys : []).forEach(key => {
-    const normalizedKey = cloudSyncNormalizeDeletedCloudKey(key);
-    const def = cloudSyncGetRowDef(normalizedKey);
-    if (!def) return;
-    const entityId = cloudSyncGetEntityIdFromRowId(normalizedKey, def);
-    if (!entityId) return;
-    result[def.stateKey].add(entityId);
-    typedIds.add(entityId);
-  });
-
-  // Old versions only persisted deletedIds and those IDs represented vouchers.
-  // Use that fallback only without a typed tombstone. Otherwise deleting a
-  // product/partner could erase an unrelated voucher sharing the same ID.
-  (sourceState && Array.isArray(sourceState.deletedIds) ? sourceState.deletedIds : []).forEach(id => {
-    if (id && !typedIds.has(id)) result.vouchers.add(id);
-  });
-
-  return result;
-}
-
 function cloudSyncMakeTombstoneRow(rowId, pushTs) {
-  const normalizedRowId = cloudSyncNormalizeDeletedCloudKey(rowId);
-  const def = cloudSyncGetRowDef(normalizedRowId);
-  const entityId = def ? cloudSyncGetEntityIdFromRowId(normalizedRowId, def) : normalizedRowId;
-  return {
-    id: normalizedRowId,
-    data: {
-      id: entityId,
-      _deleted: true,
-      _deletedCloudKey: normalizedRowId,
-      _deletedEntity: def ? def.deleteType : "voucher",
-      _deletedAt: pushTs,
-      lastModifiedBy: cloudSyncGetSessionId()
-    },
-    last_modified: pushTs,
-    is_syncing: false,
-    updated_at: new Date().toISOString()
-  };
-}
-
-function cloudSyncSplitMetadata(sourceState) {
-  const {
-    vouchers,
-    products,
-    partners,
-    // Machine-local audit history. A single appended log previously caused
-    // the entire multi-megabyte metadata blob to be uploaded and fanned out
-    // to every station for each voucher save.
-    actionLogs,
-    // V3 typed tombstone rows are authoritative. Keeping these large derived
-    // arrays in the shared metadata row only duplicates deletion data.
-    deletedIds,
-    deletedCloudKeys,
-    _deletedCloudKeyTs,
-    _lastPulledCloudTs,
-    _cloudWatermark,
-    _cloudDatasetIdentity,
-    _pendingCloudWrite,
-    // Login accounts (password hashes) stay on this station; never synced.
-    users,
-    ...metadata
-  } = sourceState || {};
-  return metadata;
-}
-
-function cloudSyncBuildMetadataForPush(pushTs) {
-  const metadata = cloudSyncSplitMetadata(state);
-  metadata._lastModified = pushTs;
-  metadata.lastModifiedBy = cloudSyncGetSessionId();
-  return metadata;
+  return cloudSyncTombstoneRow(rowId, pushTs, cloudSyncGetSessionId(), new Date().toISOString());
 }
 
 function cloudSyncMakeSignalRow(pushTs) {
-  return {
-    id: CLOUD_SYNC_SIGNAL_ID,
-    data: { lastModifiedBy: cloudSyncGetSessionId() },
-    last_modified: pushTs,
-    is_syncing: false,
-    updated_at: new Date().toISOString()
-  };
+  return cloudSyncSignalRow(pushTs, cloudSyncGetSessionId(), new Date().toISOString());
 }
 
 function isElementVisible(el) {
@@ -796,22 +499,6 @@ function cloudSyncGetPendingWriteManifest() {
     const parsed = state && state._pendingCloudWrite && state._pendingCloudWrite.manifest;
     return parsed && parsed.version === 1 && parsed.token && Array.isArray(parsed.rowIds) ? parsed : null;
   }
-}
-
-function cloudSyncShouldKeepLocalDeletion(rowId) {
-  const normalizedRowId = cloudSyncNormalizeDeletedCloudKey(rowId);
-  if (cloudSyncPendingDeletionKeys.has(normalizedRowId)) return true;
-
-  const pendingToken = cloudSyncGetPendingLocalWriteToken();
-  if (!pendingToken) return false;
-
-  const manifest = cloudSyncGetPendingWriteManifest();
-  // An unknown pending write must fail safe: do not resurrect a user deletion
-  // until startup reconciliation can recover or rebuild its manifest.
-  if (!manifest || manifest.token !== pendingToken) return true;
-  return manifest.rowIds.some(key =>
-    cloudSyncNormalizeDeletedCloudKey(key) === normalizedRowId
-  );
 }
 
 function cloudSyncCapturePendingWriteManifest(token) {
@@ -1051,7 +738,7 @@ async function cloudSyncEnsureMetadataRow(options = {}) {
     // A brand-new cloud must inherit the already-loaded local metadata. A
     // timestamp-only row would otherwise make blank cloudSyncDefaultState fields
     // look newer and overwrite company settings/opening balances on first pull.
-    data: cloudSyncBuildMetadataForPush(now),
+    data: cloudSyncMetadataForPush(state, now, cloudSyncGetSessionId()),
     last_modified: now,
     is_syncing: false,
     updated_at: new Date().toISOString()
@@ -1083,15 +770,12 @@ async function cloudSyncFetchLatestRowSummary() {
   return (data && data[0]) || null;
 }
 
+function cloudSyncVersioning() {
+  return { usesVersionedRpc: cloudUsesVersionedRpc, syncVersion: cloudSyncVersion };
+}
+
 function cloudSyncWatermarkFromRows(rows, metadataRow = null) {
-  if (cloudUsesVersionedRpc) {
-    return (rows || []).reduce((max, row) => Math.max(max, Number(row && row.sync_version) || 0), cloudSyncVersion);
-  }
-  let watermark = Number(metadataRow && metadataRow.last_modified) || 0;
-  (rows || []).forEach(row => {
-    watermark = Math.max(watermark, Number(row && row.last_modified) || 0);
-  });
-  return watermark;
+  return cloudSyncRowsWatermark(rows, metadataRow, cloudSyncVersioning());
 }
 
 async function cloudSyncGetCloudWatermark(metadataRow = null) {
@@ -1104,13 +788,7 @@ async function cloudSyncGetCloudWatermark(metadataRow = null) {
 }
 
 function cloudSyncGetDatasetIdentity() {
-  let projectUrl = "";
-  try {
-    projectUrl = new URL(String(cloudSyncSettings && cloudSyncSettings.supabaseUrl || "")).origin.toLowerCase();
-  } catch (err) {
-    projectUrl = String(cloudSyncSettings && cloudSyncSettings.supabaseUrl || "").trim().toLowerCase();
-  }
-  return `${projectUrl}|${cloudWorkspaceId || "legacy"}`;
+  return cloudSyncDatasetIdentityFor(cloudSyncSettings && cloudSyncSettings.supabaseUrl, cloudWorkspaceId);
 }
 
 function cloudSyncGetStoredDatasetIdentity() {
@@ -1243,6 +921,7 @@ async function cloudSyncAuthenticateAndBootstrap() {
 async function cloudSyncFetchAllRows() {
   const rows = [];
   let lastSeenId = "";
+  let reachedEnd = false;
 
   for (let page = 0; page < CLOUD_SYNC_FULL_MAX_PAGES; page++) {
     if (typeof updateCloudSyncBadge === "function") {
@@ -1280,14 +959,17 @@ async function cloudSyncFetchAllRows() {
       cloudSyncStartupMetrics.snapshotRows += Array.isArray(data) ? data.length : 0;
     }
     cloudSyncRecordIncoming("snapshot", data || [], Array.isArray(data) ? data.length : 0);
-    if (!data || data.length === 0) break;
+    // Only an EMPTY page ends a keyset walk. A short one does not mean the end:
+    // PostgREST's max-rows setting sits in front of the function and can return
+    // fewer rows than p_limit asked for, and reading that as "done" would make
+    // a new machine accept a truncated snapshot as the whole dataset.
+    if (!data || data.length === 0) { reachedEnd = true; break; }
 
     rows.push(...data);
-    if (data.length < CLOUD_SYNC_PAGE_SIZE) break;
     lastSeenId = data[data.length - 1].id;
   }
 
-  if (rows.length >= CLOUD_SYNC_FULL_MAX_PAGES * CLOUD_SYNC_PAGE_SIZE) {
+  if (!reachedEnd) {
     throw new Error("Cloud full pull reached safety limit; refusing partial startup data.");
   }
 
@@ -1307,6 +989,7 @@ async function cloudSyncFetchRowsSince(sinceTs) {
   const rows = [];
   let lastSeenId = "";
   let lastSeenVersion = Number(sinceTs) || 0;
+  let reachedEnd = false;
 
   for (let page = 0; page < CLOUD_SYNC_DELTA_MAX_PAGES; page++) {
     if (typeof updateCloudSyncBadge === "function") {
@@ -1351,16 +1034,16 @@ async function cloudSyncFetchRowsSince(sinceTs) {
       cloudSyncStartupMetrics.deltaRows += Array.isArray(data) ? data.length : 0;
     }
     cloudSyncRecordIncoming("delta", data || [], Array.isArray(data) ? data.length : 0);
-    if (!data || data.length === 0) break;
+    // As in the snapshot walk: only an empty page proves the end.
+    if (!data || data.length === 0) { reachedEnd = true; break; }
 
     rows.push(...data);
-    if (data.length < CLOUD_SYNC_PAGE_SIZE) break;
     const lastRow = data[data.length - 1];
     lastSeenId = lastRow.id;
     lastSeenVersion = Number(cloudUsesVersionedRpc ? lastRow.sync_version : lastRow.last_modified) || lastSeenVersion;
   }
 
-  if (rows.length >= CLOUD_SYNC_DELTA_MAX_PAGES * CLOUD_SYNC_PAGE_SIZE) {
+  if (!reachedEnd) {
     const limitError = new Error("Cloud incremental pull reached safety limit; retry full sync.");
     limitError.code = "CLOUD_DELTA_LIMIT";
     throw limitError;
@@ -1370,538 +1053,33 @@ async function cloudSyncFetchRowsSince(sinceTs) {
 }
 
 function cloudSyncStateFromRows(rows, options = {}) {
-  const cloudState = cloudSyncDefaultState();
-  const voucherChunks = [];
-  const partnerChunks = [];
-  const activeEntityRows = [];
-  let metadataRow = null;
-
-  (rows || []).forEach(row => {
-    if (!row || !row.id) return;
-
-    if (row.id === CLOUD_SYNC_METADATA_ID) {
-      metadataRow = row;
-      // Rows come fresh from the network and are exclusively owned by this pull,
-      // so a shallow copy (to safely delete keys) is enough - no deep clone.
-      const metaData = { ...(row.data || {}) };
-      const metaDeletedIds = metaData.deletedIds || [];
-      const metaDeletedKeys = metaData.deletedCloudKeys || [];
-      
-      delete metaData.deletedIds;
-      delete metaData.deletedCloudKeys;
-      // Older stations still upload login accounts; never adopt them.
-      delete metaData.users;
-      
-      Object.assign(cloudState, metaData);
-      
-      if (!Array.isArray(cloudState.deletedIds)) cloudState.deletedIds = [];
-      if (!Array.isArray(cloudState.deletedCloudKeys)) cloudState.deletedCloudKeys = [];
-      
-      metaDeletedIds.forEach(id => {
-        if (id && !cloudState.deletedIds.includes(id)) cloudState.deletedIds.push(id);
-      });
-      metaDeletedKeys.forEach(key => {
-        if (key && !cloudState.deletedCloudKeys.includes(key)) cloudState.deletedCloudKeys.push(key);
-      });
-      return;
-    }
-
-    if (row.id === "products") {
-      cloudState.products = Array.isArray(row.data) ? row.data : [];
-      return;
-    }
-
-    if (row.id.startsWith("vouchers_")) {
-      const index = Number(row.id.split("_")[1]) || 0;
-      voucherChunks[index] = Array.isArray(row.data) ? row.data : [];
-      return;
-    }
-
-    if (row.id.startsWith("partners_")) {
-      const index = Number(row.id.split("_")[1]) || 0;
-      partnerChunks[index] = Array.isArray(row.data) ? row.data : [];
-      return;
-    }
-
-    const def = cloudSyncGetRowDef(row.id);
-    if (def && row.data) {
-      if (row.data._deleted) {
-        if (!Array.isArray(cloudState.deletedIds)) cloudState.deletedIds = [];
-        if (!Array.isArray(cloudState.deletedCloudKeys)) cloudState.deletedCloudKeys = [];
-        const entityId = cloudSyncGetEntityIdFromRowId(row.id, def);
-        if (!cloudState.deletedIds.includes(entityId)) cloudState.deletedIds.push(entityId);
-        if (!cloudState.deletedCloudKeys.includes(row.id)) cloudState.deletedCloudKeys.push(row.id);
-        // Ghi lại tuổi của chính tombstone để merge so sánh theo từng dấu xóa,
-        // thay vì so với watermark toàn cục (watermark tiến lên theo MỌI push
-        // nên một tombstone cũ vẫn có thể xóa nhầm chứng từ vừa tạo lại).
-        if (!cloudState._deletedCloudKeyTs) cloudState._deletedCloudKeyTs = {};
-        cloudState._deletedCloudKeyTs[row.id] =
-          Number(row.last_modified) || Number(row.data._deletedAt) || 0;
-        return;
-      }
-      if (row.data.id) {
-        cloudState[def.stateKey].push(row.data);
-        activeEntityRows.push({ row, entityId: row.data.id });
-      }
-    }
-  });
-
-  voucherChunks.forEach(chunk => {
-    if (chunk) cloudState.vouchers.push(...chunk);
-  });
-  partnerChunks.forEach(chunk => {
-    if (chunk) cloudState.partners.push(...chunk);
-  });
-
-  // Legacy metadata can retain a deletedIds marker indefinitely. A recreated
-  // entity row with an equal/newer row version is authoritative and must clear
-  // that stale marker; an older row still loses to a newer metadata deletion.
-  const metadataVersion = Number(metadataRow && (
-    cloudUsesVersionedRpc ? metadataRow.sync_version : metadataRow.last_modified
-  )) || 0;
-  activeEntityRows.forEach(({ row, entityId }) => {
-    const rowVersion = Number(cloudUsesVersionedRpc ? row.sync_version : row.last_modified) || 0;
-    if (rowVersion >= metadataVersion) {
-      cloudSyncClearDeletionMarkerForActiveRow(cloudState, row.id, entityId);
-    }
-  });
-
-  const watermark = options.watermark || cloudSyncWatermarkFromRows(rows, metadataRow);
-  cloudState._lastModified = Math.max(Number(cloudState._lastModified) || 0, watermark);
-  cloudState._cloudWatermark = watermark;
-  return { state: cloudSyncDeduplicateState(cloudState), watermark, metadataRow };
+  return cloudSyncBuildStateFromRows(rows, options, cloudSyncVersioning());
 }
 
-// Deduplicates entity arrays by id (highest _updatedAt wins) and drops items
-// listed in deletedIds. Mutates sourceState in place instead of deep-cloning
-// the whole state; every call site owns its input exclusively (freshly built
-// cloud snapshots), so in-place is safe.
-function cloudSyncDeduplicateState(sourceState) {
-  const result = sourceState || cloudSyncDefaultState();
-  const deletedByState = cloudSyncGetDeletedIdsByState(result);
-  CLOUD_SYNC_DELETE_DEFS.forEach(def => {
-    const deleted = deletedByState[def.stateKey];
-    const map = new Map();
-    (result[def.stateKey] || []).forEach(item => {
-      if (!item || !item.id || deleted.has(item.id)) return;
-      const previous = map.get(item.id);
-      if (!previous || (Number(item._updatedAt) || 0) >= (Number(previous._updatedAt) || 0)) {
-        map.set(item.id, item);
-      }
-    });
-    result[def.stateKey] = Array.from(map.values());
-  });
-  return result;
-}
-
-// The big three are timestamp-stamped by computeDelta on every push, so an
-// equal _updatedAt means "same version": keep the local object (no clone, no
-// change flagged). cashEntries/escrowItems ride inside the metadata row without
-// per-item stamping, so ties there fall back to a content compare with the old
-// cloud-wins semantics (they are small arrays).
-const CLOUD_SYNC_TIE_KEEP_LOCAL_KEYS = new Set(["vouchers", "products", "partners"]);
-
-function cloudSyncNewMergeStats() {
+// What the merge and delta rules need to know about unconfirmed local writes:
+// deletions made in this session plus the durable pending write (token and
+// manifest from state/localStorage).
+function cloudSyncPendingWriteContext() {
+  const token = cloudSyncGetPendingLocalWriteToken();
   return {
-    changed: false,
-    changedIdsByEntity: { vouchers: new Set(), products: new Set(), partners: new Set() }
+    sessionId: cloudSyncGetSessionId(),
+    deletionKeys: cloudSyncPendingDeletionKeys,
+    token,
+    manifest: token ? cloudSyncGetPendingWriteManifest() : null
   };
 }
 
-// Merge one entity array. Local items are carried by reference (they already
-// belong to the caller's local state); cloud winners are cloned only when
-// options.cloneWinners is set, so the same object never ends up in both the
-// live state and the lastSyncState snapshot.
-function cloudSyncMergeEntityArrays(stateKey, localArr, cloudArr, deleted, options) {
-  const stats = options.stats || null;
-  const changedIds = stats ? stats.changedIdsByEntity[stateKey] : null;
-  const tieKeepsLocal = CLOUD_SYNC_TIE_KEEP_LOCAL_KEYS.has(stateKey);
-  const map = new Map();
-
-  // Baseline of the last confirmed sync: used to tell "the cloud row actually
-  // changed remotely" apart from "another machine's clock stamped a higher
-  // timestamp". Built lazily — only rows where cloud would win pay for it.
-  let baselineMap = null;
-  const getBaselineItem = id => {
-    if (baselineMap === null) {
-      const baselineArr = options.baselineState && Array.isArray(options.baselineState[stateKey])
-        ? options.baselineState[stateKey]
-        : [];
-      baselineMap = new Map(baselineArr.filter(it => it && it.id).map(it => [it.id, it]));
-    }
-    return baselineMap.get(id);
-  };
-
-  (localArr || []).forEach(item => {
-    if (item && item.id && !deleted.has(item.id)) map.set(item.id, item);
-  });
-
-  (cloudArr || []).forEach(item => {
-    if (!item || !item.id || deleted.has(item.id)) return;
-    const localItem = map.get(item.id);
-    let applyCloud = false;
-    if (!localItem) {
-      applyCloud = true;
-    } else {
-      const localTs = Number(localItem._updatedAt) || 0;
-      const cloudTs = Number(item._updatedAt) || 0;
-      if (cloudTs > localTs) {
-        applyCloud = true;
-        // Clock-skew guard: nếu bản cloud KHÔNG đổi so với baseline của lần
-        // sync trước (không có chỉnh sửa thật từ máy khác) thì timestamp cao
-        // hơn chỉ là lệch đồng hồ — giữ bản sửa cục bộ chưa push.
-        if (options.baselineState) {
-          const baselineItem = getBaselineItem(item.id);
-          if (baselineItem && cloudSyncEqual(baselineItem, item) && !cloudSyncEntityContentEqual(localItem, item)) {
-            applyCloud = false;
-          }
-        }
-      } else if (cloudTs === localTs) {
-        if (!tieKeepsLocal) {
-          applyCloud = !cloudSyncEqual(localItem, item);
-        } else if (
-          localItem._sessionId &&
-          item._sessionId &&
-          localItem._sessionId !== item._sessionId &&
-          !cloudSyncEqual(localItem, item)
-        ) {
-          // Same timestamp from two machines: keep the remote copy so orders are not hidden.
-          applyCloud = true;
-        }
-      }
-    }
-    if (!applyCloud) return;
-    map.set(item.id, options.cloneWinners ? cloudSyncClone(item) : item);
-    if (stats) {
-      stats.changed = true;
-      if (changedIds) changedIds.add(item.id);
-    }
-  });
-
-  const mergedArr = Array.from(map.values());
-  // Covers removals via deletedIds and local duplicate collapse.
-  if (stats && mergedArr.length !== (localArr || []).length) stats.changed = true;
-  return mergedArr;
-}
-
-// Metadata comparable for "did the pull change anything user-visible" checks.
-// Bookkeeping keys that legitimately churn on every push/pull are excluded so
-// echo pulls of our own pushes do not trigger recalc/refresh/persist.
-function cloudSyncMetaComparable(meta) {
-  const comparable = { ...(meta || {}) };
-  delete comparable._lastModified;
-  delete comparable._cloudWatermark;
-  delete comparable._lastPulledCloudTs;
-  delete comparable.lastModifiedBy;
-  delete comparable.deletedIds;
-  delete comparable.deletedCloudKeys;
-  delete comparable.cashEntries;
-  delete comparable.escrowItems;
-  delete comparable.employees;
-  delete comparable.fixedAssets;
-  delete comparable.payrolls;
-  return cloudSyncStableStringify(comparable);
-}
-
-function cloudSyncMergeMetadata(localState, cloudState, baselineState = null) {
-  const localMeta = cloudSyncSplitMetadata(localState || {});
-  const cloudMeta = cloudSyncSplitMetadata(cloudState || {});
-  const localTs = Number(localState._lastModified) || Number((typeof window !== "undefined" && window.originalStateLastModified) || localMeta._lastModified) || 0;
-  const cloudTs = Number(cloudMeta._lastModified || cloudState && cloudState._cloudWatermark) || 0;
-  const cloudWins = cloudTs >= localTs;
-  const merged = cloudWins ? { ...localMeta, ...cloudMeta } : { ...cloudMeta, ...localMeta };
-
-  // 3-way merge theo TỪNG TRƯỜNG khi biết baseline của lần sync trước:
-  // trường chỉ đổi ở MỘT phía luôn lấy phía đó, bất kể timestamp cả cục.
-  // Trước đây metadata (cài đặt, users, ...) merge kiểu "cả cục ai ghi sau
-  // thắng" nên hai máy chỉnh hai cài đặt khác nhau cùng lúc sẽ đè lẫn nhau.
-  const baseState = baselineState || null;
-  if (baseState) {
-    const baseMeta = cloudSyncSplitMetadata(baseState);
-    const fieldKeys = new Set([...Object.keys(localMeta), ...Object.keys(cloudMeta)]);
-    fieldKeys.forEach(key => {
-      if (key === "_lastModified" || key === "lastModifiedBy") return;
-      // Các khối có cơ chế merge chuyên biệt phía dưới.
-      if (key === "partnerOpeningBalances" || key === "partnerOpeningBalanceTs" || key === "initialBalances") return;
-      const localChanged = !cloudSyncEqual(localMeta[key], baseMeta[key]);
-      // A key the cloud row lacks but the baseline had was dropped by an older
-      // station that does not know it, not deleted: keep ours.
-      const cloudChanged = (key in cloudMeta || !(key in baseMeta)) && !cloudSyncEqual(cloudMeta[key], baseMeta[key]);
-      if (localChanged === cloudChanged) return; // cả hai đổi (giữ ts winner) hoặc không ai đổi
-      const winnerMeta = localChanged ? localMeta : cloudMeta;
-      if (Object.prototype.hasOwnProperty.call(winnerMeta, key)) {
-        merged[key] = winnerMeta[key];
-      } else {
-        delete merged[key];
-      }
-    });
-    // Tax inputs are keyed by period/year and edited independently per station.
-    // A cloud row missing the key/field (older station) counts as unchanged.
-    const localTax = localMeta.taxSettings || {};
-    const baseTax = baseMeta.taxSettings || {};
-    const cloudTax = "taxSettings" in cloudMeta ? (cloudMeta.taxSettings || {}) : baseTax;
-    ["vatInputs", "prevYearRevenue"].forEach(field => {
-      const cloudField = field in cloudTax ? cloudTax[field] : baseTax[field];
-      if (!localTax[field] && !cloudField) return;
-      const mergedField = cloudSyncMergeKeyed3Way(localTax[field] || {}, cloudField || {}, baseTax[field] || {}, cloudWins);
-      merged.taxSettings = { ...(merged.taxSettings || {}), [field]: mergedField };
-    });
-  }
-
-  const localOP = localMeta.partnerOpeningBalances || {};
-  const cloudOP = cloudMeta.partnerOpeningBalances || {};
-  const localOPTS = localMeta.partnerOpeningBalanceTs || {};
-  const cloudOPTS = cloudMeta.partnerOpeningBalanceTs || {};
-  const mergedOP = {};
-  const mergedOPTS = {};
-  const opKeys = new Set([...Object.keys(localOP), ...Object.keys(cloudOP), ...Object.keys(localOPTS), ...Object.keys(cloudOPTS)]);
-  opKeys.forEach(key => {
-    const lTs = Number(localOPTS[key]) || 0;
-    const cTs = Number(cloudOPTS[key]) || 0;
-    if (cTs > lTs) {
-      if (cloudOP[key] !== undefined) mergedOP[key] = cloudOP[key];
-      mergedOPTS[key] = cTs;
-    } else if (lTs > cTs) {
-      if (localOP[key] !== undefined) mergedOP[key] = localOP[key];
-      mergedOPTS[key] = lTs;
-    } else {
-      const opening = localOP[key] !== undefined ? localOP[key] : cloudOP[key];
-      if (opening !== undefined) mergedOP[key] = opening;
-      mergedOPTS[key] = lTs || cTs;
-    }
-  });
-  merged.partnerOpeningBalances = mergedOP;
-  merged.partnerOpeningBalanceTs = mergedOPTS;
-
-  merged.initialBalances = {
-    ...(cloudMeta.initialBalances || {}),
-    ...(localTs > cloudTs ? (localMeta.initialBalances || {}) : {})
-  };
-  if (cloudTs >= localTs && localMeta.initialBalances) {
-    merged.initialBalances = {
-      ...localMeta.initialBalances,
-      ...(cloudMeta.initialBalances || {})
-    };
-  }
-  if (baseState) {
-    // 3-way theo TỪNG TÀI KHOẢN: chỉ một phía đổi thì lấy phía đó; cả hai đổi
-    // thì phía thắng timestamp (giống các trường metadata khác).
-    merged.initialBalances = cloudSyncMergeKeyed3Way(
-      localMeta.initialBalances || {},
-      cloudMeta.initialBalances || {},
-      cloudSyncSplitMetadata(baseState).initialBalances || {},
-      cloudWins
-    );
-  }
-
-  return merged;
-}
-
-// Per-key 3-way merge of a keyed object: a key changed on one side only takes
-// that side; changed on both sides takes the timestamp winner.
-function cloudSyncMergeKeyed3Way(local, cloud, base, cloudWins) {
-  const merged = {};
-  new Set([...Object.keys(local), ...Object.keys(cloud), ...Object.keys(base)]).forEach(key => {
-    const localChanged = !cloudSyncEqual(local[key], base[key]);
-    const cloudChanged = !cloudSyncEqual(cloud[key], base[key]);
-    const src = (localChanged === cloudChanged ? cloudWins : cloudChanged) ? cloud : local;
-    if (Object.prototype.hasOwnProperty.call(src, key)) merged[key] = src[key];
-  });
-  return merged;
-}
-
-// A tombstone older than the local row's _updatedAt can still be the newest
-// cloud version: a station whose clock is behind stamps its delete with an
-// older time. The local row only outranks the tombstone when it may carry a
-// change the cloud has not seen: it differs from the confirmed baseline copy,
-// it is absent from the baseline (recreated/new), or - without a baseline -
-// this session stamped it or a durable pending write covers it (unknown
-// manifest fails safe).
-function cloudSyncLocalItemMayOutrankTombstone(def, rowId, entityId, localItem, baselineState) {
-  if (baselineState) {
-    const baselineItem = (Array.isArray(baselineState[def.stateKey]) ? baselineState[def.stateKey] : [])
-      .find(item => item && String(item.id) === String(entityId));
-    if (!baselineItem) return true;
-    return !cloudSyncEntityContentEqual(baselineItem, localItem);
-  }
-  if (localItem._sessionId && localItem._sessionId === cloudSyncGetSessionId()) return true;
-  const pendingToken = cloudSyncGetPendingLocalWriteToken();
-  if (!pendingToken) return false;
-  const manifest = cloudSyncGetPendingWriteManifest();
-  if (!manifest || manifest.token !== pendingToken) return true;
-  return manifest.rowIds.some(key => cloudSyncNormalizeDeletedCloudKey(key) === rowId);
-}
-
-// Which of the cloud-tombstoned product ids a live voucher line still needs.
-// Live voucher = in either input and not deleted by the merge. Ids match as in
-// createProductResolver (exact, else trimmed + case-insensitive). A line that
-// still resolves to a product surviving the merge (e.g. the case-normalized id
-// that replaced a dedupe-deleted variant) does not need the tombstoned one.
-// Pure: reads its inputs only.
-function cloudSyncFindProductsOnLiveVouchers(candidateIds, deletedProductIds, localState, cloudState, deletedVoucherIds) {
-  const keyOf = id => String(id).trim().toLowerCase();
-  const candidateKeys = new Set(candidateIds.map(keyOf));
-  const survivingKeys = new Set();
-  [localState.products, cloudState.products].forEach(list => (Array.isArray(list) ? list : []).forEach(p => {
-    if (!p || p.id === undefined || p.id === null || deletedProductIds.has(String(p.id))) return;
-    survivingKeys.add(keyOf(p.id));
-  }));
-  const neededKeys = new Set();
-  [localState.vouchers, cloudState.vouchers].forEach(list => (Array.isArray(list) ? list : []).forEach(v => {
-    if (!v || !v.id || deletedVoucherIds.has(v.id) || !Array.isArray(v.items)) return;
-    v.items.forEach(item => {
-      if (!item || item.productId === undefined || item.productId === null || item.productId === "") return;
-      const key = keyOf(item.productId);
-      if (candidateKeys.has(key) && !survivingKeys.has(key)) neededKeys.add(key);
-    });
-  }));
-  return candidateIds.filter(id => neededKeys.has(keyOf(id)));
-}
-
-// Core merge. Builds the merged state with Maps keyed by entity id; items are
-// carried by reference wherever safe and cloned only when they cross the
-// state/lastSyncState boundary (options.cloneWinners). Dedupe-by-id and the
-// deletedIds filter are integrated (the maps are unique by construction), so
-// no follow-up full-state dedupe clone is needed.
-// options:
-//   cloneWinners  - clone cloud items that win the merge (required when the
-//                   result becomes the live `state` while the cloud input
-//                   becomes/feeds lastSyncState).
-//   cloneMetadata - deep-clone the merged metadata (required for the live
-//                   state so nested objects like actionLogs/initialBalances
-//                   never alias the cloud snapshot).
-//   collectStats  - track whether/which items changed vs localState.
-//   keepReferencedProducts - (default true) a cloud product tombstone does not
-//                   drop the local product while a live voucher line still
-//                   uses it. False only when merging two cloud snapshots: the
-//                   snapshot must mirror the cloud so the kept product is
-//                   pushed back.
 function cloudSyncMergeStatesCore(localState, cloudState, options = {}) {
-  const stats = options.collectStats ? cloudSyncNewMergeStats() : null;
-  const keepReferencedProducts = options.keepReferencedProducts !== false;
-  const keptReferencedProducts = [];
   const baselineState = options.baselineState !== undefined
     ? options.baselineState
     : (typeof lastSyncState !== "undefined" && lastSyncState ? lastSyncState : null);
-  const mergeOptions = { cloneWinners: !!options.cloneWinners, stats, baselineState };
-
-  const localTs = Number(localState._lastModified) || 0;
-  const cloudTs = Number(cloudState._lastModified || cloudState._cloudWatermark) || 0;
-  const localDeletedByState = cloudSyncGetDeletedIdsByState(localState);
-  const cloudDeletedByState = cloudSyncGetDeletedIdsByState(cloudState);
-  const deletedByState = {};
-  const deletedCloudKeys = [];
-  // Tuổi per-tombstone gộp từ cả hai phía để map sống sót qua các lần merge
-  // liên tiếp (pull incremental không tải lại tombstone row cũ).
-  const tombstoneTsByKey = {
-    ...(localState._deletedCloudKeyTs || {}),
-    ...(cloudState._deletedCloudKeyTs || {})
-  };
-
-  CLOUD_SYNC_DELETE_DEFS.forEach(def => {
-    const deleted = new Set();
-    const cloudActive = new Map((cloudState[def.stateKey] || []).filter(item => item && item.id).map(item => [item.id, item]));
-    const localActive = new Map((localState[def.stateKey] || []).filter(item => item && item.id).map(item => [item.id, item]));
-    localDeletedByState[def.stateKey].forEach(id => {
-      const cloudItem = cloudActive.get(id);
-      const rowId = `${def.rowPrefix}${id}`;
-      // A cloud-active row resolves stale tombstones left on another station.
-      // Preserve the local deletion only when this station still has an
-      // explicit in-memory or durable pending delete for the same row.
-      if (cloudItem && !cloudSyncShouldKeepLocalDeletion(rowId)) return;
-      deleted.add(id);
-    });
-    cloudDeletedByState[def.stateKey].forEach(id => {
-      const localItem = localActive.get(id);
-      const rowId = `${def.rowPrefix}${id}`;
-      const knownTs = Number(tombstoneTsByKey[rowId]) || 0;
-      if (!knownTs) {
-        // Không biết tuổi tombstone (vd: restart mất map, pull incremental
-        // không tải lại row cũ). Không dùng watermark toàn cục để xoá — watermark
-        // thường >> _updatedAt của đơn vừa tạo lại cùng ID. Giữ bản local;
-        // reconcile qua rd_rows_by_ids sẽ xác nhận sau.
-        if (localItem) return;
-        deleted.add(id);
-        return;
-      }
-      if (
-        localItem &&
-        (Number(localItem._updatedAt) || 0) > knownTs &&
-        cloudSyncLocalItemMayOutrankTombstone(def, rowId, id, localItem, baselineState)
-      ) return;
-      deleted.add(id);
-    });
-    // Dấu xóa mã hàng từ cloud (vd. máy bản cũ chưa chặn xóa mã còn dùng) không được làm mất mã mà dòng hàng của
-    // chứng từ còn sống vẫn dùng: giữ bản local và bỏ dấu xóa; cloud thiếu mã nên pull xếp lịch push sửa lại.
-    // vouchers đứng trước products trong CLOUD_SYNC_DELETE_DEFS nên deletedByState.vouchers đã có.
-    if (def.stateKey === "products" && keepReferencedProducts) {
-      const candidates = Array.from(deleted).filter(id =>
-        localActive.has(id) &&
-        cloudDeletedByState.products.has(id) &&
-        !localDeletedByState.products.has(id)
-      );
-      if (candidates.length > 0) {
-        cloudSyncFindProductsOnLiveVouchers(candidates, deleted, localState, cloudState, deletedByState.vouchers || new Set())
-          .forEach(id => {
-            deleted.delete(id);
-            keptReferencedProducts.push(id);
-          });
-      }
-    }
-    deletedByState[def.stateKey] = deleted;
-    deleted.forEach(id => deletedCloudKeys.push(`${def.rowPrefix}${id}`));
+  return mergeSyncStates(localState, cloudState, {
+    ...options,
+    baselineState,
+    pending: cloudSyncPendingWriteContext(),
+    originalStateLastModified: typeof window !== "undefined" && window.originalStateLastModified,
+    log: cloudSyncLog
   });
-  if (keptReferencedProducts.length > 0) {
-    cloudSyncLog(`mergeStates: kept ${keptReferencedProducts.length} product(s) still used by live voucher lines against cloud tombstones, sample=${JSON.stringify(keptReferencedProducts.slice(0, 5))}`);
-  }
-
-  const deletedIds = Array.from(new Set(CLOUD_SYNC_DELETE_DEFS.flatMap(def => Array.from(deletedByState[def.stateKey]))));
-  if (deletedIds.length > 0) {
-    cloudSyncLog(`mergeStates: localTs=${localTs}, cloudTs=${cloudTs}, deletedIds size=${deletedIds.length}, sample=${JSON.stringify(deletedIds.slice(0, 5))}`);
-  }
-
-  const entityArrays = {};
-  CLOUD_SYNC_MERGE_ENTITY_KEYS.forEach(key => {
-    entityArrays[key] = cloudSyncMergeEntityArrays(key, localState[key], cloudState[key], deletedByState[key] || new Set(), mergeOptions);
-  });
-
-  const mergedMeta = cloudSyncMergeMetadata(localState, cloudState, baselineState);
-  // Overridden by the entity merge below; drop before compare/clone.
-  delete mergedMeta.cashEntries;
-  delete mergedMeta.escrowItems;
-  delete mergedMeta.employees;
-  delete mergedMeta.fixedAssets;
-  delete mergedMeta.payrolls;
-  if (stats && !stats.changed) {
-    stats.changed = cloudSyncMetaComparable(mergedMeta) !== cloudSyncMetaComparable(cloudSyncSplitMetadata(localState));
-  }
-
-  const uniqueDeletedCloudKeys = Array.from(new Set(deletedCloudKeys));
-  const mergedTombstoneTs = {};
-  uniqueDeletedCloudKeys.forEach(key => {
-    const ts = Number(tombstoneTsByKey[key]);
-    if (ts > 0) mergedTombstoneTs[key] = ts;
-  });
-  const merged = {
-    ...(options.cloneMetadata ? cloudSyncClone(mergedMeta) : mergedMeta),
-    ...entityArrays,
-    deletedIds,
-    deletedCloudKeys: uniqueDeletedCloudKeys,
-    _lastModified: Math.max(localTs, cloudTs),
-    _cloudWatermark: Math.max(Number(localState._cloudWatermark) || 0, Number(cloudState._cloudWatermark) || cloudTs)
-  };
-  if (Object.keys(mergedTombstoneTs).length > 0) {
-    merged._deletedCloudKeyTs = mergedTombstoneTs;
-  }
-  // Audit logs and login accounts intentionally stay on the machine that
-  // recorded them. Preserve them explicitly because cloudSyncSplitMetadata
-  // excludes them from both sides of the cloud merge.
-  ["actionLogs", "users"].forEach(key => {
-    if (!Object.prototype.hasOwnProperty.call(localState || {}, key)) return;
-    merged[key] = options.cloneMetadata ? cloudSyncClone(localState[key] || []) : (localState[key] || []);
-  });
-
-  return { state: merged, stats };
 }
 
 function mergeStates(localState, cloudState) {
@@ -2071,18 +1249,6 @@ function cloudSyncPruneStaleLocalOnlyItems(mergedState, localBeforePull, cloudSn
 // its number with a voucher another station issued meanwhile. The merge would
 // then keep only one of the two, so such a local voucher is renumbered first.
 
-// Immutable document identity of a voucher: "<id>|<session>:<time>:<random>".
-// Minted once when a new voucher first heads for the cloud and carried over
-// whenever a module rebuilds the voucher object for an edit. Two copies with the
-// same id and the same origin are the same document (edits merge normally);
-// different origins are two documents that were issued the same number.
-// The id prefix invalidates origins copied along with a whole voucher into a
-// different number (quotation -> order conversion, number change on edit).
-function cloudSyncValidVoucherOrigin(item) {
-  if (!item || !item.id || typeof item._originId !== "string") return "";
-  return item._originId.startsWith(`${item.id}|`) ? item._originId : "";
-}
-
 function cloudSyncMintVoucherOrigin(voucherId) {
   return `${voucherId}|${cloudSyncGetSessionId()}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -2116,18 +1282,6 @@ function cloudSyncEnsureVoucherOrigin(item, previous) {
     return;
   }
   item._originId = cloudSyncMintVoucherOrigin(item.id);
-}
-
-function cloudSyncHashContent(text) {
-  const source = String(text || "");
-  let h1 = 0x811c9dc5;
-  let h2 = 0x01000193 ^ source.length;
-  for (let i = 0; i < source.length; i++) {
-    const code = source.charCodeAt(i);
-    h1 = Math.imul(h1 ^ code, 0x01000193) >>> 0;
-    h2 = Math.imul(h2 ^ code, 0x5bd1e995) >>> 0;
-  }
-  return `${source.length.toString(36)}.${h1.toString(36)}.${h2.toString(36)}`;
 }
 
 function cloudSyncReadNewVoucherLedger() {
@@ -2217,56 +1371,16 @@ function cloudSyncPruneNewVoucherLedger(protectedRowIds = []) {
   if (dirty) cloudSyncWriteNewVoucherLedger(ledger);
 }
 
-// A local voucher collides with a foreign cloud voucher when it is ours and
-// unconfirmed (absent from the baseline, and either created against this
-// process's real baseline or listed in the durable ledger) while the cloud
-// holds a live voucher with the same id whose content differs and which was
-// not written by us: not one of our recorded push attempts, not our
-// updated_by token, not stamped with the local copy's/our session id.
 function cloudSyncFindForeignVoucherCollisions(cloudSnapshot, rows) {
   const cloudVouchers = Array.isArray(cloudSnapshot && cloudSnapshot.vouchers) ? cloudSnapshot.vouchers : [];
   if (cloudVouchers.length === 0 || !Array.isArray(state && state.vouchers)) return [];
-  const baselineIds = cloudSyncBaselineVoucherIds();
-  const ledger = cloudSyncReadNewVoucherLedger();
-  // Cheap pass first: only unconfirmed local vouchers can collide.
-  const candidates = state.vouchers.filter(local => {
-    if (!local || !local.id) return false;
-    const entityId = String(local.id);
-    if (baselineIds && baselineIds.has(entityId)) return false;
-    const rowId = `v_${entityId}`;
-    return !!ledger[rowId] || (!!baselineIds && !cloudSyncBaselineExcludedRowIds.has(rowId));
+  return cloudSyncForeignVoucherCollisions(state.vouchers, cloudVouchers, rows, {
+    baselineIds: cloudSyncBaselineVoucherIds(),
+    ledger: cloudSyncReadNewVoucherLedger(),
+    excludedRowIds: cloudSyncBaselineExcludedRowIds,
+    sessionId: cloudSyncGetSessionId(),
+    updatedByToken: cloudSyncGetUpdatedByToken()
   });
-  if (candidates.length === 0) return [];
-  const cloudById = new Map(cloudVouchers.filter(item => item && item.id).map(item => [String(item.id), item]));
-  const rowById = new Map((rows || []).filter(row => row && row.id).map(row => [row.id, row]));
-  const sessionId = cloudSyncGetSessionId();
-  const collisions = [];
-  candidates.forEach(local => {
-    const entityId = String(local.id);
-    const rowId = `v_${entityId}`;
-    const cloudItem = cloudById.get(entityId);
-    if (!cloudItem) return;
-    const entry = ledger[rowId] && typeof ledger[rowId] === "object" ? ledger[rowId] : null;
-    // Imported documents keep their external number on every station.
-    if (local.isImported || cloudItem.isImported) return;
-    const localOrigin = cloudSyncValidVoucherOrigin(local);
-    const cloudOrigin = cloudSyncValidVoucherOrigin(cloudItem);
-    if (localOrigin && cloudOrigin) {
-      // Same origin: the same document (e.g. our committed push whose ack was
-      // lost, edited since by another station). Different: two documents.
-      if (localOrigin !== cloudOrigin) collisions.push({ oldId: entityId });
-      return;
-    }
-    // Legacy copies without an origin: fall back to authorship heuristics.
-    const cloudKey = cloudSyncEntityContentKey(cloudItem);
-    if (cloudKey === cloudSyncEntityContentKey(local)) return;
-    if (entry && Array.isArray(entry.sent) && entry.sent.includes(cloudSyncHashContent(cloudKey))) return;
-    const row = rowById.get(rowId);
-    if (row && cloudSyncIsOwnUpdatedByToken(row.updated_by)) return;
-    if (cloudItem._sessionId && (cloudItem._sessionId === sessionId || cloudItem._sessionId === local._sessionId)) return;
-    collisions.push({ oldId: entityId });
-  });
-  return collisions;
 }
 
 function cloudSyncSplitVoucherSequenceId(voucherId) {
@@ -2767,7 +1881,7 @@ async function pullAndMergeFromCloud(options = {}) {
         `${localRowsNeedingCloudRepair.slice(0, 5).join(", ")}${localRowsNeedingCloudRepair.length > 5 ? ", ..." : ""}.`
       );
     }
-    persistLastPulledCloudTs(watermark);
+    persistLastPulledCloudTs(watermark, { durable: false });
     cloudSyncPersistDatasetIdentity();
     cloudSyncLog(`Ket qua merge: vouchers truoc=${vouchersBefore}, sau=${state.vouchers.length}, thay doi=${hasChanges ? "co" : "khong"}, pruned=${prunedCount}`);
 
@@ -2783,6 +1897,15 @@ async function pullAndMergeFromCloud(options = {}) {
       cloudSyncRefreshUiAfterPull();
     } else {
       cloudSyncLog("Pull khong lam thay doi du lieu; bo qua recalc/refreshUI/persist.");
+    }
+    // Only now are the merged rows durable, so the checkpoint may become
+    // durable too. If the cache write failed the old checkpoint stays, here and
+    // in every later push ack, until a cache write lands.
+    if (hasChanges) cloudSyncDurableCacheBehind = !pullPersisted;
+    if (!cloudSyncDurableCacheBehind) {
+      persistLastPulledCloudTs(watermark);
+    } else {
+      cloudSyncLog(`Local cache behind memory; durable pull checkpoint not advanced to ${watermark} so the next startup refetches these rows.`);
     }
     if (renumberedVouchers.length > 0 && pullPersisted) cloudSyncFinishVoucherRenumber(renumberedVouchers);
     cloudSyncPruneNewVoucherLedger(renumberedVouchers.length > 0 && !pullPersisted
@@ -2869,142 +1992,16 @@ async function pullFromCloudOnStartup() {
   }
 }
 
-function cloudSyncMetadataDiffers(localMeta, cloudMeta) {
-  const localComparable = cloudSyncClone(localMeta || {});
-  const cloudComparable = cloudSyncClone(cloudMeta || {});
-  delete localComparable.lastModifiedBy;
-  delete cloudComparable.lastModifiedBy;
-  // The workspace watermark now lives on CLOUD_SYNC_SIGNAL_ID. Advancing the
-  // global timestamp alone is not a metadata content change.
-  delete localComparable._lastModified;
-  delete cloudComparable._lastModified;
-  delete localComparable._lastPulledCloudTs;
-  delete cloudComparable._lastPulledCloudTs;
-  // Typed tombstone rows are the authoritative deletion record. These local
-  // bookkeeping arrays must not force a full metadata rewrite on every delete.
-  delete localComparable.deletedIds;
-  delete cloudComparable.deletedIds;
-  delete localComparable.deletedCloudKeys;
-  delete cloudComparable.deletedCloudKeys;
-  return !cloudSyncEqual(localComparable, cloudComparable);
-}
-
-function cloudSyncGetPendingDeletionKeysForDelta() {
-  const pendingKeys = new Set(
-    Array.from(cloudSyncPendingDeletionKeys)
-      .map(cloudSyncNormalizeDeletedCloudKey)
-      .filter(Boolean)
-  );
-  const pendingToken = cloudSyncGetPendingLocalWriteToken();
-  const manifest = pendingToken ? cloudSyncGetPendingWriteManifest() : null;
-  if (!manifest || manifest.token !== pendingToken) return pendingKeys;
-
-  const typedMarkers = new Set(
-    (Array.isArray(state.deletedCloudKeys) ? state.deletedCloudKeys : [])
-      .map(cloudSyncNormalizeDeletedCloudKey)
-      .filter(Boolean)
-  );
-  const legacyVoucherMarkers = new Set(
-    (Array.isArray(state.deletedIds) ? state.deletedIds : []).map(String)
-  );
-  manifest.rowIds.forEach(rowId => {
-    const normalizedKey = cloudSyncNormalizeDeletedCloudKey(rowId);
-    const def = cloudSyncGetRowDef(normalizedKey);
-    if (!def) return;
-    const entityId = cloudSyncGetEntityIdFromRowId(normalizedKey, def);
-    const active = (Array.isArray(state[def.stateKey]) ? state[def.stateKey] : [])
-      .some(item => item && String(item.id) === String(entityId));
-    const hasDeletionMarker = typedMarkers.has(normalizedKey)
-      || (def.stateKey === "vouchers" && legacyVoucherMarkers.has(String(entityId)));
-    if (!active && hasDeletionMarker) pendingKeys.add(normalizedKey);
-  });
-  return pendingKeys;
-}
-
 function computeDelta() {
   lastSyncState = window.lastSyncState || lastSyncState;
-  const rowsToUpsert = [];
   const now = Date.now();
-  const pushTs = Number(state._lastModified) || now;
-
-  function makeRow(id, data) {
-    return {
-      id,
-      data,
-      last_modified: pushTs,
-      is_syncing: false,
-      updated_at: new Date().toISOString()
-    };
-  }
-
-  CLOUD_SYNC_ENTITY_DEFS.forEach(def => {
-    const currentItems = Array.isArray(state[def.stateKey]) ? state[def.stateKey] : [];
-    const previousItems = Array.isArray(lastSyncState && lastSyncState[def.stateKey]) ? lastSyncState[def.stateKey] : [];
-    const previousMap = new Map(previousItems.filter(item => item && item.id).map(item => [item.id, item]));
-
-    currentItems.forEach(item => {
-      if (!item || !item.id) return;
-      // Recreating an entity cancels any uncommitted deletion from this
-      // renderer session before delta generation.
-      cloudSyncPendingDeletionKeys.delete(`${def.rowPrefix}${item.id}`);
-      const previous = previousMap.get(item.id);
-      if (cloudSyncEntityNeedsPush(previous, item)) {
-        item._updatedAt = Math.max(Number(item._updatedAt) || 0, (Number(previous && previous._updatedAt) || 0) + 1, now);
-        if (def.stateKey === "vouchers") cloudSyncEnsureVoucherOrigin(item, previous);
-        rowsToUpsert.push(makeRow(`${def.rowPrefix}${item.id}`, item));
-      }
-    });
+  return computeSyncDelta(state, lastSyncState, {
+    now,
+    nowIso: new Date(now).toISOString(),
+    pending: cloudSyncPendingWriteContext(),
+    ensureVoucherOrigin: cloudSyncEnsureVoucherOrigin,
+    convergeUserFields: cloudSyncShouldConvergeEqualStampUserFields()
   });
-
-  // Upload only deletions initiated locally and still pending. Historical
-  // tombstones received from cloud remain in state.deletedCloudKeys for local
-  // filtering, but replaying one against a later active row turns stale state
-  // into a brand-new deletion and can erase a restored voucher on every station.
-  const pendingDeletionKeys = cloudSyncGetPendingDeletionKeysForDelta();
-  // A deletion must outrank the last version of the row this station saw, even
-  // when the local clock is behind the station that wrote that version.
-  const tombstoneTs = rowKey => {
-    const def = cloudSyncGetRowDef(rowKey);
-    if (!def || !lastSyncState || !Array.isArray(lastSyncState[def.stateKey])) return pushTs;
-    const entityId = cloudSyncGetEntityIdFromRowId(rowKey, def);
-    const baselineItem = lastSyncState[def.stateKey].find(item => item && String(item.id) === entityId);
-    return Math.max(pushTs, (Number(baselineItem && baselineItem._updatedAt) || 0) + 1);
-  };
-  const cloudKnownTombstones = new Set(
-    (lastSyncState && Array.isArray(lastSyncState.deletedCloudKeys) ? lastSyncState.deletedCloudKeys : [])
-      .map(cloudSyncNormalizeDeletedCloudKey)
-      .filter(Boolean)
-  );
-  if (Array.isArray(state.deletedCloudKeys)) {
-    state.deletedCloudKeys.forEach(key => {
-      const normalizedKey = cloudSyncNormalizeDeletedCloudKey(key);
-      if (
-        normalizedKey &&
-        pendingDeletionKeys.has(normalizedKey) &&
-        !cloudKnownTombstones.has(normalizedKey)
-      ) {
-        rowsToUpsert.push(cloudSyncMakeTombstoneRow(normalizedKey, tombstoneTs(normalizedKey)));
-      }
-    });
-  } else if (Array.isArray(state.deletedIds)) {
-    state.deletedIds.forEach(id => {
-      const key = `v_${id}`;
-      if (id && pendingDeletionKeys.has(key) && !cloudKnownTombstones.has(key)) {
-        rowsToUpsert.push(cloudSyncMakeTombstoneRow(key, tombstoneTs(key)));
-      }
-    });
-  }
-
-  const localMeta = cloudSyncBuildMetadataForPush(pushTs);
-  const cloudMeta = cloudSyncSplitMetadata(lastSyncState || {});
-  if (!lastSyncState || cloudSyncMetadataDiffers(localMeta, cloudMeta)) {
-    rowsToUpsert.push(makeRow(CLOUD_SYNC_METADATA_ID, localMeta));
-  }
-
-  return {
-    rowsToUpsert: Array.from(new Map(rowsToUpsert.map(row => [row.id, row])).values()),
-    idsToDelete: []
-  };
 }
 
 async function cloudSyncPrePullBeforePush() {
@@ -3031,38 +2028,7 @@ async function cloudSyncPrePullBeforePush() {
 
 function cloudSyncGetRescueCandidateKeys() {
   lastSyncState = window.lastSyncState || lastSyncState;
-  const keys = [];
-
-  CLOUD_SYNC_ENTITY_DEFS.forEach(def => {
-    const currentItems = Array.isArray(state[def.stateKey]) ? state[def.stateKey] : [];
-    const previousItems = Array.isArray(lastSyncState && lastSyncState[def.stateKey]) ? lastSyncState[def.stateKey] : [];
-    const previousMap = new Map(previousItems.filter(item => item && item.id).map(item => [item.id, item]));
-
-    currentItems.forEach(item => {
-      if (!item || !item.id) return;
-      const previous = previousMap.get(item.id);
-      if (cloudSyncEntityNeedsPush(previous, item)) {
-        keys.push(`${def.rowPrefix}${item.id}`);
-      }
-    });
-  });
-
-  return keys;
-}
-
-function cloudSyncGetCloudKeysFromCompleteSnapshot(snapshot) {
-  const keys = new Set();
-  const source = snapshot || {};
-  CLOUD_SYNC_ENTITY_DEFS.forEach(def => {
-    (Array.isArray(source[def.stateKey]) ? source[def.stateKey] : []).forEach(item => {
-      if (item && item.id) keys.add(`${def.rowPrefix}${item.id}`);
-    });
-  });
-  (Array.isArray(source.deletedCloudKeys) ? source.deletedCloudKeys : []).forEach(key => {
-    const normalizedKey = cloudSyncNormalizeDeletedCloudKey(key);
-    if (normalizedKey) keys.add(normalizedKey);
-  });
-  return keys;
+  return rescueCandidateKeys(state, lastSyncState, cloudSyncShouldConvergeEqualStampUserFields());
 }
 
 async function cloudSyncRescueLocalOnlyItems(options = {}) {
@@ -3297,61 +2263,13 @@ async function cloudSyncDeleteRows(ids) {
 }
 
 function cloudSyncBuildPushPayload(pushTs) {
-  const { rowsToUpsert, idsToDelete } = computeDelta();
-  const entityRows = rowsToUpsert.filter(row => row.id !== CLOUD_SYNC_METADATA_ID);
-  const metadataDeltaRow = rowsToUpsert.find(row => row.id === CLOUD_SYNC_METADATA_ID) || null;
-  const finalMetadata = metadataDeltaRow ? cloudSyncBuildMetadataForPush(pushTs) : null;
-  const tombstoneRows = entityRows.filter(row => row.data && row.data._deleted);
-  const finalMetadataRow = finalMetadata
-    ? {
-        id: CLOUD_SYNC_METADATA_ID,
-        data: finalMetadata,
-        last_modified: pushTs,
-        is_syncing: false,
-        updated_at: new Date().toISOString()
-      }
-    : null;
-  const signalRow = cloudSyncMakeSignalRow(pushTs);
-  return {
-    rowsToUpsert,
-    idsToDelete,
-    entityRows,
-    finalMetadata,
-    tombstoneRows,
-    finalMetadataRow,
-    signalRow,
-    rowsForPush: [
-      ...entityRows,
-      ...(finalMetadataRow ? [finalMetadataRow] : []),
-      signalRow
-    ]
-  };
+  return pushPayloadFromDelta(computeDelta(), pushTs, state, cloudSyncGetSessionId(), new Date().toISOString());
 }
 
 function cloudSyncVersionConflictDelay(attempt) {
   const exponential = Math.min(1000, CLOUD_SYNC_VERSION_CONFLICT_BASE_DELAY_MS * Math.pow(1.45, attempt));
   const jitter = Math.floor(Math.random() * CLOUD_SYNC_VERSION_CONFLICT_BASE_DELAY_MS * 4);
   return new Promise(resolve => setTimeout(resolve, exponential + jitter));
-}
-
-function cloudSyncBuildTransactionBatches(rows) {
-  const source = Array.isArray(rows) ? rows.filter(Boolean) : [];
-  const signalRows = source.filter(row => row.id === CLOUD_SYNC_SIGNAL_ID);
-  const dataRows = source.filter(row => row.id !== CLOUD_SYNC_SIGNAL_ID);
-  const batches = [];
-  for (let i = 0; i < dataRows.length; i += CLOUD_SYNC_TRANSACTION_BATCH_SIZE) {
-    batches.push(dataRows.slice(i, i + CLOUD_SYNC_TRANSACTION_BATCH_SIZE));
-  }
-  if (batches.length === 0) batches.push([]);
-  if (signalRows.length > 0) {
-    const finalBatch = batches[batches.length - 1];
-    if (finalBatch.length + signalRows.length > CLOUD_SYNC_TRANSACTION_BATCH_SIZE) {
-      batches.push(signalRows.slice());
-    } else {
-      finalBatch.push(...signalRows);
-    }
-  }
-  return batches.filter(batch => batch.length > 0);
 }
 
 async function cloudSyncPushNow() {
@@ -4401,6 +3319,114 @@ async function tryReserveCloudVoucherId(voucherId, options = {}) {
   throw error;
 }
 
+// Widest run of leading zeros this probe asks about. The scan it replaced read
+// the number off an id with `^<prefix>(\d+)$`, which accepts any number of
+// leading zeros, so one number covered infinitely many ids. An equality probe
+// needs a finite list, and the id field is free text (index.html #pur-id,
+// #pur-order-id), so no list is provably complete. Eight digits covers every
+// width the app writes: padLength is 5 at all three js/modules/purchase.js
+// callers, and renumber reuses the width of the id it collided with. A row
+// padded wider is the one case the old scan counted and this probe does not,
+// so a station whose own book is spelled that wide runs the scan instead
+// (localVoucherSpellingOutsideProbe).
+const CLOUD_SYNC_ID_PROBE_MAX_DIGITS = 8;
+
+// Whether this station's own book holds an id the probe would not have asked
+// for. voucherSequenceIdSpellings starts each list at the number's own width,
+// so a long number is always asked for by name and only leading zeros can
+// carry an id past the end of the list. Such a row is invisible to the probe,
+// while the scan it replaced read the digits off the end at any width and
+// counted it. No station can see a width nobody sent it, so its own vouchers
+// and its own tombstones are the whole of what it can know; one id outside the
+// list means the probe cannot answer for this book.
+function localVoucherSpellingOutsideProbe(prefixes, padLength) {
+  const patterns = prefixes.map(prefix => new RegExp(`^${escapeRegExp(prefix)}(\\d+)$`, "i"));
+  const outside = id => {
+    if (!id) return false;
+    const text = String(id);
+    return patterns.some(pattern => {
+      const digits = (text.match(pattern) || [])[1];
+      if (!digits) return false;
+      const widest = Math.max(String(Number(digits)).length, padLength, CLOUD_SYNC_ID_PROBE_MAX_DIGITS);
+      return digits.length > widest;
+    });
+  };
+  if ((state.vouchers || []).some(v => v && outside(v.id))) return true;
+  if ((state.deletedIds || []).some(outside)) return true;
+  return (state.deletedCloudKeys || []).some(key => {
+    const normalized = cloudSyncNormalizeDeletedCloudKey(key);
+    return normalized.startsWith("v_") && outside(normalized.slice(2));
+  });
+}
+
+// What the old scan answered: the highest number any row of this book carries,
+// across voucher rows and the reservation locks still young enough to hold one.
+async function fetchScannedVoucherSequenceMax(prefixes, rowPrefix) {
+  const cloudMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix });
+  const lockMax = await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix: `lock_${rowPrefix}` });
+  return Math.max(cloudMax, lockMax);
+}
+
+// Every way the old scan would have spelled one number under one prefix.
+function voucherSequenceIdSpellings(prefix, number, padLength) {
+  const raw = String(Math.max(0, Number(number) || 0));
+  const maxWidth = Math.max(raw.length, padLength, CLOUD_SYNC_ID_PROBE_MAX_DIGITS);
+  const ids = [];
+  for (let width = raw.length; width <= maxWidth; width++) ids.push(`${prefix}${raw.padStart(width, "0")}`);
+  return ids;
+}
+
+// Ask the cloud which numbers of one window already carry a row. One equality
+// lookup over indexed ids, instead of paging the whole prefix range.
+//
+// The old scan matched on the number, not on the id, so every spelling of a
+// number has to be asked for by name here or the station hands that number out
+// again: v_DMH51 and v_DMH00051 are both number 51, and so is the sibling
+// prefix's v_ĐMH00051.
+//
+// Reservation locks are asked for on the same keys, minus one: the lock this
+// station would take for the number itself. rd_reserve_voucher_id purges locks
+// at 30 minutes and then answers whether the insert won, so that one is both
+// checked and aged by taking it. rd_find_ids returns ids alone, so a lock
+// probed here cannot be aged, and probing the station's own spelling would let
+// an abandoned lock hold its number until another station's reservation swept
+// it. The other spellings have no such backstop: a lock another station took
+// on the same number is a live claim this one would otherwise walk past.
+async function fetchTakenVoucherSequenceNumbers(numbers, options) {
+  const { prefix, prefixes, padLength, rowPrefix, client } = options;
+  const numberByKey = new Map();
+  numbers.forEach(number => {
+    const ownLockKey = `lock_${rowPrefix}${formatVoucherSequenceId(prefix, number, padLength)}`;
+    // Sibling prefixes (a legacy spelling of the same book) share one counter,
+    // so a number any of them already uses counts as taken.
+    prefixes.forEach(siblingPrefix => {
+      voucherSequenceIdSpellings(siblingPrefix, number, padLength).forEach(voucherId => {
+        numberByKey.set(`${rowPrefix}${voucherId}`, number);
+        const lockKey = `lock_${rowPrefix}${voucherId}`;
+        if (lockKey !== ownLockKey) numberByKey.set(lockKey, number);
+      });
+    });
+  });
+  const existing = await fetchExistingCloudIdsByKeysFromClient(client, Array.from(numberByKey.keys()));
+  const taken = new Set();
+  existing.forEach(key => {
+    if (numberByKey.has(key)) taken.add(numberByKey.get(key));
+  });
+  return taken;
+}
+
+const CLOUD_SYNC_ID_PROBE_WINDOW = 50;
+const CLOUD_SYNC_ID_PROBE_ROUNDS = 8;
+const CLOUD_SYNC_ID_RESERVE_ATTEMPTS = 25;
+
+// Every station runs this once per voucher save, and ten of them run it at the
+// same moment, so its cost is paid by one Postgres instance at once. Reading
+// the whole v_<prefix> range to find its maximum cost one round trip per 1000
+// vouchers and ran twice per save; on a 10k-voucher book that is what pushed
+// the server past its statement timeout. A window of candidate numbers just
+// above what this station already knows answers the same question in one
+// indexed lookup. The full scan stays as the cold path for a station whose book
+// is far behind the cloud, where the window would be entirely taken.
 async function getCloudSafeVoucherId(options = {}) {
   const prefix = options.prefix || "";
   if (!prefix) throw new Error("Missing voucher prefix");
@@ -4412,17 +3438,45 @@ async function getCloudSafeVoucherId(options = {}) {
 
   const localMax = Math.max(...prefixes.map(p => getMaxLocalVoucherSequence(p, editingId)), 0);
   const shouldUseCloud = cloudSyncActive && supabaseClient;
-  const cloudMax = shouldUseCloud ? await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix }) : 0;
-  const lockMax = shouldUseCloud ? await fetchCloudMaxVoucherSequenceForPrefixes(prefixes, { rowPrefix: `lock_${rowPrefix}` }) : 0;
-  let candidateNumber = Math.max(localMax, cloudMax, lockMax, fallbackBase) + 1;
-  let candidateId = formatVoucherSequenceId(prefix, candidateNumber, padLength);
+  let base = Math.max(localMax, fallbackBase);
 
-  if (!shouldUseCloud || options.reserveCloud === false) return candidateId;
+  if (!shouldUseCloud) return formatVoucherSequenceId(prefix, base + 1, padLength);
 
-  for (let attempt = 0; attempt < 25; attempt++) {
-    if (await tryReserveCloudVoucherId(candidateId, { rowPrefix })) return candidateId;
-    candidateNumber += 1;
-    candidateId = formatVoucherSequenceId(prefix, candidateNumber, padLength);
+  const client = supabaseClient;
+  // A book spelled outside the probe's list of ids is one the probe cannot
+  // answer for, so start from the scan it replaced and keep the window above
+  // every number that scan counts.
+  let scannedWholeRange = localVoucherSpellingOutsideProbe(prefixes, padLength);
+  if (scannedWholeRange) base = Math.max(base, await fetchScannedVoucherSequenceMax(prefixes, rowPrefix));
+  let reserveAttempts = 0;
+
+  for (let round = 0; round < CLOUD_SYNC_ID_PROBE_ROUNDS; round++) {
+    const windowEnd = base + CLOUD_SYNC_ID_PROBE_WINDOW;
+    const numbers = [];
+    for (let number = base + 1; number <= windowEnd; number++) numbers.push(number);
+    const taken = await fetchTakenVoucherSequenceNumbers(numbers, { prefix, prefixes, padLength, rowPrefix, client });
+
+    // Stay above every number the window reports as used, so a gap left by a
+    // deleted voucher is never handed out a second time.
+    let firstFree = base + 1;
+    numbers.forEach(number => {
+      if (taken.has(number)) firstFree = number + 1;
+    });
+
+    for (let number = firstFree; number <= windowEnd; number++) {
+      const candidateId = formatVoucherSequenceId(prefix, number, padLength);
+      if (options.reserveCloud === false) return candidateId;
+      if (reserveAttempts >= CLOUD_SYNC_ID_RESERVE_ATTEMPTS) break;
+      reserveAttempts += 1;
+      if (await tryReserveCloudVoucherId(candidateId, { rowPrefix })) return candidateId;
+    }
+
+    if (taken.size >= CLOUD_SYNC_ID_PROBE_WINDOW && !scannedWholeRange) {
+      scannedWholeRange = true;
+      base = Math.max(windowEnd, await fetchScannedVoucherSequenceMax(prefixes, rowPrefix));
+    } else {
+      base = windowEnd;
+    }
   }
 
   throw new Error(`Cannot reserve voucher id for ${prefix}.`);
@@ -4437,20 +3491,38 @@ async function ensureCloudSafeVoucherIdForSave(options = {}) {
   return safeId;
 }
 
+// id-existence probe for the rescue path. The chunks are independent reads
+// unioned into one Set, so they neither order nor depend on each other: a
+// first push of ~21k rows used to pay 209 sequential round trips here, which
+// cost more latency than the transactions it was preparing. They now run a
+// bounded number at a time, and the versioned branch carries more ids per
+// chunk than the legacy one can fit in a URL.
 async function fetchExistingCloudIdsByKeysFromClient(client, keys) {
   const existing = new Set();
   const uniqueKeys = Array.from(new Set((keys || []).filter(Boolean)));
-  for (let i = 0; i < uniqueKeys.length; i += 100) {
-    const batch = uniqueKeys.slice(i, i + 100);
-    const { data, error } = await cloudSyncReadWithRetry(
-      () => cloudUsesVersionedRpc
-        ? cloudSyncRpc(client, "rd_find_ids", { p_workspace_id: cloudWorkspaceId, p_ids: batch })
-        : client.from(CLOUD_SYNC_TABLE).select("id").in("id", batch),
-      `existing cloud ids batch ${Math.floor(i / 100) + 1}`,
-      { attempts: 4, timeoutMs: 20000 }
+  const chunkSize = cloudUsesVersionedRpc
+    ? CLOUD_SYNC_FIND_IDS_CHUNK_SIZE
+    : CLOUD_SYNC_FIND_IDS_LEGACY_CHUNK_SIZE;
+  const chunks = [];
+  for (let i = 0; i < uniqueKeys.length; i += chunkSize) {
+    chunks.push(uniqueKeys.slice(i, i + chunkSize));
+  }
+
+  for (let wave = 0; wave < chunks.length; wave += CLOUD_SYNC_FIND_IDS_CONCURRENCY) {
+    const inFlight = chunks.slice(wave, wave + CLOUD_SYNC_FIND_IDS_CONCURRENCY).map((batch, offset) =>
+      cloudSyncReadWithRetry(
+        () => cloudUsesVersionedRpc
+          ? cloudSyncRpc(client, "rd_find_ids", { p_workspace_id: cloudWorkspaceId, p_ids: batch })
+          : client.from(CLOUD_SYNC_TABLE).select("id").in("id", batch),
+        `existing cloud ids batch ${wave + offset + 1}`,
+        { attempts: 4, timeoutMs: 20000 }
+      )
     );
-    if (error) throw error;
-    (data || []).forEach(row => row && row.id && existing.add(row.id));
+    const results = await Promise.all(inFlight);
+    results.forEach(({ data, error }) => {
+      if (error) throw error;
+      (data || []).forEach(row => row && row.id && existing.add(row.id));
+    });
   }
   return existing;
 }
@@ -4481,7 +3553,14 @@ window.__cloudSyncInternals__ = {
   resetCloudSyncEgressMetrics,
   getCloudSyncEgressMetrics,
   cloudSyncQuotePostgrestLogicValue,
+  CLOUD_SYNC_TRANSACTION_BATCH_SIZE,
+  CLOUD_SYNC_PAGE_SIZE,
+  CLOUD_SYNC_FULL_MAX_PAGES,
+  CLOUD_SYNC_DELTA_MAX_PAGES,
   cloudSyncEntityNeedsPush,
+  cloudSyncUserFieldDiff,
+  cloudSyncIsUserOwnedField,
+  cloudSyncFindEqualStampDivergence,
   mergeStates,
   cloudSyncMergeStatesCore,
   computeDelta,

@@ -119,7 +119,7 @@ test("switched standard survives a two-station sync round-trip", async () => {
 });
 
 function postEscrow(standard) {
-  const c = context(["js/core/chart-of-accounts.js", "js/core/accounting-engine.js", "js/accounting.js"]);
+  const c = context(["js/core/chart-of-accounts.js", "js/core/accounting-engine.js", "js/core/accounting-recalc.js", "js/accounting.js"]);
   c.state.accountingStandard = standard;
   c.state.vouchers = [
     { id: "E1", type: "escrow_pay", date: "2026-01-02", paymentMethod: "111", amount: 500, description: "Ky quy", isManual: true },
@@ -141,7 +141,7 @@ test("recalculation posts escrow to 244/344 under TT200 and 1386/3386 under TT13
 
 // ---- Final review F5: manual receipt/payment deposit accounts follow the standard ----
 function cashDepositContext(standard) {
-  const c = context(["js/core/chart-of-accounts.js", "js/core/accounting-engine.js", "js/accounting.js"]);
+  const c = context(["js/core/chart-of-accounts.js", "js/core/accounting-engine.js", "js/core/accounting-recalc.js", "js/accounting.js"]);
   c.state.accountingStandard = standard;
   c.state.vouchers = [
     { id: "PT1", type: "receipt", date: "2026-01-02", paymentMethod: "111", amount: 700, description: "Nhan ky quy", isManual: true,
@@ -204,7 +204,7 @@ test("switching the standard re-posts manual deposit entries consistently both w
 test("cash forms offer the deposit account of the active standard", async () => {
   const select = values => ({ value: "", options: values.map(v => ({ value: v, textContent: v })), add(o) { this.options.push(o); } });
   const els = { "receipt-credit": select(["131", "511", "344", "711"]), "payment-debit": select(["331", "156", "642", "244", "811"]) };
-  const c = context(["js/core/chart-of-accounts.js", "js/core/accounting-engine.js", "js/accounting.js", "js/modules/cash.js"], { Option: function (text, value) { this.textContent = text; this.value = value; } });
+  const c = context(["js/core/chart-of-accounts.js", "js/core/accounting-engine.js", "js/core/accounting-recalc.js", "js/accounting.js", "js/modules/cash.js"], { Option: function (text, value) { this.textContent = text; this.value = value; } });
   c.document.getElementById = id => els[id] || null;
   c.state.accountingStandard = "TT133";
   c.syncCashDepositAccountOptions();

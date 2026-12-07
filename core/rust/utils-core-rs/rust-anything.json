@@ -1,0 +1,425 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "utils-core.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "utils-core-rs",
+  "exports": [
+    {
+      "name": "safeParseFloat",
+      "file": "utils-core.js",
+      "line": 7,
+      "params": [
+        {
+          "name": "val",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "escapeHtmlText",
+      "file": "utils-core.js",
+      "line": 51,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "normalizePartnerCode",
+      "file": "utils-core.js",
+      "line": 64,
+      "params": [
+        {
+          "name": "id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "extractIdFromParentheses",
+      "file": "utils-core.js",
+      "line": 69,
+      "params": [
+        {
+          "name": "val",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getVoucherLineGrossAmount",
+      "file": "utils-core.js",
+      "line": 125,
+      "params": [
+        {
+          "name": "item",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getVoucherLineDiscountPercent",
+      "file": "utils-core.js",
+      "line": 131,
+      "params": [
+        {
+          "name": "item",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getVoucherLineDiscountAmount",
+      "file": "utils-core.js",
+      "line": 138,
+      "params": [
+        {
+          "name": "item",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getVoucherLineNetAmount",
+      "file": "utils-core.js",
+      "line": 142,
+      "params": [
+        {
+          "name": "item",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "escapeHtmlAttr",
+      "file": "utils-core.js",
+      "line": 149,
+      "params": [
+        {
+          "name": "str",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "buildPartnerLookup",
+      "file": "utils-core.js",
+      "line": 163,
+      "params": [
+        {
+          "name": "partners",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "findPartnerForVoucher",
+      "file": "utils-core.js",
+      "line": 192,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        },
+        {
+          "name": "lookup",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "partnerNameForVoucher",
+      "file": "utils-core.js",
+      "line": 267,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "lookup",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "removeAccents",
+      "file": "utils-core.js",
+      "line": 280,
+      "params": [
+        {
+          "name": "str",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "matchStr",
+      "file": "utils-core.js",
+      "line": 291,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "query",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "ensureRemainingDebt",
+      "file": "utils-core.js",
+      "line": 298,
+      "params": [
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "void",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "v"
+      ]
+    },
+    {
+      "name": "matchAdvancedQuery",
+      "file": "utils-core.js",
+      "line": 307,
+      "params": [
+        {
+          "name": "targetText",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "queryText",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "numericValue",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "formatVND",
+      "file": "utils-core.js",
+      "line": 405,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "formatVNDNoSymbol",
+      "file": "utils-core.js",
+      "line": 412,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "numberToVietnameseWords",
+      "file": "utils-core.js",
+      "line": 418,
+      "params": [
+        {
+          "name": "number",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "naturalCompare",
+      "file": "utils-core.js",
+      "line": 59,
+      "reason": "needs ICU vi collation"
+    },
+    {
+      "name": "getLocalDateString",
+      "file": "utils-core.js",
+      "line": 96,
+      "reason": "checks `instanceof`: class identity does not survive the bridge"
+    },
+    {
+      "name": "formatDateDisplay",
+      "file": "utils-core.js",
+      "line": 107,
+      "reason": "checks `instanceof`: class identity does not survive the bridge"
+    }
+  ],
+  "end_state": "scaffold"
+}

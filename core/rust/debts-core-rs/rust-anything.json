@@ -1,0 +1,694 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "debts-core.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "debts-core-rs",
+  "exports": [
+    {
+      "name": "isUnmatchedDebt",
+      "file": "debts-core.js",
+      "line": 17,
+      "params": [
+        {
+          "name": "d",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "unmatchedPartnerLabel",
+      "file": "debts-core.js",
+      "line": 21,
+      "params": [
+        {
+          "name": "id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isPartnerAuditVoucher",
+      "file": "debts-core.js",
+      "line": 25,
+      "params": [
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "createEmptyDebtCounters",
+      "file": "debts-core.js",
+      "line": 29,
+      "params": [],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getDebtOpeningBasis",
+      "file": "debts-core.js",
+      "line": 35,
+      "params": [
+        {
+          "name": "partnerType",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "op",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "accumulateDebtEntryLines",
+      "file": "debts-core.js",
+      "line": 43,
+      "params": [
+        {
+          "name": "e",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "counters",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "voucherType",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "void",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "counters"
+      ]
+    },
+    {
+      "name": "hasGenuine331Activity",
+      "file": "debts-core.js",
+      "line": 56,
+      "params": [
+        {
+          "name": "basis",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "priorCounters",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "periodCounters",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "computeDebtSides",
+      "file": "debts-core.js",
+      "line": 78,
+      "params": [
+        {
+          "name": "initialOpening",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "priorCountersRaw",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "periodCountersRaw",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "partnerType",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "inferPartnerDebtRole",
+      "file": "debts-core.js",
+      "line": 166,
+      "params": [
+        {
+          "name": "partnerType",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "has131",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "has331",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "voucherDebtEntries",
+      "file": "debts-core.js",
+      "line": 179,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "voucherLedgerAmounts",
+      "file": "debts-core.js",
+      "line": 245,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "debtRole",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "priorDebtCountersFor",
+      "file": "debts-core.js",
+      "line": 268,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "partnerId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "partnerType",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "fromDate",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "debtDateRangeFor",
+      "file": "debts-core.js",
+      "line": 1016,
+      "params": [
+        {
+          "name": "period",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "monthValue",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "yearValue",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "startValue",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "endValue",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "partnerDebtBalances",
+      "file": "debts-core.js",
+      "line": 392,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "fromDate",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false
+        },
+        {
+          "name": "toDate",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "debtBalanceSize",
+      "file": "debts-core.js",
+      "line": 570,
+      "params": [
+        {
+          "name": "row",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "classifyPartnerCategory",
+      "file": "debts-core.js",
+      "line": 655,
+      "params": [
+        {
+          "name": "partner",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isDebtKpiReceivableRow",
+      "file": "debts-core.js",
+      "line": 674,
+      "params": [
+        {
+          "name": "d",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getDebtKpiParts",
+      "file": "debts-core.js",
+      "line": 681,
+      "params": [
+        {
+          "name": "d",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getPreviousIsoDate",
+      "file": "debts-core.js",
+      "line": 699,
+      "params": [
+        {
+          "name": "isoDate",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "ledgerNetDebitBalance",
+      "file": "debts-core.js",
+      "line": 707,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "acctCode",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "toDate",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isBankPartner",
+      "file": "debts-core.js",
+      "line": 723,
+      "params": [
+        {
+          "name": "partner",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "partnerId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "classifyCashWithoutDebt",
+      "file": "debts-core.js",
+      "line": 727,
+      "params": [
+        {
+          "name": "type",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "accounts",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "partner",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "partnerId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getDebtAuditDayNumber",
+      "file": "debts-core.js",
+      "line": 804,
+      "params": [
+        {
+          "name": "isoDate",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "debtOverviewStats",
+      "file": "debts-core.js",
+      "line": 1049,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "allDebts",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "debtBreakdownTotals",
+      "file": "debts-core.js",
+      "line": 1080,
+      "params": [
+        {
+          "name": "cats",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "partnerDebtLedger",
+      "file": "debts-core.js",
+      "line": 287,
+      "reason": "needs ICU collation"
+    },
+    {
+      "name": "partnerDebtBalancesGrouped",
+      "file": "debts-core.js",
+      "line": 579,
+      "reason": "needs ICU vi collation"
+    },
+    {
+      "name": "sortDebtRowsByBalance",
+      "file": "debts-core.js",
+      "line": 573,
+      "reason": "needs ICU vi collation"
+    },
+    {
+      "name": "partnerCashWithoutDebtLines",
+      "file": "debts-core.js",
+      "line": 746,
+      "reason": "needs ICU collation"
+    },
+    {
+      "name": "possibleDoubleRefunds",
+      "file": "debts-core.js",
+      "line": 809,
+      "reason": "needs ICU collation"
+    },
+    {
+      "name": "debt131Reconciliation",
+      "file": "debts-core.js",
+      "line": 870,
+      "reason": "takes function arguments (scanners) and embeds ICU-collated rows"
+    },
+    {
+      "name": "cashVoucherFixRows",
+      "file": "debts-core.js",
+      "line": 920,
+      "reason": "takes a function argument (suggest)"
+    },
+    {
+      "name": "cashAccountFixSuggestions",
+      "file": "debts-core.js",
+      "line": 947,
+      "reason": "needs ICU collation"
+    },
+    {
+      "name": "bankChannelFixSuggestions",
+      "file": "debts-core.js",
+      "line": 954,
+      "reason": "needs ICU collation"
+    },
+    {
+      "name": "companyGroupedDebts",
+      "file": "debts-core.js",
+      "line": 958,
+      "reason": "needs ICU vi collation"
+    }
+  ],
+  "end_state": "scaffold"
+}

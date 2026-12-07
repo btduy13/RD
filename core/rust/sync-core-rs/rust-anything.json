@@ -1,0 +1,985 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "sync-core.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "sync-core-rs",
+  "exports": [
+    {
+      "name": "cloudSyncClone",
+      "file": "sync-core.js",
+      "line": 46,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncStableStringify",
+      "file": "sync-core.js",
+      "line": 50,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncEqual",
+      "file": "sync-core.js",
+      "line": 58,
+      "params": [
+        {
+          "name": "a",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "b",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncEntityContentKey",
+      "file": "sync-core.js",
+      "line": 66,
+      "params": [
+        {
+          "name": "item",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncEntityContentEqual",
+      "file": "sync-core.js",
+      "line": 74,
+      "params": [
+        {
+          "name": "a",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "b",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncEntityNeedsPush",
+      "file": "sync-core.js",
+      "line": 79,
+      "params": [
+        {
+          "name": "previous",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "current",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "stateKey",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "convergeUserFields",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncDefaultState",
+      "file": "sync-core.js",
+      "line": 248,
+      "params": [],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncPrefixForEntity",
+      "file": "sync-core.js",
+      "line": 270,
+      "params": [
+        {
+          "name": "entityType",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncGetRowDef",
+      "file": "sync-core.js",
+      "line": 281,
+      "params": [
+        {
+          "name": "rowId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncGetEntityIdFromRowId",
+      "file": "sync-core.js",
+      "line": 285,
+      "params": [
+        {
+          "name": "rowId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "def",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncNormalizeDeletedCloudKey",
+      "file": "sync-core.js",
+      "line": 289,
+      "params": [
+        {
+          "name": "key",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncSplitMetadata",
+      "file": "sync-core.js",
+      "line": 429,
+      "params": [
+        {
+          "name": "sourceState",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncMetadataForPush",
+      "file": "sync-core.js",
+      "line": 454,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pushTs",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sessionId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncTombstoneRow",
+      "file": "sync-core.js",
+      "line": 461,
+      "params": [
+        {
+          "name": "rowId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pushTs",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sessionId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "updatedAtIso",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncSignalRow",
+      "file": "sync-core.js",
+      "line": 481,
+      "params": [
+        {
+          "name": "pushTs",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sessionId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "updatedAtIso",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncRowsWatermark",
+      "file": "sync-core.js",
+      "line": 492,
+      "params": [
+        {
+          "name": "rows",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "metadataRow",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "versioning",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncDatasetIdentityFor",
+      "file": "sync-core.js",
+      "line": 504,
+      "params": [
+        {
+          "name": "projectUrlSetting",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "workspaceId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncBuildStateFromRows",
+      "file": "sync-core.js",
+      "line": 515,
+      "params": [
+        {
+          "name": "rows",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "versioning",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncMetaComparable",
+      "file": "sync-core.js",
+      "line": 726,
+      "params": [
+        {
+          "name": "meta",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncMergeMetadata",
+      "file": "sync-core.js",
+      "line": 743,
+      "params": [
+        {
+          "name": "localState",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "cloudState",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "baselineState",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        },
+        {
+          "name": "originalStateLastModified",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncMergeKeyed3Way",
+      "file": "sync-core.js",
+      "line": 839,
+      "params": [
+        {
+          "name": "local",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "cloud",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "base",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "cloudWins",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncLocalItemMayOutrankTombstone",
+      "file": "sync-core.js",
+      "line": 857,
+      "params": [
+        {
+          "name": "def",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "rowId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "entityId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "localItem",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "baselineState",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pending",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncSnapshotAfterPush",
+      "file": "sync-core.js",
+      "line": 998,
+      "params": [
+        {
+          "name": "baseline",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pushedEntityRows",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pushTs",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pushedMetadata",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncValidVoucherOrigin",
+      "file": "sync-core.js",
+      "line": 1063,
+      "params": [
+        {
+          "name": "item",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncHashContent",
+      "file": "sync-core.js",
+      "line": 1068,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncMetadataDiffers",
+      "file": "sync-core.js",
+      "line": 1132,
+      "params": [
+        {
+          "name": "localMeta",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "cloudMeta",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "rescueCandidateKeys",
+      "file": "sync-core.js",
+      "line": 1274,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "baseline",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "convergeUserFields",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "pushPayloadFromDelta",
+      "file": "sync-core.js",
+      "line": 1295,
+      "params": [
+        {
+          "name": "delta",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "pushTs",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sessionId",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "nowIso",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncBuildTransactionBatches",
+      "file": "sync-core.js",
+      "line": 1327,
+      "params": [
+        {
+          "name": "rows",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncIsUserOwnedField",
+      "file": "sync-core.js",
+      "line": 142,
+      "params": [
+        {
+          "name": "stateKey",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "field",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncLineWithoutDerived",
+      "file": "sync-core.js",
+      "line": 150,
+      "params": [
+        {
+          "name": "line",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "derivedColumns",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncUserFieldDiff",
+      "file": "sync-core.js",
+      "line": 161,
+      "params": [
+        {
+          "name": "stateKey",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "a",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "b",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncNormalizeAliasValue",
+      "file": "sync-core.js",
+      "line": 194,
+      "params": [
+        {
+          "name": "stateKey",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "field",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "row",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "cloudSyncFindEqualStampDivergence",
+      "file": "sync-core.js",
+      "line": 204,
+      "params": [
+        {
+          "name": "cloudState",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "localState",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "cloudSyncClearDeletionMarkerForActiveRow",
+      "file": "sync-core.js",
+      "line": 295,
+      "reason": "returns nothing, only mutates its sourceState argument"
+    },
+    {
+      "name": "cloudSyncGetDeletedIdsByState",
+      "file": "sync-core.js",
+      "line": 313,
+      "reason": "returns Sets, which the napi binary wire turns into plain objects (measured)"
+    },
+    {
+      "name": "cloudSyncGetCloudKeysFromCompleteSnapshot",
+      "file": "sync-core.js",
+      "line": 340,
+      "reason": "returns a Set, which the napi binary wire turns into a plain object (measured)"
+    },
+    {
+      "name": "trackDeletedIdsIn",
+      "file": "sync-core.js",
+      "line": 356,
+      "reason": "takes pendingDeletionKeys as a Set and mutates st in place"
+    },
+    {
+      "name": "rollbackTrackedDeletedIdsIn",
+      "file": "sync-core.js",
+      "line": 392,
+      "reason": "takes pendingDeletionKeys as a Set and mutates st in place"
+    },
+    {
+      "name": "cloudSyncKeepsLocalDeletion",
+      "file": "sync-core.js",
+      "line": 413,
+      "reason": "reads pending.deletionKeys as a Set"
+    },
+    {
+      "name": "cloudSyncDeduplicateState",
+      "file": "sync-core.js",
+      "line": 622,
+      "reason": "mutates its sourceState argument in place, which the napi bridge cannot write back"
+    },
+    {
+      "name": "cloudSyncNewMergeStats",
+      "file": "sync-core.js",
+      "line": 640,
+      "reason": "returns Sets, which the napi binary wire turns into plain objects (measured)"
+    },
+    {
+      "name": "cloudSyncMergeEntityArrays",
+      "file": "sync-core.js",
+      "line": 651,
+      "reason": "takes deleted as a Set and mutates options.stats Sets"
+    },
+    {
+      "name": "mergeSyncStates",
+      "file": "sync-core.js",
+      "line": 889,
+      "reason": "options.log is a function and options.pending.deletionKeys is a Set"
+    },
+    {
+      "name": "cloudSyncForeignVoucherCollisions",
+      "file": "sync-core.js",
+      "line": 1089,
+      "reason": "ctx.baselineIds and ctx.excludedRowIds are Sets"
+    },
+    {
+      "name": "pendingDeletionKeysForDelta",
+      "file": "sync-core.js",
+      "line": 1152,
+      "reason": "reads pending.deletionKeys as a Set"
+    },
+    {
+      "name": "computeSyncDelta",
+      "file": "sync-core.js",
+      "line": 1188,
+      "reason": "ctx.ensureVoucherOrigin is a function and ctx.pending.deletionKeys is a Set"
+    }
+  ],
+  "end_state": "scaffold"
+}

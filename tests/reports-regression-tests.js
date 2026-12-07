@@ -30,6 +30,11 @@ vm.runInContext(
   { filename: 'accounting-engine.js' }
 );
 vm.runInContext(
+  fs.readFileSync(path.join(__dirname, '..', 'js', 'core', 'reports-core.js'), 'utf8'),
+  sandbox,
+  { filename: 'reports-core.js' }
+);
+vm.runInContext(
   fs.readFileSync(path.join(__dirname, '..', 'js', 'modules', 'reports.js'), 'utf8'),
   sandbox,
   { filename: 'reports.js' }

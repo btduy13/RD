@@ -1,0 +1,226 @@
+{"fn":"normalizeProductId","args":[{}],"ok":"[OBJECT OBJECT]","post":true}
+{"fn":"normalizeProductId","args":[["a",1]],"ok":"A,1","post":true}
+{"fn":"normalizeProductId","args":[[]],"ok":"","post":true}
+{"fn":"normalizeProductId","args":[{"a":{"b":"c"}}],"ok":"[OBJECT OBJECT]","post":true}
+{"fn":"normalizeProductId","args":[0],"ok":"","post":true}
+{"fn":"normalizeProductId","args":[null],"ok":"","post":true}
+{"fn":"normalizeProductId","args":[true],"ok":"TRUE","post":true}
+{"fn":"normalizeProductId","args":[{"a":"b"}],"ok":"[OBJECT OBJECT]","post":true}
+{"fn":"normalizeProductId","args":["x"],"ok":"X","post":true}
+{"fn":"normalizeProductId","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":"[OBJECT OBJECT]","post":true}
+{"fn":"normalizeProductId","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":"[OBJECT OBJECT]","post":true}
+{"fn":"normalizeProductId","args":[[3,1,2]],"ok":"3,1,2","post":true}
+{"fn":"productIdKey","args":[["a",1]],"ok":"a,1","post":true}
+{"fn":"productIdKey","args":[null],"ok":"","post":true}
+{"fn":"productIdKey","args":[[]],"ok":"","post":true}
+{"fn":"productIdKey","args":[{}],"ok":"[object object]","post":true}
+{"fn":"productIdKey","args":[0],"ok":"","post":true}
+{"fn":"productIdKey","args":[{"a":"b"}],"ok":"[object object]","post":true}
+{"fn":"productIdKey","args":[{"a":{"b":"c"}}],"ok":"[object object]","post":true}
+{"fn":"productIdKey","args":[true],"ok":"true","post":true}
+{"fn":"productIdKey","args":["x"],"ok":"x","post":true}
+{"fn":"productIdKey","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":"[object object]","post":true}
+{"fn":"productIdKey","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":"[object object]","post":true}
+{"fn":"productIdKey","args":[[3,1,2]],"ok":"3,1,2","post":true}
+{"fn":"findProductIndexById","args":[null,[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[null,null],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[0,{"a":{"b":"c"}}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":["x",0],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{},null],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{},{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[null,["a",1]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":"b"},[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[[],["a",1]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":["x",{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[{"a":"b"},null],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[["a",1],{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":["x",{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[{"a":{"b":"c"}},{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[0,[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[["a",1],{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[null,0],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[[],{}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":["x",null],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[true,0],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[[],true],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":{"b":"c"}},[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":"b"},{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[[],0],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[null,"x"],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[0,null],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":"b"},{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":["x",[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":{"b":"c"}},{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":["x","x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":["x",["a",1]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[true,["a",1]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[true,[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[0,true],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{},"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[["a",1],null],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":{"b":"c"}},0],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[[],[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[[],{"a":{"b":"c"}}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":{"b":"c"}},["a",1]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":{"b":"c"}},null],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{},{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[["a",1],"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[null,true],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{},0],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[true,{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[null,{}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[true,{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[true,true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[["a",1],[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[0,{}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[["a",1],true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[null,{"a":"b"}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":"b"},0],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{},true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[{"a":"b"},["a",1]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":"b"},true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[true,{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[{"a":{"b":"c"}},true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[["a",1],["a",1]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[["a",1],0],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[0,"x"],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":{"b":"c"}},"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[{},{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[0,["a",1]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[[],{"a":"b"}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[null,{"a":{"b":"c"}}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":"b"},{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[[],"x"],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[true,null],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[true,"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[{},[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":["x",true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":["x",{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[[],null],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{},["a",1]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"a":"b"},"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[["a",1],{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[0,{"a":"b"}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[0,0],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":["x","X"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[[3,1,2],[]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[null,{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[null,{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[null,[3,1,2]],"ok":-1,"post":true}
+{"fn":"findProductById","args":[{},{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{},"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[0,0],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":{"b":"c"}},true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[true,true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{"a":"b"},[]],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":{"b":"c"}},{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{"a":"b"},{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[true,{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{},[]],"ok":null,"post":true}
+{"fn":"findProductById","args":[["a",1],0],"ok":null,"post":true}
+{"fn":"findProductById","args":[{},0],"ok":null,"post":true}
+{"fn":"findProductById","args":[0,{"a":"b"}],"ok":null,"post":true}
+{"fn":"findProductById","args":["x","x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{"a":"b"},{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{},{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":["x",{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":["x",{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[true,[]],"ok":null,"post":true}
+{"fn":"findProductById","args":[["a",1],"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{"a":"b"},0],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":"b"},{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[null,0],"ok":null,"post":true}
+{"fn":"findProductById","args":[[],{}],"ok":null,"post":true}
+{"fn":"findProductById","args":[["a",1],[]],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[0,null],"ok":null,"post":true}
+{"fn":"findProductById","args":[[],["a",1]],"ok":null,"post":true}
+{"fn":"findProductById","args":[null,["a",1]],"ok":null,"post":true}
+{"fn":"findProductById","args":["x",true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":["x",[]],"ok":null,"post":true}
+{"fn":"findProductById","args":[[],"x"],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":{"b":"c"}},"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[[],[]],"ok":null,"post":true}
+{"fn":"findProductById","args":[0,["a",1]],"ok":null,"post":true}
+{"fn":"findProductById","args":["x",{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[[],{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"findProductById","args":[{},{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{"a":{"b":"c"}},[]],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":"b"},["a",1]],"ok":null,"post":true}
+{"fn":"findProductById","args":["x",0],"ok":null,"post":true}
+{"fn":"findProductById","args":[0,{}],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":{"b":"c"}},null],"ok":null,"post":true}
+{"fn":"findProductById","args":[true,{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":["x",["a",1]],"ok":null,"post":true}
+{"fn":"findProductById","args":[[],{"a":"b"}],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":{"b":"c"}},["a",1]],"ok":null,"post":true}
+{"fn":"findProductById","args":[0,true],"ok":null,"post":true}
+{"fn":"findProductById","args":[0,[]],"ok":null,"post":true}
+{"fn":"findProductById","args":[[],null],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":{"b":"c"}},0],"ok":null,"post":true}
+{"fn":"findProductById","args":[0,"x"],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":"b"},null],"ok":null,"post":true}
+{"fn":"findProductById","args":[["a",1],null],"ok":null,"post":true}
+{"fn":"findProductById","args":[{},true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[null,true],"ok":null,"post":true}
+{"fn":"findProductById","args":["x",null],"ok":null,"post":true}
+{"fn":"findProductById","args":[null,{}],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":"b"},"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{"a":"b"},true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[["a",1],{}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[["a",1],true],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[true,"x"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[[],true],"ok":null,"post":true}
+{"fn":"findProductById","args":[null,null],"ok":null,"post":true}
+{"fn":"findProductById","args":[["a",1],["a",1]],"ok":null,"post":true}
+{"fn":"findProductById","args":[{},["a",1]],"ok":null,"post":true}
+{"fn":"findProductById","args":[null,{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"findProductById","args":[true,["a",1]],"ok":null,"post":true}
+{"fn":"findProductById","args":[true,0],"ok":null,"post":true}
+{"fn":"findProductById","args":[[],0],"ok":null,"post":true}
+{"fn":"findProductById","args":[null,"x"],"ok":null,"post":true}
+{"fn":"findProductById","args":[null,[]],"ok":null,"post":true}
+{"fn":"findProductById","args":[true,{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[null,{"a":"b"}],"ok":null,"post":true}
+{"fn":"findProductById","args":[["a",1],{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[0,{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"findProductById","args":[{"a":{"b":"c"}},{"a":"b"}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[true,null],"ok":null,"post":true}
+{"fn":"findProductById","args":[["a",1],{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{},null],"ok":null,"post":true}
+{"fn":"findProductById","args":["x","X"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[[3,1,2],{"a":{"b":"c"}}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{},{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{},{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":[{},[3,1,2]],"ok":null,"post":true}
+{"fn":"findProductById","args":["sp01",[{"id":"SP01","name":"Ống"},{"id":"b-3","name":"Tẻ"}]],"ok":{"id":"SP01","name":"Ống"},"post":true}
+{"fn":"findProductById","args":["sp01"],"ok":null,"post":true}
+{"fn":"findProductIndexById","args":["B-3",[{"id":"SP01","name":"Ống"},{"id":"b-3","name":"Tẻ"}]],"ok":1,"post":true}
+{"fn":"normalizeProductId","args":[" sp01 "],"ok":"SP01","post":true}
+{"fn":"productIdKey","args":[" SP01 "],"ok":"sp01","post":true}
+{"fn":"findProductById","args":["",[{"id":"A"}]],"ok":null,"post":true}
+{"fn":"findProductById","args":["zz",[{"id":"A"},{"id":"B"}]],"ok":null,"post":true}
+{"fn":"findProductById","args":["a",[{"id":"A","n":1},{"id":"a","n":2}]],"ok":{"id":"A","n":1},"post":true}
+{"fn":"findProductById","args":[null,[{"id":null}]],"ok":null,"post":true}
+{"fn":"findProductById","args":[5,[{"id":5,"n":1}]],"ok":{"id":5,"n":1},"post":true}
+{"fn":"findProductById","args":["x",null],"ok":null,"post":true}
+{"fn":"findProductById","args":["x",0],"ok":null,"post":true}
+{"fn":"findProductById","args":["x",[null]],"error":"Cannot read properties of null (reading 'id')","error_type":"TypeError","post":true}
+{"fn":"findProductById","args":["x","abc"],"error":"(products || []).findIndex is not a function","error_type":"TypeError","post":true}
+{"fn":"findProductIndexById","args":["x"],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":[" Ab ",[{"id":"c"},{"id":" aB"},{}]],"ok":1,"post":true}
+{"fn":"findProductIndexById","args":["",[{"id":""}]],"ok":-1,"post":true}
+{"fn":"findProductIndexById","args":["x",[{"id":{"$undefined":true}}]],"ok":-1,"post":true}
+{"fn":"normalizeProductId","args":[null],"ok":"","post":true}
+{"fn":"normalizeProductId","args":[0],"ok":"","post":true}
+{"fn":"normalizeProductId","args":[{"$undefined":true}],"ok":"","post":true}
+{"fn":"normalizeProductId","args":["straße ǆ"],"ok":"STRASSE Ǆ","post":true}
+{"fn":"productIdKey","args":[null],"ok":"","post":true}
+{"fn":"productIdKey","args":[123],"ok":"123","post":true}
+{"fn":"productIdKey","args":["ĐỒNG İ\t"],"ok":"đồng i̇","post":true}
+{"fn":"productIdKey","args":[[]],"ok":"","post":true}

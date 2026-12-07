@@ -12,7 +12,7 @@ const rules = require("../js/core/tax-rules.js");
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 
-const CORE = ["js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/accounting.js"];
+const CORE = ["js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/core/accounting-recalc.js", "js/accounting.js"];
 function context(standard, vouchers, extra = {}) {
   const ctx = {
     console,

@@ -12,6 +12,11 @@ const editorSource = fs.readFileSync(path.join(appDir, 'js', 'core', 'voucher-te
 const productionHtml = fs.readFileSync(path.join(appDir, 'index.html'), 'utf8')
   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
   .replace('href="styles.css"', 'href="../styles.css"');
+// The strip above is a regex over the real index.html, so an HTML comment that merely mentions a script tag
+// swallows everything up to the next closing tag, stylesheet links included. Without the production CSS this
+// file measures an unstyled document and every layout assertion below becomes meaningless.
+assert(productionHtml.includes('href="../styles.css"'), 'script strip ate the styles.css link in index.html');
+assert(productionHtml.includes('href="dashboard.css"'), 'script strip ate the dashboard.css link in index.html');
 
 app.disableHardwareAcceleration();
 

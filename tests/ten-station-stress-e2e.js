@@ -264,6 +264,10 @@ async function pullAllIncremental(reason) {
 
 async function createFixtures() {
   const station = stations[0];
+  // Armed before the write, not after: the evaluate below can push the partner
+  // and the product to the cloud and then time out, and cleanup must still run
+  // for a run that fails right here.
+  fixturesCreated = true;
   await evaluate(station, `(async () => {
     if (!state.partners.some(item => item && item.id === ${JSON.stringify(partnerId)})) {
       state.partners.push({
@@ -290,7 +294,6 @@ async function createFixtures() {
     await saveStateAndSyncVoucher();
     return true;
   })()`);
-  fixturesCreated = true;
   await Promise.all(stations.map(item => waitFor(
     item,
     `state.partners.some(row => row && row.id === ${JSON.stringify(partnerId)}) &&

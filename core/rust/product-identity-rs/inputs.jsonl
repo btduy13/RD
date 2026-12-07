@@ -1,0 +1,26 @@
+{"fn":"findProductById","args":["sp01",[{"id":"SP01","name":"Ống"},{"id":"b-3","name":"Tẻ"}]]}
+{"fn":"findProductById","args":["sp01"]}
+{"fn":"findProductIndexById","args":["B-3",[{"id":"SP01","name":"Ống"},{"id":"b-3","name":"Tẻ"}]]}
+{"fn":"normalizeProductId","args":[" sp01 "]}
+{"fn":"productIdKey","args":[" SP01 "]}
+{"fn":"findProductById","args":["",[{"id":"A"}]]}
+{"fn":"findProductById","args":["zz",[{"id":"A"},{"id":"B"}]]}
+{"fn":"findProductById","args":["a",[{"id":"A","n":1},{"id":"a","n":2}]]}
+{"fn":"findProductById","args":[null,[{"id":null}]]}
+{"fn":"findProductById","args":[5,[{"id":5,"n":1}]]}
+{"fn":"findProductById","args":["x",null]}
+{"fn":"findProductById","args":["x",0]}
+{"fn":"findProductById","args":["x",[null]]}
+{"fn":"findProductById","args":["x","abc"]}
+{"fn":"findProductIndexById","args":["x"]}
+{"fn":"findProductIndexById","args":[" Ab ",[{"id":"c"},{"id":" aB"},{}]]}
+{"fn":"findProductIndexById","args":["",[{"id":""}]]}
+{"fn":"findProductIndexById","args":["x",[{"id":{"$undefined":true}}]]}
+{"fn":"normalizeProductId","args":[null]}
+{"fn":"normalizeProductId","args":[0]}
+{"fn":"normalizeProductId","args":[{"$undefined":true}]}
+{"fn":"normalizeProductId","args":["straße ǆ"]}
+{"fn":"productIdKey","args":[null]}
+{"fn":"productIdKey","args":[123]}
+{"fn":"productIdKey","args":["ĐỒNG İ\t"]}
+{"fn":"productIdKey","args":[[]]}

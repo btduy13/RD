@@ -6,6 +6,8 @@ const vm = require("vm");
 const repoRoot = path.resolve(__dirname, "..");
 const cloudSyncPath = path.join(repoRoot, "js", "cloud-sync.js");
 const cloudSyncSource = fs.readFileSync(cloudSyncPath, "utf8");
+const syncCorePath = path.join(repoRoot, "js", "core", "sync-core.js");
+const syncCoreSource = fs.readFileSync(syncCorePath, "utf8");
 
 function loadCloudSyncInternals(overrides = {}) {
   const store = new Map();
@@ -54,6 +56,7 @@ function loadCloudSyncInternals(overrides = {}) {
   sandbox.window = sandbox;
 
   vm.createContext(sandbox);
+  vm.runInContext(syncCoreSource, sandbox, { filename: syncCorePath });
   vm.runInContext(
     `var lastSyncedCloudTs = 0;\nvar clientSessionId = "session-local";\n${cloudSyncSource}`,
     sandbox,
@@ -1247,8 +1250,16 @@ function testVersionedTransactionsAreBoundedAndSignalOnlyAfterFinalBatch() {
   rows.push({ id: "sync_signal", data: {} });
 
   const batches = internals.cloudSyncBuildTransactionBatches(rows);
-  assert.equal(batches.length, 8, "726 rows must be split into eight production-safe RPC transactions");
-  assert.ok(batches.every(batch => batch.length <= 100), "no transaction may exceed the production-safe batch size");
+  // The batch size is a throughput dial (every transaction is one serial round
+  // trip), so the test tracks the constant instead of pinning a number. What
+  // must not change is the bound itself, the signal placement and the row count.
+  const maxBatch = internals.CLOUD_SYNC_TRANSACTION_BATCH_SIZE;
+  assert.ok(maxBatch >= 100 && maxBatch <= 500, `batch size must stay in the safe band: ${maxBatch}`);
+  assert.equal(
+    batches.length, Math.ceil(725 / maxBatch) + (725 % maxBatch === 0 ? 1 : 0),
+    `726 rows must be split into bounded RPC transactions of ${maxBatch}`
+  );
+  assert.ok(batches.every(batch => batch.length <= maxBatch), "no transaction may exceed the production-safe batch size");
   assert.equal(
     batches.slice(0, -1).some(batch => batch.some(row => row.id === "sync_signal")),
     false,
@@ -1353,14 +1364,21 @@ async function testLargeVersionedPushUsesMultipleBoundedTransactions() {
 
   assert.equal(result, true);
   const transactions = calls.filter(call => call.name === 'rd_apply_sync_transaction');
-  assert.equal(transactions.length, 8, '725 vouchers plus one signal must commit in eight production-safe transactions');
-  assert.ok(transactions.every(call => call.params.p_rows.length <= 100));
+  // Bounded, not a fixed count: the batch size is a throughput dial.
+  const maxBatch = sandbox.__cloudSyncInternals__.CLOUD_SYNC_TRANSACTION_BATCH_SIZE;
+  assert.equal(
+    transactions.length, Math.ceil(725 / maxBatch) + (725 % maxBatch === 0 ? 1 : 0),
+    `725 vouchers plus one signal must commit in bounded transactions of ${maxBatch}`
+  );
+  assert.ok(transactions.every(call => call.params.p_rows.length <= maxBatch));
   assert.equal(
     transactions.slice(0, -1).some(call => call.params.p_rows.some(row => row.id === 'sync_signal')),
     false
   );
   assert.equal(transactions.at(-1).params.p_rows.at(-1).id, 'sync_signal');
-  assert.equal(sandbox.state._lastPulledCloudTs, 78);
+  // The checkpoint must land on the version the last batch committed: 70 plus
+  // one bump per transaction, whatever the batch size makes that.
+  assert.equal(sandbox.state._lastPulledCloudTs, 70 + transactions.length);
 }
 
 async function testVersionedPrePullChecksCloudInsideCooldownWindow() {
@@ -1480,11 +1498,9 @@ function testCloudFailureSummariesAndBackoffStayBounded() {
 
 async function testLegacyDeltaSecondPageQuotesSpecialCursor() {
   const requests = [];
-  const firstPage = Array.from({ length: 500 }, (_, index) => ({
-    id: index === 499 ? 'part_105/38/10NGODUCKE(Mùi).' : `part_${String(index).padStart(4, '0')}`,
-    data: { id: `P-${index}` },
-    last_modified: 1783933101796
-  }));
+  // A full first page is what makes the reader ask for a second one, so its
+  // length has to follow CLOUD_SYNC_PAGE_SIZE rather than a pinned number.
+  let firstPage = [];
   const secondPage = [
     { id: 'part_z-next', data: { id: 'P-NEXT' }, last_modified: 1783933101796 },
     { id: 'v_after', data: { id: 'V-AFTER' }, last_modified: 1783933101797 }
@@ -1501,7 +1517,9 @@ async function testLegacyDeltaSecondPageQuotesSpecialCursor() {
       or(filter) { capture.or = filter; return this; },
       then(resolve, reject) {
         requests.push(capture);
-        const data = requests.length === 1 ? firstPage : secondPage;
+        // Only an empty page ends a keyset walk, so the reader asks once more
+        // after the short page: a short page can also be a max-rows truncation.
+        const data = requests.length === 1 ? firstPage : requests.length === 2 ? secondPage : [];
         return Promise.resolve({ data, error: null }).then(resolve, reject);
       }
     };
@@ -1510,12 +1528,18 @@ async function testLegacyDeltaSecondPageQuotesSpecialCursor() {
 
   const client = { from() { return createQuery(); } };
   const { sandbox, vm } = loadCloudSyncInternals({ __legacyClient: client });
+  const pageSize = sandbox.__cloudSyncInternals__.CLOUD_SYNC_PAGE_SIZE;
+  firstPage = Array.from({ length: pageSize }, (_, index) => ({
+    id: index === pageSize - 1 ? 'part_105/38/10NGODUCKE(Mùi).' : `part_${String(index).padStart(4, '0')}`,
+    data: { id: `P-${index}` },
+    last_modified: 1783933101796
+  }));
   vm.runInContext('supabaseClient = __legacyClient; cloudUsesVersionedRpc = false;', sandbox);
   const rows = await vm.runInContext('__cloudSyncInternals__.cloudSyncFetchRowsSince(1783933000000)', sandbox);
 
-  assert.equal(rows.length, 502, 'delta pagination must include both pages');
-  assert.equal(new Set(rows.map(row => row.id)).size, 502, 'delta pagination must not duplicate rows');
-  assert.equal(requests.length, 2, 'a 500-row first page must request the next cursor page');
+  assert.equal(rows.length, pageSize + 2, 'delta pagination must include both pages');
+  assert.equal(new Set(rows.map(row => row.id)).size, pageSize + 2, 'delta pagination must not duplicate rows');
+  assert.equal(requests.length, 3, 'paging continues until a page comes back empty');
   assert.deepEqual(requests[0].not, [['id', 'like', 'lock_%']], 'delta reads must exclude voucher reservation locks');
   assert.equal(
     requests[1].or,

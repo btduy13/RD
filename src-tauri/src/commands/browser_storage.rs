@@ -57,6 +57,7 @@ mod tests {
             .unwrap();
         let script = import_script(&path).unwrap();
         assert!(script.starts_with(CARRY_JS));
-        assert!(script.contains(r#"importSnapshot(window.localStorage, {"exportedAt":"x","keys":{"rd_user_prefs":"{\"theme\":\"dark\"}"},"version":1})"#));
+        // serde_json keeps the file's key order: the core/rust unit crates turn on its preserve_order feature.
+        assert!(script.contains(r#"importSnapshot(window.localStorage, {"version":1,"exportedAt":"x","keys":{"rd_user_prefs":"{\"theme\":\"dark\"}"}})"#));
     }
 }

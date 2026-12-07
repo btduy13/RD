@@ -1,0 +1,114 @@
+{"fn":"buildPartnerLookup","args":[[{"id":"KH1","name":"Anh Minh","type":"customer"},{"id":"KH2","name":"Chị Lan","type":"customer"},{"id":"NCC1","name":"Nhà cung cấp Sao","type":"supplier"},{"id":"E1","name":"Công ty Alpha","type":"enterprise"},{"id":"P1","name":"Công trình A","type":"project","parentId":"E1"}]]}
+{"fn":"buildPartnerLookup","args":[[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]]}
+{"fn":"buildPartnerLookup","args":[[{"id":"KH1","name":"Khách 1","type":"customer"},{"id":"KH2","name":"Khách 2","type":"customer"},{"id":"NCC1","name":"NCC 1","type":"supplier"}]]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"131","totalAmount":500}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"331","amount":300}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"111","totalAmount":900}]}
+{"fn":"ensureRemainingDebt","args":[{"paymentMethod":"131","totalAmount":900,"remainingDebt":7}]}
+{"fn":"escapeHtmlAttr","args":["O'Brien \"x\" \\"]}
+{"fn":"escapeHtmlAttr","args":[0]}
+{"fn":"escapeHtmlAttr","args":[null]}
+{"fn":"escapeHtmlText","args":["a<b>\"'&"]}
+{"fn":"escapeHtmlText","args":["Công ty <b>1</b> (DN1)"]}
+{"fn":"escapeHtmlText","args":["<a href=\"x\">Tom & 'Jerry'</a>"]}
+{"fn":"escapeHtmlText","args":[null]}
+{"fn":"extractIdFromParentheses","args":["Chị Hoa (37NGUYENBINH(CH))"]}
+{"fn":"extractIdFromParentheses","args":["(X)"]}
+{"fn":"extractIdFromParentheses","args":["A (B) c"]}
+{"fn":"extractIdFromParentheses","args":[""]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"x","partnerName":"Ghi chú (bcde)"},{"strict":true}]}
+{"fn":"findPartnerForVoucher","args":[{"partners":[{"id":"KH01","name":"Khác"}]},{"partnerId":"KH01"}]}
+{"fn":"formatDateDisplay","args":["2026-12-31"]}
+{"fn":"formatDateDisplay","args":["2026-01-01T10:00:00"]}
+{"fn":"formatDateDisplay","args":["1/2/2026"]}
+{"fn":"formatDateDisplay","args":["28-02-2025"]}
+{"fn":"formatDateDisplay","args":[""]}
+{"fn":"formatDateDisplay","args":["Q4/2026"]}
+{"fn":"formatVND","args":[1234567]}
+{"fn":"formatVND","args":[-1234567]}
+{"fn":"formatVND","args":[-1234.5]}
+{"fn":"formatVNDNoSymbol","args":[1234567.6]}
+{"fn":"formatVNDNoSymbol","args":[-5000]}
+{"fn":"formatVNDNoSymbol","args":[null]}
+{"fn":"getLocalDateString","args":["2026-03-01T00:00:00"]}
+{"fn":"getLocalDateString","args":["garbage"]}
+{"fn":"getVoucherLineDiscountAmount","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineDiscountPercent","args":[{"qty":2,"price":500,"discount":150}]}
+{"fn":"getVoucherLineGrossAmount","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineGrossAmount","args":[null]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":3,"price":1000.4,"discount":10}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":2,"price":500,"discount":150}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":1,"price":999,"amount":"1234"}]}
+{"fn":"getVoucherLineNetAmount","args":[{"qty":-2,"price":100}]}
+{"fn":"matchAdvancedQuery","args":["Bóng đèn LED","den led"]}
+{"fn":"matchAdvancedQuery","args":["Bóng đèn LED","led den"]}
+{"fn":"matchAdvancedQuery","args":["Bóng đèn","-bong"]}
+{"fn":"matchAdvancedQuery","args":["Bóng đèn","ống|đèn"]}
+{"fn":"matchAdvancedQuery","args":["KH01\tCông ty An Trung","an tr"]}
+{"fn":"matchAdvancedQuery","args":["x",">100k",150000]}
+{"fn":"matchAdvancedQuery","args":["x","<=1m",1000001]}
+{"fn":"matchAdvancedQuery","args":["x","100k-200k",250000]}
+{"fn":"matchAdvancedQuery","args":["x","100k-200k",200000]}
+{"fn":"matchStr","args":["An Trưng","an tr"]}
+{"fn":"matchStr","args":["Đông Á","dong a"]}
+{"fn":"matchStr","args":["Bắc","nam"]}
+{"fn":"matchStr","args":["","x"]}
+{"fn":"matchStr","args":["abc",""]}
+{"fn":"naturalCompare","args":["BH2","BH10"]}
+{"fn":"naturalCompare","args":["KH2","KH10"]}
+{"fn":"naturalCompare","args":["kh1","KH2"]}
+{"fn":"naturalCompare","args":[null,"kh1"]}
+{"fn":"naturalCompare","args":["a","A"]}
+{"fn":"normalizePartnerCode","args":["001hoquyly(mùi)"]}
+{"fn":"normalizePartnerCode","args":["KH002"]}
+{"fn":"normalizePartnerCode","args":["CT1"]}
+{"fn":"normalizePartnerCode","args":["AB"]}
+{"fn":"normalizePartnerCode","args":[" mùi "]}
+{"fn":"normalizePartnerCode","args":[null]}
+{"fn":"numberToVietnameseWords","args":[0]}
+{"fn":"numberToVietnameseWords","args":[0.4]}
+{"fn":"numberToVietnameseWords","args":[15]}
+{"fn":"numberToVietnameseWords","args":[21]}
+{"fn":"numberToVietnameseWords","args":[25]}
+{"fn":"numberToVietnameseWords","args":[105]}
+{"fn":"numberToVietnameseWords","args":[1000001]}
+{"fn":"numberToVietnameseWords","args":[1000000000]}
+{"fn":"numberToVietnameseWords","args":[-1500000]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"CT01"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"KH01"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"ZZ","partnerName":"Anh Tư"}]}
+{"fn":"partnerNameForVoucher","args":[{"partners":[{"id":"KH01","name":"Công ty An Phát","type":"enterprise"},{"id":"CT01","name":"Công trình Hồ Tây","type":"project","parentId":"KH01"},{"id":"BINH1","name":"Bình","type":"retail"},{"id":"BINH2","name":"Bình","type":"retail"},{"id":"ABCDEF","name":"Cửa hàng Minh","type":"retail"}]},{"partnerId":"ZZ"}]}
+{"fn":"removeAccents","args":["anh minh"]}
+{"fn":"removeAccents","args":["chị lan"]}
+{"fn":"removeAccents","args":["nhà cung cấp sao"]}
+{"fn":"removeAccents","args":["công ty alpha"]}
+{"fn":"removeAccents","args":["công trình a"]}
+{"fn":"removeAccents","args":["Đặng Văn Ước"]}
+{"fn":"removeAccents","args":["Công ty Cổ phần Rạng Đông"]}
+{"fn":"removeAccents","args":[null]}
+{"fn":"removeAccents","args":["công ty tnhh abc (kh12)"]}
+{"fn":"removeAccents","args":["cty cp xây dựng đông á"]}
+{"fn":"removeAccents","args":["green home (kht02/2023r)"]}
+{"fn":"removeAccents","args":["cty không gian xanh (kh1/2026)"]}
+{"fn":"removeAccents","args":["không gian xanh"]}
+{"fn":"removeAccents","args":["green home"]}
+{"fn":"removeAccents","args":["không gian xanh (kh7974t02/2026)"]}
+{"fn":"removeAccents","args":["không gian xanh (kh9999)"]}
+{"fn":"removeAccents","args":["nhà xanh"]}
+{"fn":"safeParseFloat","args":["1.234,56"]}
+{"fn":"safeParseFloat","args":["1,234.56"]}
+{"fn":"safeParseFloat","args":["1,000"]}
+{"fn":"safeParseFloat","args":["1,5"]}
+{"fn":"safeParseFloat","args":["1,2,3"]}
+{"fn":"safeParseFloat","args":["1.234.567"]}
+{"fn":"safeParseFloat","args":["-1.234.567"]}
+{"fn":"safeParseFloat","args":["  -12,5 "]}
+{"fn":"safeParseFloat","args":["12.5"]}
+{"fn":"safeParseFloat","args":["-0,75"]}
+{"fn":"safeParseFloat","args":[""]}
+{"fn":"safeParseFloat","args":[null]}
+{"fn":"safeParseFloat","args":["   "]}
+{"fn":"safeParseFloat","args":["abc"]}
+{"fn":"safeParseFloat","args":[7]}
+{"fn":"safeParseFloat","args":[-3.25]}

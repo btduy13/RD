@@ -45,6 +45,7 @@ function loadDebtModule() {
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "chart-of-accounts.js"), "utf8"), sandbox, { filename: "chart-of-accounts.js" });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-engine.js"), "utf8"), sandbox, { filename: "accounting-engine.js" });
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "debts-core.js"), "utf8"), sandbox, { filename: "debts-core.js" });
   vm.runInContext(debtsSource, sandbox, { filename: "debts.js" });
   return sandbox;
 }
@@ -81,6 +82,7 @@ function loadAccountingFifo() {
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "chart-of-accounts.js"), "utf8"), sandbox, { filename: "chart-of-accounts.js" });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-engine.js"), "utf8"), sandbox, { filename: "accounting-engine.js" });
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-recalc.js"), "utf8"), sandbox, { filename: "accounting-recalc.js" });
   vm.runInContext(accountingSource, sandbox, { filename: "accounting.js" });
   return sandbox;
 }
@@ -251,7 +253,7 @@ function testFifoMatchesDebtSummaryForLoanReceipt() {
 
 // ---- Task 2: nhập Excel không phân loại sai tài khoản, không bịa mã đối tác ----
 
-// Real-source sandbox: utils.js + partner-identity.js + excel-integration.js,
+// Real-source sandbox: utils-core.js + utils.js + partner-identity.js + excel-integration.js,
 // with XLSX / IPC / FileReader stubbed so the import functions read synthetic rows.
 function loadImportSandbox(partners) {
   const sandbox = {
@@ -292,7 +294,7 @@ function loadImportSandbox(partners) {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  ["js/utils.js", "js/core/partner-identity.js", "js/excel-integration.js"].forEach(rel => {
+  ["js/core/utils-core.js", "js/utils.js", "js/core/partner-identity.js", "js/excel-integration.js"].forEach(rel => {
     vm.runInContext(fs.readFileSync(path.join(repoRoot, rel), "utf8"), sandbox, { filename: rel });
   });
   // utils.js defines the real IPC reader; replace it after loading.
@@ -568,6 +570,7 @@ function testReportAccountsName1388BothStandards() {
     // Tên tài khoản lấy từ danh mục theo chế độ
     vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "chart-of-accounts.js"), "utf8"), sandbox, { filename: "chart-of-accounts.js" });
     vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-engine.js"), "utf8"), sandbox, { filename: "accounting-engine.js" });
+    vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "reports-core.js"), "utf8"), sandbox, { filename: "reports-core.js" });
     vm.runInContext(src, sandbox, { filename: "reports.js" });
     const acc = sandbox.getReportAccounts().find(a => a.code === "1388");
     assert.ok(acc && acc.name === "Phải thu khác", `${std}: 1388 named "Phải thu khác"`);
@@ -590,6 +593,7 @@ function loadDebtWithLedger() {
   ctx.state.accountingStandard = "TT200";
   ctx.state.products = [];
   ctx.state.initialBalances = {};
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "core", "accounting-recalc.js"), "utf8"), ctx, { filename: "accounting-recalc.js" });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "accounting.js"), "utf8"), ctx, { filename: "accounting.js" });
   const elements = new Map();
   ctx.document.getElementById = id => {
@@ -890,7 +894,9 @@ async function testSupplierRematchClearsNeedsReview() {
   const ctx = loadImportSandbox(resolutionPartners().concat([{ id: "NCCTHEP", name: "Công ty Thép Miền Nam", type: "supplier" }]));
   ctx.state.vouchers.push(
     // Lần nạp trước: tên NCC không khớp → để trống mã, cần rà soát
-    { id: "NK_REV", type: "purchase", partnerId: "", partnerName: "Thép MN", amount: 1, needsReview: true },
+    { id: "NK_REV", type: "purchase", partnerId: "", partnerName: "Thép MN", amount: 1, needsReview: true, _updatedAt: 1000 },
+    // Đã đúng NCC từ trước: nạp lại không đổi gì nên giữ nguyên dấu thời gian (không đẩy lên cloud vô ích)
+    { id: "NK_SAME", type: "purchase", partnerId: "NCCTHEP", partnerName: "Công ty Thép Miền Nam", amount: 1, _updatedAt: 1000 },
     // Phiếu chi Nợ 1388: lý do rà soát là tài khoản, không phải đối tác → giữ cờ
     { id: "PC_1388", type: "payment", partnerId: "", partnerName: "Thép MN", amount: 1, needsReview: true,
       entries: [{ debit: "1388", credit: "111", amount: 1 }] }
@@ -899,10 +905,14 @@ async function testSupplierRematchClearsNeedsReview() {
     ["CHI TIẾT CÔNG NỢ PHẢI TRẢ THEO HÓA ĐƠN"], [""], [""],
     ["Tên nhà cung cấp : Công ty Thép Miền Nam (2 )"],
     ["", "", "2026-01-05", "NK_REV", "HD1", "Nhập thép", "", 5000],
-    ["", "", "2026-01-05", "PC_1388", "", "Chi", "", 1]
+    ["", "", "2026-01-05", "PC_1388", "", "Chi", "", 1],
+    ["", "", "2026-01-05", "NK_SAME", "HD2", "Nhập thép", "", 1]
   ], "purchase");
   const nk = ctx.state.vouchers.find(v => v.id === "NK_REV");
   assert.equal(nk.partnerId, "NCCTHEP");
+  // Sync đẩy một dòng chỉ khi _updatedAt mới hơn: gán lại tại chỗ mà giữ dấu cũ thì chỉ máy này thấy.
+  assert.ok(nk._updatedAt > 1000, "re-matched voucher gets a new stamp so sync pushes it");
+  assert.equal(ctx.state.vouchers.find(v => v.id === "NK_SAME")._updatedAt, 1000, "unchanged voucher keeps its stamp");
   assert.ok(!("needsReview" in nk), "supplier re-match clears needsReview once a partner is assigned");
   const pc = ctx.state.vouchers.find(v => v.id === "PC_1388");
   assert.equal(pc.partnerId, "NCCTHEP");

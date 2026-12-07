@@ -33,6 +33,7 @@ const width = Number(arg('width', 1440));
 const height = Number(arg('height', 900));
 const zoom = Number(arg('zoom', 1)); // cỡ chữ của app (applyFontSizeScale), 1.3 = 130%
 const keepUserData = process.argv.includes('--keep');
+const online = process.argv.includes('--online');
 const saveDir = arg('save-dir', '');
 if (saveDir) fs.mkdirSync(saveDir, { recursive: true });
 
@@ -102,7 +103,8 @@ async function main() {
   // main.js đăng ký IPC và tạo cửa sổ khi app sẵn sàng.
   require(path.join(appDir, 'main.js'));
   await app.whenReady();
-  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, cb) =>
+  // --online leaves the network open so a scenario can sync the DB copy with the real cloud (live-cloud-parity).
+  if (!online) session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, cb) =>
     cb({ cancel: !/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(d.url) }));
   // Excel export, the backup folder and links keep their real handlers: shell.openPath/openExternal above only record.
   ['print-window', 'print-html', 'download-and-install-update'].forEach(ch => {

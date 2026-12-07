@@ -36,8 +36,8 @@ function compareVouchersForAccounting(a, b) {
 
 // Resolves a voucher's partner id for COMPUTATION / lookups only; never writes back to the voucher.
 // Exact (trimmed) id match wins; otherwise a strict name/id lookup, but a name shared by several
-// partners is not guessed (raw id is kept).
-function createVoucherPartnerResolver(partners) {
+// partners is not guessed (raw id is kept). findStrict(raw) is the strict lookup of a partner by id.
+function buildVoucherPartnerResolver(partners, findStrict) {
   const idSet = new Set();
   const idByUpper = new Map();
   const nameCount = Object.create(null);
@@ -51,21 +51,21 @@ function createVoucherPartnerResolver(partners) {
     const nk = p.name !== undefined && p.name !== null ? String(p.name).trim().toLowerCase() : "";
     if (nk) nameCount[nk] = (nameCount[nk] || 0) + 1;
   });
-  return function resolveVoucherPartnerId(v) {
+  const resolver = function resolveVoucherPartnerId(v) {
     if (!v) return "";
     const raw = v.partnerId !== undefined && v.partnerId !== null ? String(v.partnerId) : "";
     if (idSet.has(raw.trim())) return raw.trim();
     // Mã đối tác là chữ hoa: chứng từ ghi mã khác hoa/thường vẫn thuộc đúng đối tác
     const upperHit = idByUpper.get(raw.trim().toUpperCase());
     if (upperHit) return upperHit;
-    if (typeof getPartnerForVoucher !== "function") return raw;
     // Only the partnerId field is used (partnerName is a display snapshot and must not rebind a voucher).
-    const p = getPartnerForVoucher({ partnerId: raw }, { strict: true });
+    const p = findStrict(raw);
     if (!p || p.id === undefined || p.id === null) return raw;
     const nk = String(p.name || "").trim().toLowerCase();
     if (nk && nameCount[nk] > 1) return raw;
     return String(p.id);
   };
+  return resolver;
 }
 
 // Sản phẩm của một dòng hàng, chỉ để tính và hiển thị (không ghi lại chứng từ). Mã trùng chính xác thắng; không có thì
@@ -89,6 +89,37 @@ function createProductResolver(products) {
 function lineProductId(productOf, item) {
   const p = item && productOf(item.productId);
   return p ? String(p.id) : "";
+}
+
+// Resolver over a partner list, with the strict lookup on that same list (callers pass state.partners).
+function createVoucherPartnerResolver(partners) {
+  return createStateVoucherPartnerResolver({ partners });
+}
+
+// Bảng tra dựng lại cho 9,5k đối tác ở mỗi lời gọi, mà một lần vẽ gọi nhiều lần (riêng tab Công nợ gọi
+// vài lần). Nhớ lại theo chính mảng partners và độ dài của nó — đúng quy ước làm mới của bộ nhớ đệm đối tác
+// trong utils.js. Sửa id/tên tại chỗ thì gọi invalidatePartnerCache(), nó xóa luôn bộ nhớ này.
+let voucherPartnerResolverCache = null;
+function invalidateVoucherPartnerResolverCache() {
+  voucherPartnerResolverCache = null;
+}
+
+// Resolver over st.partners, with the strict lookup on st too: no global state.
+// The lookup table is built on the first strict lookup and reused by the rest.
+// Only st.partners is read, so the resolver is remembered per partners array and length.
+function createStateVoucherPartnerResolver(st) {
+  const partners = st && st.partners;
+  const length = Array.isArray(partners) ? partners.length : 0;
+  const cached = voucherPartnerResolverCache;
+  if (cached && cached.partners === partners && cached.length === length) return cached.resolver;
+  let lookup;
+  const resolver = buildVoucherPartnerResolver(partners, raw => {
+    if (!st || typeof findPartnerForVoucher !== "function") return null;
+    if (!lookup && typeof buildPartnerLookup === "function") lookup = buildPartnerLookup(partners);
+    return findPartnerForVoucher({ partners }, { partnerId: raw }, { strict: true }, lookup);
+  });
+  voucherPartnerResolverCache = { partners, length, resolver };
+  return resolver;
 }
 
 // +1 nhập kho, −1 xuất kho, 0 không đổi tồn.
@@ -484,8 +515,6 @@ function getOpeningBalanceForAccount(initialBalances, code, standard) {
   return { name: (primary && primary.name) || alias.name, type, balance: type === "credit" ? -net : net };
 }
 
-window.getOpeningBalanceForAccount = getOpeningBalanceForAccount;
-window.isHiddenOpeningAlias = isHiddenOpeningAlias;
 // ---------------------------------------------------------------------------
 // Số dư đầu kỳ TK 131/331 = tổng số dư đầu kỳ chi tiết đối tác (khách: Nợ − Có; NCC: Có − Nợ).
 // Chi tiết đối tác đồng bộ cloud theo TỪNG mã còn tổng 131/331 đồng bộ cả tài khoản, nên sau khi
@@ -720,7 +749,7 @@ function isVoucherInLockedPeriod(st, v) {
 // giảm vào kỳ thanh toán. Chỉ liệt kê để cảnh báo, không tự ghi sổ. Tất toán FIFO theo NCC như recalculateAccounting.
 // shortcut: bỏ qua phiếu chi Nợ 331 cho đối tác vai trò khách (recalc đọc thành 131) — hiếm, chỉ làm lệch cảnh báo.
 function getNonDeductibleCashSettlements(st) {
-  const resolvePid = createVoucherPartnerResolver(st && st.partners);
+  const resolvePid = createStateVoucherPartnerResolver(st);
   const openingCredit = Object.create(null);
   ((st && st.partners) || []).forEach(p => {
     const op = p && p.type === "supplier" && ((st.partnerOpeningBalances || {})[p.id]);
@@ -770,25 +799,44 @@ function getNonDeductibleCashSettlements(st) {
   return out;
 }
 
-window.computeVatBreakdown = computeVatBreakdown;
-window.getAccountTurnover = getAccountTurnover;
-window.buildPeriodCloseEntries = buildPeriodCloseEntries;
-window.createCloseLedger = createCloseLedger;
-window.computePartnerOpeningTotals = computePartnerOpeningTotals;
-window.applyPartnerOpeningTotals = applyPartnerOpeningTotals;
-window.partnerOpeningTotalsInputKey = partnerOpeningTotalsInputKey;
-window.buildPartnerDebtVoucherStats = buildPartnerDebtVoucherStats;
-window.suggestCashAccountFix = suggestCashAccountFix;
-window.suggestCashVoucherAccountFixes = suggestCashVoucherAccountFixes;
-window.suggestBankChannelFixes = suggestBankChannelFixes;
-window.classifyRetailDoubleCash = classifyRetailDoubleCash;
-window.classifyLegacyInventoryAdjusts = classifyLegacyInventoryAdjusts;
-window.isBankLikePartner = isBankLikePartner;
-window.createVoucherPartnerResolver = createVoucherPartnerResolver;
-window.createProductResolver = createProductResolver;
-window.compareVouchersForAccounting = compareVouchersForAccounting;
-window.calculateInventoryValueAt = calculateInventoryValueAt;
-window.findNegativeStockProducts = findNegativeStockProducts;
-window.negativeStockProductsAt = negativeStockProductsAt;
-window.isVoucherInLockedPeriod = isVoucherInLockedPeriod;
-window.getNonDeductibleCashSettlements = getNonDeductibleCashSettlements;
+if (typeof window !== "undefined") {
+  window.getOpeningBalanceForAccount = getOpeningBalanceForAccount;
+  window.isHiddenOpeningAlias = isHiddenOpeningAlias;
+  window.computeVatBreakdown = computeVatBreakdown;
+  window.getAccountTurnover = getAccountTurnover;
+  window.buildPeriodCloseEntries = buildPeriodCloseEntries;
+  window.createCloseLedger = createCloseLedger;
+  window.computePartnerOpeningTotals = computePartnerOpeningTotals;
+  window.applyPartnerOpeningTotals = applyPartnerOpeningTotals;
+  window.partnerOpeningTotalsInputKey = partnerOpeningTotalsInputKey;
+  window.buildPartnerDebtVoucherStats = buildPartnerDebtVoucherStats;
+  window.suggestCashAccountFix = suggestCashAccountFix;
+  window.suggestCashVoucherAccountFixes = suggestCashVoucherAccountFixes;
+  window.suggestBankChannelFixes = suggestBankChannelFixes;
+  window.classifyRetailDoubleCash = classifyRetailDoubleCash;
+  window.classifyLegacyInventoryAdjusts = classifyLegacyInventoryAdjusts;
+  window.isBankLikePartner = isBankLikePartner;
+  window.createVoucherPartnerResolver = createVoucherPartnerResolver;
+  window.createStateVoucherPartnerResolver = createStateVoucherPartnerResolver;
+  window.invalidateVoucherPartnerResolverCache = invalidateVoucherPartnerResolverCache;
+  window.createProductResolver = createProductResolver;
+  window.compareVouchersForAccounting = compareVouchersForAccounting;
+  window.calculateInventoryValueAt = calculateInventoryValueAt;
+  window.findNegativeStockProducts = findNegativeStockProducts;
+  window.negativeStockProductsAt = negativeStockProductsAt;
+  window.isVoucherInLockedPeriod = isVoucherInLockedPeriod;
+  window.getNonDeductibleCashSettlements = getNonDeductibleCashSettlements;
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    accountingTypeRank, compareVouchersForAccounting, createVoucherPartnerResolver, createStateVoucherPartnerResolver,
+    invalidateVoucherPartnerResolverCache, createProductResolver, lineProductId, stockDirection, stockOpening,
+    lastPurchasePrices, applyStockItem, findNegativeStockProducts, negativeStockProductsAt, calculateInventoryValueAt,
+    foldAccountingText, isBankLikePartner, isWalkInBucketPartner, buildPartnerDebtVoucherStats, suggestCashAccountFix,
+    isBankChannelDescription, suggestCashVoucherAccountFixes, suggestBankChannelFixes, classifyRetailDoubleCash,
+    classifyLegacyInventoryAdjusts, isHiddenOpeningAlias, getOpeningBalanceForAccount, computePartnerOpeningTotals,
+    applyPartnerOpeningTotals, partnerOpeningTotalsInputKey, vatRateKey, computeVatBreakdown, sumAccountMovements,
+    getAccountTurnover, createCloseLedger, buildPeriodCloseEntries, isVoucherInLockedPeriod, getNonDeductibleCashSettlements
+  };
+}

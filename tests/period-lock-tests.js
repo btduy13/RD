@@ -5,8 +5,8 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const FILES = ["data.js", "js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/accounting.js",
-  "js/modules/reports.js", "js/modules/tax-reports.js", "js/core/voucher-form-ui.js", "js/modules/cash.js"];
+const FILES = ["data.js", "js/core/chart-of-accounts.js", "js/core/tax-rules.js", "js/core/accounting-engine.js", "js/core/accounting-recalc.js", "js/accounting.js",
+  "js/core/reports-core.js", "js/modules/reports.js", "js/core/tax-reports-core.js", "js/modules/tax-reports.js", "js/core/voucher-form-ui.js", "js/modules/cash.js"];
 function context(standard, vouchers, extra = {}) {
   const ctx = {
     console,
@@ -153,6 +153,7 @@ test("getNonDeductibleCashSettlements: số dư đầu kỳ NCC được tất t
 test("số dư đầu kỳ công nợ khi đã khóa sổ: người dùng thường bị chặn, quản trị viên phải xác nhận", async () => {
   const c = context("TT99", [], { lockedThrough: "2026-06-30" });
   Object.assign(c, { matchAdvancedQuery: () => true, ensureRemainingDebt() {}, openModal() {}, closeModal() {}, escapeHtmlAttr: s => s, XLSX: null });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/core/debts-core.js"), "utf8"), c, { filename: "debts-core.js" });
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/modules/debts.js"), "utf8"), c, { filename: "debts.js" });
   const fields = { "edit-debt-target-id": "KH1", "edit-debt-type": "partner", "edit-debt-partner-debit": "5.000", "edit-debt-partner-credit": "0" };
   c.document.getElementById = id => id in fields ? { value: fields[id] } : null;

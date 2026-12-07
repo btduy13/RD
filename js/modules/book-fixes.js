@@ -128,6 +128,12 @@ function scanPayrollPayments() {
 }
 
 // Đề xuất phiếu kế toán Nợ chi phí quản lý / Có 334 (Có 338) bằng số đã chi. Chỉ đọc.
+// Lịch kỳ chỉ đếm một năm; thẻ lập phiếu cho mọi năm, nên ghi rõ khoảng năm khi có hơn một năm.
+function accrualYearSpan(rows) {
+  const years = [...new Set(rows.map(r => String(r.date || r.paymentDate).slice(0, 4)))].sort();
+  return years.length > 1 ? `, năm ${years[0]} đến ${years[years.length - 1]}` : "";
+}
+
 function computePayrollAccrualSuggestions() {
   return scanPayrollPayments().rows;
 }
@@ -514,7 +520,7 @@ function renderPayrollAccrualBlock() {
       <div class="wk-fig${warnCount ? " wk-fig-warn" : ""}"><dt>Cần xem lại</dt><dd class="font-numeric">${warnCount}</dd><dd class="wk-fig-note">${warnCount ? "phiếu chi trùng kỳ" : "không có trùng kỳ"}</dd></div>
     </dl>
     <div class="wk-post">
-      <div class="wk-post-head">${rows.length} phiếu trích sẽ lập</div>
+      <div class="wk-post-head">${rows.length} phiếu trích sẽ lập${accrualYearSpan(rows)}</div>
       <div class="wk-post-lines">
         ${has334 ? `<div class="wk-post-line"><span class="wk-acc"><i>Nợ</i>${bfEsc(exp)}</span><span class="wk-acc"><i>Có</i>334</span><b class="font-numeric">${num(has334)}</b></div>` : ""}
         ${has338 ? `<div class="wk-post-line"><span class="wk-acc"><i>Nợ</i>${bfEsc(exp)}</span><span class="wk-acc"><i>Có</i>338</span><b class="font-numeric">${num(has338)}</b></div>` : ""}
