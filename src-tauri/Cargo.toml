@@ -27,6 +27,25 @@ tokio = { version = "1", features = ["sync", "time"] }
 webview2-com = "0.39"
 windows = { version = "0.62", features = ["Win32_Graphics_Gdi", "Win32_Graphics_Printing", "Win32_Security", "Win32_Storage_Xps", "Win32_System_Com", "Win32_System_Memory", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell_Common"] }
 tauri-plugin-updater = "2"
+# The gated Rust ports of core/*.js, for the D1 shadow: src/core_shadow_table.rs calls their napi bindings directly.
+# scripts/rust-shadow-gen.js --check fails when a unit crate is missing here.
+accounting-engine-rs = { path = "../core/rust/accounting-engine-rs" }
+accounting-recalc-rs = { path = "../core/rust/accounting-recalc-rs" }
+chart-of-accounts-rs = { path = "../core/rust/chart-of-accounts-rs" }
+debts-core-rs = { path = "../core/rust/debts-core-rs" }
+inventory-core-rs = { path = "../core/rust/inventory-core-rs" }
+month-close-rs = { path = "../core/rust/month-close-rs" }
+partner-identity-rs = { path = "../core/rust/partner-identity-rs" }
+partner-merge-rs = { path = "../core/rust/partner-merge-rs" }
+payroll-calc-rs = { path = "../core/rust/payroll-calc-rs" }
+product-case-dedupe-rs = { path = "../core/rust/product-case-dedupe-rs" }
+product-identity-rs = { path = "../core/rust/product-identity-rs" }
+reports-core-rs = { path = "../core/rust/reports-core-rs" }
+state-diff-rs = { path = "../core/rust/state-diff-rs" }
+sync-core-rs = { path = "../core/rust/sync-core-rs" }
+tax-reports-core-rs = { path = "../core/rust/tax-reports-core-rs" }
+tax-rules-rs = { path = "../core/rust/tax-rules-rs" }
+utils-core-rs = { path = "../core/rust/utils-core-rs" }
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_System_SystemInformation"] }
 
@@ -39,3 +58,51 @@ codegen-units = 1
 lto = true
 opt-level = "s"
 strip = true
+
+# The app stays at "s": it is mostly glue, and the installer is shipped to shops on slow connections.
+# The 17 ports are the compute, so they build at 3. Measured with core/rust/tools/port-bench.js.
+[profile.release.package.accounting-engine-rs]
+opt-level = 3
+[profile.release.package.accounting-recalc-rs]
+opt-level = 3
+[profile.release.package.chart-of-accounts-rs]
+opt-level = 3
+[profile.release.package.debts-core-rs]
+opt-level = 3
+[profile.release.package.inventory-core-rs]
+opt-level = 3
+[profile.release.package.month-close-rs]
+opt-level = 3
+[profile.release.package.partner-identity-rs]
+opt-level = 3
+[profile.release.package.partner-merge-rs]
+opt-level = 3
+[profile.release.package.payroll-calc-rs]
+opt-level = 3
+[profile.release.package.product-case-dedupe-rs]
+opt-level = 3
+[profile.release.package.product-identity-rs]
+opt-level = 3
+[profile.release.package.reports-core-rs]
+opt-level = 3
+[profile.release.package.state-diff-rs]
+opt-level = 3
+[profile.release.package.sync-core-rs]
+opt-level = 3
+[profile.release.package.tax-reports-core-rs]
+opt-level = 3
+[profile.release.package.tax-rules-rs]
+opt-level = 3
+[profile.release.package.utils-core-rs]
+opt-level = 3
+
+# serde_json and indexmap carry every port's JSON, and the ports call them across the crate line, where lto
+# is the only thing that can inline them. Raising the dependencies costs nothing the user downloads twice.
+[profile.release.package.serde_json]
+opt-level = 3
+[profile.release.package.indexmap]
+opt-level = 3
+
+# `cargo tauri dev` runs the ports unoptimized otherwise, which makes the D1 shadow look far slower than it ships.
+[profile.dev.package."*"]
+opt-level = 2

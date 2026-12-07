@@ -23,7 +23,9 @@ const shellArg = arg('shell', '');
 const SCENARIOS = ['smoke', 'ui-lint', 'work-tabs', 'list-scroll', 'voucher-pane', 'report-journal', 'audit-books',
   'audit-cash-vat', 'audit-inventory', 'audit-partners', 'stock-consistency', 'verify-books-balanced', 'recalc-diff',
   'data-audit', 'debt-opening-breakdown', 'platform-confirm', 'tauri-print'];
-const TAURI_ONLY = ['tauri-files'];
+const TAURI_ONLY = ['tauri-files', 'rust-shadow'];
+// rust-shadow needs the Rust core running beside the JS core; the other scenarios run without it.
+const ENV = { 'rust-shadow': { RD_CORE_SHADOW: '1' } };
 const BLOCKED = /ERR_NAME_NOT_RESOLVED|ERR_BLOCKED_BY_CLIENT|Failed to fetch|net::ERR_FAILED|Check update error|Thất bại khi lấy package\.json/;
 
 const electronBin = path.join(root, 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'electron');
@@ -41,7 +43,7 @@ function run(shell, name) {
   const dir = path.join(out, shell, name);
   fs.mkdirSync(dir, { recursive: true });
   const [cmd, args] = shells[shell](scenario, dir);
-  const proc = spawnSync(cmd, args, { cwd: root, encoding: 'utf8', timeout: 15 * 60 * 1000, maxBuffer: 64 * 1024 * 1024 });
+  const proc = spawnSync(cmd, args, { cwd: root, env: { ...process.env, ...ENV[name] }, encoding: 'utf8', timeout: 15 * 60 * 1000, maxBuffer: 64 * 1024 * 1024 });
   const reportPath = path.join(dir, 'report.json');
   if (!fs.existsSync(reportPath)) return { exit: proc.status, failure: `no report: ${(proc.stderr || proc.stdout || '').slice(-400)}` };
   const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));

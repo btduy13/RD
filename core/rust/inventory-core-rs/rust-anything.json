@@ -1,0 +1,109 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "inventory-core.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "inventory-core-rs",
+  "exports": [
+    {
+      "name": "generateUniqueInventoryVoucherIdIn",
+      "file": "inventory-core.js",
+      "line": 51,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "prefix",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "timestamp",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getInventoryOpeningDateLabel",
+      "file": "inventory-core.js",
+      "line": 63,
+      "params": [],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "sumProductOpeningValue",
+      "file": "inventory-core.js",
+      "line": 122,
+      "params": [
+        {
+          "name": "st",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "computeStockAdjustment",
+      "file": "inventory-core.js",
+      "line": 131,
+      "params": [
+        {
+          "name": "p",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "newQty",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "getInventoryVoucherProductMovement",
+      "file": "inventory-core.js",
+      "line": 9,
+      "reason": "takes a function argument (productOf)"
+    },
+    {
+      "name": "buildStockLedger",
+      "file": "inventory-core.js",
+      "line": 70,
+      "reason": "needs ICU collation"
+    }
+  ],
+  "end_state": "scaffold"
+}

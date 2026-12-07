@@ -1,0 +1,122 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "state-diff.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "state-diff-rs",
+  "exports": [
+    {
+      "name": "sameJsonValue",
+      "file": "state-diff.js",
+      "line": 23,
+      "params": [
+        {
+          "name": "a",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "b",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "entityChanged",
+      "file": "state-diff.js",
+      "line": 38,
+      "params": [
+        {
+          "name": "prev",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "current",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "touchEntityUpdatedAt",
+      "file": "state-diff.js",
+      "line": 44,
+      "params": [
+        {
+          "name": "entity",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "entity"
+      ]
+    },
+    {
+      "name": "pruneResolvedDeletionMarkers",
+      "file": "state-diff.js",
+      "line": 52,
+      "params": [
+        {
+          "name": "currentState",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "now",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "currentState"
+      ]
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "buildStateDelta",
+      "file": "state-diff.js",
+      "line": 120,
+      "reason": "takes Map snapshot arg"
+    },
+    {
+      "name": "applyDeltaToSnapshot",
+      "file": "state-diff.js",
+      "line": 233,
+      "reason": "takes Map snapshot arg and returns nothing"
+    }
+  ],
+  "end_state": "scaffold"
+}

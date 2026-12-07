@@ -1,0 +1,32 @@
+{
+  "unit": "partner-merge.js",
+  "files": 2,
+  "fingerprint": "290a296df9f1db3e",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false
+  },
+  "cases": 536,
+  "cases_hash": "6bfa3cc0cf2adf4e",
+  "coverage": {
+    "lines": 322,
+    "reached": 109,
+    "files": [
+      {
+        "file": "partner-merge.js",
+        "lines": 78,
+        "reached": 77,
+        "missed": "64"
+      },
+      {
+        "file": "state-diff.js",
+        "lines": 244,
+        "reached": 32,
+        "missed": "23-36, 38-42, 52-53, 55-69, 71-81, 83-93, 95-115, 117-118, 120-126, 128-130, 132-135, 137-150, 152-157, 159-162, 164-177, 179-184, 186-189, 191-204, 206-211, 213-219, 221-231, 233-255, 258-265"
+      }
+    ]
+  },
+  "generated": 536,
+  "dropped": 0,
+  "inapplicable": 0
+}

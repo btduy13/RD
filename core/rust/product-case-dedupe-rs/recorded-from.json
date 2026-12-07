@@ -1,0 +1,26 @@
+{
+  "unit": "product-case-dedupe.js",
+  "files": 1,
+  "fingerprint": "c8e1cbc837f0e6a0",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false
+  },
+  "cases": 775,
+  "cases_hash": "8f99b1a725eaf2b6",
+  "coverage": {
+    "lines": 287,
+    "reached": 287,
+    "files": [
+      {
+        "file": "product-case-dedupe.js",
+        "lines": 287,
+        "reached": 287,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 775,
+  "dropped": 0,
+  "inapplicable": 0
+}

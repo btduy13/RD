@@ -1,0 +1,26 @@
+{
+  "unit": "utils-core.js",
+  "files": 1,
+  "fingerprint": "bd992c77706ff177",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false
+  },
+  "cases": 1805,
+  "cases_hash": "29a6e38cffe10bf1",
+  "coverage": {
+    "lines": 444,
+    "reached": 403,
+    "files": [
+      {
+        "file": "utils-core.js",
+        "lines": 444,
+        "reached": 403,
+        "missed": "59-61, 96-103, 107-112, 114-116, 118-123, 379-380, 481-493"
+      }
+    ]
+  },
+  "generated": 1805,
+  "dropped": 0,
+  "inapplicable": 0
+}

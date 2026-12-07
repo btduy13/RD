@@ -1,0 +1,18 @@
+{"fn":"findPartnerByIdentity","args":["Không gian xanh",[{"id":"GH1","name":"Green Home","type":"enterprise"},{"id":"KGX1","name":"Không Gian Xanh (KH7974T02/2026)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Không Gian Xanh (KH9999)",[{"id":"GH1","name":"Green Home","type":"enterprise"},{"id":"KGX1","name":"Không Gian Xanh (KH7974T02/2026)","type":"project"}]]}
+{"fn":"findPartnerByIdentity","args":["Nhà Xanh",[{"id":"GH1","name":"Green Home","type":"enterprise"},{"id":"KGX1","name":"Không Gian Xanh (KH7974T02/2026)","type":"project"}]]}
+{"fn":"getPartnerGroupDisplayName","args":["Anh Minh","Anh Minh"]}
+{"fn":"getPartnerGroupDisplayName","args":["Chị Lan","Chị Lan"]}
+{"fn":"getPartnerGroupDisplayName","args":["Nhà cung cấp Sao","Nhà cung cấp Sao"]}
+{"fn":"getPartnerGroupDisplayName","args":["Công ty Alpha","Công ty Alpha"]}
+{"fn":"getPartnerGroupDisplayName","args":["Công trình A","Công trình A"]}
+{"fn":"getPartnerGroupDisplayName","args":["Công ty TNHH ABC (KH12)"]}
+{"fn":"getPartnerGroupDisplayName","args":["Cty Không Gian Xanh (KH1/2026)"]}
+{"fn":"getPartnerGroupKey","args":["Anh Minh"]}
+{"fn":"getPartnerGroupKey","args":["Chị Lan"]}
+{"fn":"getPartnerGroupKey","args":["Nhà cung cấp Sao"]}
+{"fn":"getPartnerGroupKey","args":["Công ty Alpha"]}
+{"fn":"getPartnerGroupKey","args":["Công trình A"]}
+{"fn":"getPartnerGroupKey","args":["Công ty TNHH ABC (KH12)"]}
+{"fn":"getPartnerGroupKey","args":["Cty CP Xây Dựng Đông Á"]}
+{"fn":"getPartnerGroupKey","args":["Green Home (KHT02/2023R)"]}

@@ -1,0 +1,182 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "product-case-dedupe.js",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "product-case-dedupe-rs",
+  "exports": [
+    {
+      "name": "normalizeProductId",
+      "file": "product-case-dedupe.js",
+      "line": 7,
+      "params": [
+        {
+          "name": "id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "productIdKey",
+      "file": "product-case-dedupe.js",
+      "line": 11,
+      "params": [
+        {
+          "name": "id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "findProductIndexById",
+      "file": "product-case-dedupe.js",
+      "line": 15,
+      "params": [
+        {
+          "name": "id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "products",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "findProductById",
+      "file": "product-case-dedupe.js",
+      "line": 21,
+      "params": [
+        {
+          "name": "id",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "products",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "dedupeProductCatalogOnState",
+      "file": "product-case-dedupe.js",
+      "line": 143,
+      "params": [
+        {
+          "name": "stateObj",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "stateObj"
+      ]
+    },
+    {
+      "name": "cleanGarbageProducts",
+      "file": "product-case-dedupe.js",
+      "line": 240,
+      "params": [
+        {
+          "name": "stateObj",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "stateObj"
+      ]
+    },
+    {
+      "name": "findMissingProductRefs",
+      "file": "product-case-dedupe.js",
+      "line": 287,
+      "params": [
+        {
+          "name": "stateObj",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "sources",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "relinkVoucherProductIds",
+      "file": "product-case-dedupe.js",
+      "line": 92,
+      "reason": "takes function argument touchUpdatedAt"
+    }
+  ],
+  "end_state": "scaffold"
+}

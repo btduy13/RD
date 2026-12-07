@@ -1,0 +1,5 @@
+{"fn":"findProductById","args":["sp01",[{"id":"SP01","name":"Ống"},{"id":"b-3","name":"Tẻ"}]]}
+{"fn":"findProductById","args":["sp01"]}
+{"fn":"findProductIndexById","args":["B-3",[{"id":"SP01","name":"Ống"},{"id":"b-3","name":"Tẻ"}]]}
+{"fn":"normalizeProductId","args":[" sp01 "]}
+{"fn":"productIdKey","args":[" SP01 "]}

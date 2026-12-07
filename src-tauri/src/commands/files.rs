@@ -28,7 +28,7 @@ fn undefined() -> Value {
 
 /// Electron's `app.getPath('userData')`: %APPDATA%\rd-accounting in a release build, where lib.rs `db_path` keeps
 /// the store, and the app's own folder in a debug build. RD_DATA_DIR overrides it for QC runs and tests.
-fn user_data_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
+pub(crate) fn user_data_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
     if let Some(dir) = std::env::var_os("RD_DATA_DIR") {
         return Ok(dir.into());
     }

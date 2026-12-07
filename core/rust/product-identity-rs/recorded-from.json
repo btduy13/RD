@@ -1,0 +1,32 @@
+{
+  "unit": "product-identity.js",
+  "files": 2,
+  "fingerprint": "fcafad9d6d33fab3",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false
+  },
+  "cases": 226,
+  "cases_hash": "d0c71ce71be4c4cf",
+  "coverage": {
+    "lines": 319,
+    "reached": 54,
+    "files": [
+      {
+        "file": "product-case-dedupe.js",
+        "lines": 287,
+        "reached": 27,
+        "missed": "21-24, 26-36, 38-41, 43-44, 46-49, 51-53, 55-60, 62-67, 69-77, 79-88, 92-100, 102-120, 122-141, 143-147, 149-152, 154-159, 161-167, 169-181, 183-199, 201-205, 207-209, 211-213, 215-226, 228-238, 240-244, 246-251, 253-254, 256-265, 267-270, 272-279, 287-303, 305-312, 314-320"
+      },
+      {
+        "file": "product-identity.js",
+        "lines": 32,
+        "reached": 27,
+        "missed": "31-35"
+      }
+    ]
+  },
+  "generated": 226,
+  "dropped": 0,
+  "inapplicable": 0
+}
