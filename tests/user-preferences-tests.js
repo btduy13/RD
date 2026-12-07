@@ -48,15 +48,15 @@ function testActiveOnlyDefaultAppliedOnceToOldPrefs() {
   console.log('active-only default migration passed');
 }
 
-function testDesignVersionSwitchesToLightOnce() {
-  const storage = createStorage({ rd_user_prefs: JSON.stringify({ v: 1, theme: 'dark', debtActiveOnlyDefaulted: true }) });
+function testDesignVersionSwitchesToDarkOnce() {
+  const storage = createStorage({ rd_user_prefs: JSON.stringify({ v: 1, theme: 'light', designVersion: 'c1', debtActiveOnlyDefaulted: true }) });
   let api = loadUserPrefsModule(storage);
-  assert.equal(api.getUserPrefs().theme, 'light', 'old dark prefs move to the light design once');
-  api.saveUserPrefs({ theme: 'dark' });
+  assert.equal(api.getUserPrefs().theme, 'dark', 'old light prefs move to the dark Binh minh design once');
+  api.saveUserPrefs({ theme: 'light' });
   api = loadUserPrefsModule(storage);
-  assert.equal(api.getUserPrefs().theme, 'dark', 'a dark choice made after the upgrade is kept');
-  assert.equal(JSON.parse(storage.getItem('rd_user_prefs')).designVersion, 'c1');
-  console.log('design version light default passed');
+  assert.equal(api.getUserPrefs().theme, 'light', 'a light choice made after the upgrade is kept');
+  assert.equal(JSON.parse(storage.getItem('rd_user_prefs')).designVersion, 'c2');
+  console.log('design version dark default passed');
 }
 
 function testSaveAndMergePrefs() {
@@ -116,7 +116,7 @@ function testPrintTemplatePersist() {
 testMigrateLegacyTheme();
 testSaveAndMergePrefs();
 testActiveOnlyDefaultAppliedOnceToOldPrefs();
-testDesignVersionSwitchesToLightOnce();
+testDesignVersionSwitchesToDarkOnce();
 testPrintFontScalePersist();
 testPrinterPreferencesPersist();
 testPrintTemplatePersist();

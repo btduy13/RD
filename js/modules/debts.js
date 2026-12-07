@@ -726,22 +726,12 @@ function switchDebtsViewTab(tabName) {
     const container = document.getElementById(`debts-by-${t}-container`);
     const btn = document.getElementById(`debts-tab-btn-${t}`);
     if (container) container.style.display = 'none';
-    if (btn) {
-      btn.style.borderBottom = '3px solid transparent';
-      btn.style.background = 'transparent';
-      btn.style.color = 'var(--text-secondary)';
-    }
+    if (btn) btn.classList.toggle('active', t === tabName);
   });
 
   const actualContainerId = (tabName === 'supplier') ? 'debts-by-project-container' : `debts-by-${tabName}-container`;
   const activeContainer = document.getElementById(actualContainerId);
-  const activeBtn = document.getElementById(`debts-tab-btn-${tabName}`);
   if (activeContainer) activeContainer.style.display = '';
-  if (activeBtn) {
-    activeBtn.style.borderBottom = '3px solid var(--color-primary)';
-    activeBtn.style.background = 'var(--bg-secondary)';
-    activeBtn.style.color = 'var(--color-primary)';
-  }
 
   filterDebts();
   updateBatchDebtsUI();

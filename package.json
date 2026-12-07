@@ -119,6 +119,7 @@
       "index.html",
       "js/**/*.js",
       "data.js",
+      "fonts/**",
       "styles.css",
       "dashboard.css",
       "main.js",

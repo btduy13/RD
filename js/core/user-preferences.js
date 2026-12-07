@@ -7,9 +7,9 @@ const USER_PREFS_VERSION = 1;
 
 const DEFAULT_USER_PREFS = {
   v: USER_PREFS_VERSION,
-  theme: "light",
-  // Phiên bản giao diện: "c1" = hướng C "Rạng đông". Bản cũ chưa có cờ này được chuyển sang giao diện sáng một lần.
-  designVersion: "c1",
+  theme: "dark",
+  // Phiên bản giao diện: "c2" = theme "Bình minh". Prefs cũ chưa có cờ này được chuyển sang giao diện tối một lần.
+  designVersion: "c2",
   sidebarCollapsed: false,
   fontScale: 1,
   printFontScale: 1,
@@ -69,9 +69,9 @@ function loadRawUserPrefs() {
         prefs.debtActiveOnly = true;
         prefs.debtActiveOnlyDefaulted = true;
       }
-      // Giao diện "Rạng đông" mặc định sáng: áp đúng một lần cho prefs cũ, sau đó tôn trọng lựa chọn sáng/tối.
+      // Theme "Bình minh" mặc định tối: áp đúng một lần cho prefs cũ, sau đó tôn trọng lựa chọn sáng/tối.
       if (parsed.designVersion !== DEFAULT_USER_PREFS.designVersion) {
-        prefs.theme = "light";
+        prefs.theme = DEFAULT_USER_PREFS.theme;
         prefs.designVersion = DEFAULT_USER_PREFS.designVersion;
       }
       return prefs;
