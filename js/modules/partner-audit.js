@@ -108,6 +108,23 @@ async function partnerAuditCommit(action, detail, toast) {
   return true;
 }
 
+// Gộp mã trên `state` toàn cục (logic ở js/core/partner-merge.js), rồi ghi dấu xóa cloud, làm mới bộ đệm đối tác,
+// đồng bộ 131/331 và tính lại sổ (hoặc chỉ lưu).
+function mergePartnerRecords(sourceId, targetId, options) {
+  const opts = options || {};
+  const result = mergePartnerRecordsInState(state, sourceId, targetId, opts);
+  if (!result.ok) return result;
+  if (typeof trackDeletedIds === "function") trackDeletedIds([sourceId], "partner");
+  if (typeof invalidatePartnerCache === "function") invalidatePartnerCache();
+  if (typeof syncPartnerOpeningAccounts === "function") syncPartnerOpeningAccounts();
+  if (opts.recalculate !== false && typeof recalculateAccounting === "function") {
+    recalculateAccounting(true);
+  } else if (typeof saveState === "function") {
+    saveState();
+  }
+  return result;
+}
+
 async function mergeDuplicatePartner(sourceId, targetId) {
   if (!partnerAuditCanWrite()) return;
   const issue = computePartnerAuditIssues().duplicates.find(d => String(d.sourceId) === String(sourceId) && String(d.targetId) === String(targetId));
@@ -216,6 +233,7 @@ function renderPartnerAuditPanel() {
     </details>`;
 }
 
+window.mergePartnerRecords = mergePartnerRecords;
 window.computePartnerAuditIssues = computePartnerAuditIssues;
 window.renderPartnerAuditPanel = renderPartnerAuditPanel;
 window.mergeDuplicatePartner = mergeDuplicatePartner;

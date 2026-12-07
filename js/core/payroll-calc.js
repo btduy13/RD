@@ -120,6 +120,65 @@ function computeAnnualSettlement(employee, lines, year) {
   return { ...r, eligible: true };
 }
 
-const PAYROLL_CALC_API = { computePit, computeInsurance, computePayslip, buildPayrollEntries, computeAnnualSettlement };
+/* ------------- Bảng lương & tổng hợp trên trạng thái truyền vào (st = state) ------------- */
+
+function computePayrollLine(st, line, payDate, period) {
+  const emp = st.employees.find(e => e.id === line.employeeId) || {};
+  const slip = computePayslip(emp, { gross: line.gross, allowancesTaxFree: line.allowancesTaxFree, payDate, period });
+  return { employeeId: line.employeeId, name: emp.name || line.name || "", dept: emp.dept || line.dept || "admin", ...slip };
+}
+
+function payrollLinesPaidBetween(st, from, to) {
+  return st.payrolls.filter(p => p.payDate >= from && p.payDate <= to).flatMap(p => p.lines || []);
+}
+
+function findPayrollEmployee(st, id) {
+  return st.employees.find(e => e.id === id) || {};
+}
+
+// 05/KK-TNCN: tổng hợp theo NGÀY CHI TRẢ trong quý.
+function payrollQuarterSummaryAoa(st, year, q) {
+  const from = `${year}-${String(q * 3 - 2).padStart(2, "0")}-01`;
+  const to = new Date(Date.UTC(year, q * 3, 0)).toISOString().slice(0, 10);
+  const lines = payrollLinesPaidBetween(st, from, to);
+  const isRes = l => findPayrollEmployee(st, l.employeeId).resident !== false;
+  const ids = f => new Set(lines.filter(f).map(l => l.employeeId)).size;
+  const sum = (f, k) => lines.filter(f).reduce((s, l) => s + (k === "tnct" ? l.gross - l.allowancesTaxFree : Number(l[k]) || 0), 0);
+  const all = () => true;
+  return [["Chỉ tiêu", "Giá trị"],
+    ["Tổng số người lao động", ids(all)],
+    ["Trong đó: cá nhân cư trú có hợp đồng lao động", ids(l => isRes(l) && !findPayrollEmployee(st, l.employeeId).casual)], // gồm cả HĐLĐ 1–3 tháng
+    ["Tổng số cá nhân đã khấu trừ thuế", ids(l => l.pit > 0)],
+    ["Tổng thu nhập chịu thuế trả cho cá nhân", sum(all, "tnct")],
+    ["Trong đó: cá nhân cư trú", sum(isRes, "tnct")],
+    ["Trong đó: cá nhân không cư trú", sum(l => !isRes(l), "tnct")],
+    ["Tổng TNCT trả cho cá nhân thuộc diện khấu trừ", sum(l => l.pit > 0, "tnct")],
+    ["Tổng số thuế TNCN đã khấu trừ", sum(all, "pit")],
+    ["Trong đó: cá nhân cư trú", sum(isRes, "pit")],
+    ["Trong đó: cá nhân không cư trú", sum(l => !isRes(l), "pit")]];
+}
+
+// 05/QTT-TNCN: tính lại cả năm theo biểu năm cho từng người.
+function payrollAnnualSettlementAoa(st, year) {
+  const lines = payrollLinesPaidBetween(st, `${year}-01-01`, `${year}-12-31`);
+  const byEmp = new Map();
+  lines.forEach(l => byEmp.set(l.employeeId, [...(byEmp.get(l.employeeId) || []), l]));
+  const rows = [...byEmp].map(([id, ls]) => {
+    const e = findPayrollEmployee(st, id);
+    const r = computeAnnualSettlement(e, ls, year);
+    return [id, e.name || ls[0].name || "", e.taxCode || "", r.eligible ? "Quyết toán thay" : "Không quyết toán thay", r.gross - r.allowancesTaxFree, r.insEmployee, r.deduction || 0, r.taxable, r.pitDue, r.withheld, r.diff];
+  });
+  return [["Mã NV", "Họ tên", "MST", "Diện", "TNCT", "BH bắt buộc", "Giảm trừ gia cảnh", "Thu nhập tính thuế", "Thuế phải nộp", "Đã khấu trừ", "Chênh lệch (+ nộp thêm)"], ...rows];
+}
+
+function payrollSheetAoa(p) {
+  return [["Mã NV", "Họ tên", "Tổng thu nhập", "Phụ cấp miễn thuế", "BH người LĐ", "BH doanh nghiệp", "Giảm trừ", "Thu nhập tính thuế", "Thuế TNCN", "Thực lĩnh"],
+    ...p.lines.map(l => [l.employeeId, l.name, l.gross, l.allowancesTaxFree, l.insEmployee, l.insEmployer, l.deductionSelf + l.deductionDependants, l.taxable, l.pit, l.net])];
+}
+
+const PAYROLL_CALC_API = {
+  computePit, computeInsurance, computePayslip, buildPayrollEntries, computeAnnualSettlement,
+  computePayrollLine, payrollLinesPaidBetween, findPayrollEmployee, payrollQuarterSummaryAoa, payrollAnnualSettlementAoa, payrollSheetAoa
+};
 if (typeof window !== "undefined") Object.assign(window, PAYROLL_CALC_API);
 if (typeof module !== "undefined" && module.exports) module.exports = PAYROLL_CALC_API;

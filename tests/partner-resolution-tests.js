@@ -58,6 +58,7 @@ function createBaseSandbox(partners) {
 function loadPartnerResolution(partners, includePartnerModule = false) {
   const sandbox = createBaseSandbox(partners);
   [
+    'js/core/utils-core.js',
     'js/utils.js',
     'js/core/partner-identity.js',
     'js/excel-integration.js'

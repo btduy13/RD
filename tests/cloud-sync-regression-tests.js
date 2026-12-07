@@ -6,6 +6,8 @@ const vm = require("vm");
 const repoRoot = path.resolve(__dirname, "..");
 const cloudSyncPath = path.join(repoRoot, "js", "cloud-sync.js");
 const cloudSyncSource = fs.readFileSync(cloudSyncPath, "utf8");
+const syncCorePath = path.join(repoRoot, "js", "core", "sync-core.js");
+const syncCoreSource = fs.readFileSync(syncCorePath, "utf8");
 
 function loadCloudSyncInternals(overrides = {}) {
   const store = new Map();
@@ -54,6 +56,7 @@ function loadCloudSyncInternals(overrides = {}) {
   sandbox.window = sandbox;
 
   vm.createContext(sandbox);
+  vm.runInContext(syncCoreSource, sandbox, { filename: syncCorePath });
   vm.runInContext(
     `var lastSyncedCloudTs = 0;\nvar clientSessionId = "session-local";\n${cloudSyncSource}`,
     sandbox,

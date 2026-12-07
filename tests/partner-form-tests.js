@@ -25,10 +25,8 @@ function loadPartners(partners, openings = {}) {
   ctx.window = Object.assign(ctx, ctx.window);
   ctx.invalidatePartnerCache = () => { ctx.invalidated++; };
   vm.createContext(ctx);
-  const utilsSrc = fs.readFileSync(path.join(repoRoot, "js", "utils.js"), "utf8");
-  const helper = utilsSrc.slice(utilsSrc.indexOf("function normalizePartnerCode"), utilsSrc.indexOf("window.normalizePartnerCode"));
-  vm.runInContext(helper, ctx, { filename: "utils.js#normalizePartnerCode" });
-  vm.runInContext(utilsSrc.slice(utilsSrc.indexOf("function escapeHtmlText"), utilsSrc.indexOf("window.escapeHtmlText")), ctx, { filename: "utils.js#escapeHtmlText" });
+  const { normalizePartnerCode, escapeHtmlText } = require("../js/core/utils-core.js");
+  Object.assign(ctx, { normalizePartnerCode, escapeHtmlText });
   vm.runInContext(fs.readFileSync(path.join(repoRoot, "js", "modules", "partners.js"), "utf8"), ctx, { filename: "partners.js" });
   ctx.findExistingPartner = v => ctx.state.partners.find(p => p.id === v || `${p.name} (${p.id})` === v) || null;
   ctx.trackDeletedIds = () => {};
