@@ -5431,9 +5431,13 @@
         <p id="custom-confirm-message" class="custom-confirm-message">Bạn có chắc chắn muốn thực hiện thao tác này không?</p>
       </div>
 
+      <!-- data-role-required="any": hộp xác nhận dùng chung đổi chữ trên nút theo từng lời gọi, nên
+           autoTagRoleButtons (js/modules/auth.js) không được gắn quyền theo chữ đó. Nhãn gắn một lần là dính:
+           "Khôi phục" (hộp khôi phục phiếu nháp) làm nút thành "admin", và Kế toán mất nút xác nhận ở mọi hộp sau.
+           Quyền đã được kiểm ở nút mở ra hộp này. -->
       <div class="custom-confirm-actions">
-        <button type="button" id="custom-confirm-btn-cancel" class="btn-custom-confirm-cancel">Hủy bỏ</button>
-        <button type="button" id="custom-confirm-btn-ok" class="btn-custom-confirm-ok danger">Đồng ý</button>
+        <button type="button" id="custom-confirm-btn-cancel" class="btn-custom-confirm-cancel" data-role-required="any">Hủy bỏ</button>
+        <button type="button" id="custom-confirm-btn-ok" class="btn-custom-confirm-ok danger" data-role-required="any">Đồng ý</button>
       </div>
     </div>
   </div>
