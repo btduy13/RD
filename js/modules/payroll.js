@@ -150,10 +150,18 @@ function payrollVoucher(p) {
   };
 }
 
+// Bảng lương đã ghi sổ thuộc kỳ khóa: chặn trước khi đọc form, để số trên bảng lương không lệch với chứng từ.
+function payrollBlockedByLock(p) {
+  if (typeof blockLockedPeriodEdit !== "function") return false;
+  const payDate = (!p.locked && prEl("pr-paydate").value) || p.payDate;
+  return blockLockedPeriodEdit({ type: "payroll", date: payDate }, state.vouchers.find(v => v.id === `BL-${p.period}`));
+}
+
 async function savePayroll(post = false) {
   if (!payrollCanEdit()) return;
   const p = state.payrolls.find(x => x.id === payrollUi.period);
   if (!p) return;
+  if ((post || p.voucherId) && payrollBlockedByLock(p)) return;
   if (!p.locked) payrollReadForm(p);
   else if (!post) { showToast("Bảng lương đã khóa.", "warning"); return; }
   // Bảng lương đã ghi sổ thì mọi lần lưu đều cập nhật lại chứng từ để sổ sách khớp bảng lương.
@@ -161,7 +169,6 @@ async function savePayroll(post = false) {
     const v = payrollVoucher(p);
     if (!v.entries.length) { showToast("Bảng lương không có số liệu để ghi sổ.", "warning"); return; }
     const idx = state.vouchers.findIndex(x => x.id === v.id);
-    if (typeof blockLockedPeriodEdit === "function" && blockLockedPeriodEdit(v, state.vouchers[idx])) return;
     if (idx >= 0) state.vouchers[idx] = { ...state.vouchers[idx], ...v };
     else state.vouchers.push(v);
     p.voucherId = v.id;
@@ -185,6 +192,7 @@ function togglePayrollLock() {
   if (!payrollCanEdit()) return;
   const p = state.payrolls.find(x => x.id === payrollUi.period);
   if (!p) return;
+  if (p.voucherId && payrollBlockedByLock(p)) return;
   if (!p.locked) payrollReadForm(p);
   p.locked = !p.locked;
   p._updatedAt = Date.now();

@@ -740,8 +740,10 @@ function buildPeriodCloseEntries(st, from, to) {
 const UNPOSTED_VOUCHER_TYPES = ["sales_quotation", "purchase_order"];
 function isVoucherInLockedPeriod(st, v) {
   const lock = String((st && st.lockedThrough) || "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(lock) || !v || !v.date || UNPOSTED_VOUCHER_TYPES.includes(v.type)) return false;
-  return String(v.date).slice(0, 10) <= lock;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lock) || !v || UNPOSTED_VOUCHER_TYPES.includes(v.type)) return false;
+  // Không có ngày hợp lệ: sổ cộng chứng từ vào số dư trước mọi kỳ, tức là làm đổi kỳ đã khóa.
+  const date = String(v.date || "").slice(0, 10);
+  return !/^\d{4}-\d{2}-\d{2}$/.test(date) || date <= lock;
 }
 
 // NĐ 181/2025 Đ26.2.g (sửa bởi NĐ 144/2026): hóa đơn mua chịu (Có 331) từ ngưỡng tiền mặt (gồm thuế) đến khi

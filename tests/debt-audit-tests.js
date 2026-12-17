@@ -303,6 +303,7 @@ function loadImportSandbox(partners) {
 }
 
 async function runManualImport(ctx, rows, type) {
+  ctx.currentUser = { role: "accountant" };
   ctx.__rows = rows;
   ctx.parseExcelFile({ name: "x.xlsx" }, type);
   await ctx.__lastReader;

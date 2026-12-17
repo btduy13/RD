@@ -738,6 +738,151 @@ function cloudSyncMetaComparable(meta) {
   return cloudSyncStableStringify(comparable);
 }
 
+const cloudSyncLockDecisionAt = meta => Date.parse(((meta && meta.lockedThroughInfo) || {}).at) || 0;
+
+// Máy này giữ quyết định khóa/mở khóa mới hơn cloud (máy trạm cũ ghi đè): phải đẩy lại để các máy khác nhận.
+function cloudSyncLockNeedsPush(mergedState, cloudState) {
+  return cloudSyncLockDecisionAt(mergedState) > cloudSyncLockDecisionAt(cloudState);
+}
+
+// ---- Giữ chờ duyệt thay đổi thuộc kỳ đã khóa -----------------------------
+const CLOUD_SYNC_PRODUCT_OPENING_FIELDS = ["initialStock", "initialCost", "actualStock"];
+
+// Khóa sổ từ cloud mới hơn quyết định trên máy này: các thay đổi chưa đẩy được làm khi máy chưa biết khóa.
+function cloudSyncLockJustArrived(localState, cloudState) {
+  return !!(cloudState && cloudState.lockedThrough) && cloudSyncLockDecisionAt(cloudState) > cloudSyncLockDecisionAt(localState);
+}
+
+// Bút toán của phiếu kế toán, và tài khoản của phiếu thu/chi/kiểm kê, do người nhập (recalc giữ nguyên, chỉ dựng
+// khi trống); các loại khác recalc tự dựng lại.
+function cloudSyncVoucherUserChanged(a, b) {
+  if (cloudSyncUserFieldDiff("vouchers", a, b).length > 0) return true;
+  if (a.type === "general_journal") return !cloudSyncEqual(a.entries || [], b.entries || []);
+  if (!["inventory_adjust", "receipt", "payment"].includes(a.type)) return false;
+  const accounts = v => (v.entries || []).map(e => e && [e.debit, e.credit]);
+  return !cloudSyncEqual(accounts(a), accounts(b));
+}
+
+// Bản ghi đã duyệt đúng thay đổi này: duyệt rồi nhưng chưa kịp đẩy, khóa sổ mới hơn về thì không giữ lại lần nữa.
+function cloudSyncLockHoldApproved(lockHolds, entity, kind, id, local) {
+  return Object.values(lockHolds || {}).some(h => {
+    if (!h || h.status !== "approved" || h.entity !== entity || String(h.newId || h.id) !== String(id)) return false;
+    if (!local || !h.local) return !local && !h.local;
+    return entity === "vouchers" ? !cloudSyncVoucherUserChanged(h.local, { ...local, id: h.local.id }) : kind === "opening" && cloudSyncEqual(h.local, local);
+  });
+}
+
+const cloudSyncOpeningHasValue = o => !!o && ((Number(o.debit) || 0) !== 0 || (Number(o.credit) || 0) !== 0);
+
+// Chuyển các thay đổi chưa đẩy thuộc kỳ vừa khóa từ merged sang merged.lockHolds và trả merged về đúng bản cloud.
+// merged: kết quả mergeSyncStates(ctx.local, cloud). Sửa merged tại chỗ, trả về danh sách bản ghi vừa giữ.
+// ctx = { local, isLocked(state, voucher), pending, by, now, convergeUserFields }.
+function cloudSyncHoldLockedChanges(merged, cloud, ctx) {
+  const held = [];
+  if (!cloudSyncLockJustArrived(ctx.local, cloud)) return held;
+  const lockAt = cloudSyncLockDecisionAt(cloud);
+  const approved = (entity, kind, id, local) => cloudSyncLockHoldApproved(merged.lockHolds, entity, kind, id, local);
+  const record = (entity, kind, id, local, cloudValue, extra) => {
+    const content = { local: local ? cloudSyncClone(local) : null, cloud: cloudValue ? cloudSyncClone(cloudValue) : null };
+    // Khóa tất định: pull lặp lại sau khi máy tắt giữa chừng không tạo bản ghi trùng.
+    const key = `${entity}:${id}@${lockAt}@${cloudSyncHashContent(cloudSyncStableStringify(content))}`;
+    held.push({ key, entity, kind, id, ...content, ...extra, by: ctx.by || "", at: ctx.now, status: "pending" });
+  };
+  const cloudById = {};
+  CLOUD_SYNC_ENTITY_DEFS.forEach(def => {
+    cloudById[def.stateKey] = new Map((cloud[def.stateKey] || []).filter(x => x && x.id).map(x => [String(x.id), x]));
+  });
+  const needsPush = (def, item) => cloudSyncEntityNeedsPush(cloudById[def.stateKey].get(String(item.id)), item, def.stateKey, ctx.convergeUserFields);
+
+  // Phiếu của máy này đang liên kết tới chứng từ bị giữ (chưa được cloud xác nhận từ trước): duyệt với số mới thì nối lại.
+  const refsTo = id => (ctx.local.vouchers || []).filter(v => {
+    if (!v || v.escrowRefId === undefined || v.escrowRefId === null || String(v.escrowRefId) !== String(id)) return false;
+    const base = cloudById.vouchers.get(String(v.id));
+    return !base || String(base.escrowRefId) !== String(id);
+  }).map(v => v.id);
+  const sameCode = (a, b) => a !== undefined && a !== null && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+  const usedInLock = (def, id) => merged.vouchers.some(v => ctx.isLocked(merged, v) && (def.stateKey === "partners"
+    ? sameCode(v.partnerId, id)
+    : sameCode(v.productId, id) || (v.items || []).some(i => i && sameCode(i.productId, id))));
+
+  CLOUD_SYNC_ENTITY_DEFS.forEach(def => {
+    if (def.stateKey === "vouchers") {
+      merged.vouchers = (merged.vouchers || []).filter(v => v && v.id).flatMap(v => {
+        const base = cloudById.vouchers.get(String(v.id));
+        if (!needsPush(def, v) || !(ctx.isLocked(merged, v) || (base && ctx.isLocked(merged, base)))) return [v];
+        if (approved("vouchers", base ? "edit" : "add", v.id, v)) return [v];
+        if (!base) {
+          record("vouchers", "add", v.id, v, null, { refIds: refsTo(v.id) });
+          return [];
+        }
+        if (cloudSyncVoucherUserChanged(v, base)) record("vouchers", "edit", v.id, v, base);
+        return [cloudSyncClone(base)];
+      });
+    } else if (def.stateKey === "products") {
+      const pick = p => Object.fromEntries(CLOUD_SYNC_PRODUCT_OPENING_FIELDS.filter(f => p[f] !== undefined).map(f => [f, p[f]]));
+      merged.products = (merged.products || []).map(p => {
+        const base = p && p.id && cloudById.products.get(String(p.id));
+        if (!base || !needsPush(def, p)) return p;
+        if (!cloudSyncUserFieldDiff("products", p, base).some(f => CLOUD_SYNC_PRODUCT_OPENING_FIELDS.includes(f))) return p;
+        if (approved("products", "opening", p.id, pick(p))) return p;
+        record("products", "opening", p.id, pick(p), pick(base));
+        const restored = { ...p };
+        CLOUD_SYNC_PRODUCT_OPENING_FIELDS.forEach(f => delete restored[f]);
+        return Object.assign(restored, pick(base));
+      });
+    }
+    // Xóa trên máy này trong khi cloud vẫn còn dòng đó.
+    const active = new Set((merged[def.stateKey] || []).filter(x => x && x.id).map(x => String(x.id)));
+    const touchesLock = item => def.stateKey === "vouchers" ? ctx.isLocked(merged, item)
+      : def.stateKey === "products" ? CLOUD_SYNC_PRODUCT_OPENING_FIELDS.slice(0, 2).some(f => (Number(item[f]) || 0) !== 0)
+        : cloudSyncOpeningHasValue((cloud.partnerOpeningBalances || {})[item.id]);
+    cloudSyncGetDeletedIdsByState(merged)[def.stateKey].forEach(id => {
+      const base = cloudById[def.stateKey].get(String(id));
+      if (!base || active.has(String(id)) || approved(def.stateKey, "delete", base.id, null)) return;
+      if (!touchesLock(base) && (def.stateKey === "vouchers" || !usedInLock(def, base.id))) return;
+      record(def.stateKey, "delete", base.id, null, base);
+      const rowId = `${def.rowPrefix}${base.id}`;
+      cloudSyncClearDeletionMarkerForActiveRow(merged, rowId, base.id);
+      ctx.pending.deletionKeys.delete(rowId);
+      merged[def.stateKey] = merged[def.stateKey].concat(cloudSyncClone(base));
+    });
+  });
+
+  const opening = { ...(merged.partnerOpeningBalances || {}) }, openingTs = { ...(merged.partnerOpeningBalanceTs || {}) };
+  const cloudOpening = cloud.partnerOpeningBalances || {}, cloudOpeningTs = cloud.partnerOpeningBalanceTs || {};
+  const amounts = o => [Number(o && o.debit) || 0, Number(o && o.credit) || 0];
+  Object.keys({ ...opening, ...cloudOpening }).forEach(id => {
+    if (cloudSyncEqual(amounts(opening[id]), amounts(cloudOpening[id]))) return;
+    if (approved("partnerOpeningBalances", "opening", id, opening[id])) return;
+    record("partnerOpeningBalances", "opening", id, opening[id], cloudOpening[id]);
+    if (cloudOpening[id] === undefined) delete opening[id]; else opening[id] = cloudSyncClone(cloudOpening[id]);
+    if (cloudOpeningTs[id] === undefined) delete openingTs[id]; else openingTs[id] = cloudOpeningTs[id];
+  });
+  if (held.some(h => h.entity === "partnerOpeningBalances")) {
+    merged.partnerOpeningBalances = opening;
+    merged.partnerOpeningBalanceTs = openingTs;
+  }
+
+  if (held.length > 0) {
+    merged.lockHolds = { ...(merged.lockHolds || {}) };
+    held.forEach(h => { if (!merged.lockHolds[h.key]) merged.lockHolds[h.key] = h; });
+  }
+  return held;
+}
+
+// Mỗi thay đổi chờ duyệt là một bản ghi độc lập: gộp cả hai phía. Duyệt thắng từ chối vì đã ghi vào sổ; cùng loại thì mới hơn thắng.
+function cloudSyncMergeLockHolds(local, cloud) {
+  const merged = { ...(cloud || {}) };
+  const rank = h => h.status === "approved" ? 1 : 0;
+  Object.keys(local || {}).forEach(key => {
+    const mine = local[key], theirs = merged[key];
+    if (!mine) return;
+    const newer = theirs && (rank(mine) - rank(theirs) || (Number(mine.decidedAt) || 0) - (Number(theirs.decidedAt) || 0)) > 0;
+    if (!theirs || newer) merged[key] = mine;
+  });
+  return merged;
+}
+
 // originalStateLastModified: mốc _lastModified của state lúc renderer nạp (originalStateLastModified), nếu có.
 function cloudSyncMergeMetadata(localState, cloudState, baselineState = null, originalStateLastModified) {
   const localMeta = cloudSyncSplitMetadata(localState || {});
@@ -782,6 +927,20 @@ function cloudSyncMergeMetadata(localState, cloudState, baselineState = null, or
       const mergedField = cloudSyncMergeKeyed3Way(localTax[field] || {}, cloudField || {}, baseTax[field] || {}, cloudWins);
       merged.taxSettings = { ...(merged.taxSettings || {}), [field]: mergedField };
     });
+  }
+
+  // Khóa sổ là quyết định của quản trị viên, có mốc riêng: bản mới hơn thắng cả khi máy trạm cũ
+  // ghi metadata khác sau đó; thiếu mốc = máy chưa biết khóa.
+  const localLockAt = cloudSyncLockDecisionAt(localMeta);
+  const cloudLockAt = cloudSyncLockDecisionAt(cloudMeta);
+  if (localLockAt !== cloudLockAt) {
+    const lockMeta = localLockAt > cloudLockAt ? localMeta : cloudMeta;
+    merged.lockedThrough = lockMeta.lockedThrough || "";
+    merged.lockedThroughInfo = lockMeta.lockedThroughInfo;
+  }
+
+  if (localMeta.lockHolds || cloudMeta.lockHolds) {
+    merged.lockHolds = cloudSyncMergeLockHolds(localMeta.lockHolds, cloudMeta.lockHolds);
   }
 
   const localOP = localMeta.partnerOpeningBalances || {};
@@ -1415,7 +1574,8 @@ const SYNC_CORE_API = {
   cloudSyncGetCloudKeysFromCompleteSnapshot, trackDeletedIdsIn, rollbackTrackedDeletedIdsIn, cloudSyncKeepsLocalDeletion,
   cloudSyncSplitMetadata, cloudSyncMetadataForPush, cloudSyncTombstoneRow, cloudSyncSignalRow, cloudSyncRowsWatermark,
   cloudSyncDatasetIdentityFor, cloudSyncBuildStateFromRows, cloudSyncDeduplicateState, cloudSyncNewMergeStats,
-  cloudSyncMergeEntityArrays, cloudSyncMetaComparable, cloudSyncMergeMetadata, cloudSyncMergeKeyed3Way,
+  cloudSyncMergeEntityArrays, cloudSyncMetaComparable, cloudSyncMergeMetadata, cloudSyncLockNeedsPush,
+  cloudSyncLockJustArrived, cloudSyncHoldLockedChanges, cloudSyncMergeKeyed3Way,
   cloudSyncLocalItemMayOutrankTombstone, mergeSyncStates, cloudSyncSnapshotAfterPush, cloudSyncValidVoucherOrigin,
   cloudSyncHashContent, cloudSyncForeignVoucherCollisions, cloudSyncMetadataDiffers, pendingDeletionKeysForDelta,
   computeSyncDelta, rescueCandidateKeys, pushPayloadFromDelta, cloudSyncBuildTransactionBatches,

@@ -43,6 +43,7 @@ function updateCompanyUI() {
 
 // Lưu thiết lập doanh nghiệp
 function saveCompanySettings() {
+  if (window.assertCanWriteRole?.() === false) return;
   state.companyName = document.getElementById("setting-company-name").value.trim() || "Công Ty Cổ Phần SX Và ĐT Phát Triển Rạng Đông";
   state.taxCode = document.getElementById("setting-tax-code").value.trim();
   state.address = document.getElementById("setting-address").value.trim() || "255 Trương Công Định, Phường Vũng Tàu, Thành Phố Hồ Chí Minh";
@@ -102,7 +103,9 @@ function renderTaxLockSettings() {
     <div style="display: flex; gap: 10px;">
       <button class="btn btn-primary" onclick="savePeriodLock(false)">Khóa sổ</button>
       <button class="btn btn-secondary" onclick="savePeriodLock(true)"${state.lockedThrough ? "" : " disabled"}>Mở khóa</button>
-    </div>`;
+    </div>
+    <div id="lock-holds-host"></div>`;
+  if (typeof renderLockHolds === "function") renderLockHolds();
 }
 
 function saveVatSettings() {
@@ -144,7 +147,7 @@ async function savePeriodLock(unlock) {
   });
   if (!ok) return;
   state.lockedThrough = date;
-  state.lockedThroughInfo = { by: user.name || user.username || "", at: new Date().toISOString() };
+  state.lockedThroughInfo = { by: user.name || user.username || "", at: new Date(Math.max(Date.now(), (Date.parse((state.lockedThroughInfo || {}).at) || 0) + 1)).toISOString() }; // luôn mới hơn lần trước, kể cả khi đồng hồ máy chậm
   if (typeof logUserAction === "function") logUserAction(unlock ? "Mở khóa sổ" : "Khóa sổ", unlock ? "Mở khóa sổ kế toán" : `Khóa sổ đến ngày ${formatDateDisplay(date)}`);
   saveState();
   renderTaxLockSettings();
@@ -190,9 +193,19 @@ async function setAccountingStandard(standard) {
 
 // 14. SAO LƯU SAO CHÉP CƠ SỞ DỮ LIỆU (DATABASE BACKUP & RESTORE)
 
+// File JSON chứa toàn bộ sổ sách và nhật ký hoạt động: chỉ quản trị viên được xuất / nhập.
+function isAdminForDataFile() {
+  if (window.currentUser && window.currentUser.role === "admin") return true;
+  showToast("Chỉ quản trị viên được xuất hoặc nhập dữ liệu JSON.", "danger");
+  return false;
+}
+
 // Xuất file dữ liệu kế toán JSON
 function exportData() {
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+  if (!isAdminForDataFile()) return;
+  if (typeof logUserAction === "function") logUserAction("Xuất dữ liệu", "Xuất toàn bộ dữ liệu ra file JSON");
+  // Tài khoản và hash mật khẩu ở lại máy này, không ra file.
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ ...state, users: undefined, accountVault: undefined }, null, 2));
   const downloadAnchor = document.createElement("a");
   downloadAnchor.setAttribute("href", dataStr);
   downloadAnchor.setAttribute("download", `RD_Accounting_Backup_${getLocalDateString()}.json`);
@@ -241,6 +254,7 @@ async function openBackupFolder() {
 
 // Nhập dữ liệu kế toán từ file JSON ngoài
 function importData(event) {
+  if (!isAdminForDataFile()) return;
   const file = event.target.files[0];
   if (!file) return;
 
@@ -250,8 +264,10 @@ function importData(event) {
       const imported = JSON.parse(e.target.result);
       // Kiểm tra sơ bộ tính toàn vẹn
       if (imported.companyName && imported.products && imported.vouchers) {
+        imported.accountVault = state.accountVault;
+        imported.users = state.users; // giữ tài khoản của máy này: file không được thêm hoặc đổi quyền người dùng
         state = imported;
-        if (typeof migrateAuthUsers === "function") migrateAuthUsers(); // tài khoản cũ đăng nhập được ngay, không cần khởi động lại
+        if (typeof logUserAction === "function") logUserAction("Nhập dữ liệu", `Khôi phục toàn bộ dữ liệu từ file JSON${file.name ? ` ${file.name}` : ""}`);
         saveState();
         updateCompanyUI();
         recalculateAccounting();
@@ -273,15 +289,105 @@ let migrationPending = false;
 const clientSessionId = "client_" + Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
 let cloudSyncSettings = {
   enabled: true,
-  supabaseUrl: "https://drnrfdbjzyffdxtytbpg.supabase.co",
-  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRybnJmZGJqenlmZmR4dHl0YnBnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NTUzNzAsImV4cCI6MjA5NjQzMTM3MH0.IZ1kL0dqL7WuKAIKKnmpcym4YUEnWJvZ9eIiext4Keg"
+  supabaseUrl: "",
+  supabaseAnonKey: "",
+  workspaceSecret: ""
 };
 
 const CLOUD_SYNC_SETTINGS_KEY = "rd_accounting_cloud_settings";
 let cloudConfigSaveInProgress = false;
 
-function persistCloudSettings() {
-  localStorage.setItem(CLOUD_SYNC_SETTINGS_KEY, JSON.stringify(cloudSyncSettings));
+// Key và mã bảo mật nằm trong "sealed", mã hóa theo tài khoản Windows (safeStorage). Nơi không có cầu nối
+// mã hóa (trình duyệt, bản Tauri) vẫn lưu đọc được như trước.
+async function persistCloudSettings() {
+  const { supabaseAnonKey, workspaceSecret, ...open } = cloudSyncSettings;
+  let stored = cloudSyncSettings;
+  if (window.electronAPI && typeof window.electronAPI.protectText === "function") {
+    const result = await window.electronAPI.protectText(JSON.stringify({ supabaseAnonKey, workspaceSecret }));
+    if (result && result.ok) stored = { ...open, sealed: result.data };
+    else console.warn("Không mã hóa được khóa cloud trên máy này; lưu như trước.", result && result.error);
+  }
+  localStorage.setItem(CLOUD_SYNC_SETTINGS_KEY, JSON.stringify(stored));
+}
+
+async function unsealCloudSettings(sealed) {
+  const api = window.electronAPI;
+  const result = api && typeof api.unprotectText === "function" ? await api.unprotectText(sealed) : null;
+  if (result && result.ok) return JSON.parse(result.data);
+  showToast("Máy này không mở được khóa cloud đã lưu. Hãy dán lại mã kết nối trong phần Đồng bộ đám mây.", "danger");
+  return { supabaseAnonKey: "", workspaceSecret: "" };
+}
+
+// Mã kết nối: URL, key và mã bảo mật trong một chuỗi, để mỗi máy chỉ dán một lần.
+const CLOUD_CONNECT_PREFIX = "RDKN1.";
+
+function buildCloudConnectCode(settings) {
+  const bytes = new TextEncoder().encode(JSON.stringify([settings.supabaseUrl, settings.supabaseAnonKey, settings.workspaceSecret || ""]));
+  return CLOUD_CONNECT_PREFIX + btoa(String.fromCharCode(...bytes));
+}
+
+function parseCloudConnectCode(code) {
+  const text = String(code).trim();
+  if (!text.startsWith(CLOUD_CONNECT_PREFIX)) return null;
+  try {
+    const bytes = Uint8Array.from(atob(text.slice(CLOUD_CONNECT_PREFIX.length)), c => c.charCodeAt(0));
+    const [supabaseUrl, supabaseAnonKey, workspaceSecret] = JSON.parse(new TextDecoder().decode(bytes));
+    return supabaseUrl && supabaseAnonKey ? { supabaseUrl, supabaseAnonKey, workspaceSecret: workspaceSecret || "" } : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function isAdminForCloudConfig() {
+  if (window.currentUser && window.currentUser.role === "admin") return true;
+  showToast("Chỉ quản trị viên được đổi hoặc chép cấu hình đám mây.", "danger");
+  return false;
+}
+
+async function copyCloudConnectCode() {
+  if (!isAdminForCloudConfig()) return;
+  if (!cloudSyncSettings.supabaseUrl || !cloudSyncSettings.supabaseAnonKey) {
+    showToast("Máy này chưa có cấu hình đám mây để chép.", "warning");
+    return;
+  }
+  await navigator.clipboard.writeText(buildCloudConnectCode(cloudSyncSettings));
+  showToast("Đã chép mã kết nối. Mã này mở được toàn bộ dữ liệu: chỉ dán vào phần mềm trên máy của công ty.", "success");
+}
+
+// 32 ký tự từ bảng 32 chữ, tức 160 bit ngẫu nhiên; bỏ các chữ dễ đọc nhầm.
+function generateWorkspaceSecret() {
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789_";
+  const secret = [...crypto.getRandomValues(new Uint8Array(32))].map(byte => alphabet[byte % 32]).join("");
+  document.getElementById("setting-cloud-workspace-secret").value = secret;
+  showToast("Đã tạo mã bảo mật mới. Bấm Lưu & kết nối để dùng trên máy này.", "info");
+}
+
+async function removeWorkspaceSecret() {
+  if (!isAdminForCloudConfig()) return;
+  const ok = await showConfirmModal({
+    title: "Xóa mã bảo mật khỏi máy này",
+    message: "Máy này sẽ không nhận mật khẩu dùng chung nữa, và bị chặn nếu máy chủ đã bật mã bảo mật. Tiếp tục?",
+    confirmText: "Xóa mã", cancelText: "Giữ lại", type: "danger"
+  });
+  if (!ok) return;
+  cloudSyncSettings = { ...cloudSyncSettings, workspaceSecret: "" };
+  await persistCloudSettings();
+  fillCloudConfigForm();
+}
+
+async function copyWorkspaceSecretSql() {
+  if (!isAdminForCloudConfig()) return;
+  const secret = String(cloudSyncSettings.workspaceSecret || "").trim();
+  if (!secret) {
+    showToast("Hãy lưu mã bảo mật trên máy này trước.", "warning");
+    return;
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret)));
+  const hash = [...digest].map(byte => byte.toString(16).padStart(2, "0")).join("");
+  await navigator.clipboard.writeText(
+    `insert into public.rd_workspace_secrets(workspace_id, secret_hash)\nvalues ('${cloudWorkspaceId}', '${hash}')\n` +
+    "on conflict (workspace_id) do update set secret_hash = excluded.secret_hash;");
+  showToast("Đã chép câu SQL. Chỉ chạy trên Supabase sau khi mọi máy đã có mã bảo mật.", "success");
 }
 
 function getCloudConfigElements() {
@@ -292,6 +398,7 @@ function getCloudConfigElements() {
     urlInput: document.getElementById("setting-cloud-supabase-url"),
     keyInput: document.getElementById("setting-cloud-supabase-key"),
     secretInput: document.getElementById("setting-cloud-workspace-secret"),
+    codeInput: document.getElementById("setting-cloud-connect-code"),
     submitButton: document.getElementById("btn-save-cloud-config")
   };
 }
@@ -327,7 +434,7 @@ function setCloudConfigBusy(isBusy) {
   }
 }
 
-function loadCloudSettings() {
+async function loadCloudSettings() {
   try {
     const saved = localStorage.getItem(CLOUD_SYNC_SETTINGS_KEY);
     if (saved) {
@@ -344,32 +451,37 @@ function loadCloudSettings() {
         parsed.enabled === false || typeof parsed.supabaseUrl === "string"
       );
       if (isSupportedConfig) {
+        const { sealed, ...open } = parsed;
         cloudSyncSettings = {
           ...cloudSyncSettings,
-          ...parsed,
+          ...open,
+          ...(sealed ? await unsealCloudSettings(sealed) : {}),
           enabled: parsed.enabled !== false
         };
+        if (!sealed) await persistCloudSettings(); // bản cũ lưu đọc được: mã hóa ngay
       } else {
-        // Cấu hình cũ (Firebase) hoặc không hợp lệ → ghi đè bằng cấu hình Supabase mặc định
+        // Cấu hình cũ (Firebase) hoặc không hợp lệ: chờ quản trị viên nhập mã kết nối.
         cloudSyncSettings.enabled = true;
-        persistCloudSettings();
       }
-    } else {
-      // Sử dụng cấu hình Supabase mặc định
-      cloudSyncSettings.enabled = true;
-      persistCloudSettings();
     }
-
-    const elements = getCloudConfigElements();
-    if (elements.enabledInput) elements.enabledInput.checked = cloudSyncSettings.enabled !== false;
-    if (elements.urlInput) elements.urlInput.value = cloudSyncSettings.supabaseUrl || "";
-    if (elements.keyInput) elements.keyInput.value = cloudSyncSettings.supabaseAnonKey || "";
-    if (elements.secretInput) elements.secretInput.value = cloudSyncSettings.workspaceSecret || "";
-
-    toggleCloudSyncInputs();
+    fillCloudConfigForm();
   } catch (e) {
     console.error("Lỗi đọc cấu hình cloud:", e);
   }
+}
+
+// Không điền lại key và mã bảo mật vào ô: để trống khi lưu nghĩa là giữ nguyên.
+function fillCloudConfigForm() {
+  const elements = getCloudConfigElements();
+  if (elements.enabledInput) elements.enabledInput.checked = cloudSyncSettings.enabled !== false;
+  if (elements.urlInput) elements.urlInput.value = cloudSyncSettings.supabaseUrl || "";
+  [[elements.keyInput, cloudSyncSettings.supabaseAnonKey], [elements.secretInput, cloudSyncSettings.workspaceSecret]].forEach(([input, saved]) => {
+    if (!input) return;
+    input.value = "";
+    input.placeholder = saved ? "Đã lưu. Để trống nếu không đổi." : "Chưa có";
+  });
+  if (elements.codeInput) elements.codeInput.value = "";
+  toggleCloudSyncInputs();
 }
 
 function toggleCloudSyncInputs() {
@@ -386,6 +498,7 @@ function toggleCloudSyncInputs() {
   if (elements.urlInput) elements.urlInput.disabled = inputsDisabled;
   if (elements.keyInput) elements.keyInput.disabled = inputsDisabled;
   if (elements.secretInput) elements.secretInput.disabled = inputsDisabled;
+  if (elements.codeInput) elements.codeInput.disabled = inputsDisabled;
 }
 
 function isSupportedSupabaseUrl(value) {
@@ -399,6 +512,7 @@ function isSupportedSupabaseUrl(value) {
 
 async function saveCloudConfig(e) {
   if (e && typeof e.preventDefault === "function") e.preventDefault();
+  if (!isAdminForCloudConfig()) return false;
   if (cloudConfigSaveInProgress) return false;
   if (typeof window.isCloudSyncActionBusy === "function" && window.isCloudSyncActionBusy()) {
     showToast("Vui lòng chờ thao tác đồng bộ hiện tại hoàn tất.", "warning");
@@ -412,8 +526,15 @@ async function saveCloudConfig(e) {
   }
 
   const enabled = elements.enabledInput.checked;
-  const supabaseUrl = elements.urlInput.value.trim().replace(/\/+$/, "");
-  const supabaseAnonKey = elements.keyInput.value.trim();
+  const code = elements.codeInput ? elements.codeInput.value.trim() : "";
+  const fromCode = code ? parseCloudConnectCode(code) : {};
+  if (!fromCode) {
+    showToast("Mã kết nối không đúng hoặc bị thiếu. Hãy chép lại từ máy quản trị.", "danger");
+    return false;
+  }
+  const supabaseUrl = (fromCode.supabaseUrl || elements.urlInput.value).trim().replace(/\/+$/, "");
+  const supabaseAnonKey = fromCode.supabaseAnonKey || elements.keyInput.value.trim() || cloudSyncSettings.supabaseAnonKey;
+  const workspaceSecret = fromCode.workspaceSecret || (elements.secretInput && elements.secretInput.value.trim()) || cloudSyncSettings.workspaceSecret || "";
 
   if (enabled && (!supabaseUrl || !supabaseAnonKey)) {
     showToast("Vui lòng điền Supabase URL và Anon Key!", "danger");
@@ -427,13 +548,16 @@ async function saveCloudConfig(e) {
 
   setCloudConfigBusy(true);
   try {
+    const secretChanged = workspaceSecret !== (cloudSyncSettings.workspaceSecret || "");
     cloudSyncSettings = {
       enabled,
       supabaseUrl,
       supabaseAnonKey,
-      workspaceSecret: elements.secretInput ? elements.secretInput.value.trim() : (cloudSyncSettings.workspaceSecret || "")
+      workspaceSecret
     };
-    persistCloudSettings();
+    await persistCloudSettings();
+    fillCloudConfigForm();
+    if (secretChanged && typeof onWorkspaceSecretChanged === "function") await onWorkspaceSecretChanged();
 
     if (!enabled) {
       if (typeof window.disconnectCloudSync === "function") {
@@ -474,7 +598,7 @@ function openCloudSyncModal() {
     return false;
   }
   if (modal.style.display !== "flex" && modal.style.display !== "block") {
-    loadCloudSettings();
+    fillCloudConfigForm();
   }
   openModal("modal-cloud-sync");
   return true;

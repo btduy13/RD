@@ -2657,16 +2657,18 @@ pub fn is_voucher_in_locked_period(st: Value, v: Value) -> Result<Value, String>
     if !is_iso_day(&lock) || !truthy(&v) {
         return Ok(Value::Bool(false));
     }
-    let date = get(&v, "date")?;
-    if !truthy(&date) {
-        return Ok(Value::Bool(false));
-    }
     let kind = get(&v, "type")?;
     if eq_literal(&kind, "sales_quotation") || eq_literal(&kind, "purchase_order") {
         return Ok(Value::Bool(false));
     }
-    let day: Units = s(&date).into_iter().take(10).collect();
-    Ok(Value::Bool(day <= lock))
+    // A missing or malformed date posts before every period, so it counts as locked.
+    let date = get(&v, "date")?;
+    let day: Units = if truthy(&date) {
+        s(&date).into_iter().take(10).collect()
+    } else {
+        Units::new()
+    };
+    Ok(Value::Bool(!is_iso_day(&day) || day <= lock))
 }
 
 /// One unsettled purchase invoice or cash advance in the FIFO queue of a supplier.

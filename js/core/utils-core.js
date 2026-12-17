@@ -118,7 +118,8 @@ function formatDateDisplay(value) {
   if (displayMatch) {
     return `${displayMatch[1].padStart(2, "0")}/${displayMatch[2].padStart(2, "0")}/${displayMatch[3]}`;
   }
-  return raw;
+  // Dữ liệu từ Excel / máy khác: chuỗi có < hoặc > không bao giờ là ngày, không trả về để khỏi lọt vào innerHTML.
+  return /[<>]/.test(raw) ? "" : raw;
 }
 
 function getVoucherLineGrossAmount(item) {

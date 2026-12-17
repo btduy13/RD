@@ -179,7 +179,7 @@ function appendUnmatchedDebtRow(tbody, d) {
     <td style="font-weight:bold; color:var(--color-danger);">⚠</td>
     <td style="font-weight:700;">
       <a href="#" onclick="viewUnmatchedPartnerLedger(); return false;" class="debt-unmatched-link" title="Xem sổ chứng từ chưa khớp">${escapeDebtAuditText(d.name)}</a>
-      <div class="debt-unmatched-codes">${orphanPreview}</div>
+      <div class="debt-unmatched-codes">${escapeDebtAuditText(orphanPreview)}</div>
       ${d.orphanOpeningBalances && d.orphanOpeningBalances.length ? `<div class="debt-unmatched-codes">Số dư đầu kỳ chưa xác minh: Nợ ${formatVND(d.orphanOpeningDebit)} / Có ${formatVND(d.orphanOpeningCredit)} (chưa cộng vào tổng)</div>` : ""}
     </td>
     <td style="text-align:right;" class="font-numeric">${d.openingDebit > 0 ? formatVND(d.openingDebit).replace("đ", "") : "-"}</td>
@@ -298,10 +298,10 @@ function viewUnmatchedPartnerLedger() {
       tr.setAttribute("data-type", "voucher");
       tr.setAttribute("data-id", escapedViewId);
       tr.innerHTML = `
-        <td>${formatDateDisplay(le.date)}</td>
+        <td>${escapeDebtAuditText(formatDateDisplay(le.date))}</td>
         <td><a href="#" onclick="closeModal('modal-view-partner-ledger'); viewVoucher('${escapedViewId}'); return false;" style="font-weight:bold; color:var(--color-primary);">${escapeDebtAuditText(le.id)}</a> <span style="font-size:11px; color:var(--color-danger); font-weight:700;">[${escapeHtmlAttr(unmatchedPartnerLabel(le.partnerId))}]</span><button class="btn btn-secondary btn-sm" onclick="editOrderFromLedger('${escapedViewId}', '${escapeHtmlAttr(le.voucherType)}')" style="margin-left:6px;">Sửa liên kết</button></td>
         <td>${escapeDebtAuditText(le.desc || "")}</td>
-        <td style="text-align:center; font-weight:700;">${le.offsetAccount || ""}</td>
+        <td style="text-align:center; font-weight:700;">${escapeDebtAuditText(le.offsetAccount || "")}</td>
         <td style="text-align:right; font-weight:500;">${le.debit > 0 ? formatVND(le.debit).replace("đ", "") : "-"}</td>
         <td style="text-align:right; font-weight:500;">${le.credit > 0 ? formatVND(le.credit).replace("đ", "") : "-"}</td>`;
       tbody.appendChild(tr);
@@ -819,10 +819,10 @@ function viewGroupedPartnerLedger(partnerName, childIds) {
         ? ` <span style="font-size:11px; color:var(--text-muted); font-style:italic;">[${escapeDebtAuditText(le.partnerId)}]</span>`
         : '';
       tr.innerHTML = `
-        <td>${formatDateDisplay(le.date)}</td>
+        <td>${escapeDebtAuditText(formatDateDisplay(le.date))}</td>
         <td><a href="#" onclick="closeModal('modal-view-partner-ledger'); viewVoucher('${escapedViewId}'); return false;" style="font-weight:bold; color:var(--color-primary);">${escapeDebtAuditText(le.id)}</a>${partnerIdNote}</td>
         <td>${escapeDebtAuditText(le.desc)}</td>
-        <td style="text-align:center; font-weight:700;">${le.offsetAccount}</td>
+        <td style="text-align:center; font-weight:700;">${escapeDebtAuditText(le.offsetAccount)}</td>
         <td style="text-align:right; font-weight:500;">${le.debit > 0 ? formatVND(le.debit).replace('đ', '') : '-'}</td>
         <td style="text-align:right; font-weight:500;">${le.credit > 0 ? formatVND(le.credit).replace('đ', '') : '-'}</td>
       `;
@@ -897,10 +897,10 @@ function viewLedgerByIds(partnerIds, groupName) {
       const partnerNote = matchingPartners.length > 1
         ? ` <span style="font-size:11px; color:var(--text-muted); font-style:italic;">[${escapeDebtAuditText(le.partnerId)}]</span>` : '';
       tr2.innerHTML = `
-        <td>${formatDateDisplay(le.date)}</td>
+        <td>${escapeDebtAuditText(formatDateDisplay(le.date))}</td>
         <td><a href="#" onclick="closeModal('modal-view-partner-ledger'); viewVoucher('${escapedViewId}'); return false;" style="font-weight:bold; color:var(--color-primary);">${escapeDebtAuditText(le.id)}</a>${partnerNote}</td>
         <td>${escapeDebtAuditText(le.desc)}</td>
-        <td style="text-align:center; font-weight:700;">${le.offsetAccount}</td>
+        <td style="text-align:center; font-weight:700;">${escapeDebtAuditText(le.offsetAccount)}</td>
         <td style="text-align:right; font-weight:500;">${le.debit > 0 ? formatVND(le.debit).replace('đ', '') : '-'}</td>
         <td style="text-align:right; font-weight:500;">${le.credit > 0 ? formatVND(le.credit).replace('đ', '') : '-'}</td>
       `;
@@ -961,8 +961,8 @@ function viewPartnerLedger(partnerId) {
       projTabsDiv.style.alignItems = 'center';
 
       let optionsHTML = `
-        <option value="combined:${parentEnterprise.id}">Tổng hợp (Tất cả công trình)</option>
-        <option value="direct:${parentEnterprise.id}">Direct (DN mẹ)</option>
+        <option value="combined:${escapeDebtAuditText(parentEnterprise.id)}">Tổng hợp (Tất cả công trình)</option>
+        <option value="direct:${escapeDebtAuditText(parentEnterprise.id)}">Direct (DN mẹ)</option>
       `;
 
       projects.forEach(proj => {
@@ -1093,10 +1093,10 @@ function renderLedgerForTarget(targetId, isCombined) {
       const partnerNote = isCombined ? ` <span style="font-size:11px; color:var(--text-muted); font-style:italic;">[${escapeDebtAuditText(le.partnerId)}]</span>` : '';
 
       tr.innerHTML = `
-        <td>${formatDateDisplay(le.date)}</td>
+        <td>${escapeDebtAuditText(formatDateDisplay(le.date))}</td>
         <td><a href="#" onclick="closeModal('modal-view-partner-ledger'); viewVoucher('${escapedViewId}'); return false;" style="font-weight:bold; color:var(--color-primary);">${escapeDebtAuditText(displayId)}</a>${partnerNote}</td>
         <td>${escapeDebtAuditText(le.desc)}</td>
-        <td style="text-align:center; font-weight:700;">${le.offsetAccount}</td>
+        <td style="text-align:center; font-weight:700;">${escapeDebtAuditText(le.offsetAccount)}</td>
         <td style="text-align:right; font-weight:500;">${le.debit > 0 ? formatVND(le.debit).replace("đ", "") : "-"}</td>
         <td style="text-align:right; font-weight:500;">${le.credit > 0 ? formatVND(le.credit).replace("đ", "") : "-"}</td>
       `;
@@ -1132,8 +1132,8 @@ function renderLedgerOrdersForTarget(matchingIds) {
       ensureRemainingDebt(v);
 
       tr.innerHTML = `
-        <td style="font-weight:bold;"><a href="#" onclick="closeModal('modal-view-partner-ledger'); viewVoucher('${escapedId}'); return false;" style="color:var(--color-primary);">${v.id}</a></td>
-        <td>${formatDateDisplay(v.date)}</td>
+        <td style="font-weight:bold;"><a href="#" onclick="closeModal('modal-view-partner-ledger'); viewVoucher('${escapedId}'); return false;" style="color:var(--color-primary);">${escapeDebtAuditText(v.id)}</a></td>
+        <td>${escapeDebtAuditText(formatDateDisplay(v.date))}</td>
         <td>${escapeDebtAuditText(v.description || "")}</td>
         <td style="text-align:right;" class="font-numeric">${formatVND(v.totalAmount).replace("đ", "")}</td>
         <td style="text-align:right; font-weight:700; color:var(--color-warning);" class="font-numeric">${formatVND(v.remainingDebt).replace("đ", "")}</td>
@@ -1600,7 +1600,7 @@ function previewPartnerDebtNotice(partnerId) {
         <div><strong>Địa chỉ:</strong> ${escapeDebtAuditText(addressText)}</div>
         <div><strong>Số dư cuối kỳ:</strong> <span style="font-weight: bold;">${closingText}</span></div>
         
-        <div><strong>Mã số thuế:</strong> ${isGrouped ? "" : (p.taxCode || "")}</div>
+        <div><strong>Mã số thuế:</strong> ${isGrouped ? "" : escapeDebtAuditText(p.taxCode || "")}</div>
         <div></div>
       </div>
 
@@ -1729,12 +1729,12 @@ function renderPartnerLedgerOrders() {
     tr.setAttribute("data-id", escapedOrderId);
     tr.innerHTML = `
       <td><a href="#" onclick="closeModal('modal-view-partner-ledger'); viewVoucher('${escapedOrderId}'); return false;" style="font-weight:bold; color:var(--color-primary);">${escapeDebtAuditText(o.id)}</a></td>
-      <td>${formatDateDisplay(o.date)}</td>
+      <td>${escapeDebtAuditText(formatDateDisplay(o.date))}</td>
       <td>${escapeDebtAuditText(o.description)}</td>
       <td style="text-align:right; font-weight:500;">${formatVND(totalAmt).replace("đ", "")}</td>
       <td style="text-align:right; font-weight:700; color:${o.remainingDebt > 0 ? 'var(--color-warning)' : 'var(--color-success)'};">${formatVND(o.remainingDebt).replace("đ", "")}</td>
       <td style="text-align:center; display:flex; justify-content:center; gap:4px;">
-        <button class="btn btn-primary btn-sm" onclick="editOrderFromLedger('${escapedOrderId}', '${o.type}')" style="padding: 2px 8px; font-size: 11px;">Sửa đơn</button>
+        <button class="btn btn-primary btn-sm" onclick="editOrderFromLedger('${escapedOrderId}', '${escapeHtmlAttr(o.type)}')" style="padding: 2px 8px; font-size: 11px;">Sửa đơn</button>
         <button class="btn btn-secondary btn-sm" onclick="promptEditOrderDebt('${escapedOrderId}')" style="padding: 2px 8px; font-size: 11px;">Sửa nợ</button>
       </td>
     `;
@@ -1771,7 +1771,7 @@ function promptEditOrderDebt(voucherId) {
     const partnerName = getPartnerNameForVoucher(v);
     document.getElementById("edit-debt-info-text").innerHTML = `
       <strong>Mã hóa đơn:</strong> ${escapeDebtAuditText(v.id)}<br>
-      <strong>Đối tác:</strong> ${partnerName}<br>
+      <strong>Đối tác:</strong> ${escapeDebtAuditText(partnerName)}<br>
       <strong>Tổng tiền hóa đơn:</strong> ${formatVND(totalAmt)}
     `;
 
@@ -1814,7 +1814,7 @@ function promptEditPartnerOpeningDebt(partnerId) {
     document.getElementById("edit-debt-info-text").innerHTML = `
       <strong>Mã đối tác:</strong> ${escapeDebtAuditText(p.id)}<br>
       <strong>Tên đối tác:</strong> ${escapeDebtAuditText(p.name)}<br>
-      <strong>Phân loại:</strong> ${typeLabel}
+      <strong>Phân loại:</strong> ${escapeDebtAuditText(typeLabel)}
     `;
 
     document.getElementById("group-edit-debt-voucher").style.display = "none";
@@ -1834,6 +1834,7 @@ function promptEditPartnerOpeningDebt(partnerId) {
 async function handleEditDebtSubmit(e) {
   try {
     e.preventDefault();
+    if (window.assertCanWriteRole?.() === false) return;
 
     const modal = document.getElementById("modal-edit-debt");
     if (modal && (modal.style.display === "none" || window.getComputedStyle(modal).display === "none")) {
@@ -1853,6 +1854,7 @@ async function handleEditDebtSubmit(e) {
         }
         return;
       }
+      if (typeof blockLockedPeriodEdit === "function" && blockLockedPeriodEdit(v)) return;
       const totalAmt = v.totalAmount || v.amount || 0;
       const newDebt = parseInt(document.getElementById("edit-debt-voucher-value").value.replace(/\D/g, "")) || 0;
 
@@ -2305,6 +2307,7 @@ function stampPartnerOpeningBalanceTs(id) {
 }
 
 async function batchDeleteDebts() {
+  if (window.assertCanWriteRole?.() === false) return;
   const checked = Array.from(document.querySelectorAll(".debt-checkbox")).filter(cb => cb.checked);
   if (checked.length === 0) return;
   if (!(await confirmOpeningBalanceEdit())) return;
@@ -2685,6 +2688,7 @@ async function resyncPartnerOpeningTotals() {
     return;
   }
   if (typeof syncPartnerOpeningAccounts !== "function" || !state.initialBalances) return;
+  if (typeof confirmOpeningBalanceEdit === "function" && !(await confirmOpeningBalanceEdit())) return;
   const signed = code => {
     const ib = state.initialBalances[code];
     if (!ib) return 0;
@@ -3472,7 +3476,7 @@ function renderDebtsCompanyGroupedTable() {
     tr.className = 'clickable-row';
     tr.innerHTML = `
       <td style="font-weight:600;">
-        <a href="#" class="company-view-ledger" data-idx="${globalIdx}" style="color:inherit; text-decoration:underline; cursor:pointer;">${g.displayName}</a>
+        <a href="#" class="company-view-ledger" data-idx="${globalIdx}" style="color:inherit; text-decoration:underline; cursor:pointer;">${escapeDebtAuditText(g.displayName)}</a>
         ${countBadge}
       </td>
       <td style="text-align:center;">

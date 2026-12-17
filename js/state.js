@@ -282,7 +282,7 @@ async function initApp() {
 
   // Nạp cấu hình & khởi tạo đồng bộ trực tuyến
   if (typeof loadCloudSettings === "function") {
-    loadCloudSettings();
+    await loadCloudSettings();
   }
   if (typeof initCloudSync === "function") {
     // SQLite is the startup cache and must make the application usable without

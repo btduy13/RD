@@ -248,11 +248,119 @@ function testKeysAndDatasetIdentity() {
   assert.deepStrictEqual(Array.from(byState.vouchers), ["Y"], "a typed marker suppresses the legacy voucher fallback");
 }
 
+// ---- Hold for approval: a period lock just arrived from the cloud while this station has unpushed changes in it ----
+const OCT_LOCK = { lockedThrough: "2026-10-31", lockedThroughInfo: { by: "admin", at: "2026-11-05T00:00:00.000Z" } };
+const inLock = (s, v) => !!s.lockedThrough && v.type !== "sales_quotation" && String(v.date || "") <= s.lockedThrough;
+function hold(local, cloud, pending = {}) {
+  const p = pendingNone(pending);
+  const merged = core.mergeSyncStates(local, cloud, { baselineState: null, pending: p, cloneWinners: true }).state;
+  const held = core.cloudSyncHoldLockedChanges(merged, cloud, { local, isLocked: inLock, pending: p, by: "ketoan", now: 5000 });
+  return { merged, held, pending: p };
+}
+const rowsPushed = (s, baseline, pending) => core.computeSyncDelta(s, baseline, { now: 6000, nowIso: "x", pending, ensureVoucherOrigin() {} })
+  .rowsToUpsert.map(r => r.id).filter(id => id !== core.CLOUD_SYNC_METADATA_ID && id !== core.CLOUD_SYNC_SIGNAL_ID);
+
+function testHoldLockedAddAndEdit() {
+  const cloudV = { id: "V1", type: "sales", date: "2026-10-10", amount: 1, _updatedAt: 100 };
+  const cloud = st({ ...OCT_LOCK, vouchers: [cloudV] });
+  const { merged, held, pending } = hold(st({ vouchers: [
+    { ...cloudV, amount: 2, _updatedAt: 300 },
+    { id: "V2", type: "sales", date: "2026-10-12", amount: 7, _updatedAt: 310 },
+    { id: "V3", type: "sales", date: "2026-11-12", amount: 8, _updatedAt: 320 },
+    { id: "Q1", type: "sales_quotation", date: "2026-10-12", amount: 9, _updatedAt: 330 }
+  ] }), cloud);
+  assert.deepStrictEqual(merged.vouchers.map(v => [v.id, v.amount]), [["V1", 1], ["V3", 8], ["Q1", 9]]);
+  assert.deepStrictEqual(held.map(h => [h.entity, h.kind, h.id, h.status, h.by, h.at]),
+    [["vouchers", "edit", "V1", "pending", "ketoan", 5000], ["vouchers", "add", "V2", "pending", "ketoan", 5000]]);
+  assert.equal(held[0].local.amount, 2);
+  assert.equal(held[0].cloud.amount, 1);
+  assert.equal(held[1].cloud, null);
+  assert.deepStrictEqual(Object.values(merged.lockHolds), held, "records live in the synced state");
+  assert.notStrictEqual(merged.vouchers[0], cloudV, "the cloud snapshot is never aliased");
+  assert.deepStrictEqual(rowsPushed(merged, cloud, pending).sort(), ["v_Q1", "v_V3"], "nothing locked is pushed");
+}
+
+function testHoldMoveOutOfLockedPeriod() {
+  const cloudV = { id: "V1", type: "sales", date: "2026-10-10", amount: 1, _updatedAt: 100 };
+  const { merged, held } = hold(st({ vouchers: [{ ...cloudV, date: "2026-11-10", _updatedAt: 300 }] }), st({ ...OCT_LOCK, vouchers: [cloudV] }));
+  assert.equal(held.length, 1, "the old date is in the locked period");
+  assert.equal(merged.vouchers[0].date, "2026-10-10");
+}
+
+function testHoldLockedDeletion() {
+  const cloudV = { id: "V1", type: "sales", date: "2026-10-10", amount: 1, _updatedAt: 100 };
+  const openV = { id: "V9", type: "sales", date: "2026-11-10", amount: 1, _updatedAt: 100 };
+  const cloud = st({ ...OCT_LOCK, vouchers: [cloudV, openV], products: [{ id: "P1", initialStock: 5, _updatedAt: 100 }, { id: "P2", _updatedAt: 100 }] });
+  const keys = ["v_V1", "v_V9", "p_P1", "p_P2"];
+  const { merged, held, pending } = hold(
+    st({ deletedIds: ["V1", "V9", "P1", "P2"], deletedCloudKeys: keys, _deletedCloudKeyTs: Object.fromEntries(keys.map(k => [k, 300])) }),
+    cloud, { deletionKeys: new Set(keys) });
+  assert.deepStrictEqual(held.map(h => [h.entity, h.kind, h.id, h.local]), [["vouchers", "delete", "V1", null], ["products", "delete", "P1", null]]);
+  assert.deepStrictEqual(merged.vouchers.map(v => v.id), ["V1"]);
+  assert.deepStrictEqual(merged.products.map(v => v.id), ["P1"], "a product with opening stock comes back");
+  assert.deepStrictEqual(merged.deletedCloudKeys.slice().sort(), ["p_P2", "v_V9"]);
+  assert.deepStrictEqual(rowsPushed(merged, cloud, pending).sort(), ["p_P2", "v_V9"]);
+}
+
+function testHoldOpeningBalances() {
+  const cloud = st({ ...OCT_LOCK,
+    partnerOpeningBalances: { K1: { debit: 10, credit: 0 } }, partnerOpeningBalanceTs: { K1: 100 },
+    products: [{ id: "P1", name: "A", initialStock: 5, initialCost: 2, actualStock: 5, _updatedAt: 100 }] });
+  const { merged, held } = hold(st({
+    partnerOpeningBalances: { K1: { debit: 99, credit: 0 }, K2: { debit: 0, credit: 4 }, K3: { debit: 0, credit: 0 } },
+    partnerOpeningBalanceTs: { K1: 300, K2: 300, K3: 300 },
+    products: [{ id: "P1", name: "B", initialStock: 50, initialCost: 2, actualStock: 50, _updatedAt: 300 }] }), cloud);
+  assert.deepStrictEqual(merged.partnerOpeningBalances, { K1: { debit: 10, credit: 0 }, K3: { debit: 0, credit: 0 } });
+  assert.deepStrictEqual(merged.partnerOpeningBalanceTs, { K1: 100, K3: 300 });
+  assert.equal(merged.products[0].name, "B", "other product fields still sync");
+  assert.deepStrictEqual([merged.products[0].initialStock, merged.products[0].actualStock], [5, 5]);
+  assert.deepStrictEqual(held.map(h => [h.entity, h.kind, h.id, h.local, h.cloud]), [
+    ["products", "opening", "P1", { initialStock: 50, initialCost: 2, actualStock: 50 }, { initialStock: 5, initialCost: 2, actualStock: 5 }],
+    ["partnerOpeningBalances", "opening", "K1", { debit: 99, credit: 0 }, { debit: 10, credit: 0 }],
+    ["partnerOpeningBalances", "opening", "K2", { debit: 0, credit: 4 }, null]
+  ]);
+}
+
+function testHoldOnlyWhenLockJustArrived() {
+  const cloudV = { id: "V1", type: "sales", date: "2026-10-10", amount: 1, _updatedAt: 100 };
+  const edited = { ...cloudV, amount: 2, _updatedAt: 300 };
+  const known = hold(st({ ...OCT_LOCK, vouchers: [edited] }), st({ ...OCT_LOCK, vouchers: [cloudV] }));
+  assert.deepStrictEqual([known.held.length, known.merged.vouchers[0].amount], [0, 2], "an approved change is not held again");
+  const relock = hold(st({ lockedThrough: "2026-10-31", lockedThroughInfo: { by: "admin", at: "2026-11-09T00:00:00.000Z" }, vouchers: [edited] }),
+    st({ ...OCT_LOCK, vouchers: [cloudV] }));
+  assert.equal(relock.held.length, 0, "unlock, edit, relock on the admin's station");
+  const unlocked = hold(st({ ...OCT_LOCK, vouchers: [edited] }),
+    st({ lockedThrough: "", lockedThroughInfo: { by: "admin", at: "2026-11-09T00:00:00.000Z" }, vouchers: [cloudV] }));
+  assert.equal(unlocked.held.length, 0, "an unlock holds nothing");
+}
+
+function testHoldIgnoresRecalculatedFields() {
+  const cloudV = { id: "V1", type: "sales", date: "2026-10-10", amount: 1, remainingDebt: 5, entries: [], _updatedAt: 100 };
+  const derived = hold(st({ vouchers: [{ ...cloudV, remainingDebt: 0, _updatedAt: 300 }] }), st({ ...OCT_LOCK, vouchers: [cloudV] }));
+  assert.equal(derived.held.length, 0);
+  assert.equal(derived.merged.vouchers[0]._updatedAt, 100, "nothing to push either");
+  const journal = { id: "J1", type: "general_journal", date: "2026-10-10", amount: 1, entries: [{ debit: "642", credit: "111", amount: 1 }], _updatedAt: 100 };
+  const typed = hold(st({ vouchers: [{ ...journal, entries: [{ debit: "641", credit: "111", amount: 1 }], _updatedAt: 300 }] }), st({ ...OCT_LOCK, vouchers: [journal] }));
+  assert.equal(typed.held.length, 1, "journal entries are typed by a person");
+}
+
+function testLockHoldsMergePerRecord() {
+  const a = { status: "pending", at: 1 }, b = { status: "pending", at: 2 };
+  const done = { ...a, status: "approved", decidedAt: 50 };
+  const m = (l, c) => core.cloudSyncMergeMetadata(st({ _lastModified: 10, lockHolds: l }), st({ _lastModified: 20, lockHolds: c }), null).lockHolds;
+  assert.deepStrictEqual(m({ a }, { b }), { a, b });
+  assert.deepStrictEqual(m({ a: done }, { a }), { a: done });
+  assert.deepStrictEqual(m({ a }, { a: done }), { a: done });
+  assert.deepStrictEqual(core.cloudSyncMergeMetadata(st({ _lastModified: 10, lockHolds: { a } }), st({ _lastModified: 20 }), null).lockHolds, { a }, "an old station dropped the key");
+  assert.equal("lockHolds" in core.cloudSyncMergeMetadata(st(), st(), null), false);
+}
+
 const tests = [
   testRunsWithoutBrowserGlobals, testNewerCloudWins, testNewerLocalWins, testClockSkewAndSameStampConflicts,
   testTombstoneBeatsOlderRecord, testRecreatedRecordAfterTombstone, testLocalDeletionAgainstActiveCloudRow,
   testDedupeOfDuplicateCloudRows, testDeleteBatchFromDelta, testTrackAndRollbackDeletionMarkers, testSnapshotAfterPush,
-  testKeysAndDatasetIdentity
+  testKeysAndDatasetIdentity, testHoldLockedAddAndEdit, testHoldMoveOutOfLockedPeriod, testHoldLockedDeletion,
+  testHoldOpeningBalances, testHoldOnlyWhenLockJustArrived, testHoldIgnoresRecalculatedFields, testLockHoldsMergePerRecord
 ];
 tests.forEach(t => { t(); console.log("ok -", t.name); });
 console.log(`sync core tests passed (${tests.length})`);

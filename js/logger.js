@@ -86,7 +86,7 @@ function updateErrorLogsUI() {
     return;
   }
 
-  container.innerHTML = errorLogs.map(log => {
+  container.textContent = errorLogs.map(log => {
     let errStr = "";
     if (log.error) {
       errStr = `\nStack: ${log.error.stack || log.error.message}`;

@@ -9,8 +9,8 @@
 const fs = require('fs'), path = require('path');
 const [REPO, OUT] = process.argv.slice(2);
 const APPLY = process.argv.includes('--apply');
-const src = fs.readFileSync(path.join(REPO, 'js/modules/settings.js'), 'utf8');
-const URL_ = src.match(/supabaseUrl: "([^"]+)"/)[1], KEY = src.match(/supabaseAnonKey: "([^"]+)"/)[1];
+const { RD_SUPABASE_URL: URL_, RD_SUPABASE_KEY: KEY, RD_WORKSPACE_SECRET: SECRET } = process.env;
+if (!URL_ || !KEY) { console.error('Set RD_SUPABASE_URL and RD_SUPABASE_KEY (and RD_WORKSPACE_SECRET once V6 enforces it).'); process.exit(1); }
 const WS = '00000000-0000-4000-8000-000000000001';
 const UPDATED_BY = 'admin|maintenance_partner_code_upper';
 const up = id => String(id == null ? '' : id).trim().toUpperCase();
@@ -18,7 +18,7 @@ const rpc = async (name, body) => {
   for (let attempt = 1; ; attempt++) {
     try {
       const r = await fetch(`${URL_}/rest/v1/rpc/${name}`, { method: 'POST',
-        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(SECRET ? { ...body, p_workspace_secret: SECRET } : body) });
       const j = await r.json(); if (!r.ok) throw new Error(`${name} ${r.status} ${JSON.stringify(j).slice(0, 300)}`); return j;
     } catch (e) {
       // Only reads are retried; a write must never be replayed blindly.

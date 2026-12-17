@@ -81,22 +81,54 @@ async function verifyUserPassword(user, password) {
     return authB64(await pbkdf2(password, authUnB64(salt), Number(iterations))) === expected;
   }
   if (typeof user.password !== "string" || user.password === "" || user.password !== password) return false;
-  // Mật khẩu cũ dạng dễ đoán (admin hoặc trùng tên đăng nhập, vd. do bản cũ tự tạo lại) phải đổi ngay.
-  if (password === "admin" || password.toLowerCase() === String(user.username || "").toLowerCase()) user.mustChangePassword = true;
-  user.passwordHash = await hashPassword(password);
-  delete user.password;
+  await hashStoredPassword(user);
   saveState();
   return true;
 }
 
-async function setUserPassword(user, password) {
-  user.passwordHash = await hashPassword(password);
+function isGuessablePassword(username, password) {
+  const text = String(password).toLowerCase();
+  return text === "admin" || text === String(username || "").toLowerCase();
+}
+
+// Đổi mật khẩu thô còn lưu từ bản cũ sang hash. Mật khẩu dễ đoán (vd. do bản cũ tự tạo lại) phải đổi ngay.
+async function hashStoredPassword(user) {
+  if (isPbkdf2Hash(user.passwordHash) || !user.password) return;
+  if (isGuessablePassword(user.username, user.password)) user.mustChangePassword = true;
+  user.passwordHash = await hashPassword(user.password);
   delete user.password;
-  delete user.mustChangePassword;
+}
+
+// Quy tắc chung cho mọi chỗ đặt mật khẩu. Trả về lỗi, hoặc "" nếu dùng được.
+const PASSWORD_MIN_LENGTH = 6;
+function newPasswordProblem(username, password) {
+  if (String(password).length < PASSWORD_MIN_LENGTH) return `Mật khẩu mới phải dài tối thiểu ${PASSWORD_MIN_LENGTH} ký tự.`;
+  if (isGuessablePassword(username, password)) return "Mật khẩu mới không được trùng tên đăng nhập hoặc là \"admin\".";
+  return "";
+}
+
+function isLastAdmin(username) {
+  const admins = (state.users || []).filter(u => u.role === "admin");
+  return admins.length === 1 && admins[0].username === username;
+}
+
+// Sửa tài khoản trong một bước, không chờ ở giữa: lần tải về từ cloud có thể thay cả state.users.
+// password: hash đã tính xong. Trả về tài khoản đang dùng, hoặc null nếu không còn.
+function updateAccount(username, { passwordHash, ...fields }) {
+  const user = (state.users || []).find(u => u.username === username);
+  if (!user) return null;
+  Object.assign(user, fields);
+  if (passwordHash) {
+    user.passwordHash = passwordHash;
+    delete user.password;
+    delete user.mustChangePassword;
+  }
+  if (window.currentUser && window.currentUser.username === username) window.currentUser = user;
+  return user;
 }
 
 // Khởi chạy hệ thống Auth khi ứng dụng nạp xong dữ liệu
-// Dùng khi khởi động và sau khi khôi phục dữ liệu (importData): bảo đảm có tài khoản đăng nhập được.
+// Dùng khi khởi động: bảo đảm có tài khoản đăng nhập được.
 function migrateAuthUsers() {
   let migrated = false;
   if (!(state.users || []).length) {
@@ -221,8 +253,15 @@ async function submitLogin(event) {
   const password = passwordEl ? passwordEl.value : '';
   if (!username) return;
 
-  const user = (state.users || []).find(u => u.username && u.username.toLowerCase() === username.toLowerCase());
-  if (!user || !(await verifyUserPassword(user, password))) {
+  const find = () => (state.users || []).find(u => u.username && u.username.toLowerCase() === username.toLowerCase());
+  let user = find();
+  let verified = await verifyUserPassword(user, password);
+  // Tài khoản có thể vừa đổi ở máy khác trong lúc kiểm tra mật khẩu: xét lại trên bản mới nhất.
+  for (let latest = find(); verified && latest !== user; latest = find()) {
+    user = latest;
+    verified = await verifyUserPassword(user, password);
+  }
+  if (!verified) {
     const tempHint = user && user.mustChangePassword && !isPbkdf2Hash(user.passwordHash)
       ? " Lần đăng nhập đầu sau khi cập nhật: mật khẩu tạm là tên đăng nhập (tài khoản admin mặc định: admin)." : "";
     showLoginError("Tên đăng nhập hoặc mật khẩu không chính xác." + tempHint);
@@ -272,12 +311,18 @@ function showForcedPasswordChange(user) {
   document.getElementById('forced-password-form').addEventListener('submit', async event => {
     event.preventDefault();
     const next = document.getElementById('forced-pwd-new').value;
-    if (next.length < 6) return showLoginError("Mật khẩu mới phải dài tối thiểu 6 ký tự.");
+    const problem = newPasswordProblem(user.username, next);
+    if (problem) return showLoginError(problem);
     if (next !== document.getElementById('forced-pwd-confirm').value) return showLoginError("Mật khẩu xác nhận không trùng khớp.");
     if (await verifyUserPassword(user, next)) return showLoginError("Mật khẩu mới phải khác mật khẩu tạm.");
-    await setUserPassword(user, next);
+    const passwordHash = await hashPassword(next);
+    const updated = updateAccount(user.username, { passwordHash });
+    if (!updated) return showLoginError("Tài khoản này đã bị xóa.");
+    await publishAccountChange(updated, ["password"]);
     saveState();
-    await completeLogin(user);
+    const signedIn = state.users.find(u => u.username === user.username);
+    if (!signedIn || signedIn.passwordHash !== passwordHash) return showLoginError("Tài khoản vừa thay đổi ở máy khác. Hãy đăng nhập lại.");
+    await completeLogin(signedIn);
   });
 }
 
@@ -367,6 +412,9 @@ function renderUserListTable() {
   const tbody = document.getElementById('user-list-tbody');
   if (!tbody) return;
   
+  const sharing = document.getElementById('account-sharing-status');
+  if (sharing) sharing.textContent = accountSharingStatus().text;
+
   const users = state.users || [];
   if (users.length === 0) {
     renderEmptyState(tbody, 4, 'Không có dữ liệu người dùng', 'Thêm tài khoản người dùng trong phần quản lý');
@@ -414,6 +462,9 @@ function showAddUserModal() {
   openModal('modal-edit-user');
 }
 
+// Giá trị lúc mở form: khi lưu chỉ gửi phần người dùng thật sự sửa, vì máy khác có thể đã đổi phần còn lại.
+let editedAccount = null;
+
 // Hiển thị modal sửa thông tin người dùng
 function showEditUserModal(username) {
   const users = state.users || [];
@@ -428,16 +479,24 @@ function showEditUserModal(username) {
   document.getElementById('user-edit-password').placeholder = "Để trống nếu không đổi mật khẩu";
   document.getElementById('user-edit-role').value = user.role;
   document.getElementById('user-edit-mode').value = "edit";
+  editedAccount = { username: user.username, name: user.name, role: user.role };
   
   openModal('modal-edit-user');
 }
 
 // Lưu người dùng (Cả Add và Edit)
+function isAdminForUsers() {
+  if (window.currentUser && window.currentUser.role === "admin") return true;
+  if (typeof showToast === "function") showToast("Chỉ quản trị viên được quản lý tài khoản.", "danger");
+  return false;
+}
+
 async function saveUserFromModal() {
+  if (!isAdminForUsers()) return;
   const mode = document.getElementById('user-edit-mode').value;
   const username = document.getElementById('user-edit-username').value.trim();
   const name = document.getElementById('user-edit-name').value.trim();
-  const password = document.getElementById('user-edit-password').value.trim();
+  const password = document.getElementById('user-edit-password').value;
   const role = document.getElementById('user-edit-role').value;
   
   if (!username || !name) {
@@ -446,6 +505,12 @@ async function saveUserFromModal() {
   }
   
   state.users = state.users || [];
+  const passwordProblem = password ? newPasswordProblem(username, password) : "";
+  if (passwordProblem) {
+    alert(passwordProblem);
+    return;
+  }
+  let sharing;
   
   if (mode === "add") {
     if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
@@ -457,29 +522,29 @@ async function saveUserFromModal() {
       return;
     }
     
-    const newUser = { username, name, role };
-    await setUserPassword(newUser, password);
+    const newUser = { username, name, role, passwordHash: await hashPassword(password) };
     state.users.push(newUser);
+    sharing = await publishAccountChange(newUser, ["life", "name", "role", "password"]);
     
     logUserAction("Thêm tài khoản", `Đã tạo tài khoản mới: ${username} (${name}), vai trò: ${role}`);
   } else {
-    const idx = state.users.findIndex(u => u.username === username);
-    if (idx === -1) return;
-    
-    const user = state.users[idx];
-    user.name = name;
-    user.role = role;
-    
-    if (password) {
-      await setUserPassword(user, password);
+    if (role !== "admin" && isLastAdmin(username)) {
+      alert("Đây là quản trị viên cuối cùng nên không thể hạ quyền.");
+      return;
     }
-    
-    state.users[idx] = user;
-    
-    if (window.currentUser && window.currentUser.username === username) {
-      window.currentUser = user;
-      saveAuthSession(user);
+    const passwordHash = password ? await hashPassword(password) : "";
+    const opened = editedAccount && editedAccount.username === username ? editedAccount : {};
+    const changes = {};
+    if (name !== opened.name) changes.name = name;
+    if (role !== opened.role) changes.role = role;
+    const user = updateAccount(username, { ...changes, passwordHash });
+    if (!user) {
+      alert("Tài khoản này vừa bị xóa ở máy khác.");
+      return;
     }
+    const groups = [...Object.keys(changes), ...(passwordHash ? ["password"] : [])];
+    if (window.currentUser === user) saveAuthSession(user);
+    sharing = await publishAccountChange(user, groups);
     
     logUserAction("Sửa tài khoản", `Đã cập nhật tài khoản: ${username} (${name})`);
   }
@@ -488,12 +553,13 @@ async function saveUserFromModal() {
   closeModal('modal-edit-user');
   applyRolePermissions();
   if (typeof showToast === 'function') {
-    showToast("Đã cập nhật thông tin tài khoản thành công!", "success");
+    showToast(`Đã cập nhật tài khoản ${sharing === "shared" ? "cho mọi máy" : "trên máy này"}.`, "success");
   }
 }
 
 // Xóa tài khoản người dùng
 async function deleteUser(username) {
+  if (!isAdminForUsers()) return;
   if (window.currentUser && window.currentUser.username === username) {
     alert("Không thể tự xóa tài khoản của chính mình khi đang đăng nhập.");
     return;
@@ -506,14 +572,19 @@ async function deleteUser(username) {
     cancelText: "Hủy bỏ",
     type: "danger"
   });
-  if (!ok) return;
+  if (!ok || !isAdminForUsers()) return;
+  if (isLastAdmin(username)) {
+    alert("Đây là quản trị viên cuối cùng nên không thể xóa.");
+    return;
+  }
 
   state.users = (state.users || []).filter(u => u.username !== username);
+  const sharing = await publishAccountChange({ username, removed: true }, ["life"]);
   saveState();
   logUserAction("Xóa tài khoản", `Đã xóa tài khoản nhân viên: ${username}`);
   applyRolePermissions();
   if (typeof showToast === 'function') {
-    showToast("Đã xóa tài khoản thành công!", "success");
+    showToast(`Đã xóa tài khoản ${sharing === "shared" ? "trên mọi máy" : "trên máy này"}.`, "success");
   }
 }
 
@@ -557,9 +628,10 @@ async function submitChangePassword() {
     return;
   }
   
-  if (newPassword.length < 4) {
+  const problem = newPasswordProblem(window.currentUser.username, newPassword);
+  if (problem) {
     if (errDiv) {
-      errDiv.textContent = 'Mật khẩu mới phải dài tối thiểu 4 ký tự.';
+      errDiv.textContent = problem;
       errDiv.style.display = 'block';
     }
     return;
@@ -573,17 +645,17 @@ async function submitChangePassword() {
     return;
   }
   
-  const idx = state.users.findIndex(u => u.username === window.currentUser.username);
-  if (idx !== -1) {
-    await setUserPassword(state.users[idx], newPassword);
-    if (state.users[idx] !== window.currentUser) await setUserPassword(window.currentUser, newPassword);
-
+  const passwordHash = await hashPassword(newPassword);
+  const user = window.currentUser && updateAccount(window.currentUser.username, { passwordHash });
+  if (user) {
+    const sharing = await publishAccountChange(user, ["password"]);
     saveState();
+    if (!window.currentUser) return; // tài khoản đã bị xóa ở máy khác
     logUserAction("Đổi mật khẩu", `Đã tự thay đổi mật khẩu của tài khoản: ${window.currentUser.username}`);
     
     closeModal('modal-change-password');
     if (typeof showToast === 'function') {
-      showToast("Đã thay đổi mật khẩu thành công!", "success");
+      showToast(`Đã đổi mật khẩu ${sharing === "shared" ? "cho mọi máy" : "trên máy này"}.`, "success");
     }
   }
 }

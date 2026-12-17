@@ -25,7 +25,7 @@ function buildInventoryTableRowHtml(p) {
         <td class="text-right font-numeric" style="color: var(--text-secondary);">${formatVND(initialCostVal)}</td>
         <td class="text-right font-numeric" style="color: var(--text-secondary);">${formatVND(lastPurchasePriceVal)}</td>
         <td class="text-right font-numeric" style="color: var(--color-success); font-weight: 600;">${formatVND(salePriceVal)}</td>
-        <td class="text-right font-numeric" style="font-weight:700; ${isLow ? 'color: var(--color-danger);' : ''}">${p.stock || 0}</td>
+        <td class="text-right font-numeric" style="font-weight:700; ${isLow ? 'color: var(--color-danger);' : ''}">${escapeHtmlText(p.stock || 0)}</td>
         <td class="text-right font-numeric">${formatVND(p.avgCost || 0)}</td>
         <td class="text-right font-numeric" style="font-weight:700;">${formatVND(p.totalValue || 0)}</td>
         <td>
@@ -227,7 +227,7 @@ function renderLedgerProductList() {
         </div>
         <div style="font-size: 11px; margin-top: 6px; display: flex; justify-content: space-between;">
           <span style="color: var(--text-muted);">Tồn kho:</span>
-          <span style="font-weight: 600; color: ${p.stock > 0 ? 'var(--color-success)' : 'var(--text-muted)'};">${p.stock || 0}</span>
+          <span style="font-weight: 600; color: ${p.stock > 0 ? 'var(--color-success)' : 'var(--text-muted)'};">${escapeHtmlText(p.stock || 0)}</span>
         </div>
       </div>
     `;
@@ -281,7 +281,7 @@ function renderStockLedger() {
     subtitleEl.innerHTML = `Mã: <span style="font-weight: 700; color:var(--text-primary);">${escapeHtmlText(prod.id)}</span> | ĐVT: <span style="font-weight: 700; color:var(--text-primary);">${escapeHtmlText(prod.unit || 'Cái')}</span>`;
   }
 
-  const initStock = prod.initialStock || 0;
+  const initStock = Number(prod.initialStock) || 0;
   const initCost = prod.initialCost || 0;
 
   const fromDate = document.getElementById("search-ledger-from") ? document.getElementById("search-ledger-from").value : "";
@@ -296,7 +296,7 @@ function renderStockLedger() {
       <td style="font-weight:600; color:var(--text-muted);">TỒN ĐẦU KỲ</td>
       <td class="text-right font-numeric">-</td>
       <td class="text-right font-numeric">-</td>
-      <td class="text-right font-numeric" style="font-weight:700;">${formatVND(initCost)} (Tồn: ${initStock})</td>
+      <td class="text-right font-numeric" style="font-weight:700;">${formatVND(initCost)} (Tồn: ${escapeHtmlText(initStock)})</td>
     </tr>
   `;
 
@@ -306,53 +306,53 @@ function renderStockLedger() {
   ledger.rows.forEach(({ voucher: v, movement, item, runningStock }) => {
     if (v.type === "purchase") {
       html += `
-        <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
-          <td>${formatDateDisplay(v.date)}</td>
+        <tr class="clickable-row" data-type="voucher" data-subtype="${escapeHtmlText(v.type)}" data-id="${escapeHtmlAttr(v.id)}">
+          <td>${escapeHtmlText(formatDateDisplay(v.date))}</td>
           <td class="font-numeric" style="color:var(--color-primary); cursor:pointer; font-weight:700;" onclick="viewVoucher('${escapeHtmlAttr(v.id)}')">${escapeHtmlText(v.id)}</td>
-          <td class="text-right font-numeric" style="color: var(--color-primary); font-weight:700;">+${item.qty}</td>
+          <td class="text-right font-numeric" style="color: var(--color-primary); font-weight:700;">+${escapeHtmlText(item.qty)}</td>
           <td class="text-right font-numeric">-</td>
-          <td class="text-right font-numeric">${formatVND(item.price)} (Tồn: ${runningStock})</td>
+          <td class="text-right font-numeric">${formatVND(item.price)} (Tồn: ${escapeHtmlText(runningStock)})</td>
         </tr>
       `;
     } else if (v.type === "sales_return") {
       html += `
-        <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
-          <td>${formatDateDisplay(v.date)}</td>
+        <tr class="clickable-row" data-type="voucher" data-subtype="${escapeHtmlText(v.type)}" data-id="${escapeHtmlAttr(v.id)}">
+          <td>${escapeHtmlText(formatDateDisplay(v.date))}</td>
           <td class="font-numeric" style="color:var(--color-success); cursor:pointer; font-weight:700;" onclick="viewVoucher('${escapeHtmlAttr(v.id)}')">${escapeHtmlText(v.id)}</td>
-          <td class="text-right font-numeric" style="color: var(--color-success); font-weight:700;">+${item.qty}</td>
+          <td class="text-right font-numeric" style="color: var(--color-success); font-weight:700;">+${escapeHtmlText(item.qty)}</td>
           <td class="text-right font-numeric">-</td>
-          <td class="text-right font-numeric">${formatVND(item.price)} (Tồn: ${runningStock})</td>
+          <td class="text-right font-numeric">${formatVND(item.price)} (Tồn: ${escapeHtmlText(runningStock)})</td>
         </tr>
       `;
     } else if (v.type === "sales" || v.type === "purchase_return") {
       html += `
-        <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
-          <td>${formatDateDisplay(v.date)}</td>
+        <tr class="clickable-row" data-type="voucher" data-subtype="${escapeHtmlText(v.type)}" data-id="${escapeHtmlAttr(v.id)}">
+          <td>${escapeHtmlText(formatDateDisplay(v.date))}</td>
           <td class="font-numeric" style="color:var(--color-success); cursor:pointer; font-weight:700;" onclick="viewVoucher('${escapeHtmlAttr(v.id)}')">${escapeHtmlText(v.id)}</td>
           <td class="text-right font-numeric">-</td>
-          <td class="text-right font-numeric" style="color: var(--color-warning); font-weight:700;">-${item.qty}</td>
-          <td class="text-right font-numeric" style="color: var(--text-secondary);">${formatVND(item.cogsUnit || 0)} (Tồn: ${runningStock})</td>
+          <td class="text-right font-numeric" style="color: var(--color-warning); font-weight:700;">-${escapeHtmlText(item.qty)}</td>
+          <td class="text-right font-numeric" style="color: var(--text-secondary);">${formatVND(item.cogsUnit || 0)} (Tồn: ${escapeHtmlText(runningStock)})</td>
         </tr>
       `;
     } else if (v.type === "inventory_adjust") {
       if (movement.inQty > 0) {
         html += `
-          <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
-            <td>${formatDateDisplay(v.date)}</td>
+          <tr class="clickable-row" data-type="voucher" data-subtype="${escapeHtmlText(v.type)}" data-id="${escapeHtmlAttr(v.id)}">
+            <td>${escapeHtmlText(formatDateDisplay(v.date))}</td>
             <td class="font-numeric" style="color:var(--color-warning); cursor:pointer; font-weight:700;" onclick="viewVoucher('${escapeHtmlAttr(v.id)}')">${escapeHtmlText(v.id)}</td>
-            <td class="text-right font-numeric" style="color: var(--color-warning); font-weight:700;">+${item.qty}</td>
+            <td class="text-right font-numeric" style="color: var(--color-warning); font-weight:700;">+${escapeHtmlText(item.qty)}</td>
             <td class="text-right font-numeric">-</td>
-            <td class="text-right font-numeric">${formatVND(item.price || 0)} (Tồn: ${runningStock})</td>
+            <td class="text-right font-numeric">${formatVND(item.price || 0)} (Tồn: ${escapeHtmlText(runningStock)})</td>
           </tr>
         `;
       } else {
         html += `
-          <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
-            <td>${formatDateDisplay(v.date)}</td>
+          <tr class="clickable-row" data-type="voucher" data-subtype="${escapeHtmlText(v.type)}" data-id="${escapeHtmlAttr(v.id)}">
+            <td>${escapeHtmlText(formatDateDisplay(v.date))}</td>
             <td class="font-numeric" style="color:var(--color-warning); cursor:pointer; font-weight:700;" onclick="viewVoucher('${escapeHtmlAttr(v.id)}')">${escapeHtmlText(v.id)}</td>
             <td class="text-right font-numeric">-</td>
-            <td class="text-right font-numeric" style="color: var(--color-warning); font-weight:700;">-${item.qty}</td>
-            <td class="text-right font-numeric" style="color: var(--text-secondary);">${formatVND(item.price || item.cogsUnit || 0)} (Tồn: ${runningStock})</td>
+            <td class="text-right font-numeric" style="color: var(--color-warning); font-weight:700;">-${escapeHtmlText(item.qty)}</td>
+            <td class="text-right font-numeric" style="color: var(--text-secondary);">${formatVND(item.price || item.cogsUnit || 0)} (Tồn: ${escapeHtmlText(runningStock)})</td>
           </tr>
         `;
       }
@@ -431,7 +431,7 @@ function exportStockLedgerToExcel() {
     // ROW 4: Headers
     headers.forEach((h, c) => sc(4, c, h, 's', { font: fntH, fill: hdrBg, alignment: cC, border: border4 }));
 
-    const initStock = prod.initialStock || 0;
+    const initStock = Number(prod.initialStock) || 0;
     const initCost = prod.initialCost || 0;
 
     // ROW 5: Tồn đầu kỳ
@@ -514,6 +514,7 @@ function exportStockLedgerToExcel() {
 // Xử lý nộp form Thêm mặt hàng mới
 async function handleProductSubmit(e) {
   e.preventDefault();
+  if (window.assertCanWriteRole?.() === false) return;
 
   const modal = document.getElementById("modal-add-product");
   if (modal && (modal.style.display === "none" || window.getComputedStyle(modal).display === "none")) {
@@ -635,7 +636,7 @@ function promptQuickImport(productId) {
       <strong>Mã hàng:</strong> ${escapeHtmlText(p.id)}<br>
       <strong>Tên hàng:</strong> ${escapeHtmlText(p.name)}<br>
       <strong>ĐVT:</strong> ${escapeHtmlText(p.unit || "Cái")}<br>
-      <strong>Tồn kho hiện tại:</strong> <span style="font-weight:bold; color:var(--color-primary);">${p.stock || 0}</span>
+      <strong>Tồn kho hiện tại:</strong> <span style="font-weight:bold; color:var(--color-primary);">${escapeHtmlText(p.stock || 0)}</span>
     `;
 
     document.getElementById("quick-import-qty").value = "";
@@ -652,6 +653,7 @@ function promptQuickImport(productId) {
 function handleQuickImportSubmit(e) {
   try {
     e.preventDefault();
+    if (window.assertCanWriteRole?.() === false) return;
 
     const prodId = document.getElementById("quick-import-prod-id").value;
     const qty = parseDynamicQuantity(document.getElementById("quick-import-qty").value) || 0;
@@ -741,7 +743,7 @@ function promptAdjustStock(productId) {
       <strong>Mã hàng:</strong> ${escapeHtmlText(p.id)}<br>
       <strong>Tên hàng:</strong> ${escapeHtmlText(p.name)}<br>
       <strong>ĐVT:</strong> ${escapeHtmlText(p.unit || "Cái")}<br>
-      <strong>Tồn kho hiện tại:</strong> <span style="font-weight:bold; color:var(--color-primary);">${currentStock}</span><br>
+      <strong>Tồn kho hiện tại:</strong> <span style="font-weight:bold; color:var(--color-primary);">${escapeHtmlText(currentStock)}</span><br>
       <strong>Đơn giá bình quân:</strong> ${formatVND(p.avgCost || 0)}
     `;
 
@@ -768,6 +770,7 @@ function promptAdjustStock(productId) {
 function handleAdjustStockSubmit(e) {
   try {
     e.preventDefault();
+    if (window.assertCanWriteRole?.() === false) return;
 
     const prodId = document.getElementById("adjust-stock-prod-id").value;
     const newQty = parseDynamicQuantity(document.getElementById("adjust-stock-new-qty").value);
@@ -944,6 +947,7 @@ function copyProduct(productId) {
 async function handleEditProductPriceSubmit(e) {
   try {
     e.preventDefault();
+    if (window.assertCanWriteRole?.() === false) return;
 
     const prodId = document.getElementById("edit-prod-id").value;
     const name = document.getElementById("edit-prod-name").value.trim();
@@ -1072,6 +1076,9 @@ async function offerInactiveForReferencedProducts(counts) {
   showToast(`Đã chuyển ${counts.size} mã hàng sang Ngừng theo dõi.`, "success");
 }
 
+// Tồn đầu kỳ của mã hàng nằm trong số dư đầu kỳ TK 156: xóa mã là sửa số dư đầu kỳ.
+const productsHaveOpeningValue = ids => state.products.some(p => ids.includes(p.id) && (Number(p.initialStock) || 0) * (Number(p.initialCost) || 0));
+
 async function batchDeleteProducts() {
   if (window.assertCanWriteRole?.() === false) return; // utils.js có thể chưa nạp (sandbox test)
   const checked = Array.from(document.querySelectorAll(".product-checkbox")).filter(cb => cb.checked);
@@ -1083,6 +1090,8 @@ async function batchDeleteProducts() {
     await offerInactiveForReferencedProducts(referenced);
     return;
   }
+
+  if (productsHaveOpeningValue(idsToDelete) && !(await confirmOpeningBalanceEdit())) return;
 
   const ok = await showConfirmModal({
     title: "Xác nhận xóa sản phẩm",
@@ -1135,6 +1144,7 @@ async function deleteProduct(prodId) {
     await offerInactiveForReferencedProducts(referenced);
     return;
   }
+  if (productsHaveOpeningValue([prodId]) && !(await confirmOpeningBalanceEdit())) return;
   const ok = await showConfirmModal({
     title: "Xác nhận xóa sản phẩm",
     message: `Bạn có chắc chắn muốn xóa sản phẩm "${prodId}"? Dữ liệu tồn kho liên quan có thể bị ảnh hưởng.`,
@@ -1284,6 +1294,7 @@ function openQuickAddProductModal() {
 async function handleQuickAddProductSubmit(e) {
   try {
     e.preventDefault();
+    if (window.assertCanWriteRole?.() === false) return;
 
     const modal = document.getElementById("modal-quick-add-product");
     if (modal && (modal.style.display === "none" || window.getComputedStyle(modal).display === "none")) {

@@ -393,6 +393,8 @@ function renderDashboardHealth(items) {
   const status = dashEl("dash-health-status"), list = dashEl("dash-health-list");
   if (!status || !list) return;
   const ctx = dashQueueContext();
+  const holdItem = typeof lockHoldQueueItem === "function" ? lockHoldQueueItem() : null;
+  if (holdItem) items = [holdItem, ...items];
   const groups = computeDashboardQueue(items, ctx.close, ctx.taxItems, ctx.today);
   const actionable = groups.filter(g => !g.key.startsWith("tax-")).reduce((n, g) => n + g.items.length, 0);
   status.className = `badge ${!actionable ? "badge-success" : items.some(i => i.severity === "danger") ? "badge-danger" : "badge-warning"}`;
@@ -447,6 +449,12 @@ const DASH_TOOL_ACTIONS = { "opening-plug": ["openOpeningBalancePlug", "reports"
   "missing-products": ["openMissingProductRepair", "inventory"] };
 function runDashboardAction(action) {
   if (action === "period-lock") { dashOpenPeriodLock(); return; }
+  if (action === "lock-holds") {
+    switchTab("settings");
+    const section = dashEl("lock-holds-section");
+    if (section) section.scrollIntoView({ block: "center" });
+    return;
+  }
   if (String(action).startsWith("assets:")) { // tab Tài sản & dự phòng có hai tab con
     switchTab("assets");
     if (typeof setAssetsView === "function") setAssetsView(action.slice(7));
@@ -579,7 +587,7 @@ function renderDashboardDebts() {
         <tr>
           <td>${partnerLink(item)}</td>
           <td class="text-right font-numeric dash-text-warning">${money(item.remainingDebt)}</td>
-          <td>${formatDateDisplay(item.date)}${item.isOpening ? " (Đầu kỳ / chưa phân bổ)" : ""}</td>
+          <td>${escapeHtmlText(formatDateDisplay(item.date))}${item.isOpening ? " (Đầu kỳ / chưa phân bổ)" : ""}</td>
           <td class="dash-cell-center"><span class="badge ${item.days > 90 ? "badge-danger" : item.days > 30 ? "badge-warning" : "badge-info"}">${item.days} ngày</span></td>
         </tr>`).join("");
     }
@@ -672,10 +680,10 @@ function renderRecentActivities() {
   container.innerHTML = recents.map(v => {
     const amount = v.totalAmount || v.amount || 0;
     return `
-      <div class="activity-item type-${v.type}">
+      <div class="activity-item type-${escapeHtmlText(v.type)}">
         <div class="activity-desc">
           <span class="activity-title" title="${escapeHtmlAttr(v.description)}">${escapeHtmlText(v.description)}</span>
-          <span class="activity-date">${formatDateDisplay(v.date)} &bull; ${escapeHtmlText(v.id)}</span>
+          <span class="activity-date">${escapeHtmlText(formatDateDisplay(v.date))} &bull; ${escapeHtmlText(v.id)}</span>
         </div>
         <div class="dash-activity-side">
           <span class="activity-price font-numeric">${formatVND(amount)}</span>

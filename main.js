@@ -1,5 +1,5 @@
 // CẤU HÌNH VÒNG ĐỜI VÀ CỬA SỔ DESKTOP APP ĐỘC LẬP (MAIN.JS)
-const { app, BrowserWindow, Menu, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, shell, dialog, safeStorage } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -359,6 +359,24 @@ ipcMain.handle('get-local-version', () => {
 
 ipcMain.handle('get-boot-session-id', () => {
   return bootSessionId;
+});
+
+// Khóa cloud trên đĩa: chỉ tài khoản Windows này mở được.
+ipcMain.handle('protect-text', (event, text) => {
+  try {
+    if (!safeStorage.isEncryptionAvailable()) return { ok: false, error: 'safeStorage unavailable' };
+    return { ok: true, data: safeStorage.encryptString(String(text)).toString('base64') };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+ipcMain.handle('unprotect-text', (event, data) => {
+  try {
+    return { ok: true, data: safeStorage.decryptString(Buffer.from(String(data), 'base64')) };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
 });
 
 // 2. Mở URL bằng trình duyệt mặc định của hệ thống

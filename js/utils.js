@@ -166,8 +166,8 @@ async function readExcelViaIPC(filename) {
 // Vai trò "Xem" (viewer) chỉ được đọc. CSS chỉ ẩn nút; phím tắt Ctrl+S, F8 hay onclick sót lại vẫn gọi được hàm ghi.
 function assertCanWriteRole() {
   const user = typeof window !== "undefined" ? window.currentUser : null;
-  if (!user || user.role !== "viewer") return true;
-  if (typeof showToast === "function") showToast("Tài khoản chỉ có quyền xem, không được thay đổi dữ liệu.", "danger");
+  if (user && user.role !== "viewer") return true;
+  if (typeof showToast === "function") showToast(user ? "Tài khoản chỉ có quyền xem, không được thay đổi dữ liệu." : "Hãy đăng nhập trước khi thay đổi dữ liệu.", "danger");
   return false;
 }
 window.assertCanWriteRole = assertCanWriteRole;

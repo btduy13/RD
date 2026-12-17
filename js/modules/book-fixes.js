@@ -392,6 +392,9 @@ async function applyMissingProductRepair(sources = bfProductSources, options = {
   message = message.charAt(0).toUpperCase() + message.slice(1) + ".";
   if (waiting.length) message += ` Giữ nguyên ${waiting.length} mã đã xóa chưa có trong file sao lưu đã chọn.`;
   message += " Tồn kho và giá vốn được tính lại; mã khôi phục hết tồn để Ngừng theo dõi.";
+  const touchesLocked = typeof productsTouchLockedPeriod === "function" && productsTouchLockedPeriod([...restore, ...cased].map(r => r.id));
+  if ((openingValue || touchesLocked) && typeof confirmOpeningBalanceEdit === "function"
+    && !(await confirmOpeningBalanceEdit("khôi phục mã hàng có số liệu trong kỳ đã khóa", "Khôi phục mã hàng khi đã khóa sổ"))) return none;
   const ok = await bfConfirm("Khôi phục mã hàng còn trên chứng từ", message, "Khôi phục");
   if (!ok) return none;
 
@@ -404,6 +407,7 @@ async function applyMissingProductRepair(sources = bfProductSources, options = {
   const restored = [];
   // Một mã một bản ghi; dòng ghi cùng mã khác hoa/thường được sửa về mã vừa khôi phục.
   restore.forEach(r => {
+    if (ProductCaseDedupe.findProductIndexById(r.id, state.products) >= 0) return; // máy khác vừa khôi phục trong lúc chờ xác nhận
     const p = { ...JSON.parse(JSON.stringify(r.record)), _updatedAt: now, _sessionId: session };
     state.products.push(p);
     cloudSyncClearDeletionMarkerForActiveRow(state, `p_${p.id}`, p.id);

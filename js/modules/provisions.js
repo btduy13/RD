@@ -166,6 +166,7 @@ async function saveProvisionVoucher(voucher, matches, after) {
   const old = idx >= 0 ? state.vouchers[idx] : null;
   if (typeof blockLockedPeriodEdit === "function" && blockLockedPeriodEdit(voucher, old)) return;
   const id = voucher.id || (old ? old.id : await getCloudSafeVoucherId({ prefix: "PKT", fallbackBase: 0 }));
+  if (typeof blockLockedPeriodEdit === "function" && blockLockedPeriodEdit(voucher, old)) return; // khóa sổ về trong lúc chờ cấp số
   const next = { ...(old || {}), ...voucher, id, isManual: true, _updatedAt: Math.max(Date.now(), (Number(old && old._updatedAt) || 0) + 1) };
   if (typeof clientSessionId !== "undefined") next._sessionId = clientSessionId;
   const snapshot = { evidence: state.provisionEvidence, writtenOff: state.writtenOffDebts };
