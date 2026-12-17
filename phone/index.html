@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src wss://*.supabase.co https://*.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Nói để lên đơn</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <p id="link" class="link" data-state="connecting" role="status">Đang nối với máy tính…</p>
+  <section class="talk" aria-live="polite">
+    <p id="reply" class="reply"></p>
+    <p id="heard" class="heard"></p>
+  </section>
+  <div class="controls">
+    <p id="status" class="status" role="status"></p>
+    <button type="button" id="mic" aria-pressed="false" disabled>Bấm để nói</button>
+    <form id="type">
+      <input type="text" id="text" maxlength="2000" autocomplete="off" enterkeyhint="send" aria-label="Gõ thay cho nói" placeholder="Gõ thay cho nói">
+      <button type="submit" id="send" disabled>Gửi</button>
+    </form>
+    <div class="row">
+      <button type="button" id="again" class="plain" hidden>Đọc lại</button>
+      <button type="button" id="leave" class="plain" hidden>Ngắt kết nối</button>
+    </div>
+  </div>
+</main>
+<script src="vendor/supabase.js"></script>
+<script src="link.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
