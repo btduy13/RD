@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Thử giọng nói lên đơn</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Thử giọng nói lên đơn</h1>
+    <p id="support" class="support" role="status">Đang kiểm tra trình duyệt…</p>
+  </header>
+
+  <section aria-labelledby="sentence-count">
+    <div class="row between">
+      <p id="sentence-count" class="count"></p>
+      <p id="progress" class="count"></p>
+    </div>
+    <p id="sentence" class="sentence"></p>
+    <div class="row">
+      <button type="button" id="prev">Câu trước</button>
+      <button type="button" id="next">Câu sau</button>
+    </div>
+  </section>
+
+  <section aria-label="Thu giọng nói">
+    <button type="button" id="mic" class="mic" aria-pressed="false">Bấm để nói</button>
+    <p id="status" class="status" role="status"></p>
+    <div id="result" hidden>
+      <h2>Điện thoại nghe được</h2>
+      <p id="heard" class="heard"></p>
+      <div id="verdict" class="row">
+        <button type="button" id="right" aria-pressed="false">Nghe đúng</button>
+        <button type="button" id="wrong" aria-pressed="false">Nghe sai</button>
+        <button type="button" id="replay">Đọc lại</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="send-title">
+    <h2 id="send-title">Gửi kết quả</h2>
+    <p>Kết quả chỉ nằm trên điện thoại này cho tới khi bạn gửi.</p>
+    <div class="row">
+      <button type="button" id="share">Gửi</button>
+      <button type="button" id="copy">Sao chép</button>
+      <button type="button" id="clear">Xóa kết quả</button>
+    </div>
+    <p id="send-status" class="status" role="status"></p>
+    <textarea id="report" rows="8" readonly hidden aria-label="Nội dung kết quả"></textarea>
+  </section>
+
+  <details>
+    <summary>Đổi bộ câu</summary>
+    <label for="sentences">Mỗi dòng một câu. Bộ câu chỉ lưu trên điện thoại này.</label>
+    <textarea id="sentences" rows="10"></textarea>
+    <div class="row">
+      <button type="button" id="save-sentences">Lưu bộ câu</button>
+      <button type="button" id="reset-sentences">Dùng câu mẫu</button>
+    </div>
+  </details>
+
+  <details>
+    <summary>Âm thanh đi đâu?</summary>
+    <p>Trang này không lưu và không gửi âm thanh. Trình duyệt có thể gửi âm thanh tới Google hoặc Apple để chuyển thành chữ.</p>
+  </details>
+</main>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
