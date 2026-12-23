@@ -2906,7 +2906,7 @@ function printCurrentVoucherToExcel(e) {
   exportVoucherToExcel(window.currentViewingVoucherId);
 }
 
-function exportVoucherToExcel(id) {
+function buildAndSaveVoucherExcel(id) {
   const v = state.vouchers.find(x => x.id === id);
   if (!v) {
     showToast("Không tìm thấy thông tin chứng từ", "error");
@@ -2938,6 +2938,7 @@ function exportVoucherToExcel(id) {
   else if (v.type === "sales_return") title = "PHIẾU NHẬP KHO HÀNG BÁN TRẢ LẠI";
   else if (v.type === "sales") title = "PHIẾU GIAO HÀNG";
   else if (v.type === "sales_quotation") title = "BẢNG BÁO GIÁ";
+  else if (v.type === "general_journal") title = "PHIẾU KẾ TOÁN";
   else if (v.type === "inventory_adjust") title = "PHIẾU ĐIỀU CHỈNH TỒN KHO";
   else if (isReceiptVoucher) title = "PHIẾU THU";
   else if (isPaymentVoucher) title = "PHIẾU CHI";
@@ -2975,6 +2976,14 @@ function exportVoucherToExcel(id) {
   const hasItems = v.items && v.items.length > 0;
   let itemsStartRow = rows.length;
   let totalDiscount = 0;
+  const isCashVoucher = v.type === "receipt" || v.type === "payment" || String(v.type || "").startsWith("escrow_");
+  // Phiếu không có dòng hàng (phiếu kế toán, lương...) thì nội dung chính là các bút toán.
+  const entryLines = !hasItems && !isCashVoucher && Array.isArray(v.entries) ? v.entries.filter(Boolean) : [];
+  if (entryLines.length > 0) {
+    rows.push(["STT", "Diễn giải", "TK Nợ", "TK Có", "", "Số tiền"]);
+    entryLines.forEach((e, i) => rows.push([i + 1, e.desc || v.description || "", e.debit || "", e.credit || "", "", Number(e.amount) || 0]));
+    rows.push(["", "Tổng cộng tiền:", "", "", "", entryLines.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)]);
+  }
   if (hasItems) {
     rows.push(["STT", "T.sản phẩm", "ĐVT", "SL", "Đ.giá", "T.tiền", "G.chú"]);
 
@@ -3080,11 +3089,12 @@ function exportVoucherToExcel(id) {
   merges.push({ s: { r: 6, c: 0 }, e: { r: 6, c: 6 } });
 
   let infoStartRow = 8;
-  let infoEndRow = hasItems ? itemsStartRow - 1 : rows.length - 8;
+  let infoEndRow = hasItems || entryLines.length > 0 ? itemsStartRow - 1 : rows.length - 8;
   for (let r = infoStartRow; r < infoEndRow; r++) {
     const firstCell = rows[r] ? rows[r][0] : "";
     if (firstCell && (firstCell.startsWith("Họ và tên") || firstCell.startsWith("Địa chỉ") || firstCell.startsWith("Lý do") || firstCell.startsWith("Số tiền") || firstCell.startsWith("Viết bằng chữ") || firstCell.startsWith("Kèm theo") || firstCell.startsWith("Đối tác") || firstCell.startsWith("Diễn giải"))) {
-      merges.push({ s: { r, c: 1 }, e: { r, c: 4 } });
+      // Phiếu hàng có nhãn riêng ở cột E (điện thoại, số chứng từ, phương thức): gộp tới E là che mất nhãn.
+      merges.push({ s: { r, c: 1 }, e: { r, c: isCashVoucher ? 4 : 3 } });
     }
   }
 
@@ -3265,9 +3275,15 @@ function exportVoucherToExcel(id) {
     }
 
     // Table rows (Header & Data)
-    if (hasItems && r === itemsStartRow) {
+    if ((hasItems || entryLines.length > 0) && r === itemsStartRow) {
       style = { font: fontHeader, fill: headerBg, alignment: alignCenter, border: border4 };
       cell.s = style;
+      continue;
+    }
+
+    if (entryLines.length > 0 && r > itemsStartRow && r <= itemsStartRow + entryLines.length) {
+      if (c === 5) cell.z = "#,##0";
+      cell.s = { font: fontNormal, alignment: c === 5 ? alignRight : c === 1 ? alignLeft : alignCenter, border: border4 };
       continue;
     }
 
@@ -3295,11 +3311,20 @@ function exportVoucherToExcel(id) {
     cell.s = style;
   }
 
-  XLSX.utils.book_append_sheet(wb, ws, "Chứng từ " + v.id);
+  XLSX.utils.book_append_sheet(wb, ws, `Chứng từ ${v.id}`.replace(/[:\\/?*\[\]]/g, "_").slice(0, 31).replace(/'+$/, ""));
 
   const outName = `${v.id}_${v.date}.xlsx`;
   XLSX.writeFile(wb, outName);
   showToast(`Đã xuất chứng từ Excel thành công: ${outName}`, "success");
+}
+
+function exportVoucherToExcel(id) {
+  try {
+    buildAndSaveVoucherExcel(id);
+  } catch (err) {
+    console.error("exportVoucherToExcel error:", err);
+    showToast(`Lỗi xuất Excel chứng từ: ${err.message}`, "danger");
+  }
 }
 
 window.hideVoucherPrintDropdown = hideVoucherPrintDropdown;

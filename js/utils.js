@@ -20,11 +20,17 @@ if (typeof XLSX !== "undefined" && XLSX && typeof XLSX.writeFile === "function")
         const base64 = XLSX.write(wb, { bookType, type: "base64" });
         Promise.resolve(window.electronAPI.saveExcelAndOpen(name, base64))
           .then((res) => {
-            if (res && res.ok) return;
+            if (res && res.ok) {
+              if (res.openError) showToast(`Đã lưu ${res.filePath} nhưng không mở được: ${res.openError}`, "warning");
+              else if (res.renamed) showToast(`File cũ đang mở trong Excel nên bản mới được lưu thành: ${res.fileName}`, "warning");
+              return;
+            }
+            showToast(`Chưa lưu được file Excel: ${(res && res.error) || "không rõ lỗi"}. Hãy chọn nơi lưu khác.`, "danger");
             console.warn("[Excel] Không mở được file đã xuất, fallback download:", res && res.error);
             originalExcelWriteFile(wb, filename, opts);
           })
           .catch((err) => {
+            showToast(`Chưa lưu được file Excel: ${(err && err.message) || err}. Hãy chọn nơi lưu khác.`, "danger");
             console.warn("[Excel] Lỗi saveExcelAndOpen, fallback download:", err);
             originalExcelWriteFile(wb, filename, opts);
           });
