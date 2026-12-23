@@ -19,7 +19,7 @@ function populateReportAccountDropdown() {
   if (!select) return;
   const selected = select.value;
   const accounts = getReportAccounts();
-  select.innerHTML = accounts.map(a => `<option value="${a.code}">${a.code} - ${escapeReportText(a.name)}</option>`).join("");
+  select.innerHTML = accounts.map(a => `<option value="${escapeReportText(a.code)}">${escapeReportText(a.code)} - ${escapeReportText(a.name)}</option>`).join("");
   if (accounts.some(a => a.code === selected)) select.value = selected;
 }
 

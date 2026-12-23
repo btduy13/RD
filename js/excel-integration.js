@@ -122,14 +122,22 @@ function keepExistingImportPartner(vObj, existing) {
 // Khóa sổ (Luật Kế toán Đ26): nạp Excel không được thêm/ghi đè chứng từ thuộc kỳ đã khóa.
 // Đếm số dòng bỏ qua để báo một lần cuối lượt nạp.
 let lockedImportSkips = 0;
+let undatedImportSkips = 0;
 function skipLockedImport(vObj, existing) {
     if (typeof isVoucherInLockedPeriod !== "function" || ![vObj, existing].some(v => isVoucherInLockedPeriod(state, v))) return false;
-    lockedImportSkips++;
+    if (vObj && !/^\d{4}-\d{2}-\d{2}/.test(String(vObj.date || ""))) undatedImportSkips++;
+    else lockedImportSkips++;
     return true;
 }
+// File chỉ phân biệt KH/NCC: giữ loại chi tiết khi cùng vai trò, và giữ nguyên vai trò của đối tác có số liệu kỳ đã khóa.
+function importedPartnerType(existing, type) {
+    if ((type === "supplier") === (existing.type === "supplier")) return existing.type;
+    return typeof partnerTouchesLockedPeriod === "function" && partnerTouchesLockedPeriod(existing.id) ? existing.type : type;
+}
 function reportLockedImportSkips() {
-    const n = lockedImportSkips;
-    lockedImportSkips = 0;
+    const n = lockedImportSkips, undated = undatedImportSkips;
+    lockedImportSkips = undatedImportSkips = 0;
+    if (undated > 0 && typeof showToast === "function") showToast(`Bỏ qua ${undated} chứng từ không có ngày hợp lệ (sổ đã khóa)`, "warning");
     if (n > 0 && typeof showToast === "function") {
         const date = typeof formatDateDisplay === "function" ? formatDateDisplay(state.lockedThrough) : state.lockedThrough;
         showToast(`Bỏ qua ${n} chứng từ thuộc kỳ đã khóa sổ (đến ${date})`, "warning");
@@ -618,6 +626,7 @@ async function autoIntegrateSoChiTietBanHangExcel() {
 }
 
 async function autoIntegrateSoChiTietMuaHangExcel(force = false) {
+    if (window.assertCanWriteRole?.() === false) return;
     if (state.soChiTietMuaHangIntegrated && !force) {
         console.log("Detailed Purchase Excel is already integrated.");
         return;
@@ -1852,6 +1861,7 @@ function findColumnIndex(headerRow, synonyms) {
 
 // Bộ máy phân tích Excel động Client-side
 function parseExcelFile(file, type) {
+    if (window.assertCanWriteRole?.() === false) return;
     if (typeof XLSX === "undefined") {
         showToast("Thư viện SheetJS chưa được nạp!", "danger");
         return;
@@ -1967,7 +1977,7 @@ function parseExcelFile(file, type) {
             }
 
             if (type === 'products') {
-                let count = 0;
+                const imported = [];
                 // Phát hiện hàng chứa header động
                 let headerRowIdx = 1; // Mặc định ở hàng chỉ số 1 (MISA template)
                 for (let r = 0; r < Math.min(rows.length, 5); r++) {
@@ -2045,7 +2055,6 @@ function parseExcelFile(file, type) {
                         inactive = inactiveVal === "1" || inactiveVal === "Có" || inactiveVal === "True" || inactiveVal === "true";
                     }
 
-                    const idx = findProductIndexById(id, state.products);
                     const pObj = {
                         id,
                         name,
@@ -2068,19 +2077,31 @@ function parseExcelFile(file, type) {
                         inactive,
                         excelRow: row
                     };
-                    if (idx !== -1) {
-                        state.products[idx] = {...state.products[idx], ...pObj };
-                    } else {
-                        state.products.push(pObj);
-                    }
-                    count++;
+                    imported.push(pObj);
                 }
+                // Tồn/giá đầu kỳ quyết định số dư đầu kỳ TK 156: hỏi một lần, trước khi ghi dòng nào.
+                const added = imported.filter(p => findProductIndexById(p.id, state.products) === -1).map(p => p.id);
+                const changesOpening = (typeof productsTouchLockedPeriod === "function" && productsTouchLockedPeriod(added)) || imported.some(p => {
+                    const old = state.products[findProductIndexById(p.id, state.products)];
+                    return old ? (Number(old.initialStock) || 0) !== p.initialStock || (Number(old.initialCost) || 0) !== p.initialCost : !!(p.initialStock * p.initialCost);
+                });
+                if (changesOpening && !(await confirmOpeningBalanceEdit())) return;
+                imported.forEach(p => {
+                    const idx = findProductIndexById(p.id, state.products);
+                    const old = state.products[idx];
+                    // Giá mua cuối là giá vốn dự phòng của phiếu xuất cũ: đã khóa sổ mà chưa được duyệt thì giữ nguyên.
+                    if (old && state.lockedThrough && !changesOpening && old.lastPurchasePrice !== undefined) p.lastPurchasePrice = old.lastPurchasePrice;
+                    if (old) state.products[idx] = { ...old, ...p };
+                    else state.products.push(p);
+                });
+                const count = imported.length;
                 saveState();
                 recalculateAccounting();
                 reportLockedImportSkips();
                 showToast(`Đã nạp thành công ${count} sản phẩm từ file Excel (${isNewFormat ? 'định dạng mới' : 'định dạng cũ'})!`, "success");
             } else if (type === 'partners') {
                 let count = 0;
+                let keptRoles = 0;
                 for (let i = 2; i < rows.length; i++) {
                     const row = rows[i];
                     const rawId = (row[0] || "").toString().trim();
@@ -2104,9 +2125,12 @@ function parseExcelFile(file, type) {
                         // File chỉ phân biệt KH/NCC: giữ loại chi tiết (doanh nghiệp, công trình, hai chiều...)
                         // và DN mẹ khi file không mâu thuẫn; giữ các trường file không có.
                         const existing = state.partners[idx];
-                        const keepType = (type === "supplier") === (existing.type === "supplier");
-                        const merged = { ...existing, id, name, type: keepType ? existing.type : type, phone, address, taxCode, group, inactive };
+                        const nextType = importedPartnerType(existing, type);
+                        if (nextType !== type && (nextType === "supplier") !== (type === "supplier")) keptRoles++;
+                        const merged = { ...existing, id, name, type: nextType, phone, address, taxCode, group, inactive };
                         if (merged.type !== "project") delete merged.parentId;
+                        // Mã cũ còn chữ thường: chuyển chứng từ và số dư đầu kỳ sang mã chữ hoa như form sửa đối tác.
+                        if (existing.id !== id && typeof propagatePartnerIdChange === "function") propagatePartnerIdChange(existing.id, id, name);
                         if (typeof stampPartnerSyncFields === "function") stampPartnerSyncFields(merged);
                         else merged._updatedAt = Date.now();
                         state.partners[idx] = merged;
@@ -2133,6 +2157,7 @@ function parseExcelFile(file, type) {
 
                 saveState();
                 showToast(`Đã nạp thành công ${count} đối tác từ file Excel!`, "success");
+                if (keptRoles) showToast(`${keptRoles} đối tác giữ nguyên vai trò khách/NCC vì có số liệu trong kỳ đã khóa sổ.`, "warning");
                 filterPartners();
             } else if (type === 'debts_opening') {
                 if (!(await confirmOpeningBalanceEdit())) return;
@@ -3389,6 +3414,8 @@ function excelDateToISOString(serial) {
         if (!Number.isNaN(parsed.getTime())) {
             return excelDateToISOString(parsed);
         }
+        // Ô ngày chứa mã HTML: xử lý như ô trống, không lưu vào chứng từ.
+        if (/[<>]/.test(trimmed)) return excelDateToISOString("");
         return trimmed.split("T")[0];
     }
     if (typeof serial === "number" && Number.isFinite(serial)) {

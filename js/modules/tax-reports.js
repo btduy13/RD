@@ -248,6 +248,7 @@ function printTaxReport() {
 
 // Thêm/thay chứng từ (giữ số chứng từ cũ khi thay), ghi sổ lại, lưu & đồng bộ; lỗi thì hoàn tác.
 async function upsertTaxVoucher(voucher, matches, prefix) {
+  if (window.assertCanWriteRole?.() === false) return;
   const idx = state.vouchers.findIndex(v => v && matches(v));
   const old = idx >= 0 ? state.vouchers[idx] : null;
   if (typeof blockLockedPeriodEdit === "function" && blockLockedPeriodEdit(voucher, old)) return;
@@ -257,6 +258,7 @@ async function upsertTaxVoucher(voucher, matches, prefix) {
       : state.vouchers.reduce((m, v) => Math.max(m, Number((String((v && v.id) || "").match(new RegExp(`^${prefix}(\\d+)$`)) || [])[1]) || 0), 0);
     id = `${prefix}${local + 1}`;
     if (typeof ensureCloudSafeVoucherIdForSave === "function") id = await ensureCloudSafeVoucherIdForSave({ currentId: id, prefix, fallbackBase: 0 });
+    if (typeof blockLockedPeriodEdit === "function" && blockLockedPeriodEdit(voucher, old)) return; // khóa sổ về trong lúc chờ cấp số
   }
   const next = { ...(old || {}), ...voucher, id, isManual: true, _updatedAt: Date.now() };
   if (typeof clientSessionId !== "undefined") next._sessionId = clientSessionId;

@@ -94,6 +94,7 @@ function renderTabIfNeeded(tabId) {
       if (typeof renderFixedAssetsTab === "function") renderFixedAssetsTab();
       if (typeof renderProvisionsTab === "function") renderProvisionsTab();
     } else if (tabId === "settings") {
+      if (typeof renderLockHolds === "function") renderLockHolds();
       if (typeof updateErrorLogsUI === "function") {
         updateErrorLogsUI();
       }
@@ -493,7 +494,7 @@ function viewVoucher(id) {
         
         <div class="voucher-title-area">
           <span class="voucher-title">ĐƠN ĐẶT HÀNG</span><br>
-          <span class="voucher-subtitle">Ngày ${formatDateDisplay(v.date)}</span>
+          <span class="voucher-subtitle">Ngày ${escapeHtmlText(formatDateDisplay(v.date))}</span>
         </div>
         
         <div class="voucher-entries-note">
@@ -633,12 +634,12 @@ function viewVoucher(id) {
         <!-- Tiêu đề -->
         <div style="text-align:center; margin-bottom:6px;">
           <div class="voucher-document-title">PHIẾU NHẬP KHO</div>
-          <div style="font-size: 12px; font-style:italic;">Ngày ${formatDateDisplay(v.date)}</div>
+          <div style="font-size: 12px; font-style:italic;">Ngày ${escapeHtmlText(formatDateDisplay(v.date))}</div>
         </div>
         <!-- Thông tin -->
         <div style="display:grid; grid-template-columns:2fr 1fr; row-gap:3px; column-gap:12px; margin-bottom:8px; font-size: 12.5px;">
           <div><strong>Nhà cung cấp:</strong> <span style="font-size: 14px; font-weight:bold;">${partnerName}</span></div>
-          <div style="text-align:right;"><strong>Ngày:</strong> ${formatDateDisplay(v.date)}</div>
+          <div style="text-align:right;"><strong>Ngày:</strong> ${escapeHtmlText(formatDateDisplay(v.date))}</div>
           <div><strong>Điện thoại:</strong> <span>${escapeHtmlText(partner_p.phone || '-')}</span></div>
           <div style="text-align:right;"><strong>Số:</strong> <span style="font-family:monospace; font-weight:bold; font-size: 13px;">${escapeHtmlText(v.id)}</span></div>${voucherInvoiceInfoHtml(v)}
           <div style="grid-column:span 2;"><strong>Địa chỉ NCC:</strong> <span>${escapeHtmlText(partner_p.address || '-')}</span></div>
@@ -758,12 +759,12 @@ function viewVoucher(id) {
         <!-- Tiêu đề -->
         <div style="text-align:center; margin-bottom:6px;">
           <div class="voucher-document-title">PHIẾU XUẤT KHO TRẢ NHÀ CUNG CẤP</div>
-          <div style="font-size: 12px; font-style:italic;">Ngày ${formatDateDisplay(v.date)}</div>
+          <div style="font-size: 12px; font-style:italic;">Ngày ${escapeHtmlText(formatDateDisplay(v.date))}</div>
         </div>
         <!-- Thông tin -->
         <div style="display:grid; grid-template-columns:2fr 1fr; row-gap:3px; column-gap:12px; margin-bottom:8px; font-size: 12.5px;">
           <div><strong>Nhà cung cấp:</strong> <span style="font-size: 14px; font-weight:bold;">${partnerName}</span></div>
-          <div style="text-align:right;"><strong>Ngày:</strong> ${formatDateDisplay(v.date)}</div>
+          <div style="text-align:right;"><strong>Ngày:</strong> ${escapeHtmlText(formatDateDisplay(v.date))}</div>
           <div><strong>Điện thoại:</strong> <span>${escapeHtmlText(partner_pr.phone || '-')}</span></div>
           <div style="text-align:right;"><strong>Số:</strong> <span style="font-family:monospace; font-weight:bold; font-size: 13px;">${escapeHtmlText(v.id)}</span></div>${voucherInvoiceInfoHtml(v)}
           <div style="grid-column:span 2;"><strong>Địa chỉ NCC:</strong> <span>${escapeHtmlText(partner_pr.address || '-')}</span></div>
@@ -862,12 +863,12 @@ function viewVoucher(id) {
         <!-- Tiêu đề -->
         <div style="text-align:center; margin-bottom:6px;">
           <div class="voucher-document-title">PHIẾU NHẬP KHO HÀNG BÁN TRẢ LẠI</div>
-          <div style="font-size: 12px; font-style:italic;">Ngày ${formatDateDisplay(v.date)}</div>
+          <div style="font-size: 12px; font-style:italic;">Ngày ${escapeHtmlText(formatDateDisplay(v.date))}</div>
         </div>
         <!-- Thông tin -->
         <div style="display:grid; grid-template-columns:2fr 1fr; row-gap:3px; column-gap:12px; margin-bottom:8px; font-size: 12.5px;">
           <div><strong>Khách hàng trả lại:</strong> <span style="font-size: 14px; font-weight:bold;">${partnerName}</span></div>
-          <div style="text-align:right;"><strong>Ngày:</strong> ${formatDateDisplay(v.date)}</div>
+          <div style="text-align:right;"><strong>Ngày:</strong> ${escapeHtmlText(formatDateDisplay(v.date))}</div>
           <div><strong>Điện thoại:</strong> <span>${escapeHtmlText(partner_sr.phone || '-')}</span></div>
           <div style="text-align:right;"><strong>Số:</strong> <span style="font-family:monospace; font-weight:bold; font-size: 13px;">${escapeHtmlText(v.id)}</span></div>${voucherInvoiceInfoHtml(v)}
           <div style="grid-column:span 2;"><strong>Địa chỉ:</strong> <span>${escapeHtmlText(partner_sr.address || '-')}</span></div>
@@ -972,7 +973,7 @@ function viewVoucher(id) {
             <strong>Tên khách hàng:</strong> <span style="font-size: 12.5px; font-weight: bold;">${partnerName}</span>
           </div>
           <div style="text-align: right;">
-            <strong>Ngày:</strong> ${formatDateDisplay(v.date)}
+            <strong>Ngày:</strong> ${escapeHtmlText(formatDateDisplay(v.date))}
           </div>
           
           <div>
@@ -1115,7 +1116,7 @@ function viewVoucher(id) {
             <strong>Kính gửi khách hàng:</strong> <span style="font-size: 12.5px; font-weight: bold;">${partnerName}</span>
           </div>
           <div style="text-align: right;">
-            <strong>Ngày lập:</strong> ${formatDateDisplay(v.date)}
+            <strong>Ngày lập:</strong> ${escapeHtmlText(formatDateDisplay(v.date))}
           </div>
           
           <div>
@@ -1239,7 +1240,7 @@ function viewVoucher(id) {
 
         <div style="text-align:center; margin: 12px 0;">
           <div class="voucher-document-title">PHIẾU ĐIỀU CHỈNH TỒN KHO</div>
-          <div style="font-style:italic; font-size: 13px; margin-top: 4px;">Ngày ${formatDateDisplay(v.date)}</div>
+          <div style="font-style:italic; font-size: 13px; margin-top: 4px;">Ngày ${escapeHtmlText(formatDateDisplay(v.date))}</div>
         </div>
 
         <div style="margin-bottom: 12px;">
@@ -1358,7 +1359,7 @@ function viewVoucher(id) {
         <!-- TIÊU ĐỀ -->
         <div style="text-align:center; margin-bottom:8px;">
           <div class="voucher-document-title">${title}</div>
-          <div style="font-size: 12px; font-style:italic;">Ngày ${formatDateDisplay(v.date)}</div>
+          <div style="font-size: 12px; font-style:italic;">Ngày ${escapeHtmlText(formatDateDisplay(v.date))}</div>
         </div>
 
         <!-- THÔNG TIN PHIẾU -->
@@ -1377,7 +1378,7 @@ function viewVoucher(id) {
           </tr>
           <tr>
             <td style="padding:3px 0;"><strong>Số tiền:</strong></td>
-            <td style="padding:3px 6px; border-bottom:1px dotted #999;"><strong>${amount.toLocaleString('vi-VN')} VND</strong></td>
+            <td style="padding:3px 6px; border-bottom:1px dotted #999;"><strong>${formatVNDNoSymbol(amount)} VND</strong></td>
           </tr>
           <tr>
             <td style="padding:3px 0;"><strong>Viết bằng chữ:</strong></td>
@@ -1432,7 +1433,7 @@ function viewVoucher(id) {
         </div>
         <div style="text-align:center; margin: 12px 0;">
           <div class="voucher-document-title">PHIẾU KẾ TOÁN</div>
-          <div style="font-style:italic; font-size: 13px; margin-top: 4px;">Ngày ${formatDateDisplay(v.date)} · Số: ${escapeHtmlText(v.id)}</div>
+          <div style="font-style:italic; font-size: 13px; margin-top: 4px;">Ngày ${escapeHtmlText(formatDateDisplay(v.date))} · Số: ${escapeHtmlText(v.id)}</div>
         </div>
         <div style="margin-bottom: 10px;"><strong>Diễn giải:</strong> ${escapeHtmlText(v.description || "")}</div>
         <table class="voucher-table" style="width:100%; border-collapse:collapse; margin-bottom:10px; border:1.5px solid #000;">

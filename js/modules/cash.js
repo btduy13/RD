@@ -225,15 +225,15 @@ function renderCashTable() {
         <td style="text-align: center;">
           ${isForeign ? "" : `<input type="checkbox" class="cash-checkbox" value="${escapedVoucherId}" onchange="updateBatchCashUI()">`}
         </td>
-        <td>${formattedDate}</td>
-        <td>${formattedDate}</td>
+        <td>${escapeHtmlText(formattedDate)}</td>
+        <td>${escapeHtmlText(formattedDate)}</td>
         <td style="font-weight:bold; color:var(--color-primary);">${escapeHtmlText(v.id)}</td>
         <td>${isJournal ? "" : `<a href="#" onclick="viewPartnerLedger('${escapedPartnerId}'); return false;" style="color:inherit; text-decoration:underline; cursor:pointer;">${escapeHtmlText(getPartnerNameForVoucher(v))}</a>`}</td>
         <td class="cell-clip" title="${escapeHtmlText(v.description || "")}">${escapeHtmlText(v.description || "")}</td>
         <td style="text-align:right; font-weight:700;" class="font-numeric">${formatVND(isForeign ? Math.max(foreignDir.receipts, foreignDir.payments) : v.amount).replace("đ", "")}</td>
         <td>
           <span class="badge ${isJournal ? 'badge-info' : isReceipt ? 'badge-success' : 'badge-danger'}">
-            ${typeLabel}
+            ${escapeHtmlText(typeLabel)}
           </span>
         </td>
         <td>${methodLabel}</td>
@@ -598,6 +598,8 @@ async function handleReceiptSubmit(e) {
     // Kế toán đã lưu lại từ form sửa: bỏ cờ "cần rà soát" của lần nhập Excel.
     delete updatedVoucher.needsReview;
 
+    // Khóa sổ có thể vừa về trong lúc chờ cấp số.
+    if (window.blockLockedPeriodEdit?.(updatedVoucher, oldVoucher)) throw new Error("Kỳ kế toán vừa được khóa sổ.");
     if (editId) {
       const idx = state.vouchers.findIndex(v => v.id === editId);
       if (idx < 0 || state.vouchers[idx] !== oldVoucher) throw new Error("Chứng từ đã thay đổi. Hãy mở lại trước khi sửa.");
@@ -713,6 +715,8 @@ async function handlePaymentSubmit(e) {
     // Kế toán đã lưu lại từ form sửa: bỏ cờ "cần rà soát" của lần nhập Excel.
     delete updatedVoucher.needsReview;
 
+    // Khóa sổ có thể vừa về trong lúc chờ cấp số.
+    if (window.blockLockedPeriodEdit?.(updatedVoucher, oldVoucher)) throw new Error("Kỳ kế toán vừa được khóa sổ.");
     if (editId) {
       const idx = state.vouchers.findIndex(v => v.id === editId);
       if (idx < 0 || state.vouchers[idx] !== oldVoucher) throw new Error("Chứng từ đã thay đổi. Hãy mở lại trước khi sửa.");
@@ -879,6 +883,8 @@ async function handleGeneralJournalSubmit(e) {
       _updatedAt: Date.now(),
       _sessionId: clientSessionId
     };
+    // Khóa sổ có thể vừa về trong lúc chờ cấp số.
+    if (window.blockLockedPeriodEdit?.(updatedVoucher, oldVoucher)) throw new Error("Kỳ kế toán vừa được khóa sổ.");
     if (editId) {
       const idx = state.vouchers.findIndex(v => v.id === editId);
       if (idx < 0 || state.vouchers[idx] !== oldVoucher) throw new Error("Chứng từ đã thay đổi. Hãy mở lại trước khi sửa.");

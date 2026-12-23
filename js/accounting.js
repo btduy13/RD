@@ -36,23 +36,43 @@ function blockNegativeStockIssue(voucher) {
 function blockLockedPeriodEdit(next, prev) {
   const hit = [next].concat(prev).find(v => isVoucherInLockedPeriod(state, v));
   if (!hit) return false;
-  showToast(`Sổ kế toán đã khóa đến ngày ${formatDateDisplay(state.lockedThrough)}: không được thêm, sửa hoặc xóa chứng từ ngày ${formatDateDisplay(hit.date)} (Luật Kế toán Điều 26). Quản trị viên mở khóa trong Thiết lập.`, "danger");
+  const when = /^\d{4}-\d{2}-\d{2}/.test(String(hit.date || "")) ? `ngày ${formatDateDisplay(hit.date)}` : "chưa có ngày hợp lệ";
+  showToast(`Sổ kế toán đã khóa đến ngày ${formatDateDisplay(state.lockedThrough)}: không được thêm, sửa hoặc xóa chứng từ ${when} (Luật Kế toán Điều 26). Quản trị viên mở khóa trong Thiết lập.`, "danger");
   return true;
 }
 
 // Số dư đầu kỳ đứng trước mọi kỳ: khi đã khóa sổ, sửa nó làm đổi số liệu kỳ đã khóa.
 // Không phải quản trị viên thì chặn; quản trị viên phải xác nhận. Trả về true nếu được sửa.
-async function confirmOpeningBalanceEdit() {
+async function confirmOpeningBalanceEdit(action = "sửa số dư đầu kỳ", title = "Sửa số dư đầu kỳ khi đã khóa sổ") {
   if (!state.lockedThrough) return true;
   if (!window.currentUser || window.currentUser.role !== "admin") {
-    showToast(`Sổ kế toán đã khóa đến ngày ${formatDateDisplay(state.lockedThrough)}: chỉ quản trị viên được sửa số dư đầu kỳ.`, "danger");
+    showToast(`Sổ kế toán đã khóa đến ngày ${formatDateDisplay(state.lockedThrough)}: chỉ quản trị viên được ${action}.`, "danger");
     return false;
   }
   return !!(await showConfirmModal({
-    title: "Sửa số dư đầu kỳ khi đã khóa sổ",
-    message: `Sổ đã khóa đến ngày ${formatDateDisplay(state.lockedThrough)}. Sửa số dư đầu kỳ sẽ làm thay đổi số liệu các kỳ đã khóa. Vẫn sửa?`,
+    title,
+    message: `Sổ đã khóa đến ngày ${formatDateDisplay(state.lockedThrough)}. ${action.charAt(0).toUpperCase()}${action.slice(1)} sẽ làm thay đổi số liệu các kỳ đã khóa. Vẫn sửa?`,
     confirmText: "Vẫn sửa", cancelText: "Hủy bỏ", type: "warning"
   }));
+}
+
+// Đối tác có chứng từ trong kỳ đã khóa hoặc có số dư đầu kỳ: đổi mã, đổi loại, gộp sẽ ghi lại sổ kỳ khóa.
+function partnerTouchesLockedPeriod(id) {
+  if (!state.lockedThrough) return false;
+  const key = String(id == null ? "" : id).trim();
+  const resolve = createVoucherPartnerResolver(state.partners); // mã trên chứng từ có thể khác hoa/thường
+  if ((state.vouchers || []).some(v => isVoucherInLockedPeriod(state, v)
+    && (String(v.partnerId == null ? "" : v.partnerId).trim() === key || String(resolve(v) || "").trim() === key))) return true;
+  return Object.entries(state.partnerOpeningBalances || {}).some(([pid, b]) => pid.trim() === key && !!b && !!(Number(b.debit) || Number(b.credit)));
+}
+// Mã hàng nằm trên chứng từ kỳ đã khóa: thêm lại mã vào danh mục làm giá vốn kỳ đó được tính lại.
+function productsTouchLockedPeriod(ids) {
+  if (!state.lockedThrough) return false;
+  const keys = new Set(ids.map(id => productIdKey(id)));
+  return (state.vouchers || []).some(v => isVoucherInLockedPeriod(state, v) && (v.items || []).some(it => it && keys.has(productIdKey(it.productId))));
+}
+function confirmLockedPartnerEdit() {
+  return confirmOpeningBalanceEdit("đổi mã, đổi loại hoặc gộp đối tác có số liệu trong kỳ đã khóa", "Sửa đối tác khi đã khóa sổ");
 }
 
 // Xóa chứng từ khỏi sổ cái

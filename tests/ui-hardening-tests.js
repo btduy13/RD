@@ -48,6 +48,63 @@ test("viewVoucher renders partner/description/product/note payloads inert", () =
   });
 });
 
+test("viewVoucher renders a markup date, amount, quantity or account inert", () => {
+  const printArea = { innerHTML: "" };
+  const ctx = sandbox({
+    document: { getElementById: id => (id === "voucher-print-area" ? printArea : null) },
+    requestAnimationFrame() {}, openModal() {}, syncVoucherPrintControls() {}, applyPrintScaleToVoucherRoot() {},
+    findRelatedSalesVoucher: () => null, numberToVietnameseWords: () => "", renderRdBrandedHeader: () => ""
+  });
+  ctx.getPartnerNameForVoucher = () => "A";
+  ctx.getPartnerForVoucher = () => null;
+  vm.runInContext(slice(read("js/ui-framework.js"), "function voucherInvoiceInfoHtml", "window.viewVoucher = viewVoucher;"), ctx);
+  ctx.state = { products: [], companyName: "RD", vouchers: [] };
+  ["purchase_order", "purchase", "purchase_return", "sales_return", "sales", "sales_quotation", "inventory_adjust", "receipt", "general_journal"].forEach(type => {
+    ctx.state.vouchers = [{ id: "X", type, date: PAYLOAD, invoiceDate: PAYLOAD, amount: PAYLOAD, totalAmount: PAYLOAD,
+      debitAccount: PAYLOAD, creditAccount: PAYLOAD, items: [{ productId: "P1", qty: PAYLOAD, price: PAYLOAD, discount: PAYLOAD }],
+      entries: [{ debit: PAYLOAD, credit: PAYLOAD, amount: PAYLOAD }] }];
+    printArea.innerHTML = "";
+    ctx.viewVoucher("X");
+    assert.ok(printArea.innerHTML, type);
+    assert.ok(!printArea.innerHTML.includes("<img src=x"), `${type}: payload rendered as HTML`);
+  });
+});
+
+test("a date cell or stored date with markup never reaches the page; ordinary odd dates are kept", () => {
+  const ctx = sandbox();
+  vm.runInContext(slice(read("js/excel-integration.js"), "function excelDateToISOString", "window.autoIntegrate"), ctx);
+  assert.match(ctx.excelDateToISOString(PAYLOAD), /^\d{4}-\d{2}-\d{2}$/);
+  assert.strictEqual(ctx.excelDateToISOString("25/12/26"), "25/12/26", "unparsed text is not silently re-dated");
+  assert.strictEqual(ctx.excelDateToISOString("'25/12/2026"), "'25/12/2026", "a stray apostrophe stays visible");
+  assert.strictEqual(ctx.excelDateToISOString("25/12/2026"), "2026-12-25");
+  assert.strictEqual(ctx.formatDateDisplay(PAYLOAD), "");
+  assert.strictEqual(ctx.formatDateDisplay("Q4/2026"), "Q4/2026");
+});
+
+test("partner type badge and error log panel render markup as text", () => {
+  const panel = { style: {}, innerHTML: "", textContent: "" };
+  const ctx = sandbox({ document: { getElementById: () => panel } });
+  vm.runInContext(slice(read("js/modules/partners.js"), "function getPartnerTypeLabel", "const PARTNER_TABLE_ICONS"), ctx);
+  assert.ok(!ctx.getPartnerTypeBadgeHtml(PAYLOAD).includes("<img"));
+  assert.ok(ctx.getPartnerTypeBadgeHtml("supplier").includes("Nhà cung cấp"));
+  vm.runInContext(`var errorLogs = [{ timestamp: "t", context: "c", message: ${JSON.stringify(PAYLOAD)} }];` +
+    slice(read("js/logger.js"), "function updateErrorLogsUI", "function clearErrorLogs"), ctx);
+  ctx.updateErrorLogsUI();
+  assert.strictEqual(panel.innerHTML, "");
+  assert.ok(panel.textContent.includes(PAYLOAD));
+});
+
+test("HTML templates escape voucher dates, types, accounts, stock and partner fields", () => {
+  const dir = path.join(__dirname, "..", "js", "modules");
+  const files = fs.readdirSync(dir).filter(f => f.endsWith(".js")).map(f => `js/modules/${f}`).concat("js/ui-framework.js", "js/ui-interactions.js");
+  const RAW = /\$\{(formatDateDisplay\(|formattedDate\}|typeLabel\}|orphanPreview\}|initStock\}|currentStock\}|runningStock\}|amount\.toLocaleString|v\.(type|id)\}|o\.type\}|item\.qty\}|p\.stock \||le\.offsetAccount|parentEnterprise\.id\}|g\.displayName\}|a\.code\})/;
+  const bad = [];
+  for (const file of files) read(file).split("\n").forEach((line, i) => {
+    if (/<\/?[a-z]/i.test(line) && !/showToast/.test(line) && RAW.test(line)) bad.push(`${file}:${i + 1}: ${line.trim().slice(0, 120)}`);
+  });
+  assert.deepStrictEqual(bad, []);
+});
+
 test("quantity input round-trips VN decimals (1,125 is 1.125, not 1125)", () => {
   const ctx = sandbox();
   const src = read("js/core/voucher-form-ui.js");
@@ -99,6 +156,65 @@ test("viewer role cannot start a voucher save (button, Ctrl+S both go through be
   assert.match(read("js/ui-interactions.js"), /e\.preventDefault\(\);\s*if \(window\.assertCanWriteRole\?\.\(\) === false\) return;/, "Ctrl+S checks the role");
 });
 
+test("logged-out session cannot write; unknown user is not treated as a writer", () => {
+  const ctx = sandbox({ document: { addEventListener() {}, getElementById: () => null }, showToast() {} });
+  assert.strictEqual(ctx.assertCanWriteRole(), false, "nobody logged in");
+  ctx.currentUser = { role: "viewer" };
+  assert.strictEqual(ctx.assertCanWriteRole(), false);
+  ["accountant", "admin"].forEach(role => { ctx.currentUser = { role }; assert.strictEqual(ctx.assertCanWriteRole(), true, role); });
+});
+
+// Hàm ghi mới phải tự kiểm quyền: CSS chỉ ẩn nút. Thêm vào INTERNAL chỉ khi hàm không phải thao tác của người dùng
+// hoặc hàm gọi nó đã kiểm quyền.
+test("every user-facing function that saves data checks the role itself", () => {
+  const INTERNAL = new Set(["verifyUserPassword", "migrateAuthUsers", "showForcedPasswordChange", "submitChangePassword", "logUserAction",
+    "renderCashTable", "renderPurchaseOrderTable", "renderPurchaseReturnTable", "renderSalesReturnTable", "renderQuotationTable",
+    "buildPurchaseTableRowHtml", "buildSalesTableRowHtml", "offerInactiveForReferencedProducts", "partnerAuditCommit", "mergePartnerRecords",
+    "propagatePartnerIdChange", "saveProvisionVoucher", "persistCloudSettings", "loadCloudSettings", "onWorkspaceSecretChanged", "recalculateAccounting",
+    "autoIntegrateVouchersExcel", "autoIntegrateSalesExcel", "autoIntegrateSoChiTietBanHangExcel", "migrateAndCleanExistingExcelRows",
+    "cleanNumericUnitProducts", "dedupeProductCatalogCase",
+    "applyLockHold"]); // chỉ decideLockHold gọi, sau khi kiểm quyền quản trị viên
+  const WRITES = /\b(saveState\w*|trackDeletedIds|deleteVoucher\w*|persistCloudSettings)\s*\(/;
+  const CHECKS = /assertCanWriteRole|beginVoucherSubmit|isAdminForDataFile|isAdminForCloudConfig|isAdminForUsers|CanEdit\(|ReadOnly\(|role !== "admin"|role === "viewer"/;
+  const START = /^(?:async )?function (\w+)|^window\.(\w+)\s*=\s*(?:async )?(?:function|\()/;
+  const dir = path.join(__dirname, "..", "js", "modules");
+  const files = fs.readdirSync(dir).filter(f => f.endsWith(".js")).map(f => `js/modules/${f}`).concat("js/accounting.js", "js/excel-integration.js", "js/utils.js");
+  const bad = [];
+  for (const file of files) {
+    let name = null, body = "";
+    const flush = () => { if (name && !INTERNAL.has(name) && WRITES.test(body) && !CHECKS.test(body)) bad.push(`${file}: ${name}`); };
+    for (const line of read(file).split("\n")) {
+      const m = START.exec(line);
+      if (m) { flush(); name = m[1] || m[2]; body = ""; }
+      body += line + "\n";
+    }
+    flush();
+  }
+  assert.deepStrictEqual(bad, []);
+});
+
+test("viewer cannot import Excel, adjust stock or convert a quotation", async () => {
+  const state = { products: [{ id: "P1", name: "A", stock: 5 }], partners: [], vouchers: [{ id: "BG1", type: "sales_quotation", items: [] }] };
+  const before = JSON.stringify(state);
+  let saved = 0, readFile = 0;
+  const ctx = sandbox({
+    document: { addEventListener() {}, getElementById: () => ({ value: "9", style: {} }) }, showToast() {}, saveState() { saved++; },
+    showConfirmModal: async () => true, XLSX: {}, FileReader: class { readAsArrayBuffer() { readFile++; } }, getComputedStyle: () => ({ display: "block" })
+  });
+  ctx.state = state;
+  ctx.showToast = () => {}; // utils.js đã nạp bản thật
+  ctx.currentUser = { role: "viewer" };
+  const cut = (file, start) => { const src = read(file), at = src.indexOf(start), end = src.slice(at).search(/\r?\n\}/); return src.slice(at, at + end) + "\n}"; };
+  vm.runInContext(cut("js/excel-integration.js", "function parseExcelFile") + "\n" + cut("js/modules/inventory.js", "function handleAdjustStockSubmit") + "\n" +
+    cut("js/modules/sales.js", "window.convertQuotationToOrder"), ctx);
+  ctx.parseExcelFile({ name: "x.xlsx" }, "products");
+  ctx.handleAdjustStockSubmit({ preventDefault() {} });
+  await ctx.convertQuotationToOrder("BG1");
+  assert.strictEqual(readFile, 0);
+  assert.strictEqual(saved, 0);
+  assert.strictEqual(JSON.stringify(state), before);
+});
+
 test("quick stock import books 331 to the walk-in supplier, not the first supplier", () => {
   const pushed = [];
   const ctx = sandbox({
@@ -111,6 +227,7 @@ test("quick stock import books 331 to the walk-in supplier, not the first suppli
   ctx.addErrorLog = (where, message) => { throw new Error(`${where}: ${message}`); };
   vm.runInContext(slice(read("js/core/voucher-form-ui.js"), "function parseDynamicQuantity", "function parseDynamicMoney"), ctx);
   vm.runInContext(slice(read("js/modules/inventory.js"), "function handleQuickImportSubmit", "function promptAdjustStock"), ctx);
+  ctx.currentUser = { role: "accountant" };
   ctx.handleQuickImportSubmit({ preventDefault() {} });
   assert.strictEqual(pushed.length, 1);
   assert.strictEqual(pushed[0].partnerId, "NCC_VL");

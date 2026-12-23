@@ -12,7 +12,7 @@ const STATE_METADATA_KEYS = [
   "initialBalances", "partnerOpeningBalances", "partnerOpeningBalanceTs",
   "deletedIds", "deletedCloudKeys", "_deletedCloudKeyTs", "_lastPulledCloudTs", "_cloudDatasetIdentity", "_pendingCloudWrite",
   "cashEntries", "escrowItems", "employees", "payrolls", "fixedAssets", "taxSettings", "salesTemplatesData", "users", "actionLogs",
-  "provisionEvidence", "writtenOffDebts", "lockedThrough", "lockedThroughInfo",
+  "provisionEvidence", "writtenOffDebts", "lockedThrough", "lockedThroughInfo", "lockHolds", "accountVault",
   "schemaVersion"
 ];
 

@@ -1547,12 +1547,23 @@ async function cloudSyncRenumberForeignVoucherCollisions(collisions) {
 // a crash in between restarts from the pre-renumber SQLite copy, whose old-id
 // voucher must still count as unconfirmed (and be detected again).
 function cloudSyncRefreshManifestForRenumber(renumbered, keepOldIds) {
+  cloudSyncRecapturePendingManifest(keepOldIds ? (renumbered || []).map(({ oldId }) => `v_${oldId}`) : []);
+}
+
+function cloudSyncRefreshManifestForHolds(held, keepRows) {
+  cloudSyncRecapturePendingManifest(keepRows ? held.flatMap(h => {
+    const def = CLOUD_SYNC_ENTITY_DEFS.find(d => d.stateKey === h.entity);
+    return def ? [`${def.rowPrefix}${h.id}`] : [];
+  }) : []);
+}
+
+function cloudSyncRecapturePendingManifest(extraRowIds) {
   let token = cloudSyncGetPendingLocalWriteToken();
   if (!token) token = markCloudWritePending();
   const manifest = cloudSyncCapturePendingWriteManifest(token);
-  if (!manifest || !keepOldIds) return;
+  if (!manifest || extraRowIds.length === 0) return;
   const rowIds = new Set(manifest.rowIds);
-  (renumbered || []).forEach(({ oldId }) => rowIds.add(`v_${oldId}`));
+  extraRowIds.forEach(rowId => rowIds.add(rowId));
   manifest.rowIds = Array.from(rowIds);
   try {
     if (state._pendingCloudWrite && state._pendingCloudWrite.token === token) state._pendingCloudWrite.manifest = manifest;
@@ -1575,6 +1586,53 @@ function cloudSyncNotifyRenumberedVouchers(renumbered) {
     if (typeof addErrorLog === "function") addErrorLog("CloudSync.voucherRenumber", message);
     if (typeof showToast === "function") showToast(message, "warning");
   });
+}
+
+// Khóa sổ vừa về từ cloud: thay đổi chưa đẩy thuộc kỳ khóa vào danh sách chờ duyệt thay vì vào sổ.
+function cloudSyncHoldLockedPullChanges(merged, cloudSnapshot, stats) {
+  const held = cloudSyncHoldLockedChanges(merged, cloudSnapshot, {
+    local: state,
+    isLocked: (st, v) => isVoucherInLockedPeriod(st, v),
+    pending: cloudSyncPendingWriteContext(),
+    by: (window.currentUser && window.currentUser.username) || "",
+    now: Date.now(),
+    convergeUserFields: cloudSyncShouldConvergeEqualStampUserFields()
+  });
+  if (held.length === 0) return held;
+  stats.changed = true;
+  held.forEach(h => { if (stats.changedIdsByEntity[h.entity]) stats.changedIdsByEntity[h.entity].add(h.id); });
+  cloudSyncLog(`Pull: giu cho duyet ${held.length} thay doi thuoc ky da khoa: ${held.slice(0, 5).map(h => h.key).join(", ")}`);
+  return held;
+}
+
+// Trước khi quyết định một thay đổi chờ duyệt: lấy bản mới nhất, để không quyết định trên dữ liệu cũ.
+// true: đã mới nhất, hoặc máy không bật đồng bộ. false: chưa nối được cloud.
+async function cloudSyncRefreshForDecision() {
+  if (typeof cloudSyncSettings !== "undefined" && cloudSyncSettings && cloudSyncSettings.enabled === false) return true;
+  for (let i = 0; i < 50 && cloudSyncActive && supabaseClient && isStartupPullCompleted; i++) {
+    if (!isPulling && !isPushing) {
+      try { return await pullAndMergeFromCloud({ reason: "lock-hold-decision", force: true }); } catch (err) { return false; }
+    }
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+  return false;
+}
+
+// Giành quyền quyết định một bản ghi giữa các máy, bằng cơ chế giữ chỗ số chứng từ của máy chủ (tự hết hạn sau 30 phút).
+const cloudSyncLockHoldClaims = new Set();
+async function cloudSyncClaimLockHold(key) {
+  if (cloudSyncLockHoldClaims.has(key) || !cloudSyncActive) return true;
+  if (!(await tryReserveCloudVoucherId(cloudSyncHashContent(key), { rowPrefix: "hold_" }))) return false;
+  cloudSyncLockHoldClaims.add(key);
+  return true;
+}
+
+function cloudSyncNotifyHeldChanges(held) {
+  if (!held || held.length === 0) return;
+  const message = `${held.length} thay đổi trên máy này thuộc kỳ đã khóa sổ nên chưa vào sổ, đang chờ quản trị viên duyệt: ` +
+    `${held.slice(0, 5).map(h => h.id).join(", ")}${held.length > 5 ? ", ..." : ""}.`;
+  if (typeof addErrorLog === "function") addErrorLog("CloudSync.lockHold", message);
+  if (typeof showToast === "function") showToast(message, "warning");
 }
 
 function deferCloudPull(reason) {
@@ -1683,6 +1741,8 @@ async function pullAndMergeFromCloud(options = {}) {
     return false;
   }
 
+  if (typeof accountVaultNeedsFullPull === "function" && accountVaultNeedsFullPull()) options = { ...options, forceFull: true };
+
   isPulling = true;
   const syncTask = cloudSyncStartTask("pull", options.startup ? "Kiểm tra dữ liệu khi khởi động" : "Tải thay đổi từ cloud");
   let syncTaskOk = false;
@@ -1754,9 +1814,14 @@ async function pullAndMergeFromCloud(options = {}) {
         cloudSyncLog("Incremental backlog exceeds the delta limit; falling back to full reconcile.");
       }
       cloudSyncLog(`Da tai ${rows.length} dong thay doi tu cloud since ${fetchCheckpoint}${legacyOverlap ? " (legacy overlap)" : ""}`);
-      if (deltaBacklogTooLarge || (rows.length === 0 && options.retryFullIfNoChanges)) {
+      // Baseline dựng lại sau khi khởi động thiếu bản cloud của các dòng chờ đẩy. Khóa sổ vừa về cần bản gốc đó
+      // để giữ chờ duyệt đúng (sửa khác với thêm), nên tải lại toàn bộ.
+      const lockNeedsOriginals = cloudSyncBaselineExcludedRowIds.size > 0 && rows.some(row =>
+        row && row.id === CLOUD_SYNC_METADATA_ID && cloudSyncLockJustArrived(state, row.data));
+      if (deltaBacklogTooLarge || lockNeedsOriginals || (rows.length === 0 && options.retryFullIfNoChanges)) {
         cloudSyncLog(deltaBacklogTooLarge
           ? "Delta backlog qua lon, chuyen sang full reconcile..."
+          : lockNeedsOriginals ? "Khoa so moi ve trong khi may con dong cho day; tai toan bo de giu cho duyet."
           : "Khong co dong thay doi incremental, thuc hien full pull de bao dam...");
         const snapshotStartVersion = cloudUsesVersionedRpc ? (Number(cloudSyncVersion) || 0) : 0;
         rows = await cloudSyncFetchAllRows();
@@ -1801,6 +1866,8 @@ async function pullAndMergeFromCloud(options = {}) {
         watermark = Math.max(cloudWatermark, cloudSyncWatermarkFromRows(rows, metadata));
         const partialCloud = cloudSyncStateFromRows(rows, { watermark }).state;
         cloudSnapshot = cloudSyncMergeCloudSnapshot(lastSyncState || cloudSyncDefaultState(), partialCloud);
+        // Máy 3.9.1 ghi dòng cài đặt thiếu vault: coi là cloud không còn, để máy này đẩy lại.
+        if (hasMetadataRow && !partialCloud.accountVault) delete cloudSnapshot.accountVault;
         cloudSnapshot._cloudWatermark = watermark;
         cloudSnapshot._lastModified = Math.max(Number(cloudSnapshot._lastModified) || 0, watermark);
       }
@@ -1836,6 +1903,8 @@ async function pullAndMergeFromCloud(options = {}) {
     // top-level state object.
     if (hasDurablePendingField) merged._pendingCloudWrite = durablePendingWrite;
     const stats = mergeResult.stats;
+    // Trước khi cộng lại 131/331 bên dưới: số dư bị giữ không được vào tổng.
+    const heldChanges = cloudSyncHoldLockedPullChanges(merged, cloudSnapshot, stats);
     // Số dư đầu kỳ đối tác/loại đối tác vừa ghép từ máy khác: cộng lại tổng 131/331 để Sổ cái khớp
     // công nợ chi tiết (tổng đồng bộ cả tài khoản nên có thể là bản cũ). Đẩy lên cloud ở lần push sau.
     if (typeof applyPartnerOpeningTotals === "function" &&
@@ -1849,7 +1918,8 @@ async function pullAndMergeFromCloud(options = {}) {
     renumberedVouchers.forEach(({ oldId, newId, refIds }) => {
       [oldId, newId, ...refIds].forEach(id => stats.changedIdsByEntity.vouchers.add(id));
     });
-    const hasChanges = stats.changed || prunedCount > 0 || renumberedVouchers.length > 0;
+    let hasChanges = stats.changed || prunedCount > 0 || renumberedVouchers.length > 0;
+    const accountVaultBefore = state.accountVault;
 
     if (hasChanges) {
       state = merged;
@@ -1870,6 +1940,17 @@ async function pullAndMergeFromCloud(options = {}) {
       // them as pending instead of baking them into the restored baseline.
       cloudSyncRefreshManifestForRenumber(renumberedVouchers, true);
     }
+    if (heldChanges.length > 0) {
+      // Manifest cũ còn liệt kê các dòng đã giữ và chưa biết lockHolds: ghi lại để khởi động lại trước khi đẩy
+      // không coi danh sách chờ là đã có trên cloud.
+      // Giữ cả các dòng cũ đến khi pull ghi xong đĩa: tắt máy giữa chừng thì lần xóa chưa đẩy vẫn còn trong manifest.
+      cloudSyncRefreshManifestForHolds(heldChanges, true);
+      pushPending = true;
+    }
+    if (cloudSyncLockNeedsPush(merged, cloudSnapshot)) {
+      pushPending = true;
+      cloudSyncLog("Pull: khóa sổ trên máy này mới hơn trên cloud, sẽ đẩy lại.");
+    }
     const localRowsNeedingCloudRepair = cloudSyncGetRescueCandidateKeys();
     if (localRowsNeedingCloudRepair.length > 0) {
       // The merge kept one or more newer local active rows against missing or
@@ -1880,6 +1961,14 @@ async function pullAndMergeFromCloud(options = {}) {
         `Post-pull repair queued for ${localRowsNeedingCloudRepair.length} local winner(s): ` +
         `${localRowsNeedingCloudRepair.slice(0, 5).join(", ")}${localRowsNeedingCloudRepair.length > 5 ? ", ..." : ""}.`
       );
+    }
+    if (typeof reconcileSharedAccounts === "function") {
+      const accounts = await reconcileSharedAccounts(accountVaultBefore, cloudSnapshot.accountVault);
+      if (accounts.changed) hasChanges = true;
+      if (accounts.push) {
+        pushPending = true;
+        cloudSyncRecapturePendingManifest([]); // tắt máy trước khi đẩy thì lần mở sau vẫn đẩy
+      }
     }
     persistLastPulledCloudTs(watermark, { durable: false });
     cloudSyncPersistDatasetIdentity();
@@ -1904,14 +1993,17 @@ async function pullAndMergeFromCloud(options = {}) {
     if (hasChanges) cloudSyncDurableCacheBehind = !pullPersisted;
     if (!cloudSyncDurableCacheBehind) {
       persistLastPulledCloudTs(watermark);
+      if (options.forceFull && typeof markAccountVaultChecked === "function") markAccountVaultChecked();
     } else {
       cloudSyncLog(`Local cache behind memory; durable pull checkpoint not advanced to ${watermark} so the next startup refetches these rows.`);
     }
     if (renumberedVouchers.length > 0 && pullPersisted) cloudSyncFinishVoucherRenumber(renumberedVouchers);
+    if (heldChanges.length > 0 && pullPersisted) cloudSyncRefreshManifestForHolds(heldChanges, false);
     cloudSyncPruneNewVoucherLedger(renumberedVouchers.length > 0 && !pullPersisted
       ? renumberedVouchers.map(({ oldId }) => `v_${oldId}`)
       : []);
     cloudSyncNotifyRenumberedVouchers(renumberedVouchers);
+    cloudSyncNotifyHeldChanges(heldChanges);
 
     updateCloudSyncBadge(true, "Mây: Đã kết nối", "#10b981");
     cloudSyncSetWriteReady("Cloud đã sẵn sàng.");

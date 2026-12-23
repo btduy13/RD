@@ -14,6 +14,7 @@ function readSource(relativePath) {
 function createBaseSandbox(partners) {
   const domReadyCallbacks = [];
   const sandbox = {
+    currentUser: { role: 'accountant' },
     console,
     Date,
     JSON,
@@ -226,6 +227,7 @@ function testSalesDescriptionPreviewDoesNotResolveOrCreate() {
   const knownPartner = { id: 'KH01', name: 'Khách hàng hiện có', type: 'retail' };
   const domReadyCallbacks = [];
   const sandbox = {
+    currentUser: { role: 'accountant' },
     console,
     Date,
     JSON,

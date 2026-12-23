@@ -51,6 +51,7 @@ async function main() {
   console.log('[app-shell-smoke] startup settled');
 
   const quotationConversionResult = await win.webContents.executeJavaScript(`(async () => {
+    window.currentUser = { username: 'smoke', name: 'Smoke', role: 'accountant' }; // chưa đăng nhập thì không ghi được; bước đăng nhập thật ở dưới thay người dùng này
     const previousVouchers = state.vouchers;
     const originalSave = window.saveStateAndSyncVoucher;
     let finishSave;
@@ -436,8 +437,10 @@ async function main() {
 
     const toastEvents = [];
     showToast = (message, type) => toastEvents.push({ message, type });
+    const smokeUser = window.currentUser;
+    window.currentUser = { ...smokeUser, role: 'admin' }; // chỉ quản trị viên được lưu cấu hình cloud
     document.getElementById('setting-cloud-enabled').checked = true;
-    document.getElementById('setting-cloud-supabase-url').value = 'https://example.supabase.co/';
+    document.getElementById('setting-cloud-supabase-url').value = 'https://saved.supabase.co/';
     document.getElementById('setting-cloud-supabase-key').value = 'anon-test-key';
     window.initCloudSync = async () => false;
     const failedConfigSaveResult = await saveCloudConfig({ preventDefault() {} });
@@ -454,6 +457,7 @@ async function main() {
     await saveCloudConfig({ preventDefault() {} });
 
     closeCloudSyncModal();
+    window.currentUser = smokeUser;
 
     const printerCalls = [];
     window.electronAPI = {
@@ -568,7 +572,7 @@ async function main() {
     result: false,
     busy: false,
     submitDisabled: false,
-    normalizedUrl: 'https://example.supabase.co',
+    normalizedUrl: 'https://saved.supabase.co',
     toastTypes: ['danger']
   }, 'a saved config must not report success when connection initialization fails');
   assert.deepEqual(result.printerUiState, {
@@ -657,6 +661,7 @@ async function main() {
       overlayHidden: getComputedStyle(document.getElementById('login-overlay')).display === 'none'
     };
   })()`, true);
+  console.log('[app-shell-smoke] login', JSON.stringify(debtLoginResult));
   assert.deepEqual(debtLoginResult, { cloudActive: false, loggedIn: true, overlayHidden: true },
     'debt UI test uses normal login in the offline disposable profile');
 

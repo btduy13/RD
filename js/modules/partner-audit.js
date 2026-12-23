@@ -129,6 +129,7 @@ async function mergeDuplicatePartner(sourceId, targetId) {
   if (!partnerAuditCanWrite()) return;
   const issue = computePartnerAuditIssues().duplicates.find(d => String(d.sourceId) === String(sourceId) && String(d.targetId) === String(targetId));
   if (!issue) { showToast("Cặp đối tác này không còn trùng.", "info"); return; }
+  if (typeof partnerTouchesLockedPeriod === "function" && partnerTouchesLockedPeriod(sourceId) && !(await confirmLockedPartnerEdit())) return;
   const ok = typeof showConfirmModal === "function" ? await showConfirmModal({
     title: "Gộp đối tác trùng tên",
     message: `Gộp "${sourceId}" (${issue.sourceVouchers} chứng từ) vào "${targetId}" (${issue.targetVouchers} chứng từ)? Chứng từ và số dư đầu kỳ chuyển sang "${targetId}", mã "${sourceId}" bị xóa.`,

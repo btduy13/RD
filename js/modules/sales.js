@@ -130,12 +130,12 @@ function buildSalesTableRowHtml(v) {
     ? escapeHtmlText(getPartnerNameForVoucher(v))
     : `<span style="color:var(--color-danger); font-weight:700;" title="Mã đối tác trên đơn không còn tồn tại trong danh mục">⚠ Chưa khớp: ${escapeHtmlText(v.partnerId || "thiếu mã đối tác")}</span>`;
   return `
-      <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
+      <tr class="clickable-row" data-type="voucher" data-subtype="${escapeHtmlText(v.type)}" data-id="${escapeHtmlAttr(v.id)}">
         <td style="text-align: center;">
           <input type="checkbox" class="sale-checkbox" value="${escapeHtmlAttr(v.id)}" onchange="updateBatchSalesUI()">
         </td>
         <td class="font-numeric" style="color: var(--color-success); font-weight:700;">${escapeHtmlText(v.id)}</td>
-        <td>${formattedDate}</td>
+        <td>${escapeHtmlText(formattedDate)}</td>
         <td><span style="font-weight:600;">${partnerLabel}</span></td>
         <td class="cell-clip" title="${escapeHtmlText(v.description || "")}">${escapeHtmlText(v.description || "")}</td>
         <td><span class="badge ${v.paymentMethod === '131' ? 'badge-danger' : 'badge-success'}">${v.paymentMethod === '131' ? 'Công nợ (131)' : v.paymentMethod === '111' ? 'Tiền mặt (111)' : 'Ngân hàng (112)'}</span></td>
@@ -618,6 +618,8 @@ async function handleSalesSubmit(e) {
     _sessionId: clientSessionId
   };
 
+  if (window.blockLockedPeriodEdit?.(newVoucher, editingSalesId && state.vouchers.find(v => v.id === editingSalesId))) return; // ngày trên form có thể đổi trong lúc chờ cấp số
+
   if (editingSalesId) {
     const idx = state.vouchers.findIndex(v => v.id === editingSalesId);
     if (idx !== -1) {
@@ -1065,12 +1067,12 @@ function renderSalesReturnTable() {
   tbody.innerHTML = displayedReturns.map(v => {
     const formattedDate = v.date ? v.date.split("-").reverse().join("/") : "";
     return `
-      <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
+      <tr class="clickable-row" data-type="voucher" data-subtype="${escapeHtmlText(v.type)}" data-id="${escapeHtmlAttr(v.id)}">
         <td style="text-align: center;">
           <input type="checkbox" class="sales-return-checkbox" value="${escapeHtmlAttr(v.id)}" onchange="updateBatchSalesReturnsUI()">
         </td>
         <td class="font-numeric" style="color: var(--color-success); font-weight:700;">${escapeHtmlText(v.id)}</td>
-        <td>${formattedDate}</td>
+        <td>${escapeHtmlText(formattedDate)}</td>
         <td><span style="font-weight:600;">${escapeHtmlText(getPartnerNameForVoucher(v))}</span></td>
         <td class="cell-clip" title="${escapeHtmlText(v.description || "")}">${escapeHtmlText(v.description || "")}</td>
         <td><span class="badge ${v.paymentMethod === '131' ? 'badge-danger' : 'badge-success'}">${v.paymentMethod === '131' ? 'Công nợ (131)' : v.paymentMethod === '111' ? 'Tiền mặt (111)' : 'Ngân hàng (112)'}</span></td>
@@ -1324,6 +1326,8 @@ async function handleSalesReturnSubmit(e) {
     _updatedAt: Date.now(),
     _sessionId: clientSessionId
   };
+
+  if (window.blockLockedPeriodEdit?.(newVoucher, editingSalesReturnId && state.vouchers.find(v => v.id === editingSalesReturnId))) return; // ngày trên form có thể đổi trong lúc chờ cấp số
 
   const isEdit = !!editingSalesReturnId;
   if (editingSalesReturnId) {
@@ -1782,12 +1786,12 @@ function renderQuotationTable() {
   tbody.innerHTML = displayedQuotations.map(v => {
     const formattedDate = v.date ? v.date.split("-").reverse().join("/") : "";
     return `
-      <tr class="clickable-row" data-type="voucher" data-subtype="${v.type}" data-id="${escapeHtmlAttr(v.id)}">
+      <tr class="clickable-row" data-type="voucher" data-subtype="${escapeHtmlText(v.type)}" data-id="${escapeHtmlAttr(v.id)}">
         <td style="text-align: center;">
           <input type="checkbox" class="quotation-checkbox" value="${escapeHtmlAttr(v.id)}" onchange="updateBatchQuotationsUI()">
         </td>
         <td class="font-numeric" style="color: var(--color-success); font-weight:700;">${escapeHtmlText(v.id)}</td>
-        <td>${formattedDate}</td>
+        <td>${escapeHtmlText(formattedDate)}</td>
         <td><span style="font-weight:600;">${escapeHtmlText(getPartnerNameForVoucher(v))}</span></td>
         <td class="cell-clip" title="${escapeHtmlText(v.description || "")}">${escapeHtmlText(v.description || "")}</td>
         <td><span class="badge ${v.paymentMethod === '131' ? 'badge-danger' : 'badge-success'}">${v.paymentMethod === '131' ? 'Công nợ (131)' : v.paymentMethod === '111' ? 'Tiền mặt (111)' : 'Ngân hàng (112)'}</span></td>
@@ -2147,6 +2151,7 @@ function copyQuotationVoucher(id) {
 const quotationConversionsInProgress = new Set();
 
 window.convertQuotationToOrder = async function(id) {
+  if (window.assertCanWriteRole?.() === false) return;
   const quotationId = String(id || "");
   const quotationExists = state.vouchers.find(v => String(v.id) === quotationId && v.type === "sales_quotation");
   if (!quotationExists) {
@@ -2204,6 +2209,7 @@ window.convertQuotationToOrder = async function(id) {
     qIdx = state.vouchers.findIndex(v => String(v.id) === quotationId && v.type === "sales_quotation");
     if (qIdx === -1) throw new Error("Báo giá không còn tồn tại hoặc đã được chuyển trên máy khác.");
     const quotation = state.vouchers[qIdx];
+    if (window.blockLockedPeriodEdit?.({ ...quotation, type: "sales" })) throw new Error("Kỳ kế toán vừa được khóa sổ.");
     quotationBeforeConversion = quotation;
     quotationIndexBeforeConversion = qIdx;
 
@@ -2875,6 +2881,7 @@ function recalculateTemplateTotals() {
 
 function handleTemplateSubmit(event) {
   event.preventDefault();
+  if (window.assertCanWriteRole?.() === false) return;
   
   const oldFilename = document.getElementById("template-old-filename").value;
   let filename = document.getElementById("template-filename").value.trim();

@@ -43,6 +43,8 @@ pub const METADATA_KEYS: &[&str] = &[
     "writtenOffDebts",
     "lockedThrough",
     "lockedThroughInfo",
+    "lockHolds",
+    "accountVault",
     "schemaVersion",
 ];
 

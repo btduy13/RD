@@ -52,6 +52,23 @@ test("blockLockedPeriodEdit: chặn khi bản mới HOẶC bản cũ (sửa dờ
   assert.strictEqual(c.blockLockedPeriodEdit(null, [{ type: "sales", date: "2026-08-01" }, { type: "sales", date: "2026-05-01" }]), true);
 });
 
+test("khóa sổ về từ cloud đúng lúc form chờ cấp số: phiếu không được ghi vào sổ", async () => {
+  const c = context("TT99", []);
+  load(c, "js/modules/provisions.js");
+  asUser(c, "accountant");
+  const fields = { "gj-date": "2026-06-15", "gj-desc": "Phân bổ", "gj-id": "PKT1" };
+  c.document.getElementById = id => (id in fields ? { value: fields[id] } : null);
+  c.document.querySelectorAll = () => [{ querySelector: sel => ({ value: { ".gj-debit": "642", ".gj-credit": "242", ".gj-amount": "1.000", ".gj-desc": "" }[sel] }) }];
+  Object.assign(c, { beginVoucherSubmit: () => true, setVoucherFormStatus() {}, endVoucherSubmit() {}, finishVoucherSubmit() {}, closeModal() {}, clientSessionId: "s", saveStateAndSyncVoucher: async () => true });
+  let asked = 0;
+  c.ensureCloudSafeVoucherIdForSave = c.getCloudSafeVoucherId = async () => { asked++; c.state.lockedThrough = "2026-06-30"; return `PKT${asked}`; };
+  const open = async fn => { c.state.lockedThrough = ""; await fn(); assert.deepStrictEqual(plain(c.state.vouchers), []); };
+  await open(() => c.handleGeneralJournalSubmit({ preventDefault() {} }));
+  await open(() => c.upsertTaxVoucher({ type: "general_journal", date: "2026-06-15", amount: 1, entries: [] }, () => false, "PKT"));
+  await open(() => c.saveProvisionVoucher({ type: "general_journal", date: "2026-06-15", amount: 1, entries: [] }, null));
+  assert.strictEqual(asked, 3, "cả ba đều đi qua bước chờ cấp số");
+});
+
 test("deleteVoucher từ chối chứng từ trong kỳ khóa trước khi hỏi xác nhận; recalc vẫn ghi sổ lại kỳ khóa", async () => {
   const vouchers = [{ id: "BH1", type: "sales", date: "2026-03-01", partnerId: "KH1", paymentMethod: "131", taxRate: 8, items: [item(1000, 8)], isManual: true }];
   const c = context("TT99", vouchers, { lockedThrough: "2026-06-30" });
@@ -193,6 +210,342 @@ test("thuế suất mặc định: chưa chọn phương pháp giữ 0%; khấu 
   assert.strictEqual(c.getZeroVatSaleWarning([item(1, 8), item(1, "KCT")], kt), "");
   assert.strictEqual(c.getZeroVatSaleWarning([item(1, 0)], { taxSettings: { vatMethod: "truc_tiep" } }), "");
   assert.strictEqual(c.getZeroVatSaleWarning([{ amount: 1 }], kt), "", "legacy line without own rate is not flagged");
+});
+
+// ---- Các đường ghi từng lách được khóa sổ ----
+const LOCK = { lockedThrough: "2026-06-30" };
+// Ô nhập giả: mỗi id một phần tử, gán .value tự do.
+function formDocument(c, values = {}) {
+  const els = {};
+  c.document.getElementById = id => els[id] || (els[id] = {
+    value: values[id] ?? "", checked: false, style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    addEventListener() {}, setAttribute() {}, removeAttribute() {}, querySelector: () => null, querySelectorAll: () => [], reset() {}, focus() {}, appendChild() {}
+  });
+  c.getComputedStyle = () => ({ display: "block" });
+  return els;
+}
+const asUser = (c, role, answer = true) => {
+  c.currentUser = { role };
+  c.asked = 0;
+  c.showConfirmModal = async () => { c.asked++; return answer; };
+};
+// Thư viện dùng chung của app, nạp bản thật; giữ showToast giả để đọc thông báo.
+function loadShared(c) {
+  ["js/core/utils-core.js", "js/utils.js", "js/core/product-identity.js", "js/core/product-case-dedupe.js", "js/core/partner-identity.js", "js/core/partner-merge.js", "js/core/sync-core.js", "js/excel-integration.js"].forEach(f => load(c, f));
+  c.showToast = (message, type) => c.toasts.push({ message, type });
+  c.initExcelIntegration = () => {};
+}
+const snap = c => JSON.stringify({ v: c.state.vouchers, p: c.state.partners, pr: c.state.products, o: c.state.partnerOpeningBalances, i: c.state.initialBalances, b: c.state.payrolls });
+
+test("đã khóa sổ: chứng từ không có ngày hoặc ngày sai định dạng coi như thuộc kỳ khóa", () => {
+  const c = context("TT99", []);
+  const st = { lockedThrough: "2026-06-30" };
+  ["", undefined, null, " ", "31/12/2026", "abc"].forEach(date => assert.strictEqual(c.isVoucherInLockedPeriod(st, { type: "receipt", date }), true, String(date)));
+  assert.strictEqual(c.isVoucherInLockedPeriod(st, { type: "receipt", date: "2026-07-01T08:00:00Z" }), false);
+  assert.strictEqual(c.isVoucherInLockedPeriod(st, { type: "sales_quotation", date: "" }), false);
+  assert.strictEqual(c.isVoucherInLockedPeriod({ lockedThrough: "" }, { type: "receipt", date: "" }), false);
+  c.state.lockedThrough = "2026-06-30";
+  assert.strictEqual(c.blockLockedPeriodEdit({ type: "receipt", date: "" }), true);
+  assert.match(c.toasts.pop().message, /chưa có ngày hợp lệ/);
+});
+
+test("sửa nợ còn lại của đơn thuộc kỳ khóa bị chặn; đơn kỳ mở vẫn sửa được", async () => {
+  const sale = (id, date) => ({ id, type: "sales", date, partnerId: "KH1", paymentMethod: "131", taxRate: 0, items: [item(1000, 0)], isManual: true });
+  const c = context("TT99", [sale("BH1", "2026-03-01"), sale("BH2", "2026-07-05")], LOCK);
+  Object.assign(c, { matchAdvancedQuery: () => true, ensureRemainingDebt() {}, openModal() {}, closeModal() {}, escapeHtmlAttr: s => s, XLSX: null });
+  load(c, "js/core/debts-core.js"); load(c, "js/modules/debts.js");
+  c.renderDashboardDebts = c.filterDebts = c.refreshOpenPartnerLedgerModal = () => {};
+  asUser(c, "accountant");
+  const els = formDocument(c, { "edit-debt-target-id": "BH1", "edit-debt-type": "voucher", "edit-debt-voucher-value": "0" });
+  await c.handleEditDebtSubmit({ preventDefault() {} });
+  assert.strictEqual(c.state.vouchers[0].debtAdjustment, undefined);
+  assert.match(c.toasts.pop().message, /khóa đến ngày/);
+  els["edit-debt-target-id"].value = "BH2";
+  await c.handleEditDebtSubmit({ preventDefault() {} });
+  assert.strictEqual(c.state.vouchers[1].remainingDebt, 0);
+});
+
+test("cộng lại số dư đầu kỳ 131/331 khi đã khóa sổ: chỉ quản trị viên", async () => {
+  const c = context("TT99", [], { ...LOCK, initialBalances: { 131: { name: "131", type: "debit", balance: 5 } }, partnerOpeningBalances: { KH1: { debit: 900, credit: 0 } } });
+  Object.assign(c, { escapeHtmlAttr: s => s, XLSX: null, filterDebts() {} });
+  load(c, "js/core/debts-core.js"); load(c, "js/modules/debts.js");
+  c.filterDebts = () => {};
+  asUser(c, "accountant");
+  await c.resyncPartnerOpeningTotals();
+  assert.strictEqual(c.state.initialBalances["131"].balance, 5);
+  assert.match(c.toasts.pop().message, /chỉ quản trị viên/);
+  asUser(c, "admin");
+  await c.resyncPartnerOpeningTotals();
+  assert.strictEqual(c.state.initialBalances["131"].balance, 900);
+});
+
+test("bảng lương đã ghi sổ trong kỳ khóa: Lưu và Khóa/Mở khóa không đổi được số liệu", async () => {
+  const voucher = { id: "BL-2026-05", type: "payroll", date: "2026-05-31", items: [], entries: [{ debit: "642", credit: "334", amount: 100 }], isManual: true };
+  const c = context("TT99", [voucher], { ...LOCK, employees: [], payrolls: [{ id: "2026-05", period: "2026-05", payDate: "2026-05-31", locked: false, voucherId: "BL-2026-05", lines: [{ employeeId: "NV1", gross: 100, allowancesTaxFree: 0 }] }] });
+  Object.assign(c, { escapeHtmlText: String, computePayrollLine: (st, l) => ({ ...l }), buildPayrollEntries: p => [{ debit: "642", credit: "334", amount: p.lines[0].gross }], saveStateAndSyncVoucher: async () => true });
+  load(c, "js/modules/payroll.js");
+  c.renderPayrollTab = () => {};
+  vm.runInContext('payrollUi.period = "2026-05"', c);
+  asUser(c, "accountant");
+  formDocument(c, { "pr-paydate": "2026-05-31", "pr-gross-0": "999", "pr-allow-0": "0" });
+  const before = snap(c);
+  await c.savePayroll(false);
+  assert.strictEqual(snap(c), before, "savePayroll");
+  c.togglePayrollLock();
+  assert.strictEqual(snap(c), before, "togglePayrollLock");
+  // Chuyển ngày trả sang kỳ mở cũng là sửa chứng từ kỳ khóa.
+  c.document.getElementById("pr-paydate").value = "2026-07-05";
+  await c.savePayroll(true);
+  assert.strictEqual(snap(c), before, "đổi ngày trả");
+  c.state.lockedThrough = "";
+  await c.savePayroll(false);
+  assert.strictEqual(c.state.payrolls[0].lines[0].gross, 999);
+});
+
+function partnerContext(extra = {}) {
+  const sale = (id, date, partnerId) => ({ id, type: "sales", date, partnerId, partnerName: "x", paymentMethod: "131", taxRate: 0, items: [item(1000, 0)], isManual: true });
+  const c = context("TT99", [sale("BH1", "2026-03-01", "KL1"), sale("BH2", "2026-07-05", "KL2")], {
+    ...LOCK, partners: [{ id: "KL1", name: "Anh Ba", type: "retail" }, { id: "KL2", name: "Anh Tư", type: "retail" }, { id: "KL3", name: "Anh Ba", type: "retail" }, { id: "DN1", name: "Cty", type: "enterprise" }],
+    ...extra
+  });
+  Object.assign(c, { trackDeletedIds() {}, closeModal() {}, initExcelIntegration() {}, touchEntityUpdatedAt(v) { v._updatedAt = Date.now(); }, escapeHtmlAttr: String, escapeHtmlText: String });
+  loadShared(c); load(c, "js/modules/partners.js"); load(c, "js/modules/partner-audit.js");
+  c.filterPartners = () => {};
+  return c;
+}
+const partnerForm = (c, index, id, type, name) => formDocument(c, { "edit-partner-index": index, "partner-id": id, "partner-edit-type-select": type, "partner-name": name });
+
+test("đổi mã đối tác có chứng từ kỳ khóa: kế toán bị chặn, quản trị viên xác nhận; đối tác chỉ có kỳ mở thì đổi được", async () => {
+  const c = partnerContext();
+  asUser(c, "accountant");
+  partnerForm(c, "KL1", "KL9", "retail", "Anh Ba");
+  const before = snap(c);
+  await c.handlePartnerSubmit({ preventDefault() {} });
+  assert.strictEqual(snap(c), before);
+  assert.match(c.toasts.pop().message, /chỉ quản trị viên/);
+  asUser(c, "admin", false);
+  await c.handlePartnerSubmit({ preventDefault() {} });
+  assert.strictEqual(c.asked, 1);
+  assert.strictEqual(snap(c), before, "quản trị viên bấm Hủy");
+  asUser(c, "admin");
+  await c.handlePartnerSubmit({ preventDefault() {} });
+  assert.strictEqual(c.state.vouchers[0].partnerId, "KL9");
+  asUser(c, "accountant");
+  partnerForm(c, "KL2", "KL8", "retail", "Anh Tư");
+  await c.handlePartnerSubmit({ preventDefault() {} });
+  assert.strictEqual(c.state.vouchers[1].partnerId, "KL8");
+});
+
+test("đổi loại đối tác có số dư đầu kỳ khi đã khóa sổ cần quản trị viên; sửa số điện thoại thì không", async () => {
+  const c = partnerContext({ partnerOpeningBalances: { KL3: { debit: 500, credit: 0 } } });
+  asUser(c, "accountant");
+  partnerForm(c, "KL3", "KL3", "supplier", "Anh Ba");
+  await c.handlePartnerSubmit({ preventDefault() {} });
+  assert.strictEqual(c.state.partners.find(p => p.id === "KL3").type, "retail");
+  partnerForm(c, "KL3", "KL3", "retail", "Anh Ba");
+  c.document.getElementById("partner-phone").value = "0900";
+  await c.handlePartnerSubmit({ preventDefault() {} });
+  assert.strictEqual(c.state.partners.find(p => p.id === "KL3").phone, "0900");
+});
+
+test("gán khách lẻ vào công trình và gộp đối tác: có số liệu kỳ khóa thì kế toán bị chặn", async () => {
+  const c = partnerContext();
+  asUser(c, "accountant");
+  formDocument(c, { "assign-partner-id": "KL1", "assign-parent-search": "DN1", "assign-new-id": "CT1" });
+  const before = snap(c);
+  await c.handleAssignToProjectSubmit({ preventDefault() {} });
+  assert.strictEqual(snap(c), before, "gán công trình");
+  c.computePartnerAuditIssues = () => ({ duplicates: [{ sourceId: "KL1", targetId: "KL3", sourceVouchers: 1, targetVouchers: 0 }] });
+  await c.mergeDuplicatePartner("KL1", "KL3");
+  assert.strictEqual(snap(c), before, "gộp đối tác");
+  asUser(c, "admin");
+  await c.handleAssignToProjectSubmit({ preventDefault() {} });
+  assert.strictEqual(c.state.vouchers[0].partnerId, "CT1");
+});
+
+test("xóa sản phẩm còn tồn đầu kỳ khi đã khóa sổ: kế toán bị chặn (đơn lẻ và hàng loạt)", async () => {
+  const c = context("TT99", [], { ...LOCK, products: [{ id: "P1", name: "Ống", initialStock: 10, initialCost: 100 }, { id: "P0", name: "Trống", initialStock: 0, initialCost: 0 }] });
+  Object.assign(c, { trackDeletedIds() {}, escapeHtmlAttr: String, escapeHtmlText: String, saveStateAndSyncVoucher: async () => true, setTimeout: fn => fn(), resetBatchSelectionUI() {} });
+  loadShared(c); load(c, "js/modules/inventory.js");
+  asUser(c, "accountant");
+  await c.deleteProduct("P1");
+  c.document.querySelectorAll = () => [{ value: "P1", checked: true }];
+  await c.batchDeleteProducts();
+  assert.deepStrictEqual(plain(c.state.products.map(p => p.id)), ["P1", "P0"]);
+  await c.deleteProduct("P0");
+  assert.deepStrictEqual(plain(c.state.products.map(p => p.id)), ["P1"], "không có tồn đầu kỳ thì xóa được");
+  asUser(c, "admin");
+  await c.deleteProduct("P1");
+  assert.strictEqual(c.state.products.length, 0);
+});
+
+async function importRows(c, rows, type) {
+  c.XLSX = { read: () => ({ SheetNames: ["s"], Sheets: { s: {} } }), utils: { sheet_to_json: () => rows } };
+  let done;
+  c.FileReader = class { readAsArrayBuffer() { done = this.onload({ target: { result: new ArrayBuffer(8) } }); } };
+  c.parseExcelFile({ name: "x.xlsx" }, type);
+  await done;
+}
+const productRow = (id, stock, value) => [id, `Hàng ${id}`, "Vật tư", "", "Cái", 0, "", "1561", "632", "51111", "", stock, value];
+
+test("nạp Excel sản phẩm khi đã khóa sổ: đổi tồn/giá đầu kỳ cần quản trị viên, không nạp dở dang", async () => {
+  const make = () => {
+    const c = context("TT99", [], LOCK);
+    Object.assign(c, { filterInventory() {}, renderInventory() {} });
+    loadShared(c);
+    return c;
+  };
+  const head = [["Mã", "Tên", "Tính chất", "Nhóm", "ĐVT", "Tối thiểu", "Kho", "TK", "GV", "DT", "Ngừng", "Tồn", "Giá trị"], ["Mã"]];
+  let c = make();
+  asUser(c, "accountant");
+  const before = snap(c);
+  await importRows(c, [...head, productRow("P9", 0, 0), productRow("P1", 7, 7000)], "products");
+  assert.strictEqual(snap(c), before);
+  assert.match(c.toasts.map(t => t.message).join("\n"), /chỉ quản trị viên/);
+  await importRows(c, [...head, productRow("P1", 1000, 100000), productRow("P8", 0, 0)], "products");
+  assert.ok(c.state.products.some(p => p.id === "P8"), "không đổi tồn đầu kỳ thì nạp được");
+  c = make();
+  asUser(c, "admin");
+  await importRows(c, [...head, productRow("P1", 7, 7000)], "products");
+  assert.strictEqual(c.asked, 1);
+  assert.strictEqual(c.state.products[0].initialStock, 7);
+});
+
+test("khôi phục mã hàng đã xóa có tồn đầu kỳ khi đã khóa sổ: cần quản trị viên", async () => {
+  const c = context("TT99", [], LOCK);
+  loadShared(c); load(c, "js/modules/book-fixes.js");
+  c.bfMissingProductPlan = () => ({ restore: [{ key: "a", id: "A", record: { id: "A", name: "A", initialStock: 2, initialCost: 50 } }], waiting: [], cased: [] });
+  asUser(c, "accountant");
+  await c.applyMissingProductRepair([]);
+  assert.strictEqual(c.state.products.length, 1);
+  assert.match(c.toasts.pop().message, /chỉ quản trị viên/);
+});
+
+test("nạp Excel đối tác không đổi được vai trò khách/NCC của đối tác có số liệu kỳ khóa", async () => {
+  const c = partnerContext();
+  asUser(c, "accountant");
+  assert.strictEqual(c.importedPartnerType({ id: "KL1", type: "retail" }, "supplier"), "retail", "có chứng từ kỳ khóa");
+  assert.strictEqual(c.importedPartnerType({ id: "KL2", type: "retail" }, "supplier"), "supplier", "chỉ có kỳ mở");
+  assert.strictEqual(c.importedPartnerType({ id: "DN1", type: "enterprise" }, "retail"), "enterprise", "giữ loại chi tiết");
+});
+
+// Ngày trên form đổi trong lúc chờ cấp số chứng từ: bản sắp lưu phải được kiểm lại.
+["sales:handleSalesSubmit", "sales:handleSalesReturnSubmit", "purchase:handlePurchaseSubmit", "purchase:handlePurchaseReturnSubmit"].forEach(spec => {
+  const [file, fn] = spec.split(":");
+  test(`${fn}: kiểm lại khóa sổ trên chứng từ đã dựng, ngay trước khi ghi`, () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", `js/modules/${file}.js`), "utf8");
+    const body = src.slice(src.indexOf(`function ${fn}(`)).split(/\n\}\r?\n/)[0];
+    const built = body.indexOf("const newVoucher = {"), check = body.indexOf("blockLockedPeriodEdit?.(newVoucher", built);
+    const write = Math.min(...["state.vouchers[idx] = newVoucher", "state.vouchers.push(newVoucher)"].map(x => body.indexOf(x, built)).filter(i => i > 0));
+    assert.ok(built > 0 && check > built && check < write);
+    assert.ok(!/await /.test(body.slice(check, write)), "không có await giữa kiểm tra và ghi");
+  });
+});
+
+test("đồng bộ: quyết định khóa sổ mới hơn luôn thắng, kể cả khi máy trạm cũ ghi metadata sau", () => {
+  const core = require("../js/core/sync-core.js");
+  const at = h => ({ by: "admin", at: `2026-07-01T0${h}:00:00.000Z` });
+  const st = (lockedThrough, info, ts) => ({ vouchers: [], partners: [], products: [], lockedThrough, lockedThroughInfo: info, _lastModified: ts });
+  const merge = (a, b, base = null) => core.cloudSyncMergeMetadata(a, b, base);
+  const stale = st("", at(1), 900), fresh = st("2026-06-30", at(5), 100);
+  assert.strictEqual(merge(stale, fresh).lockedThrough, "2026-06-30");
+  assert.strictEqual(merge(fresh, stale).lockedThrough, "2026-06-30");
+  assert.strictEqual(merge(fresh, stale).lockedThroughInfo.at, at(5).at);
+  assert.strictEqual(merge(st("2026-06-30", at(5), 900), st("", at(8), 100)).lockedThrough, "", "mở khóa mới hơn cũng thắng");
+  assert.strictEqual(merge(st(undefined, undefined, 900), fresh).lockedThrough, "2026-06-30", "máy chưa từng có khóa");
+});
+
+const lockedSale = (id, productId, partnerId = "KH1") => ({ id, type: "sales", date: "2026-03-01", partnerId, paymentMethod: "131", taxRate: 0, items: [{ ...item(5000, 0, 2), productId }], isManual: true });
+const costOf = (c, id) => c.state.vouchers.find(v => v.id === id).entries.filter(e => String(e.debit).startsWith("632")).reduce((n, e) => n + e.amount, 0);
+
+test("nạp Excel sản phẩm không đổi được giá vốn kỳ khóa qua giá mua cuối; mã mới đã có trên chứng từ kỳ khóa cần quản trị viên", async () => {
+  const c = context("TT99", [lockedSale("BH1", "P5"), lockedSale("BH2", "P6")], { ...LOCK, products: [{ id: "P5", name: "Co", initialStock: 0, initialCost: 0, lastPurchasePrice: 500 }] });
+  Object.assign(c, { filterInventory() {}, renderInventory() {} });
+  loadShared(c);
+  asUser(c, "accountant");
+  assert.strictEqual(costOf(c, "BH1"), 1000);
+  const head = [["Mã", "Tên"], ["Mã"]];
+  await importRows(c, [...head, productRow("P5", 0, 0)], "products");
+  assert.strictEqual(c.state.products[0].name, "Hàng P5", "dòng vẫn được nạp");
+  assert.strictEqual(costOf(c, "BH1"), 1000);
+  await importRows(c, [...head, productRow("P6", 0, 0)], "products");
+  assert.strictEqual(c.state.products.length, 1);
+});
+
+test("khôi phục mã không có tồn đầu kỳ nhưng nằm trên chứng từ kỳ khóa: cần quản trị viên", async () => {
+  const make = () => {
+    const c = context("TT99", [lockedSale("BH1", "A")], LOCK);
+    loadShared(c); load(c, "js/modules/book-fixes.js");
+    c.saveStateAndSyncVoucher = async () => true;
+    c.bfMissingProductPlan = () => ({ restore: [{ key: c.ProductCaseDedupe.productIdKey("A"), id: "A", ids: ["A"], record: { id: "A", name: "A", initialStock: 0, initialCost: 0, lastPurchasePrice: 500 } }], waiting: [], cased: [] });
+    return c;
+  };
+  let c = make();
+  asUser(c, "accountant");
+  await c.applyMissingProductRepair([]);
+  assert.strictEqual(c.state.products.length, 1);
+  c = make();
+  asUser(c, "admin");
+  // Máy khác khôi phục cùng mã trong lúc hộp thoại đang mở: không tạo bản ghi thứ hai.
+  c.showConfirmModal = async () => { if (!c.state.products.some(p => p.id === "A")) c.state.products.push({ id: "A", name: "từ cloud", initialStock: 0, initialCost: 0 }); return true; };
+  await c.applyMissingProductRepair([]);
+  assert.strictEqual(c.state.products.filter(p => p.id === "A").length, 1);
+});
+
+test("đổi mã đối tác: chứng từ kỳ khóa ghi mã khác hoa/thường vẫn được tính", async () => {
+  const c = partnerContext();
+  c.state.vouchers[0].partnerId = "kl1";
+  asUser(c, "accountant");
+  partnerForm(c, "KL1", "KL9", "retail", "Anh Ba");
+  await c.handlePartnerSubmit({ preventDefault() {} });
+  assert.ok(c.state.partners.some(p => p.id === "KL1"));
+});
+
+test("đổi loại trong cùng vai trò khách không cần quản trị viên và không cộng lại 131/331", async () => {
+  const c = partnerContext({ initialBalances: { 131: { name: "131", type: "debit", balance: 5 } }, partnerOpeningBalances: { KL3: { debit: 500, credit: 0 } } });
+  asUser(c, "accountant");
+  partnerForm(c, "KL3", "KL3", "enterprise", "Anh Ba");
+  await c.handlePartnerSubmit({ preventDefault() {} });
+  assert.strictEqual(c.state.partners.find(p => p.id === "KL3").type, "enterprise");
+  assert.strictEqual(c.state.initialBalances["131"].balance, 5);
+});
+
+test("nạp Excel đối tác: giữ vai trò khi có số liệu kỳ khóa; chuẩn hóa mã chữ hoa mang theo chứng từ và số dư", async () => {
+  const c = partnerContext({ partnerOpeningBalances: { abc: { debit: 900, credit: 0 } } });
+  c.state.partners.push({ id: "abc", name: "Cũ", type: "retail" });
+  c.state.vouchers[1].partnerId = "abc";
+  asUser(c, "accountant");
+  const row = (id, name, group) => { const r = [id, name, "", "", "", "", ""]; return r.map(x => x === "" ? group : x); };
+  await importRows(c, [[], [], row("KL1", "Anh Ba", "NCC"), row("ABC", "Mới", "NCC")], "partners");
+  assert.strictEqual(c.state.partners.find(p => p.id === "KL1").type, "retail");
+  assert.match(c.toasts.map(t => t.message).join("\n"), /giữ nguyên vai trò/);
+  assert.strictEqual(c.state.partners.find(p => p.id === "ABC").name, "Mới");
+  assert.strictEqual((c.state.partnerOpeningBalances.ABC || {}).debit, 900);
+  assert.strictEqual(c.state.vouchers[1].partnerId, "ABC");
+});
+
+test("đồng bộ: khóa sổ trên máy mới hơn trên cloud thì phải đẩy lại", () => {
+  const { cloudSyncLockNeedsPush } = require("../js/core/sync-core.js");
+  const st = (lockedThrough, at) => ({ lockedThrough, lockedThroughInfo: at && { at } });
+  const old = "2026-07-01T01:00:00.000Z", now = "2026-07-01T05:00:00.000Z";
+  assert.strictEqual(cloudSyncLockNeedsPush(st("2026-06-30", now), st("", old)), true);
+  assert.strictEqual(cloudSyncLockNeedsPush(st("2026-06-30", now), st("", null)), true);
+  assert.strictEqual(cloudSyncLockNeedsPush(st("2026-06-30", now), st("2026-06-30", now)), false);
+  assert.strictEqual(cloudSyncLockNeedsPush({}, {}), false);
+  const src = fs.readFileSync(path.join(__dirname, "..", "js/cloud-sync.js"), "utf8");
+  assert.match(src, /if \(cloudSyncLockNeedsPush\(merged, cloudSnapshot\)\) \{\s*pushPending = true;/);
+});
+
+test("khóa/mở khóa sổ luôn có mốc mới hơn lần trước, kể cả khi đồng hồ máy chạy chậm", async () => {
+  const future = new Date(Date.now() + 86400000).toISOString();
+  const c = context("TT99", [], { ...LOCK, lockedThroughInfo: { by: "x", at: future } });
+  c.addEventListener = () => {};
+  load(c, "js/modules/settings.js");
+  c.renderTaxLockSettings = () => {};
+  asUser(c, "admin");
+  await c.savePeriodLock(true);
+  assert.strictEqual(c.state.lockedThrough, "");
+  assert.ok(Date.parse(c.state.lockedThroughInfo.at) > Date.parse(future));
 });
 
 (async () => {

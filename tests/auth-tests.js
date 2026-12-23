@@ -26,6 +26,7 @@ function loadAuth(users) {
   ctx.saveState = () => { ctx.saves++; };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "modules", "auth.js"), "utf8"), ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "modules", "account-vault.js"), "utf8"), ctx);
   const login = async (username, password) => {
     el("login-username").value = username;
     el("login-password").value = password;
@@ -94,7 +95,7 @@ function loadAuth(users) {
   }
 
   {
-    // Khôi phục dữ liệu (importData) thay state bằng bản cũ: migrateAuthUsers chạy ngay, không cần khởi động lại.
+    // State bản cũ: migrateAuthUsers chạy ngay, không cần khởi động lại.
     const { ctx, el, login } = loadAuth([{ username: "admin", name: "A", role: "admin", password: "x" }]);
     ctx.state = { users: [{ username: "kho", name: "K", role: "accountant" }] };
     assert.strictEqual(ctx.migrateAuthUsers(), true);
@@ -103,6 +104,55 @@ function loadAuth(users) {
     ctx.state = { users: [] };
     ctx.migrateAuthUsers();
     assert.strictEqual(ctx.state.users[0].username, "admin", "restore without accounts gets the default admin");
+  }
+
+  {
+    // Xuất / nhập JSON: chỉ quản trị viên; tài khoản (hash mật khẩu) không ra file và không bị file thay thế.
+    const fs = require("fs"), path = require("path"), vm = require("vm");
+    const read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+    const src = read("js/modules/settings.js");
+    const code = src.slice(src.indexOf("function isAdminForDataFile"), src.indexOf("// Sao lưu thủ công")) +
+      src.slice(src.indexOf("function importData"), src.indexOf("let lastSyncedCloudTs"));
+    const users = [{ username: "admin", role: "admin", passwordHash: "pbkdf2$SECRET" }];
+    const run = role => {
+      const out = { href: null, toasts: [], saved: 0, logged: [] };
+      const ctx = {
+        console, encodeURIComponent, getLocalDateString: () => "2026-12-17",
+        state: { companyName: "RD", products: [], vouchers: [{ id: "OLD" }], users },
+        document: { createElement: () => ({ setAttribute(k, v) { if (k === "href") out.href = v; }, click() {}, remove() {} }), body: { appendChild() {} } },
+        showToast: (m, t) => out.toasts.push(t), saveState() { out.saved++; }, updateCompanyUI() {}, recalculateAccounting() {},
+        logUserAction: a => out.logged.push(a),
+        FileReader: class { readAsText(text) { this.onload({ target: { result: text } }); } }
+      };
+      ctx.window = ctx;
+      if (role) ctx.currentUser = { username: role, role };
+      vm.createContext(ctx);
+      vm.runInContext(code, ctx);
+      return { ctx, out };
+    };
+    const file = JSON.stringify({ companyName: "RD", products: [], vouchers: [{ id: "NEW" }], users: [{ username: "evil", role: "admin", password: "x" }] });
+    for (const role of [null, "viewer", "accountant"]) {
+      const { ctx, out } = run(role);
+      ctx.exportData();
+      assert.strictEqual(out.href, null, `${role}: export refused`);
+      ctx.importData({ target: { files: [file] } });
+      assert.strictEqual(ctx.state.vouchers[0].id, "OLD", `${role}: import refused`);
+      assert.strictEqual(out.saved, 0);
+      assert.deepStrictEqual(out.toasts, ["danger", "danger"]);
+    }
+    const { ctx, out } = run("admin");
+    ctx.exportData();
+    const exported = decodeURIComponent(out.href);
+    assert.ok(exported.includes('"OLD"'));
+    assert.ok(!exported.includes("SECRET") && !exported.includes('"users"'), "accounts stay out of the export");
+    assert.strictEqual(ctx.state.users, users, "export leaves the live accounts alone");
+    ctx.importData({ target: { files: [file] } });
+    assert.strictEqual(ctx.state.vouchers[0].id, "NEW");
+    assert.strictEqual(ctx.state.users, users, "import keeps this station's accounts");
+    assert.strictEqual(out.logged.length, 2, "both actions are in the activity log");
+    const html = read("index.html");
+    assert.match(html, /data-role-required="admin" onclick="exportData\(\)"/);
+    assert.match(html, /data-role-required="admin" onclick="document\.getElementById\('import-file'\)\.click\(\)"/);
   }
 
   console.log("auth tests passed");

@@ -21,7 +21,7 @@ function getPartnerTypeBadgeHtml(type) {
     supplier: 'background-color: #1d4ed8; color: white;'
   };
   const style = styles[type] || '';
-  return `<span class="badge" style="${style}">${getPartnerTypeLabel(type)}</span>`;
+  return `<span class="badge" style="${style}">${escapeHtmlText(getPartnerTypeLabel(type))}</span>`;
 }
 
 const PARTNER_TABLE_ICONS = {
@@ -357,6 +357,7 @@ function openQuickAddPartnerModal(type = "retail") {
 
 function handleQuickAddPartnerSubmit(e) {
   e.preventDefault();
+  if (window.assertCanWriteRole?.() === false) return;
 
   const modal = document.getElementById("modal-quick-add-partner");
   if (modal && (modal.style.display === "none" || window.getComputedStyle(modal).display === "none")) {
@@ -422,7 +423,7 @@ function handleQuickAddPartnerSubmit(e) {
           const parent = state.partners.find(parent => parent.id === p.parentId);
           if (parent) parentInfo = ` - Thuộc: ${parent.name}`;
         }
-        return `<option value="${escapeHtmlText(`${p.name} (${p.id})`)}">[${typeLabel}${escapeHtmlText(parentInfo)}]</option>`;
+        return `<option value="${escapeHtmlText(`${p.name} (${p.id})`)}">[${escapeHtmlText(typeLabel)}${escapeHtmlText(parentInfo)}]</option>`;
       }).join("");
     }
 
@@ -940,6 +941,7 @@ function openEditPartnerModal(id, options = {}) {
 }
 
 function clonePartner(id) {
+  if (window.assertCanWriteRole?.() === false) return null;
   const source = state.partners.find(item => item.id === id);
   if (!source) {
     showToast("Không tìm thấy khách hàng để sao chép!", "danger");
@@ -1006,8 +1008,9 @@ window.generateAssignProjectId = function() {
   showToast("Đã sinh mã công trình!", "success");
 };
 
-function handleAssignToProjectSubmit(e) {
+async function handleAssignToProjectSubmit(e) {
   e.preventDefault();
+  if (window.assertCanWriteRole?.() === false) return;
 
   const modal = document.getElementById("modal-assign-to-project");
   if (modal && (modal.style.display === "none" || window.getComputedStyle(modal).display === "none")) {
@@ -1020,6 +1023,9 @@ function handleAssignToProjectSubmit(e) {
     showToast("Đối tác không hợp lệ hoặc đã được gán!", "danger");
     return;
   }
+
+  // Hỏi trước khi kiểm tra mã và DN mẹ: dữ liệu có thể đổi trong lúc hộp thoại mở.
+  if (typeof partnerTouchesLockedPeriod === "function" && partnerTouchesLockedPeriod(p.id) && !(await confirmLockedPartnerEdit())) return;
 
   const parentInputVal = document.getElementById("assign-parent-search").value.trim();
   const parentP = resolveEnterpriseParent(parentInputVal);
@@ -1045,14 +1051,14 @@ function handleAssignToProjectSubmit(e) {
   }
 
   state.partners[idx] = {
-    ...p,
+    ...state.partners[idx],
     id: newId,
     type: "project",
     parentId: parentP.id
   };
   stampPartnerSyncFields(state.partners[idx]);
   if (typeof invalidatePartnerCache === "function") invalidatePartnerCache();
-  if (p.type !== "project" && typeof syncPartnerOpeningAccounts === "function") syncPartnerOpeningAccounts();
+  if (p.type !== "project" && !state.lockedThrough && typeof syncPartnerOpeningAccounts === "function") syncPartnerOpeningAccounts();
 
   saveState();
   initExcelIntegration();
@@ -1061,8 +1067,9 @@ function handleAssignToProjectSubmit(e) {
   showToast(`Đã gán "${p.name}" vào công trình thuộc "${parentP.name}"!`, "success");
 }
 
-function handlePartnerSubmit(e) {
+async function handlePartnerSubmit(e) {
   e.preventDefault();
+  if (window.assertCanWriteRole?.() === false) return;
 
   const modal = document.getElementById("modal-add-partner");
   if (modal && (modal.style.display === "none" || window.getComputedStyle(modal).display === "none")) {
@@ -1151,6 +1158,13 @@ function handlePartnerSubmit(e) {
   }
 
   if (editIndex !== "-1") {
+    const current = state.partners.find(p => String(p.id) === String(editIndex));
+    // Sổ chỉ phân biệt khách/NCC; đổi loại cùng vai trò hay chuẩn hóa chữ hoa không đổi số liệu nên không cần xác nhận.
+    const roleChanged = !!current && (current.type === "supplier") !== (type === "supplier");
+    const identityChanged = !!current && (roleChanged || normalizePartnerCode(idVal || editIndex) !== normalizePartnerCode(editIndex));
+    if (identityChanged && typeof partnerTouchesLockedPeriod === "function" && partnerTouchesLockedPeriod(editIndex)
+      && !(await confirmLockedPartnerEdit())) return;
+
     const idx = state.partners.findIndex(p => String(p.id) === String(editIndex));
     if (idx !== -1) {
       const pExist = state.partners[idx];
@@ -1185,7 +1199,7 @@ function handlePartnerSubmit(e) {
       state.partners[idx] = updatedPartner;
       if (typeof invalidatePartnerCache === "function") invalidatePartnerCache();
       // Số dư đầu kỳ 131/331 trên Sổ cái phụ thuộc loại đối tác
-      if (pExist.type !== type && typeof syncPartnerOpeningAccounts === "function") syncPartnerOpeningAccounts();
+      if (pExist.type !== type && (roleChanged || !state.lockedThrough) && typeof syncPartnerOpeningAccounts === "function") syncPartnerOpeningAccounts();
 
       const typeChanged = pExist.type !== type;
       if (typeChanged) {
@@ -1292,6 +1306,7 @@ async function deletePartner(id) {
 }
 
 function autoExtractPhonesAndCleanAddresses() {
+  if (window.assertCanWriteRole?.() === false) return 0;
   let count = 0;
   if (!state.partners) return 0;
 
@@ -1347,6 +1362,7 @@ function triggerAutoExtractPhones() {
 }
 
 function autoExtractPhonesFromNamesAndClean() {
+  if (window.assertCanWriteRole?.() === false) return 0;
   let count = 0;
   if (!state.partners) return 0;
 

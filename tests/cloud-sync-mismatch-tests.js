@@ -112,6 +112,65 @@ test("workspace secret is sent with every RPC only when configured", async () =>
   bCalls.forEach(c => assert.ok(!("p_workspace_secret" in c.p), c.name + " without a secret keeps the pre-v6 signature"));
 });
 
+test("accounts travel through the real pull and push as an encrypted vault, and a deletion survives a conflict", async () => {
+  const fs = require("fs"), path = require("path"), vm = require("vm");
+  const server = new FakeServer();
+  const signIn = st => {
+    Object.assign(st.sandbox, { crypto: require("crypto").webcrypto, TextEncoder, TextDecoder, btoa, atob, escapeHtmlText: String, showConfirmModal: async () => true });
+    st.sandbox.document.querySelectorAll = () => [];
+    ["saveState", "showToast"].forEach(name => { if (!st.sandbox[name]) st.sandbox[name] = () => {}; });
+    ["auth.js", "account-vault.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js/modules", f), "utf8"), st.sandbox));
+    st.run(`applyRolePermissions = () => {}; logoutUser = () => { window.currentUser = null; }; cloudSyncSettings.workspaceSecret = "mot-ma-bao-mat-dai"`);
+  };
+  const user = (username, password, role) => ({ username, name: username, role, password });
+  const A = makeStation("A", server, { ...META, users: [user("sep", "mk-may-A", "admin"), user("lan", "lan-may-A", "accountant")], _lastModified: Date.now() - 50000 });
+  signIn(A);
+  await A.startup();
+  A.run(`window.currentUser = state.users[0]`);
+  assert.strictEqual(await A.run(`shareAccountsToAllStations()`), true);
+  await A.push();
+  const onServer = JSON.stringify([...server.rows.values()]);
+  assert.ok(onServer.includes("accountVault"), "the vault reached the server");
+  assert.ok(!onServer.includes("pbkdf2") && !onServer.includes("lan-may-A"), "no hash or password on the server");
+
+  const B = makeStation("B", server, { users: [user("sep", "mk-may-B", "admin")] });
+  signIn(B);
+  await B.startup();
+  const opens = (st, name, pw) => st.run(`(async () => { const u = state.users.find(x => x.username === ${JSON.stringify(name)}); return !!u && verifyUserPassword(u, ${JSON.stringify(pw)}); })()`);
+  assert.strictEqual(await opens(B, "sep", "mk-may-A"), true, "B takes A's password");
+  assert.strictEqual(await opens(B, "sep", "mk-may-B"), false);
+
+  // Both stations edit accounts before either syncs.
+  await A.run(`(async () => { state.users = state.users.filter(u => u.username !== "lan"); await publishAccountChange({ username: "lan", removed: true }, ["life"]); state._lastModified = Date.now(); })()`);
+  await B.run(`(async () => { const passwordHash = await hashPassword("mk-doi-o-B"); await publishAccountChange(updateAccount("sep", { passwordHash }), ["password"]); state._lastModified = Date.now() + 5; })()`);
+  await A.push(); await B.push(); await A.pull({ reason: "poll" }); await A.push(); await B.pull({ reason: "poll" });
+  for (const st of [A, B]) {
+    assert.strictEqual(await opens(st, "sep", "mk-doi-o-B"), true, st.name + " has the new password");
+    assert.strictEqual(await opens(st, "lan", "lan-may-A"), false, st.name + " no longer has the deleted account");
+  }
+  const version = server.version;
+  await A.push(); await B.push(); await A.pull({ reason: "poll" }); await B.pull({ reason: "poll" });
+  assert.strictEqual(server.version, version, "no push loop once both agree");
+
+  // A 3.9.1 station writes the settings row without the vault it does not know.
+  const meta = server.rows.get("metadata");
+  const { accountVault, ...without } = meta.data;
+  await server.rpc("old", "rd_apply_sync_transaction", { p_workspace_id: "w", p_expected_sync_version: server.version, p_updated_by: "old",
+    p_rows: [{ id: "metadata", data: { ...without, address: "Dia chi moi", _lastModified: Date.now() + 10 }, last_modified: Date.now() + 10 }] });
+  assert.ok(!server.rows.get("metadata").data.accountVault, "precondition: the vault is gone from the cloud");
+  await A.pull({ reason: "poll" }); await A.push();
+  assert.ok(server.rows.get("metadata").data.accountVault, "a running station puts it back");
+  assert.strictEqual(server.rows.get("metadata").data.address, "Dia chi moi", "and keeps the other change");
+
+  // C was already up to date with the cloud on 3.9.1, so no delta will bring the vault.
+  const C = makeStation("C", server, { users: [user("sep", "mk-may-C", "admin")] });
+  await C.startup();
+  C.run(`delete state.accountVault; if (lastSyncState) delete lastSyncState.accountVault;`);
+  signIn(C);
+  await C.pull({ reason: "poll" });
+  assert.strictEqual(await opens(C, "sep", "mk-doi-o-B"), true, "an upgraded station fetches the accounts once");
+});
+
 test("with a workspace secret, a pre-v6 server (PGRST202) fails clearly instead of falling back to direct tables", async () => {
   const server = new FakeServer();
   const A = makeStation("A", server);

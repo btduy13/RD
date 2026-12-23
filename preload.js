@@ -5,6 +5,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Trả về phiên bản hiện tại từ package.json
   getLocalVersion: () => ipcRenderer.invoke('get-local-version'),
   getBootSessionId: () => ipcRenderer.invoke('get-boot-session-id'),
+  // Mã hóa / giải mã khóa cloud theo tài khoản Windows
+  protectText: (text) => ipcRenderer.invoke('protect-text', text),
+  unprotectText: (data) => ipcRenderer.invoke('unprotect-text', data),
   // Mở URL bên ngoài bằng trình duyệt mặc định
   openExternalUrl: (url) => ipcRenderer.invoke('open-external-url', url),
   // Kích hoạt tải và cài đặt cập nhật trực tiếp
