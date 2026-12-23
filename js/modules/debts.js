@@ -2106,11 +2106,21 @@ function exportDebtsToExcelDetailed() {
     // Gán chứng từ cho đối tác bằng cùng bộ phân giải mã với calculatePartnerDebts,
     // để chi tiết từng đối tác cộng đúng bằng dòng tổng hợp.
     const resolvePid = createVoucherPartnerResolver(state.partners);
-    const knownPartnerIds = new Set(state.partners.map(item => item.id));
+    const partnersById = new Map();
+    state.partners.forEach(item => { if (!partnersById.has(item.id)) partnersById.set(item.id, item); });
+    // Chia chứng từ theo đối tác một lần: quét lại toàn bộ sổ cho từng đối tác làm app đứng khoảng 17 giây trên sổ thật.
+    const vouchersByPartnerId = new Map();
+    const orphanVouchers = [];
+    state.vouchers.forEach(v => {
+      const pid = resolvePid(v);
+      if (!partnersById.has(pid)) { orphanVouchers.push(v); return; }
+      if (!vouchersByPartnerId.has(pid)) vouchersByPartnerId.set(pid, []);
+      vouchersByPartnerId.get(pid).push(v);
+    });
 
     calculatedDebts.forEach((d) => {
       const unmatched = isUnmatchedDebt(d);
-      const p = state.partners.find(item => item.id === d.id) || (unmatched ? d : null);
+      const p = partnersById.get(d.id) || (unmatched ? d : null);
       if (!p) return;
       const matchingIds = new Set(unmatched ? d.orphanPartnerIds : [p.id]);
 
@@ -2126,13 +2136,8 @@ function exportDebtsToExcelDetailed() {
       let debitSum = 0;
       let creditSum = 0;
 
-      state.vouchers.forEach(v => {
-        if (unmatched) {
-          if (knownPartnerIds.has(resolvePid(v)) || !matchingIds.has(v.partnerId || "")) return;
-          if (!isPartnerAuditVoucher(v)) return;
-        } else if (resolvePid(v) !== p.id) {
-          return;
-        }
+      (unmatched ? orphanVouchers : vouchersByPartnerId.get(p.id) || []).forEach(v => {
+        if (unmatched && (!matchingIds.has(v.partnerId || "") || !isPartnerAuditVoucher(v))) return;
         if (fromDate && v.date < fromDate) return;
         if (toDate && v.date > toDate) return;
         let debitAmount = 0;
@@ -3610,6 +3615,17 @@ window.toggleCompanyChildRows = function (globalIdx, trElement) {
 // =====================================================================
 // XUẤT EXCEL CÔNG TY — multi-sheet workbook
 // =====================================================================
+// Tên sheet hợp lệ và chưa dùng trong workbook. Excel không phân biệt hoa/thường, nên hai địa chỉ chỉ khác
+// hoa/thường vẫn là trùng tên và làm Excel báo file hỏng.
+function uniqueExcelSheetName(wb, preferred, fallback) {
+  const clean = value => String(value || '').replace(/[\/\\?*\[\]:]/g, ' ').trim().substring(0, 28).replace(/^['\s]+|['\s]+$/g, '');
+  const base = clean(preferred) || clean(fallback) || 'Sheet';
+  const used = new Set(wb.SheetNames.map(name => name.toLowerCase()));
+  let name = base;
+  for (let suffix = 2; used.has(name.toLowerCase()); suffix++) name = `${base.substring(0, 25)}_${suffix}`;
+  return name;
+}
+
 function exportCompanyToExcel(companyName, childPartnerIds) {
   if (typeof XLSX === 'undefined') { showToast('Thư viện SheetJS chưa được nạp!', 'danger'); return; }
   try {
@@ -3755,24 +3771,15 @@ function exportCompanyToExcel(companyName, childPartnerIds) {
 
     childPartners.forEach(cp => {
       const vList = (vouchersByPartner[cp.id] || []).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      if (vList.length === 0) return;
 
       const ws2 = {};
       const merges2 = [];
 
       // Sheet name: use address if available, fallback to name. Max 31 chars, sanitized.
-      let nameToUse = (cp.address && cp.address.trim()) ? cp.address.trim() : cp.name;
-      let sheetName = nameToUse
+      const nameToUse = (cp.address && cp.address.trim()) ? cp.address.trim() : String(cp.name || '');
+      const finalSheetName = uniqueExcelSheetName(wb, nameToUse
         .replace(/[\/\\?\*\[\]:]/g, ' ')
-        .replace(/\([^)]*(?:kh|kht|ncc|dt|t\d|\d{2}\/\d{2}|\d{4})[^)]*\)/gi, '')
-        .trim()
-        .substring(0, 28);
-      if (!sheetName) sheetName = cp.id.substring(0, 28);
-
-      // Ensure unique sheet name
-      let finalSheetName = sheetName;
-      let suffix = 2;
-      while (wb.SheetNames.includes(finalSheetName)) { finalSheetName = sheetName.substring(0, 25) + '_' + suffix++; }
+        .replace(/\([^)]*(?:kh|kht|ncc|dt|t\d|\d{2}\/\d{2}|\d{4})[^)]*\)/gi, ''), cp.id);
 
       // Title
       setCell(ws2, 0, 0, `${cp.name} — CHI TIẾT MẶT HÀNG${titlePeriod}`, 's', { font: fntT, alignment: cC });
@@ -3789,6 +3796,13 @@ function exportCompanyToExcel(companyName, childPartnerIds) {
       let r2 = hdrRow + 1;
       let rowIdx = 1;
       let grandTotal = 0;
+
+      // Công trình không phát sinh vẫn có sheet riêng: file phải đủ mọi mã mà màn hình liệt kê.
+      if (vList.length === 0) {
+        setCell(ws2, r2, 0, 'Không có chứng từ phát sinh trong kỳ. Số dư xem ở sheet Tổng hợp.', 's', { font: fntN, alignment: cL });
+        merges2.push({ s: { r: r2, c: 0 }, e: { r: r2, c: ncols2 - 1 } });
+        r2++;
+      }
 
       vList.forEach(v => {
         const items = v.items || [];

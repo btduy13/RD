@@ -609,6 +609,74 @@ function testCompanyDetailSheetTotalIsDebtMovement() {
   assert.equal(total[9], 0, "sale 990 (incl. VAT) − receipt 990; cash sale adds nothing");
 }
 
+// Bản live 3.9.1: công ty có 6 mã nhưng file chỉ có 3 sheet, vì công trình không có chứng từ trong kỳ bị bỏ qua.
+function loadDebtModuleWithXlsx() {
+  const ctx = loadDebtModule();
+  vm.runInContext(fs.readFileSync(path.join(repoRoot, "xlsx.full.min.js"), "utf8"), ctx);
+  const realXLSX = ctx.XLSX;
+  const written = [];
+  ctx.XLSX = { ...realXLSX, writeFile: workbook => { written.push(workbook); } };
+  ctx.getLocalDateString = () => "2026-09-04";
+  ctx.dateStrToSerial = value => Date.parse(value) / 86400000 + 25569;
+  ctx.getVoucherLineNetAmount = item => (Number(item.qty) || 0) * (Number(item.price) || 0);
+  return { ctx, realXLSX, written };
+}
+
+function testCompanyExportHasOneSheetPerListedProject() {
+  const { ctx, realXLSX, written } = loadDebtModuleWithXlsx();
+  ctx.state.partners = [
+    { id: "DN01", name: "Công ty 01", type: "enterprise", address: "Số 9" },
+    { id: "CT01", name: "Công trình 01", type: "project", parentId: "DN01", address: "Số 1" },
+    { id: "CT02", name: "Công trình 02", type: "project", parentId: "DN01", address: "Số 2" },
+    { id: "CT03", name: "Công trình 03", type: "project", parentId: "DN01" }
+  ];
+  ctx.state.partnerOpeningBalances = { CT02: { debit: 700, credit: 0 } };
+  ctx.state.vouchers = [
+    { id: "BH1", type: "sales", date: "2026-01-02", partnerId: "CT01", items: [{ productId: "SP1", qty: 1, price: 100 }],
+      entries: [{ debit: "131", credit: "511", amount: 100 }] }
+  ];
+  const group = ctx.buildCompanyGroupedList(ctx.calculatePartnerDebts())[0];
+  assert.equal(group.childIds.length, 4, "the screen lists four codes");
+  ctx.exportCompanyToExcel(group.displayName, group.childIds);
+  const wb = written[0];
+  assert.deepEqual([...wb.SheetNames], ["Tổng hợp", "Số 1", "Số 2", "Công trình 03", "Số 9"], "summary plus one sheet for every listed code");
+  const empty = realXLSX.utils.sheet_to_json(wb.Sheets["Số 2"], { header: 1 });
+  assert.ok(empty.some(r => String(r[0] || "").includes("Không có chứng từ")), "an idle project says so instead of disappearing");
+  assert.equal(empty.find(r => String(r[0] || "").startsWith("PHÁT SINH CÔNG NỢ"))[9], 0);
+  const summary = realXLSX.utils.sheet_to_json(wb.Sheets["Tổng hợp"], { header: 1 });
+  assert.equal(summary.find(r => r[1] === "Công trình 02")[8], 700, "the idle project keeps its balance in the summary");
+}
+
+// Excel coi "Số 1 Lê Lợi" và "SỐ 1 LÊ LỢI" là cùng một tên sheet và báo file hỏng.
+function testCompanySheetNamesAreUniqueForExcel() {
+  const { ctx, written } = loadDebtModuleWithXlsx();
+  const long = "Số 125 đường Nguyễn Thị Minh Khai nối dài";
+  const addresses = ["Số 1 Lê Lợi", "SỐ 1 LÊ LỢI", "số 1 lê lợi", "TỔNG HỢP", "'Hẻm 2'", long, long.toUpperCase()];
+  ctx.state.partners = addresses.map((address, i) => ({ id: `CT${i}`, name: `Công trình ${i}`, type: "project", address }));
+  ctx.exportCompanyToExcel("Công ty 01", ctx.state.partners.map(p => p.id));
+  const names = [...written[0].SheetNames];
+  assert.equal(names.length, addresses.length + 1);
+  assert.equal(new Set(names.map(n => n.toLowerCase())).size, names.length, `no names that differ only by case: ${names.join(" | ")}`);
+  names.forEach(n => assert.ok(n.length > 0 && n.length <= 31 && !/^'|'$/.test(n), `valid Excel sheet name: ${n}`));
+}
+
+// Sổ thật có khoảng 9.500 đối tác và 10.000 chứng từ: quét lại mọi chứng từ cho từng đối tác làm app đứng khoảng 17 giây.
+function testDetailedExportReadsEachVoucherOnce() {
+  const { ctx, written } = loadDebtModuleWithXlsx();
+  ctx.state.partners = Array.from({ length: 50 }, (_, i) => ({ id: `KH${i}`, name: `Khách ${i}`, type: "retail" }));
+  ctx.state.vouchers = Array.from({ length: 40 }, (_, i) => (
+    { id: `BH${i}`, type: "sales", date: "2026-01-02", partnerId: `KH${i}`, entries: [{ debit: "131", credit: "511", amount: 10 }] }));
+  const createResolver = ctx.createVoucherPartnerResolver;
+  let calls = 0;
+  ctx.createVoucherPartnerResolver = partners => {
+    const resolve = createResolver(partners);
+    return v => { calls += 1; return resolve(v); };
+  };
+  ctx.exportDebtsToExcelDetailed();
+  assert.equal(written.length, 1);
+  assert.ok(calls <= 40, `each voucher is assigned once, not once per partner (${calls} lookups)`);
+}
+
 function testDualRoleLedgerShowsBothSidesLikeTheList() {
   const ctx = loadDebtModule();
   const partner = { id: "BOTH1", name: "Hai chiều", type: "supplier" };
@@ -914,6 +982,9 @@ async function runAll() {
   testLedgerMatchesListForUndatedAndBadAmounts();
   testDetailedExportResolvesPartnerLikeTheList();
   testCompanyDetailSheetTotalIsDebtMovement();
+  testCompanyExportHasOneSheetPerListedProject();
+  testCompanySheetNamesAreUniqueForExcel();
+  testDetailedExportReadsEachVoucherOnce();
   testDualRoleLedgerShowsBothSidesLikeTheList();
   testCompanyTabGroupsAndFilters();
   testResolverMatchesCodesIgnoringCase();

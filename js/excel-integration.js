@@ -1401,7 +1401,7 @@ function exportProductsToExcel() {
             rowData[13] = p.cogsAccount || "632";
             rowData[14] = p.revenueAccount || "51111";
             rowData[19] = p.initialCost !== undefined ? p.initialCost : (er[19] !== undefined ? safeParseFloat(er[19]) : 0);
-            rowData[20] = p.avgCost !== undefined ? p.avgCost : (er[20] !== undefined ? safeParseFloat(er[20]) : 0);
+            rowData[20] = safeParseFloat(p.lastPurchasePrice !== undefined ? p.lastPurchasePrice : er[20]); // Đơn giá mua gần nhất: nhập lại file đọc cột này
             rowData[21] = p.salePrice1 !== undefined ? p.salePrice1 : (er[21] !== undefined ? safeParseFloat(er[21]) : 0);
             rowData[30] = p.inactive ? 1 : (er[30] !== undefined ? safeParseFloat(er[30]) : 0);
             rowData[31] = p.stock !== undefined ? p.stock : (er[31] !== undefined ? safeParseFloat(er[31]) : 0);
@@ -3407,7 +3407,7 @@ function exportDataToExcelSample() {
         exportPartnersToExcel();
     }, 300);
     setTimeout(() => {
-        exportCashToExcel();
+        exportCashToExcel({ allCash: true });
     }, 600);
 }
 window.autoIntegrateSoChiTietMuaHangExcel = autoIntegrateSoChiTietMuaHangExcel;
