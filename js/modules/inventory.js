@@ -375,7 +375,10 @@ function exportStockLedgerToExcel() {
       return;
     }
     const prod = state.products.find(p => String(p.id) === String(prodId));
-    if (!prod) return;
+    if (!prod) {
+      showToast("Sản phẩm này không còn trong danh mục, không xuất được thẻ kho!", "warning");
+      return;
+    }
 
     const fromDate = document.getElementById("search-ledger-from") ? document.getElementById("search-ledger-from").value : "";
     const toDate = document.getElementById("search-ledger-to") ? document.getElementById("search-ledger-to").value : "";

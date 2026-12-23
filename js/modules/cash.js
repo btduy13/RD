@@ -321,14 +321,16 @@ function changeCashPage(p) {
   renderCashTable();
 }
 
-function filterCash() {
-  const query = document.getElementById("cash-search-input") ? document.getElementById("cash-search-input").value : "";
-  const filterType = document.getElementById("cash-type-filter") ? document.getElementById("cash-type-filter").value : "all";
-  const filterMethod = document.getElementById("cash-method-filter") ? document.getElementById("cash-method-filter").value : "all";
-  const fromDate = document.getElementById("search-cash-from") ? document.getElementById("search-cash-from").value : "";
-  const toDate = document.getElementById("search-cash-to") ? document.getElementById("search-cash-to").value : "";
+// Danh sách chứng từ quỹ theo bộ lọc của tab Quỹ tiền; ignoreFilters: mọi chứng từ quỹ.
+function buildCashList(ignoreFilters = false) {
+  const inputValue = (id, fallback) => !ignoreFilters && document.getElementById(id) ? document.getElementById(id).value : fallback;
+  const query = inputValue("cash-search-input", "");
+  const filterType = inputValue("cash-type-filter", "all");
+  const filterMethod = inputValue("cash-method-filter", "all");
+  const fromDate = inputValue("search-cash-from", "");
+  const toDate = inputValue("search-cash-to", "");
 
-  filteredCashList = state.vouchers.filter(v => {
+  const list = state.vouchers.filter(v => {
     const isCash = isNativeCashVoucher(v) || (v.type !== "sales_quotation" && v.type !== "purchase_order" && (isNativeCashVoucher(v) ? cashFundsOf(v).size > 0 : (Array.isArray(v.entries) && v.entries.some(e => e && (/^11[12]/.test(String(e.debit || "").trim()) || /^11[12]/.test(String(e.credit || "").trim()))))));
     if (!isCash) return false;
 
@@ -359,7 +361,7 @@ function filterCash() {
     return matchesQuery && matchesType && matchesMethod && matchesDate;
   });
 
-  filteredCashList.sort((a, b) => {
+  list.sort((a, b) => {
     const da = a.date || "";
     const db = b.date || "";
     if (da < db) return 1;
@@ -367,6 +369,11 @@ function filterCash() {
     return naturalCompare(b.id, a.id);
   });
 
+  return list;
+}
+
+function filterCash() {
+  filteredCashList = buildCashList();
   cashPage = 1;
   renderCashTable();
 }
@@ -918,21 +925,20 @@ async function handleGeneralJournalSubmit(e) {
   }
 }
 
-function exportCashToExcel() {
+// allCash: "Xuất dữ liệu hệ thống" lấy mọi chứng từ quỹ, không theo bộ lọc của tab Quỹ tiền.
+function exportCashToExcel({ allCash = false } = {}) {
   const fallbackHeaders = [
     ["DANH SÁCH THU, CHI TIỀN"],
     ["Ngày hạch toán", "Ngày chứng từ", "Số chứng từ", "Diễn giải", "Số tiền", "Đối tượng", "Lý do thu/chi", "Ngày ghi sổ quỹ", "Loại chứng từ", "Số chứng từ CUKCUK"]
   ];
 
-  const query = document.getElementById("cash-search-input") ? document.getElementById("cash-search-input").value.toLowerCase() : "";
-  const filterType = document.getElementById("cash-type-filter") ? document.getElementById("cash-type-filter").value : "all";
   const filterMethod = document.getElementById("cash-method-filter") ? document.getElementById("cash-method-filter").value : "all";
   const fromDate = document.getElementById("search-cash-from") ? document.getElementById("search-cash-from").value : "";
   const toDate = document.getElementById("search-cash-to") ? document.getElementById("search-cash-to").value : "";
 
-  // Xuất đúng danh sách đang hiện trên màn hình (filterCash): cùng bộ lọc, cùng thứ tự.
-  const filteredCash = Array.isArray(filteredCashList) ? filteredCashList.slice() : [];
-  const exportFund = filterMethod !== "all" ? filterMethod : undefined;
+  // Lập lại danh sách bằng bộ lọc của bảng: filteredCashList trống khi chưa mở tab Quỹ tiền và cũ khi vừa thêm phiếu.
+  const filteredCash = buildCashList(allCash);
+  const exportFund = !allCash && filterMethod !== "all" ? filterMethod : undefined;
 
   const cashMapper = (v, r) => {
     if (!v.excelRow) {
@@ -949,7 +955,7 @@ function exportCashToExcel() {
     r[2] = v.id;     // Số chứng từ
     r[3] = v.description;  // Diễn giải
     r[4] = isNativeCashVoucher(v) ? (v.amount || v.totalAmount || 0) : Math.max(dir.receipts, dir.payments);  // Số tiền (dòng mượn từ chứng từ khác: phần qua quỹ)
-    r[5] = v.partnerName || getPartnerNameForVoucher(v);  // Đối tượng
+    r[5] = getPartnerNameForVoucher(v);  // Đối tượng
     r[6] = v.description;  // Lý do thu/chi
     r[7] = v.date;   // Ngày ghi sổ quỹ
     r[8] = typeLabel;  // Loại chứng từ
@@ -957,7 +963,7 @@ function exportCashToExcel() {
   };
 
   let dateRangeSuffix = "";
-  if (fromDate || toDate) {
+  if (!allCash && (fromDate || toDate)) {
     dateRangeSuffix = `_tu_${fromDate || "truoc"}_den_${toDate || "sau"}`;
   }
 

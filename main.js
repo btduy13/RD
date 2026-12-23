@@ -15,6 +15,7 @@ const {
   sanitizePrinterList
 } = require('./js/core/printer-job');
 const { writeJsonBackup } = require('./js/core/backup-store');
+const { safeExcelFileName, saveExcelFile } = require('./js/core/excel-file-save');
 const browserStorageCarry = require('./js/core/browser-storage-carry');
 const { resolvePackagedExcelFile } = require('./js/core/platform-paths');
 const {
@@ -306,7 +307,7 @@ ipcMain.handle('open-backup-folder', async () => {
 // Lưu file Excel xuất từ renderer vào Downloads rồi mở bằng ứng dụng mặc định.
 ipcMain.handle('save-excel-and-open', async (event, filename, base64Data) => {
   try {
-    const safeName = path.basename(String(filename || 'export.xlsx')).replace(/[<>:"|?*\x00-\x1f]/g, '_');
+    const safeName = safeExcelFileName(filename);
     if (!safeName || !base64Data) {
       return { ok: false, error: 'Thiếu tên file hoặc dữ liệu Excel' };
     }
@@ -314,14 +315,14 @@ ipcMain.handle('save-excel-and-open', async (event, filename, base64Data) => {
     if (!/\.xlsx$/i.test(safeName)) {
       return { ok: false, error: 'Chỉ cho phép xuất file .xlsx' };
     }
-    const filePath = path.join(app.getPath('downloads'), safeName);
-    fs.writeFileSync(filePath, Buffer.from(String(base64Data), 'base64'));
+    const { filePath, fileName, renamed } = saveExcelFile(app.getPath('downloads'), safeName, Buffer.from(String(base64Data), 'base64'));
     const openError = await shell.openPath(filePath);
     if (openError) {
       console.error('[Excel] Lỗi mở file sau khi xuất:', openError);
-      return { ok: false, error: openError, filePath };
+      // File đã lưu xong, chỉ không mở được: không phải lỗi xuất, đừng để giao diện tải thêm bản nữa.
+      return { ok: true, filePath, fileName, renamed, openError };
     }
-    return { ok: true, filePath };
+    return { ok: true, filePath, fileName, renamed };
   } catch (err) {
     console.error('[Excel] Lỗi lưu/mở file Excel:', err);
     return { ok: false, error: err && err.message ? err.message : String(err) };

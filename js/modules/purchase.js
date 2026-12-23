@@ -155,12 +155,8 @@ function buildPurchaseTableRowHtml(v) {
     `;
 }
 
-function renderPurchaseTable() {
-  const tbody = document.getElementById("purchase-table-body");
-  if (!tbody) return;
-
-  let purchases = state.vouchers.filter(v => v.type === "purchase");
-
+// Bộ lọc của bảng (tìm kiếm, ngày, lọc cột). Xuất Excel gọi cùng hàm này để file có đúng các dòng trên màn hình.
+function applyPurchaseTableFilters(purchases) {
   // Advanced search filters
   const query = document.getElementById("search-purchase") ? document.getElementById("search-purchase").value : "";
   const fromDate = document.getElementById("search-purchase-from") ? document.getElementById("search-purchase-from").value : "";
@@ -226,6 +222,17 @@ function renderPurchaseTable() {
       )
     );
   }
+
+  return purchases;
+}
+
+function renderPurchaseTable() {
+  const tbody = document.getElementById("purchase-table-body");
+  if (!tbody) return;
+
+  let purchases = state.vouchers.filter(v => v.type === "purchase");
+
+  purchases = applyPurchaseTableFilters(purchases);
 
   // Sắp xếp số chứng từ giảm dần (to nhất lên trước)
   purchases.sort((a, b) => {
@@ -731,25 +738,19 @@ function exportPurchasesToExcel(detailed = true) {
   }
 
   let filteredPurchases = state.vouchers.filter(v => v.type === "purchase");
-  const query = document.getElementById("search-purchase") ? document.getElementById("search-purchase").value.toLowerCase() : "";
   const fromDate = document.getElementById("search-purchase-from") ? document.getElementById("search-purchase-from").value : "";
   const toDate = document.getElementById("search-purchase-to") ? document.getElementById("search-purchase-to").value : "";
 
-  if (query) filteredPurchases = filteredPurchases.filter(v =>
-    matchStr(v.id, query) ||
-    matchStr(v.partnerName, query) ||
-    matchStr(v.description, query)
-  );
-  if (fromDate) filteredPurchases = filteredPurchases.filter(v => v.date >= fromDate);
-  if (toDate) filteredPurchases = filteredPurchases.filter(v => v.date <= toDate);
+  filteredPurchases = applyPurchaseTableFilters(filteredPurchases);
   filteredPurchases.sort((a, b) => new Date(a.date) - new Date(b.date) || naturalCompare(a.id, b.id));
 
   try {
     const wb = XLSX.utils.book_new();
     const ws = {};
     const merges = [];
+    const productOf = createProductResolver(state.products);
 
-    const fromStr = fromDate ? formatDateDisplay(fromDate) : '01/01/' + new Date().getFullYear();
+    const fromStr = fromDate ? formatDateDisplay(fromDate) : 'đầu kỳ';
     const toStr = toDate ? formatDateDisplay(toDate) : formatDateDisplay(new Date());
 
     const thin = { style: "thin", color: { rgb: "BBBBBB" } };
@@ -833,7 +834,7 @@ function exportPurchasesToExcel(detailed = true) {
 
         if (v.items && v.items.length > 0) {
           v.items.forEach(item => {
-            const prod = (state.products || []).find(p => String(p.id) === String(item.productId));
+            const prod = productOf(item.productId);
             const qty = item.qty || 0;
             const price = item.price || 0;
             const grossAmt = getVoucherLineGrossAmount(item);
@@ -912,7 +913,7 @@ function exportPurchasesToExcel(detailed = true) {
         const taxAmt = v.taxAmount || 0;
         const totalAmt = v.totalAmount || 0;
         const grossAmt = totalAmt - taxAmt;
-        const partnerName = v.partnerName || getPartnerNameForVoucher(v);
+        const partnerName = getPartnerNameForVoucher(v) || v.partnerName || "";
 
         sc(rowIdx, 0,  dateStrToSerial(v.date), 'n', bs(cC), dateFmt);  // Ngày HT
         sc(rowIdx, 1,  dateStrToSerial(v.date), 'n', bs(cC), dateFmt);  // Ngày CT
@@ -1317,12 +1318,8 @@ function copyPurchaseOrderVoucher(id) {
   showToast(`Đã sao chép đơn hàng ${id} — kiểm tra rồi lưu`, "info");
 }
 
-function renderPurchaseOrderTable() {
-  const tbody = document.getElementById("purchase-order-table-body");
-  if (!tbody) return;
-
-  let orders = state.vouchers.filter(v => v.type === "purchase_order");
-
+// Bộ lọc của bảng (tìm kiếm, ngày, lọc cột). Xuất Excel gọi cùng hàm này để file có đúng các dòng trên màn hình.
+function applyPurchaseOrderTableFilters(orders) {
   // Advanced search filters
   const query = document.getElementById("search-purchase-order") ? document.getElementById("search-purchase-order").value : "";
   const fromDate = document.getElementById("search-purchase-order-from") ? document.getElementById("search-purchase-order-from").value : "";
@@ -1388,6 +1385,17 @@ function renderPurchaseOrderTable() {
       )
     );
   }
+
+  return orders;
+}
+
+function renderPurchaseOrderTable() {
+  const tbody = document.getElementById("purchase-order-table-body");
+  if (!tbody) return;
+
+  let orders = state.vouchers.filter(v => v.type === "purchase_order");
+
+  orders = applyPurchaseOrderTableFilters(orders);
 
   // Sắp xếp số đơn hàng giảm dần
   orders.sort((a, b) => {
@@ -1618,19 +1626,10 @@ function exportPurchaseOrdersToExcel() {
 
   let filteredOrders = state.vouchers.filter(v => v.type === "purchase_order");
 
-  const query = document.getElementById("search-purchase-order") ? document.getElementById("search-purchase-order").value.toLowerCase() : "";
   const fromDate = document.getElementById("search-purchase-order-from") ? document.getElementById("search-purchase-order-from").value : "";
   const toDate = document.getElementById("search-purchase-order-to") ? document.getElementById("search-purchase-order-to").value : "";
 
-  if (query) {
-    filteredOrders = filteredOrders.filter(v =>
-      matchStr(v.id, query) ||
-      matchStr(v.partnerName, query) ||
-      matchStr(v.description, query)
-    );
-  }
-  if (fromDate) filteredOrders = filteredOrders.filter(v => v.date >= fromDate);
-  if (toDate) filteredOrders = filteredOrders.filter(v => v.date <= toDate);
+  filteredOrders = applyPurchaseOrderTableFilters(filteredOrders);
   filteredOrders.sort((a, b) => new Date(a.date) - new Date(b.date) || naturalCompare(a.id, b.id));
 
   try {
@@ -1685,7 +1684,8 @@ function exportPurchaseOrdersToExcel() {
     });
 
     let rowIdx = 4;
-    let totalGross = 0;
+    let totalGross = 0, totalDiscount = 0;
+    const productOf = createProductResolver(state.products);
 
     filteredOrders.forEach((v, vIdx) => {
       const rowBg = vIdx % 2 === 0 ? null : altBg;
@@ -1694,9 +1694,9 @@ function exportPurchaseOrdersToExcel() {
 
       if (v.items && v.items.length > 0) {
         v.items.forEach(item => {
-          const prod = state.products ? state.products.find(p => String(p.id) === String(item.productId)) : null;
+          const prod = productOf(item.productId);
           const itemGross = (item.qty || 0) * (item.price || 0);
-          const discVal = itemGross * ((item.discount || 0) / 100);
+          const discVal = getVoucherLineDiscountAmount(item);
 
           setCell(ws, rowIdx, 0, dateStrToSerial(v.date), 'n', baseStyle(cCenter), dateFmt);
           setCell(ws, rowIdx, 1, dateStrToSerial(v.date), 'n', baseStyle(cCenter), dateFmt);
@@ -1722,6 +1722,7 @@ function exportPurchaseOrdersToExcel() {
           setCell(ws, rowIdx, 21, 0, 'n', numStyle(cRight), numFmt);
 
           totalGross += itemGross;
+          totalDiscount += discVal;
           rowIdx++;
         });
       } else {
@@ -1760,7 +1761,7 @@ function exportPurchaseOrdersToExcel() {
     setCell(ws, rowIdx, 0, "TỔNG CỘNG", 's', { font: fntBold, fill: totalBg, alignment: cLeft, border: border4 }, null);
     merges.push({ s: { r: rowIdx, c: 0 }, e: { r: rowIdx, c: 16 } });
     setCell(ws, rowIdx, 17, totalGross, 'n', totalStyle(cRight), numFmt);
-    setCell(ws, rowIdx, 18, 0, 'n', totalStyle(cRight), numFmt);
+    setCell(ws, rowIdx, 18, totalDiscount, 'n', totalStyle(cRight), numFmt);
     setCell(ws, rowIdx, 19, 0, 'n', totalStyle(cRight), "#,##0.##");
     setCell(ws, rowIdx, 20, 0, 'n', totalStyle(cRight), numFmt);
     setCell(ws, rowIdx, 21, 0, 'n', totalStyle(cRight), numFmt);
@@ -1796,12 +1797,8 @@ function exportPurchaseOrdersToExcel() {
 // ==========================================================================
 let purchaseReturnCurrentPage = 1;
 
-function renderPurchaseReturnTable() {
-  const tbody = document.getElementById("purchase-return-table-body");
-  if (!tbody) return;
-
-  let returns = state.vouchers.filter(v => v.type === "purchase_return");
-
+// Bộ lọc của bảng (tìm kiếm, ngày, lọc cột). Xuất Excel gọi cùng hàm này để file có đúng các dòng trên màn hình.
+function applyPurchaseReturnTableFilters(returns) {
   const query = document.getElementById("search-purchase-return") ? document.getElementById("search-purchase-return").value : "";
   const fromDate = document.getElementById("search-purchase-return-from") ? document.getElementById("search-purchase-return-from").value : "";
   const toDate = document.getElementById("search-purchase-return-to") ? document.getElementById("search-purchase-return-to").value : "";
@@ -1866,6 +1863,17 @@ function renderPurchaseReturnTable() {
       )
     );
   }
+
+  return returns;
+}
+
+function renderPurchaseReturnTable() {
+  const tbody = document.getElementById("purchase-return-table-body");
+  if (!tbody) return;
+
+  let returns = state.vouchers.filter(v => v.type === "purchase_return");
+
+  returns = applyPurchaseReturnTableFilters(returns);
 
   // Sắp xếp số chứng từ giảm dần (mới nhất lên trước)
   returns.sort((a, b) => {
@@ -2391,23 +2399,17 @@ function exportPurchaseReturnsToExcel() {
   }
 
   let filteredReturns = state.vouchers.filter(v => v.type === "purchase_return");
-  const query = document.getElementById("search-purchase-return") ? document.getElementById("search-purchase-return").value.toLowerCase() : "";
   const fromDate = document.getElementById("search-purchase-return-from") ? document.getElementById("search-purchase-return-from").value : "";
   const toDate = document.getElementById("search-purchase-return-to") ? document.getElementById("search-purchase-return-to").value : "";
 
-  if (query) filteredReturns = filteredReturns.filter(v =>
-    matchStr(v.id, query) ||
-    matchStr(v.partnerName, query) ||
-    matchStr(v.description, query)
-  );
-  if (fromDate) filteredReturns = filteredReturns.filter(v => v.date >= fromDate);
-  if (toDate) filteredReturns = filteredReturns.filter(v => v.date <= toDate);
+  filteredReturns = applyPurchaseReturnTableFilters(filteredReturns);
   filteredReturns.sort((a, b) => new Date(a.date) - new Date(b.date) || naturalCompare(a.id, b.id));
 
   try {
     const wb = XLSX.utils.book_new();
     const ws = {};
     const merges = [];
+    const productOf = createProductResolver(state.products);
     const today = formatDateDisplay(new Date());
     const NCOLS = 16;
 
@@ -2458,7 +2460,7 @@ function exportPurchaseReturnsToExcel() {
       const bs = al => ({ font: fntN, fill: bg, alignment: al, border: b4 });
       const ns = al => ({ font: fntN, fill: bg, alignment: al || cR, border: b4 });
       const partnerId = v.partnerId || "";
-      const partnerName = v.partnerName || getPartnerNameForVoucher(v);
+      const partnerName = getPartnerNameForVoucher(v) || v.partnerName || "";
       const desc = v.description || "";
 
       const writeRow = (productId, productName, unit, qty, price, grossAmt, ckAmt) => {
@@ -2484,7 +2486,7 @@ function exportPurchaseReturnsToExcel() {
 
       if (v.items && v.items.length > 0) {
         v.items.forEach(item => {
-          const prod = (state.products || []).find(p => String(p.id) === String(item.productId));
+          const prod = productOf(item.productId);
           const qty = item.qty || 0;
           const price = item.price || 0;
           const grossAmt = getVoucherLineGrossAmount(item);

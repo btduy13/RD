@@ -173,12 +173,8 @@ function buildSalesTableRowHtml(v) {
 }
 
 // 7. RENDER DỮ LIỆU PHÂN HỆ BÁN HÀNG (SALES)
-function renderSalesTable() {
-  const tbody = document.getElementById("sales-table-body");
-  if (!tbody) return;
-
-  let sales = state.vouchers.filter(v => v.type === "sales");
-
+// Bộ lọc của bảng (tìm kiếm, ngày, lọc cột). Xuất Excel gọi cùng hàm này để file có đúng các dòng trên màn hình.
+function applySalesTableFilters(sales) {
   // Advanced search filters
   const query = document.getElementById("search-sales") ? document.getElementById("search-sales").value : "";
   const fromDate = document.getElementById("search-sales-from") ? document.getElementById("search-sales-from").value : "";
@@ -256,6 +252,17 @@ function renderSalesTable() {
       )
     );
   }
+
+  return sales;
+}
+
+function renderSalesTable() {
+  const tbody = document.getElementById("sales-table-body");
+  if (!tbody) return;
+
+  let sales = state.vouchers.filter(v => v.type === "sales");
+
+  sales = applySalesTableFilters(sales);
 
   // Sắp xếp GIẢM DẦN theo ngày chứng từ (mới nhất lên trước), nếu cùng ngày thì sắp xếp theo số chứng từ giảm dần
   sales.sort((a, b) => {
@@ -899,12 +906,8 @@ function switchSalesSubTab(subTabId) {
 
 
 // renderSalesReturnTable
-function renderSalesReturnTable() {
-  const tbody = document.getElementById("sales-return-table-body");
-  if (!tbody) return;
-
-  let returns = state.vouchers.filter(v => v.type === "sales_return");
-
+// Bộ lọc của bảng (tìm kiếm, ngày, lọc cột). Xuất Excel gọi cùng hàm này để file có đúng các dòng trên màn hình.
+function applySalesReturnTableFilters(returns) {
   const query = document.getElementById("search-sales-return") ? document.getElementById("search-sales-return").value : "";
   const fromDate = document.getElementById("search-sales-return-from") ? document.getElementById("search-sales-return-from").value : "";
   const toDate = document.getElementById("search-sales-return-to") ? document.getElementById("search-sales-return-to").value : "";
@@ -969,6 +972,17 @@ function renderSalesReturnTable() {
       )
     );
   }
+
+  return returns;
+}
+
+function renderSalesReturnTable() {
+  const tbody = document.getElementById("sales-return-table-body");
+  if (!tbody) return;
+
+  let returns = state.vouchers.filter(v => v.type === "sales_return");
+
+  returns = applySalesReturnTableFilters(returns);
 
   // Sắp xếp số chứng từ giảm dần (mới nhất lên trước)
   returns.sort((a, b) => {
@@ -1511,17 +1525,10 @@ function exportSalesReturnsToExcel() {
   }
 
   let filteredReturns = state.vouchers.filter(v => v.type === "sales_return");
-  const query = document.getElementById("search-sales-return") ? document.getElementById("search-sales-return").value.toLowerCase() : "";
   const fromDate = document.getElementById("search-sales-return-from") ? document.getElementById("search-sales-return-from").value : "";
   const toDate = document.getElementById("search-sales-return-to") ? document.getElementById("search-sales-return-to").value : "";
 
-  if (query) filteredReturns = filteredReturns.filter(v =>
-    matchStr(v.id, query) ||
-    matchStr(v.partnerName, query) ||
-    matchStr(v.description, query)
-  );
-  if (fromDate) filteredReturns = filteredReturns.filter(v => v.date >= fromDate);
-  if (toDate) filteredReturns = filteredReturns.filter(v => v.date <= toDate);
+  filteredReturns = applySalesReturnTableFilters(filteredReturns);
   filteredReturns.sort((a, b) => new Date(a.date) - new Date(b.date) || naturalCompare(a.id, b.id));
 
   try {
@@ -1574,14 +1581,15 @@ function exportSalesReturnsToExcel() {
     headers.forEach((h, c) => sc(3, c, h, 's', { font: fntH, fill: hdrBg, alignment: cC, border: b4 }));
 
     let rowIdx = 4;
-    let totalQtyRet = 0, totalGrossRet = 0;
+    let totalQtyRet = 0, totalGrossRet = 0, totalDiscountRet = 0;
+    const productOf = createProductResolver(state.products);
 
     filteredReturns.forEach((v, vi) => {
       const bg = vi % 2 === 0 ? null : altBg;
       const bs = al => ({ font: fntN, fill: bg, alignment: al, border: b4 });
       const ns = al => ({ font: fntN, fill: bg, alignment: al || cR, border: b4 });
       const partnerId = v.partnerId || "";
-      const partnerName = v.partnerName || getPartnerNameForVoucher(v);
+      const partnerName = getPartnerNameForVoucher(v) || v.partnerName || "";
       const descCommon = v.description || "";
 
       const writeRow = (productId, productName, unit, qty, price, grossAmt, ckAmt) => {
@@ -1606,12 +1614,13 @@ function exportSalesReturnsToExcel() {
         sc(rowIdx, 18, 0, 'n', ns(cR), numFmt);           // GT giảm giá
         totalQtyRet += qty;
         totalGrossRet += grossAmt;
+        totalDiscountRet += ckAmt;
         rowIdx++;
       };
 
       if (v.items && v.items.length > 0) {
         v.items.forEach(item => {
-          const prod = (state.products || []).find(p => String(p.id) === String(item.productId));
+          const prod = productOf(item.productId);
           const qty = item.qty || 0;
           const price = item.price || 0;
           const grossAmt = getVoucherLineGrossAmount(item);
@@ -1631,7 +1640,7 @@ function exportSalesReturnsToExcel() {
     sc(rowIdx, 12, 0, 'n', ts(cR), "#,##0.##");
     sc(rowIdx, 13, 0, 'n', ts(cR), numFmt);
     sc(rowIdx, 14, 0, 'n', ts(cR), numFmt);
-    sc(rowIdx, 15, 0, 'n', ts(cR), numFmt);
+    sc(rowIdx, 15, totalDiscountRet, 'n', ts(cR), numFmt);
     sc(rowIdx, 16, totalQtyRet, 'n', ts(cR), "#,##0.##");
     sc(rowIdx, 17, totalGrossRet, 'n', ts(cR), numFmt);
     sc(rowIdx, 18, 0, 'n', ts(cR), numFmt);
@@ -1671,12 +1680,8 @@ function resetEditingQuotationId() {
 }
 
 // renderQuotationTable
-function renderQuotationTable() {
-  const tbody = document.getElementById("quotation-table-body");
-  if (!tbody) return;
-
-  let quotations = state.vouchers.filter(v => v.type === "sales_quotation");
-
+// Bộ lọc của bảng (tìm kiếm, ngày, lọc cột). Xuất Excel gọi cùng hàm này để file có đúng các dòng trên màn hình.
+function applyQuotationTableFilters(quotations) {
   // Advanced search filters
   const query = document.getElementById("search-quotation") ? document.getElementById("search-quotation").value : "";
   const fromDate = document.getElementById("search-quotation-from") ? document.getElementById("search-quotation-from").value : "";
@@ -1730,6 +1735,17 @@ function renderQuotationTable() {
   if (quotationColumnFilters.totalMax !== "") {
     quotations = quotations.filter(v => v.totalAmount <= parseFloat(quotationColumnFilters.totalMax));
   }
+
+  return quotations;
+}
+
+function renderQuotationTable() {
+  const tbody = document.getElementById("quotation-table-body");
+  if (!tbody) return;
+
+  let quotations = state.vouchers.filter(v => v.type === "sales_quotation");
+
+  quotations = applyQuotationTableFilters(quotations);
 
   // Sắp xếp GIẢM DẦN theo ngày chứng từ (mới nhất lên trước), nếu cùng ngày thì theo số chứng từ giảm dần
   quotations.sort((a, b) => {
@@ -2362,17 +2378,10 @@ function exportQuotationsToExcel() {
   }
   let filteredQuotations = state.vouchers.filter(v => v.type === "sales_quotation");
 
-  const query = document.getElementById("search-quotation") ? document.getElementById("search-quotation").value.toLowerCase() : "";
   const fromDate = document.getElementById("search-quotation-from") ? document.getElementById("search-quotation-from").value : "";
   const toDate = document.getElementById("search-quotation-to") ? document.getElementById("search-quotation-to").value : "";
 
-  if (query) filteredQuotations = filteredQuotations.filter(v =>
-    matchStr(v.id, query) ||
-    matchStr(v.partnerName, query) ||
-    matchStr(v.description, query)
-  );
-  if (fromDate) filteredQuotations = filteredQuotations.filter(v => v.date >= fromDate);
-  if (toDate) filteredQuotations = filteredQuotations.filter(v => v.date <= toDate);
+  filteredQuotations = applyQuotationTableFilters(filteredQuotations);
   filteredQuotations.sort((a, b) => new Date(a.date) - new Date(b.date) || naturalCompare(a.id, b.id));
 
   try {
@@ -2410,31 +2419,36 @@ function exportQuotationsToExcel() {
     sc(1, 0, `Từ ngày: ${fromDate ? formatDateDisplay(fromDate) : 'đầu kỳ'}   Đến ngày: ${toDate ? formatDateDisplay(toDate) : today}`, 's', { font: fntSub, alignment: cC });
     merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: 9 } });
 
-    const headers = ["Ngày báo giá", "Số báo giá", "Khách hàng", "Diễn giải", "Mã hàng", "Tên hàng", "ĐVT", "Số lượng", "Đơn giá", "Tổng thanh toán"];
+    const headers = ["Ngày báo giá", "Số báo giá", "Khách hàng", "Diễn giải", "Mã hàng", "Tên hàng", "ĐVT", "Số lượng", "Đơn giá", "Thành tiền (chưa CK, thuế)"];
     headers.forEach((h, c) => sc(2, c, h, 's', { font: fntH, fill: hdrBg, alignment: cC, border: border4 }));
 
     let rowIdx = 3;
     let totalAmt = 0;
+    const productOf = createProductResolver(state.products);
 
     filteredQuotations.forEach((v, idx) => {
       const bg = idx % 2 === 0 ? null : altBg;
       const bs = (al) => ({ font: fntN, fill: bg, alignment: al, border: border4 });
 
       const dateStr = v.date ? v.date.split("-").reverse().join("/") : "";
-      
-      v.items.forEach(item => {
-        const prod = state.products.find(p => String(p.id) === String(item.productId)) || { name: item.productId };
+      const partnerName = getPartnerNameForVoucher(v) || v.partnerName || "";
+
+      // Báo giá chưa có dòng hàng vẫn ra một dòng, vì màn hình có liệt kê nó.
+      const lines = Array.isArray(v.items) && v.items.length > 0 ? v.items : [null];
+      lines.forEach(line => {
+        const item = line || { productId: "", qty: 0, price: 0 };
+        const prod = productOf(item.productId) || { name: item.productId };
 
         sc(rowIdx, 0, dateStr, 's', bs(cC));
         sc(rowIdx, 1, v.id, 's', bs(cC));
-        sc(rowIdx, 2, v.partnerName, 's', bs(cL));
+        sc(rowIdx, 2, partnerName, 's', bs(cL));
         sc(rowIdx, 3, v.description, 's', bs(cL));
         sc(rowIdx, 4, item.productId, 's', bs(cC));
         sc(rowIdx, 5, prod.name, 's', bs(cL));
-        sc(rowIdx, 6, prod.unit || "Cái", 's', bs(cC));
+        sc(rowIdx, 6, line ? (prod.unit || "Cái") : "", 's', bs(cC));
         sc(rowIdx, 7, item.qty, 'n', bs(cR), "#,##0.0");
         sc(rowIdx, 8, item.price, 'n', bs(cR), numFmt);
-        const grossAmount = getVoucherLineGrossAmount(item);
+        const grossAmount = line ? getVoucherLineGrossAmount(item) : (Number(v.totalAmount) || 0) - (Number(v.taxAmount) || 0);
         sc(rowIdx, 9, grossAmount, 'n', bs(cR), numFmt);
 
         totalAmt += grossAmount;
@@ -3107,17 +3121,10 @@ function exportSalesToExcel(detailed = true) {
   }
   let filteredSales = state.vouchers.filter(v => v.type === "sales" || v.type === "sales_return");
 
-  const query = document.getElementById("search-sales") ? document.getElementById("search-sales").value.toLowerCase() : "";
   const fromDate = document.getElementById("search-sales-from") ? document.getElementById("search-sales-from").value : "";
   const toDate = document.getElementById("search-sales-to") ? document.getElementById("search-sales-to").value : "";
 
-  if (query) filteredSales = filteredSales.filter(v =>
-    matchStr(v.id, query) ||
-    matchStr(v.partnerName, query) ||
-    matchStr(v.description, query)
-  );
-  if (fromDate) filteredSales = filteredSales.filter(v => v.date >= fromDate);
-  if (toDate) filteredSales = filteredSales.filter(v => v.date <= toDate);
+  filteredSales = applySalesTableFilters(filteredSales);
   filteredSales.sort((a, b) => new Date(a.date) - new Date(b.date) || naturalCompare(a.id, b.id));
 
   try {
@@ -3183,13 +3190,14 @@ function exportSalesToExcel(detailed = true) {
       let rowIdx = 4;
       let totalQty = 0, totalGross = 0, totalCK = 0;
       let totalReturnQty = 0, totalReturnValue = 0;
+      const productOf = createProductResolver(state.products);
 
       filteredSales.forEach((v, vi) => {
         const bg = vi % 2 === 0 ? null : altBg;
         const bs = al => ({ font: fntN, fill: bg, alignment: al, border: b4 });
         const ns = al => ({ font: fntN, fill: bg, alignment: al || cR, border: b4 });
         const partnerId = v.partnerId || "";
-        const partnerName = v.partnerName || getPartnerNameForVoucher(v);
+        const partnerName = getPartnerNameForVoucher(v) || v.partnerName || "";
         const descCommon = v.description || "";
         const isReturn = v.type === "sales_return";
 
@@ -3211,12 +3219,13 @@ function exportSalesToExcel(detailed = true) {
             sc(rowIdx, 12, 0, 'n', ns(cR), "#,##0.##");  // SL bán
             sc(rowIdx, 13, price, 'n', ns(cR), numFmt);    // Đơn giá
             sc(rowIdx, 14, 0, 'n', ns(cR), numFmt);        // Doanh số bán
-            sc(rowIdx, 15, 0, 'n', ns(cR), numFmt);        // Chiết khấu
+            sc(rowIdx, 15, ckAmt, 'n', ns(cR), numFmt);    // Chiết khấu
             sc(rowIdx, 16, qty, 'n', ns(cR), "#,##0.##");  // SL trả lại
             sc(rowIdx, 17, grossAmt, 'n', ns(cR), numFmt);  // GT trả lại
             sc(rowIdx, 18, 0, 'n', ns(cR), numFmt);        // GT giảm giá
             totalReturnQty += qty;
             totalReturnValue += grossAmt;
+            totalCK += ckAmt;
           } else {
             sc(rowIdx, 12, qty, 'n', ns(cR), "#,##0.##");  // SL bán
             sc(rowIdx, 13, price, 'n', ns(cR), numFmt);    // Đơn giá
@@ -3234,11 +3243,11 @@ function exportSalesToExcel(detailed = true) {
 
         if (v.items && v.items.length > 0) {
           v.items.forEach(item => {
-            const prod = (state.products || []).find(p => String(p.id) === String(item.productId));
+            const prod = productOf(item.productId);
             const qty = item.qty || 0;
             const price = item.price || 0;
             const grossAmt = qty * price;
-            const ckAmt = grossAmt * ((item.discount || 0) / 100);
+            const ckAmt = getVoucherLineDiscountAmount(item);
             writeRow(
               item.productId || "",
               prod ? prod.name : (item.productName || item.productId || ""),
@@ -3321,7 +3330,7 @@ function exportSalesToExcel(detailed = true) {
         const taxAmt = (v.taxAmount || 0) * sign;
         const totalAmt = (v.totalAmount || 0) * sign;
         const grossAmt = totalAmt - taxAmt;
-        const partnerName = v.partnerName || getPartnerNameForVoucher(v);
+        const partnerName = getPartnerNameForVoucher(v) || v.partnerName || "";
 
         sc(rowIdx, 0,  dateStrToSerial(v.date), 'n', bs(cC), dateFmt);  // Ngày HT
         sc(rowIdx, 1,  dateStrToSerial(v.date), 'n', bs(cC), dateFmt);  // Ngày CT
