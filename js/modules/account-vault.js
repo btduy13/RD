@@ -124,6 +124,7 @@ const sameBook = (a, b) => (Number(a.resetAt) || 0) === (Number(b.resetAt) || 0)
 
 // Đưa danh sách trong vault vào máy này. Trả về true nếu có thay đổi.
 function applySharedAccounts(accounts) {
+  if (isCentralAccounts()) return false; // tài khoản lấy từ máy chủ, vault cũ không được ghi đè
   const next = accounts.filter(a => !a.removed && a.passwordHash).map(accountRecord);
   if (next.length === 0) return false;
   const before = state.users || [];
@@ -195,6 +196,7 @@ function publishAccountChange(account, groups) {
 function reconcileSharedAccounts(vaultBefore, cloudVault) {
   return accountVaultExclusive(async () => {
     const nothing = { changed: false, push: false };
+    if (isCentralAccounts()) return nothing;
     const secret = accountVaultSecret();
     if (!secret || !(vaultBefore || cloudVault || state.accountVault)) return nothing;
 
@@ -267,7 +269,7 @@ async function shareAccountsToAllStations() {
 
 // Máy vừa nâng cấp hoặc vừa đổi mã có thể đã bỏ qua dòng cài đặt chứa vault: tải toàn bộ một lần.
 function accountVaultNeedsFullPull() {
-  return !!accountVaultSecret() && !state.accountVault && localStorage.getItem(ACCOUNT_VAULT_CHECKED_KEY) !== "true";
+  return !isCentralAccounts() && !!accountVaultSecret() && !state.accountVault && localStorage.getItem(ACCOUNT_VAULT_CHECKED_KEY) !== "true";
 }
 
 function markAccountVaultChecked() {
