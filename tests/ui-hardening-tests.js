@@ -173,7 +173,9 @@ test("every user-facing function that saves data checks the role itself", () => 
     "propagatePartnerIdChange", "saveProvisionVoucher", "persistCloudSettings", "loadCloudSettings", "onWorkspaceSecretChanged", "recalculateAccounting",
     "autoIntegrateVouchersExcel", "autoIntegrateSalesExcel", "autoIntegrateSoChiTietBanHangExcel", "migrateAndCleanExistingExcelRows",
     "cleanNumericUnitProducts", "dedupeProductCatalogCase",
-    "applyLockHold"]); // chỉ decideLockHold gọi, sau khi kiểm quyền quản trị viên
+    "applyLockHold", // chỉ decideLockHold gọi, sau khi kiểm quyền quản trị viên
+    "rememberCentralAccount", "forgetCentralAccount", // chạy trong lúc đăng nhập, theo câu trả lời của máy chủ
+    "connectCloudFromLogin"]); // chỉ submitConnectCode gọi, sau khi canEnterConnectCode cho phép
   const WRITES = /\b(saveState\w*|trackDeletedIds|deleteVoucher\w*|persistCloudSettings)\s*\(/;
   const CHECKS = /assertCanWriteRole|beginVoucherSubmit|isAdminForDataFile|isAdminForCloudConfig|isAdminForUsers|CanEdit\(|ReadOnly\(|role !== "admin"|role === "viewer"/;
   const START = /^(?:async )?function (\w+)|^window\.(\w+)\s*=\s*(?:async )?(?:function|\()/;

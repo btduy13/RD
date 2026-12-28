@@ -20,7 +20,7 @@
     keys: [
       'rd_user_prefs', 'theme', 'sidebar-collapsed', 'rd_font_scale', 'rd.assetsView', 'rd.voucherDetailPane',
       'rd_accounting_auth_session',
-      'rd_accounting_cloud_settings',
+      'rd_accounting_cloud_settings', 'rd_accounting_central_accounts',
       'rd_accounting_sync_dataset', 'rd_accounting_sync_v2_dataset',
       'rd_accounting_last_pulled_cloud_ts',
       'rd_accounting_cloud_push_pending', 'rd_accounting_cloud_push_pending_manifest',

@@ -127,9 +127,146 @@ function updateAccount(username, { passwordHash, ...fields }) {
   return user;
 }
 
+// ===========================================================================
+// TÀI KHOẢN TẬP TRUNG TRÊN SUPABASE (v7, xem docs/central-accounts-spec.md)
+// ===========================================================================
+
+// Máy đã thấy máy chủ v7 một lần thì ở chế độ tập trung luôn: chỉ bản nhớ có central: true mới đăng nhập được.
+const CENTRAL_ACCOUNTS_KEY = "rd_accounting_central_accounts";
+const ACCOUNT_SERVER_TIMEOUT_MS = 12000;
+let accountServerRefused = false; // máy chủ không nhận mã bảo mật của máy này
+
+function isCentralAccounts() {
+  return localStorage.getItem(CENTRAL_ACCOUNTS_KEY) === "true" || (state.users || []).some(u => u.central);
+}
+
+// Tài khoản đăng nhập được trên máy này. Ở chế độ tập trung, tài khoản riêng cũ của máy bị bỏ qua.
+function accountsOnThisMachine() {
+  const users = state.users || [];
+  return isCentralAccounts() ? users.filter(u => u.central) : users;
+}
+
+function isAccountServerConfigured() {
+  return typeof cloudSyncSettings !== "undefined" && cloudSyncSettings.enabled !== false &&
+    !!cloudSyncSettings.supabaseUrl && !!cloudSyncSettings.supabaseAnonKey;
+}
+
+// Client riêng cho đăng nhập, không lưu phiên: client đồng bộ trong cloud-sync.js phải luôn chạy bằng anon.
+function createAccountClient() {
+  if (typeof supabase === "undefined" || !supabase.createClient) throw new Error("Chưa tải được thư viện Supabase.");
+  return supabase.createClient(cloudSyncSettings.supabaseUrl, cloudSyncSettings.supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+  });
+}
+
+// status: "ok" (kèm account) | "invalid" | "locked" | "missing" (máy chủ chưa có v7) | "refused" (sai mã bảo mật)
+// | "offline" (không hỏi được máy chủ).
+async function callAccountRpc(client, name, args) {
+  const { data, error } = await withTimeout(cloudSyncRpc(client, name, { p_workspace_id: cloudWorkspaceId, ...args }), ACCOUNT_SERVER_TIMEOUT_MS);
+  const code = String(error && error.code || "");
+  // Lời từ chối của rd_account_login là một giá trị trả về kèm mã 400; nếu máy chủ gửi nó với mã 200 thì vẫn phải
+  // đọc được, kẻo mật khẩu vừa đặt lại bị coi là "mất mạng" và máy nhận mật khẩu cũ.
+  const message = String(error && error.message || (data && !data.username && data.message) || "");
+  // 42883 cũng xảy ra khi thiếu một hàm khác bên trong RPC, nên phải đúng tên RPC này.
+  if (code === "PGRST202" || (code === "42883" && message.includes(name))) return { status: "missing" };
+  accountServerRefused = message.includes("RD_WORKSPACE_SECRET_INVALID");
+  if (accountServerRefused) return { status: "refused" };
+  const status = message.includes("RD_ACCOUNT_INVALID") ? "invalid"
+    : message.includes("RD_ACCOUNT_LOCKED") ? "locked"
+    : !error && data && data.username ? "ok" : "offline";
+  if (status === "offline") console.warn("[Auth] Máy chủ tài khoản trả lời không dùng được:", code, message);
+  else localStorage.setItem(CENTRAL_ACCOUNTS_KEY, "true");
+  return { status, account: data };
+}
+
+// Hỏi máy chủ có v7 không, bằng một tên trống nên không đụng tới tài khoản nào.
+function probeAccountServer() {
+  return callAccountRpc(createAccountClient(), "rd_account_login", { p_username: "", p_password: null });
+}
+
+function isWrongEmailLogin(error) {
+  return /^(invalid_credentials|user_banned|email_not_confirmed|user_not_found)$/.test(error.code || "") ||
+    /invalid login credentials|user is banned|email not confirmed/i.test(error.message || "");
+}
+
+// Chủ phần mềm: Supabase Authentication kiểm tra mật khẩu, rồi rd_account_session trả về dòng admin cùng email.
+async function signInWithEmail(email, password) {
+  const client = createAccountClient();
+  const { error } = await withTimeout(client.auth.signInWithPassword({ email, password }), ACCOUNT_SERVER_TIMEOUT_MS);
+  if (error) {
+    if (isWrongEmailLogin(error)) {
+      // Authentication có sẵn trên mọi máy chủ: máy chưa ở chế độ tập trung phải hỏi thêm máy chủ có v7 không.
+      return isCentralAccounts() ? { status: "invalid" } : probeAccountServer();
+    }
+    return { status: isCentralAccounts() && error.status === 429 ? "locked" : "offline" };
+  }
+  try {
+    return await callAccountRpc(client, "rd_account_session", {});
+  } finally {
+    try {
+      await withTimeout(client.auth.signOut({ scope: "local" }), ACCOUNT_SERVER_TIMEOUT_MS);
+    } catch (err) {
+      console.warn("[Auth] Không đăng xuất được phiên Supabase tạm:", err && err.message);
+    }
+  }
+}
+
+async function askAccountServer(ask) {
+  if (!isAccountServerConfigured()) return { status: "offline" };
+  try {
+    return await ask();
+  } catch (err) {
+    console.warn("[Auth] Không hỏi được máy chủ tài khoản:", err && err.message);
+    return { status: "offline" };
+  }
+}
+
+// Bản nhớ của admin chỉ khớp theo email: gõ tên thường trên máy chủ không bao giờ trúng admin.
+function isRememberedAs(user, typed) {
+  const key = typed.toLowerCase();
+  return !!user.central && (key.includes("@") ? user.email === key : !user.email && user.username.toLowerCase() === key);
+}
+
+async function rememberCentralAccount(typed, password, account) {
+  const copy = { username: account.username, name: account.name || account.username, role: account.role, central: true };
+  if (typed.includes("@")) copy.email = typed.toLowerCase();
+  if (account.no_password && !copy.email) copy.noPassword = true;
+  else copy.passwordHash = await hashPassword(password);
+  const replaced = u => u.username.toLowerCase() === copy.username.toLowerCase() || (copy.email && u.email === copy.email);
+  state.users = [...(state.users || []).filter(u => !replaced(u)), copy];
+  saveState();
+  return copy;
+}
+
+function forgetCentralAccount(typed) {
+  const kept = (state.users || []).filter(u => !isRememberedAs(u, typed));
+  if (kept.length === (state.users || []).length) return;
+  state.users = kept;
+  saveState();
+}
+
+// Không hỏi được máy chủ: kiểm tra với bản nhớ của lần đăng nhập có mạng gần nhất.
+async function signInRemembered(typed, password, serverStatus) {
+  const find = () => (state.users || []).find(u => isRememberedAs(u, typed));
+  const known = find();
+  const verified = !!known && (known.noPassword || await verifyUserPassword(known, password));
+  const user = verified && find(); // lần tải về xen giữa có thể đã thay cả state
+  if (user) return completeLogin(user);
+  if (known) return showLoginError("Tên đăng nhập hoặc mật khẩu không chính xác. Máy đang không hỏi được máy chủ nên chỉ nhận mật khẩu của lần đăng nhập có mạng gần nhất.");
+  showLoginError(unknownOfflineMessage(serverStatus));
+}
+
+function unknownOfflineMessage(serverStatus) {
+  if (!isAccountServerConfigured()) return "Máy này chưa kết nối máy chủ nên chưa đăng nhập được. Hãy dán mã kết nối.";
+  if (serverStatus === "refused") return "Máy chủ không nhận mã bảo mật của máy này. Hãy dán lại mã kết nối.";
+  if (serverStatus === "missing") return "Máy chủ không còn phần quản lý tài khoản. Hãy báo chủ phần mềm.";
+  return "Không kết nối được máy chủ và máy này chưa từng đăng nhập tài khoản đó. Hãy kiểm tra mạng, mở lại phần mềm rồi thử lại.";
+}
+
 // Khởi chạy hệ thống Auth khi ứng dụng nạp xong dữ liệu
 // Dùng khi khởi động: bảo đảm có tài khoản đăng nhập được.
 function migrateAuthUsers() {
+  if (isCentralAccounts()) return false;
   let migrated = false;
   if (!(state.users || []).length) {
     // CSDL trống: tạo admin/admin, bắt buộc đổi mật khẩu ở lần đăng nhập đầu.
@@ -150,9 +287,11 @@ function migrateAuthUsers() {
   return migrated;
 }
 
+// initApp đã nạp xong cấu hình cloud trước khi gọi hàm này.
 async function initAuth() {
-  migrateAuthUsers();
-  const users = state.users;
+  // Máy chưa có tài khoản nào: chưa tạo admin/admin vội, chờ biết máy chủ có v7 không (submitLogin, submitConnectCode).
+  if ((state.users || []).length) migrateAuthUsers();
+  const users = accountsOnThisMachine();
 
   const savedSession = readSavedAuthSession();
   const bootSessionId = await getAuthBootSessionId();
@@ -177,7 +316,53 @@ async function initAuth() {
 // GIAO DIỆN MÀN HÌNH ĐĂNG NHẬP OVERLAY
 // ===========================================================================
 
-function showLoginForm() {
+// Ai cũng tới được màn hình này, nên chỉ cho dán mã khi máy không còn đường nào khác: có admin thì admin đổi mã
+// trong Cài đặt; máy đã nối đúng máy chủ thì không cho trỏ sang máy chủ khác.
+function canEnterConnectCode() {
+  const accounts = accountsOnThisMachine();
+  if (isAccountServerConfigured() && !accountServerRefused) return accounts.length === 0 && !isCentralAccounts();
+  return !accounts.some(u => u.role === "admin");
+}
+
+function connectBoxHtml() {
+  if (!canEnterConnectCode()) return "";
+  const connected = isAccountServerConfigured() && !accountServerRefused;
+  return `
+      <details class="login-connect" style="margin-bottom: 16px;" ${connected ? "" : "open"}>
+        <summary class="login-label" style="cursor: pointer; margin-bottom: 7px;">${connected ? "Dán lại mã kết nối" : "Dán mã kết nối do chủ phần mềm cấp"}</summary>
+        <form class="login-form" onsubmit="submitConnectCode(event)">
+          <div class="login-input-shell">
+            <input type="password" id="login-connect-code" class="login-input" required placeholder="RDKN1..." aria-label="Mã kết nối" autocomplete="off" spellcheck="false">
+          </div>
+          <button type="submit" id="login-connect-btn" class="btn btn-secondary">Kết nối</button>
+        </form>
+      </details>`;
+}
+
+// Kết nối trước, rồi mới biết máy chủ có v7 hay còn dùng tài khoản riêng từng máy.
+async function submitConnectCode(event) {
+  if (event) event.preventDefault();
+  if (loginInProgress || !canEnterConnectCode()) return;
+  setLoginBusy(true);
+  try {
+    const problem = await connectCloudFromLogin(document.getElementById('login-connect-code').value);
+    if (problem) return showLoginError(problem);
+    const { status } = await askAccountServer(probeAccountServer);
+    if (status === "missing") {
+      const created = !(state.users || []).length && migrateAuthUsers();
+      showLoginForm(created ? "Đã kết nối. Lần đầu đăng nhập bằng admin, mật khẩu admin, rồi đặt mật khẩu mới." : "Đã kết nối. Hãy đăng nhập.");
+    } else if (status === "refused" || status === "offline") {
+      showLoginForm();
+      showLoginError(status === "refused" ? unknownOfflineMessage(status) : "Đã lưu mã nhưng chưa kết nối được máy chủ. Hãy kiểm tra mạng, mở lại phần mềm rồi thử lại.");
+    } else {
+      showLoginForm("Đã kết nối. Đăng nhập bằng tài khoản do chủ phần mềm cấp.");
+    }
+  } finally {
+    setLoginBusy(false);
+  }
+}
+
+function showLoginForm(notice = "Đăng nhập để tiếp tục phiên làm việc") {
   const overlay = document.getElementById('login-overlay');
   if (!overlay) return;
   overlay.style.display = 'flex';
@@ -189,10 +374,11 @@ function showLoginForm() {
         </div>
         <span class="login-eyebrow">RD Accounting</span>
         <h2 class="login-title">Kế toán Rạng Đông</h2>
-        <p class="login-subtitle">Đăng nhập để tiếp tục phiên làm việc</p>
+        <p class="login-subtitle">${escapeHtmlText(notice)}</p>
       </div>
       
       <div id="login-error" class="login-error-msg" style="display: none;"></div>
+      <div id="login-connect-box">${connectBoxHtml()}</div>
       
       <form id="login-form-submit" class="login-form" onsubmit="submitLogin(event)">
         <div class="login-field">
@@ -211,11 +397,11 @@ function showLoginForm() {
             <svg class="login-input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.5 10.5V7.75a4.5 4.5 0 00-9 0v2.75M6.75 10.5h10.5a1.5 1.5 0 011.5 1.5v6.25a1.5 1.5 0 01-1.5 1.5H6.75a1.5 1.5 0 01-1.5-1.5V12a1.5 1.5 0 011.5-1.5z"></path>
             </svg>
-            <input type="password" id="login-password" class="login-input" required placeholder="Nhập mật khẩu" autocomplete="current-password">
+            <input type="password" id="login-password" class="login-input" placeholder="Nhập mật khẩu (nếu có)" autocomplete="current-password">
           </div>
         </div>
         
-        <button type="submit" class="login-submit-btn">
+        <button type="submit" id="login-submit-btn" class="login-submit-btn">
           <span>Đăng nhập</span>
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
@@ -241,9 +427,20 @@ function showLoginError(msg) {
   }
 }
 
-// Xử lý sự kiện đăng nhập. Không tự tạo tài khoản: chỉ admin thêm người dùng.
+// Hỏi máy chủ mất vài giây khi mạng chậm: khóa nút để không gửi hai lần.
+let loginInProgress = false;
+function setLoginBusy(busy) {
+  loginInProgress = busy;
+  ['login-submit-btn', 'login-connect-btn'].forEach(id => {
+    const button = document.getElementById(id);
+    if (button) button.disabled = busy;
+  });
+}
+
+// Xử lý sự kiện đăng nhập. Không tự tạo tài khoản.
 async function submitLogin(event) {
   if (event) event.preventDefault();
+  if (loginInProgress) return;
 
   const usernameEl = document.getElementById('login-username');
   const passwordEl = document.getElementById('login-password');
@@ -252,6 +449,38 @@ async function submitLogin(event) {
   const username = usernameEl.value.trim();
   const password = passwordEl ? passwordEl.value : '';
   if (!username) return;
+  if (username.includes("@") && !password) return showLoginError("Hãy nhập mật khẩu.");
+
+  setLoginBusy(true);
+  try {
+    await signIn(username, password);
+  } finally {
+    setLoginBusy(false);
+  }
+}
+
+async function signIn(username, password) {
+  const server = await askAccountServer(() => username.includes("@")
+    ? signInWithEmail(username, password)
+    : callAccountRpc(createAccountClient(), "rd_account_login", { p_username: username, p_password: password || null }));
+  if (server.status === "ok") return completeLogin(await rememberCentralAccount(username, password, server.account));
+  if (server.status === "invalid") {
+    forgetCentralAccount(username);
+    return showLoginError("Tên đăng nhập hoặc mật khẩu không chính xác.");
+  }
+  if (server.status === "locked") return showLoginError("Tài khoản đang tạm khóa vì nhập sai nhiều lần. Hãy chờ vài phút rồi thử lại.");
+  if (server.status === "refused") {
+    const box = document.getElementById('login-connect-box');
+    if (box) box.innerHTML = connectBoxHtml();
+  }
+  if (isCentralAccounts()) return signInRemembered(username, password, server.status);
+  await signInLegacy(username, password, server.status);
+}
+
+// Máy chủ chưa có v7, hoặc máy chưa thấy v7 lần nào: tài khoản riêng của máy này.
+async function signInLegacy(username, password, serverStatus) {
+  const created = serverStatus === "missing" && !(state.users || []).length && migrateAuthUsers();
+  if (!(state.users || []).length) return showLoginError(unknownOfflineMessage(serverStatus));
 
   const find = () => (state.users || []).find(u => u.username && u.username.toLowerCase() === username.toLowerCase());
   let user = find();
@@ -262,7 +491,8 @@ async function submitLogin(event) {
     verified = await verifyUserPassword(user, password);
   }
   if (!verified) {
-    const tempHint = user && user.mustChangePassword && !isPbkdf2Hash(user.passwordHash)
+    if (!user && isAccountServerConfigured() && serverStatus !== "missing") return showLoginError(unknownOfflineMessage(serverStatus));
+    const tempHint = created || user && user.mustChangePassword && !isPbkdf2Hash(user.passwordHash)
       ? " Lần đăng nhập đầu sau khi cập nhật: mật khẩu tạm là tên đăng nhập (tài khoản admin mặc định: admin)." : "";
     showLoginError("Tên đăng nhập hoặc mật khẩu không chính xác." + tempHint);
     return;
@@ -376,7 +606,7 @@ function applyRolePermissions() {
             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </summary>
           <div class="user-menu-list" role="menu">
-            <button type="button" role="menuitem" onclick="this.closest('details').open=false; showChangePasswordModal()">Đổi mật khẩu</button>
+            ${isCentralAccounts() ? "" : `<button type="button" role="menuitem" onclick="this.closest('details').open=false; showChangePasswordModal()">Đổi mật khẩu</button>`}
             <button type="button" role="menuitem" class="user-menu-danger" onclick="this.closest('details').open=false; confirmLogoutUser()">Đăng xuất</button>
           </div>
         </details>
@@ -412,10 +642,18 @@ function renderUserListTable() {
   const tbody = document.getElementById('user-list-tbody');
   if (!tbody) return;
   
+  // Tài khoản tập trung: chỉ xem danh sách máy này đã nhớ.
+  const central = isCentralAccounts();
+  ['user-management-actions', 'account-sharing-status', 'user-list-actions-heading'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = central ? 'none' : '';
+  });
+  const note = document.getElementById('user-management-note');
+  if (note && central) note.textContent = "Tài khoản do chủ phần mềm quản lý trên máy chủ. Dưới đây là các tài khoản máy này đã nhớ.";
   const sharing = document.getElementById('account-sharing-status');
-  if (sharing) sharing.textContent = accountSharingStatus().text;
-
-  const users = state.users || [];
+  if (sharing && !central) sharing.textContent = accountSharingStatus().text;
+  
+  const users = accountsOnThisMachine();
   if (users.length === 0) {
     renderEmptyState(tbody, 4, 'Không có dữ liệu người dùng', 'Thêm tài khoản người dùng trong phần quản lý');
     return;
@@ -431,7 +669,7 @@ function renderUserListTable() {
         <td style="font-weight: 600; color: var(--text-primary);">${escapeHtmlText(u.name)}</td>
         <td><code>${escapeHtmlText(u.username)}</code></td>
         <td><span class="badge badge-${u.role === 'admin' ? 'danger' : (u.role === 'accountant' ? 'success' : 'info')}">${roleText}</span></td>
-        <td>
+        ${central ? "" : `<td>
           <button class="btn btn-secondary btn-sm" onclick="showEditUserModal(${escapeHtmlText(JSON.stringify(u.username))})" style="padding: 2px 8px; font-size: 11px;">
             Sửa
           </button>
@@ -440,7 +678,7 @@ function renderUserListTable() {
               Xóa
             </button>
           ` : ''}
-        </td>
+        </td>`}
       </tr>
     `;
   });
@@ -486,6 +724,10 @@ function showEditUserModal(username) {
 
 // Lưu người dùng (Cả Add và Edit)
 function isAdminForUsers() {
+  if (isCentralAccounts()) {
+    if (typeof showToast === "function") showToast("Tài khoản do chủ phần mềm quản lý trên máy chủ.", "warning");
+    return false;
+  }
   if (window.currentUser && window.currentUser.role === "admin") return true;
   if (typeof showToast === "function") showToast("Chỉ quản trị viên được quản lý tài khoản.", "danger");
   return false;
@@ -594,6 +836,7 @@ async function deleteUser(username) {
 
 // Đổi mật khẩu cá nhân
 function showChangePasswordModal() {
+  if (isCentralAccounts()) return;
   const errDiv = document.getElementById('change-pwd-error');
   if (errDiv) errDiv.style.display = 'none';
   
@@ -605,6 +848,7 @@ function showChangePasswordModal() {
 }
 
 async function submitChangePassword() {
+  if (isCentralAccounts()) return;
   const currentPassword = document.getElementById('change-pwd-current').value;
   const newPassword = document.getElementById('change-pwd-new').value;
   const confirmPassword = document.getElementById('change-pwd-confirm').value;
@@ -766,6 +1010,7 @@ if (typeof MutationObserver === "function") {
 // Đăng ký toàn cục các hàm để HTML onclick có thể gọi
 window.initAuth = initAuth;
 window.submitLogin = submitLogin;
+window.submitConnectCode = submitConnectCode;
 window.hashPassword = hashPassword;
 window.verifyUserPassword = verifyUserPassword;
 window.logoutUser = logoutUser;

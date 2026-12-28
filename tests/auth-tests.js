@@ -74,6 +74,8 @@ function loadAuth(users) {
   {
     const { ctx, el, login } = loadAuth([]);
     await ctx.initAuth();
+    assert.strictEqual(ctx.state.users.length, 0, "no default admin before the server is known not to hold accounts (v7)");
+    ctx.migrateAuthUsers(); // what a server without v7 leads to; that path is in central-accounts-tests.js
     assert.strictEqual(ctx.state.users[0].mustChangePassword, true, "default admin must change password");
     await login("admin", "admin");
     assert.strictEqual(ctx.currentUser, null, "default admin/admin cannot enter before setting a new password");

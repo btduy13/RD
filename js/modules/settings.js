@@ -591,6 +591,30 @@ async function saveCloudConfig(e) {
   }
 }
 
+// Máy mới dán mã kết nối ở màn hình đăng nhập (js/modules/auth.js quyết định lúc nào được dán). Trả về lỗi, hoặc
+// "" nếu đã lưu. Đồng bộ chạy nền như lúc mở app; nơi gọi tự hỏi máy chủ để biết đã nối được chưa.
+async function connectCloudFromLogin(code) {
+  const fromCode = parseCloudConnectCode(code);
+  const supabaseUrl = fromCode ? String(fromCode.supabaseUrl).trim().replace(/\/+$/, "") : "";
+  if (!isSupportedSupabaseUrl(supabaseUrl)) return "Mã kết nối không đúng hoặc bị thiếu. Hãy chép lại từ máy quản trị.";
+  cloudSyncSettings = { enabled: true, ...fromCode, supabaseUrl };
+  try {
+    await persistCloudSettings();
+  } catch (err) {
+    return "Không lưu được mã kết nối trên máy này: " + err.message;
+  }
+  fillCloudConfigForm();
+  if (typeof onWorkspaceSecretChanged === "function") await onWorkspaceSecretChanged();
+  // Chờ lần kết nối bằng mã cũ (nếu còn) kết thúc, nếu không initCloudSync chỉ trả về chính lần đó.
+  window.cloudStartupPromise = Promise.resolve(window.cloudStartupPromise)
+    .then(() => window.initCloudSync())
+    .catch(err => {
+      console.error("[CloudSync] Kết nối từ màn hình đăng nhập thất bại:", err);
+      return false;
+    });
+  return "";
+}
+
 function openCloudSyncModal() {
   const modal = document.getElementById("modal-cloud-sync");
   if (!modal) {
